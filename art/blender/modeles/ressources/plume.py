@@ -1,8 +1,8 @@
 """Plume (ressource) : tombe des oiseaux abattus. Sert à empenner les flèches.
 
-Sans concept : plume de rapace des plaines, brun-gris rayé de bandes sombres, bout clair, posée à
-plat. Vexillum asymétrique (un côté plus large) et une fente dans les barbes, pour qu'on la
-reconnaisse d'un coup d'œil. ~20 cm. Choix de design à valider.
+D'après l'icône de l'interface (Gemini) : plume large et légèrement courbée, gris ardoise sombre
+au bout, gris clair au milieu, blanche à la base, rachis ivoire. Une fente dans les barbes, pour
+qu'on la reconnaisse d'un coup d'œil. Posée à plat, ~22 cm.
 """
 from lowpoly.finish import posed
 from lowpoly.materials import flat_material
@@ -10,43 +10,50 @@ from lowpoly.organic import tube
 from lowpoly.profile import profile_solid
 
 ICON = True
-VIEW = (0.15, -1.0, 1.1)
+VIEW = (0.1, -0.6, 1.2)
+PREVIEW_ROTATION_DEG = (0, 0, 40)  # en diagonale : base en bas à gauche, bout en haut à droite
 
-VANE = (0.58, 0.50, 0.42)        # barbes brun-gris
-BAR = (0.30, 0.24, 0.19)         # bandes sombres
-TIP = (0.93, 0.90, 0.84)         # bout clair
-QUILL = (0.95, 0.92, 0.82)       # rachis ivoire
+BASE = (0.93, 0.94, 0.95)        # duvet blanc
+MIDDLE = (0.70, 0.73, 0.78)      # gris clair
+TIP = (0.34, 0.38, 0.45)         # gris ardoise
+QUILL = (0.95, 0.92, 0.82)
+BEND = 0.5                       # courbure : z += BEND × x²
 
-# Bandes sombres (début, fin) le long de la plume, puis le bout clair.
-BARS = ((0.055, 0.07), (0.095, 0.11), (0.135, 0.148))
-TIP_FROM = 0.165
+CUTS = (0.07, 0.13)              # base → milieu → bout
 
-# Contour des barbes (x, z) : côté large en haut, fente vers x = 0,12, côté étroit en bas.
+# Contour des barbes (x, z) : large et effilé, côté haut plus large, fente vers x = 0,11.
 VANE_OUTLINE = [
-    (0.02, 0.0), (0.035, 0.012), (0.06, 0.02), (0.09, 0.024), (0.115, 0.023), (0.118, 0.016),
-    (0.124, 0.022), (0.15, 0.018), (0.17, 0.011), (0.182, 0.003), (0.178, -0.004),
-    (0.16, -0.01), (0.12, -0.015), (0.08, -0.016), (0.045, -0.012), (0.025, -0.005),
+    (0.015, 0.0), (0.03, 0.016), (0.06, 0.028), (0.095, 0.033), (0.108, 0.031), (0.112, 0.024),
+    (0.118, 0.031), (0.15, 0.029), (0.18, 0.021), (0.205, 0.01), (0.215, 0.002),
+    (0.205, -0.008), (0.18, -0.017), (0.14, -0.024), (0.09, -0.026), (0.05, -0.02),
+    (0.025, -0.01),
 ]
 
 
 def _material_index(x):
-    if x >= TIP_FROM:
-        return 2
-    return 1 if any(start <= x <= end for start, end in BARS) else 0
+    return 0 if x < CUTS[0] else 1 if x < CUTS[1] else 2
+
+
+def _bend(obj):
+    for vertex in obj.data.vertices:
+        vertex.co.z += BEND * vertex.co.x ** 2
+    obj.data.update()
+    return obj
 
 
 def _vane():
-    cuts = tuple(edge for bar in BARS for edge in bar) + (TIP_FROM,)
-    materials = [flat_material("plume_barbes", VANE), flat_material("plume_bande", BAR),
+    materials = [flat_material("plume_base", BASE), flat_material("plume_milieu", MIDDLE),
                  flat_material("plume_bout", TIP)]
-    return profile_solid("barbes", VANE_OUTLINE, lambda _: 0.0025, materials, _material_index,
-                         cuts_x=cuts, chamfer=0.0008)
+    vane = profile_solid("barbes", VANE_OUTLINE, lambda _: 0.0025, materials, _material_index,
+                         cuts_x=CUTS + (0.03, 0.1, 0.17, 0.195), chamfer=0.0008)
+    return _bend(vane)
 
 
 def _quill():
-    """Rachis : dépasse en tuyau nu à la base, s'affine jusqu'au bout."""
-    points = [(-0.025, 0, 0), (0.0, 0, 0.0005), (0.06, 0, 0.001), (0.12, 0, 0.0008), (0.18, 0, 0)]
-    return tube("rachis", points, [0.0028, 0.0026, 0.002, 0.0015, 0.0008],
+    """Rachis : dépasse en tuyau nu à la base, s'affine jusqu'au bout (suit la courbure)."""
+    xs = (-0.03, 0.0, 0.07, 0.14, 0.21)
+    points = [(x, 0, BEND * x * x) for x in xs]
+    return tube("rachis", points, [0.003, 0.0028, 0.0021, 0.0015, 0.0008],
                 flat_material("plume_rachis", QUILL), sides=5)
 
 
