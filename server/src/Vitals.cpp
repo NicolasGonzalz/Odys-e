@@ -38,6 +38,13 @@ Vitals stepVitals(Vitals vitals, bool sprinting, const VitalsTuning& tuning) {
     return vitals;
 }
 
+Vitals takeDamage(Vitals vitals, std::uint32_t points) {
+    const std::int64_t lost = static_cast<std::int64_t>(points) * kUnitsPerHealthPoint;
+    vitals.health = static_cast<std::int32_t>(
+        std::max<std::int64_t>(0, static_cast<std::int64_t>(vitals.health) - lost));
+    return vitals;
+}
+
 net::OwnVitals toOwnVitals(const Vitals& vitals) {
     return {toPercent(vitals.health), toPercent(vitals.hunger), toPercent(vitals.thirst)};
 }

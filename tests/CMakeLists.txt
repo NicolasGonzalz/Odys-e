@@ -32,6 +32,7 @@ add_executable(odyssee_tests
     test_interpolation.cpp
     test_traffic_meter.cpp
     test_catalog.cpp
+    test_attacks.cpp
     test_resources_data.cpp
 )
 target_link_libraries(odyssee_tests PRIVATE odyssee::shared doctest::doctest)

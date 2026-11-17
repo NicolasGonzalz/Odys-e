@@ -1,5 +1,6 @@
 #include "ItemReader.hpp"
 
+#include "AttackReader.hpp"
 #include "DataValues.hpp"
 
 #include <array>
@@ -14,8 +15,9 @@ namespace {
 static_assert(kMaxBlocks <= std::numeric_limits<std::uint16_t>::max(),
               "chaque objet doit tenir dans un ItemId sur 16 bits");
 
-constexpr std::array<std::string_view, 6> kAllowedKeys{"name",  "stack", "category",
-                                                       "model", "eat",   "drink"};
+constexpr std::array<std::string_view, 12> kAllowedKeys{
+    "name", "stack", "category", "model", "eat", "drink", // puis le coup : kAttackKeys
+    "damage", "reach", "cooldown", "damage_type", "pellets", "ammo"};
 constexpr std::array<std::string_view, 3> kRequiredKeys{"name", "stack", "category"};
 
 /// Lit un bloc dont les clés sont déjà vérifiées. Erreur, ou nullopt si `item` est rempli.
@@ -23,7 +25,7 @@ class ItemBlockReader {
   public:
     ItemBlockReader(const DataBlock& block, std::string_view file) : _block(block), _file(file) {}
 
-    std::optional<DataError> read(ItemDef& item) const {
+    std::optional<DataError> read(ItemDef& item, const DataField*& ammo) const {
         if (auto error = readName(item)) {
             return error;
         }
@@ -34,6 +36,9 @@ class ItemBlockReader {
             return error;
         }
         if (auto error = readNourishment(item)) {
+            return error;
+        }
+        if (auto error = readAttack(_block, _file, item, ammo)) {
             return error;
         }
         return readModel(item);
@@ -132,10 +137,33 @@ std::optional<DataError> checkItemBlock(const DataBlock& block, const ItemIndex&
     return checkBlockKeys(block, {kAllowedKeys, {}, kRequiredKeys}, file);
 }
 
+/// Munition d'une arme, lue avant que tous les objets soient connus.
+struct PendingAmmo {
+    std::size_t weapon; ///< rang de l'arme dans la liste
+    const DataField* field;
+};
+
+/// Chaque munition citée doit être un objet « ammo » du fichier.
+std::optional<DataError> resolveAmmo(const std::vector<PendingAmmo>& pending, ItemsRead& read,
+                                     std::string_view file) {
+    for (const PendingAmmo& entry : pending) {
+        const auto found = read.byKey.find(entry.field->value);
+        if (found == read.byKey.end() ||
+            read.items[found->second.value].category != ItemCategory::Ammo) {
+            return makeError(file, entry.field->line,
+                             "munition " + quoted(entry.field->value) +
+                                 " inconnue ou qui n'est pas un objet « ammo »");
+        }
+        read.items[entry.weapon].attack->ammo = found->second;
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 ItemsRead readItems(const std::vector<DataBlock>& blocks, std::string_view file) {
     ItemsRead result;
+    std::vector<PendingAmmo> pending;
     for (const DataBlock& block : blocks) {
         if (auto error = checkItemBlock(block, result.byKey, file)) {
             result.error = std::move(error);
@@ -145,13 +173,18 @@ ItemsRead readItems(const std::vector<DataBlock>& blocks, std::string_view file)
         ItemDef item;
         item.id = ItemId{static_cast<std::uint16_t>(result.items.size())};
         item.key = std::string(block.id);
-        if (auto error = ItemBlockReader(block, file).read(item)) {
+        const DataField* ammo = nullptr;
+        if (auto error = ItemBlockReader(block, file).read(item, ammo)) {
             result.error = std::move(error);
             return result;
+        }
+        if (ammo != nullptr) {
+            pending.push_back({result.items.size(), ammo});
         }
         result.byKey.emplace(item.key, item.id);
         result.items.push_back(std::move(item));
     }
+    result.error = resolveAmmo(pending, result, file);
     return result;
 }
 

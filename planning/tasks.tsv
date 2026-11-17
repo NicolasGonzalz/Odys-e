@@ -79,3 +79,4 @@ T077	22	M5	both	client,ui,server	6	Menu pause, touches et sauvegardes	Pause rée
 T078	21	M5	nicolas	gameplay,server,data	4	Carnet de survie	Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5).	a_faire
 T079	21	M5	both	art,blender,unreal	6	Bracelet de stase : modèle et geste	Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi.	a_faire
 T080	22	M5	both	client,ui,unreal	10	Bracelet de stase : les cinq onglets	Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés.	a_faire
+T081	22	M5	nicolas	gameplay,server,data	3	Dégâts des armes et vie des survivants	Chaque arme et outil a ses dégâts, son type (contondant, tranchant, perçant, balle), sa portée et sa cadence dans data/items.txt ; un survivant a 100 PV (docs/COMBAT.md).	fait
