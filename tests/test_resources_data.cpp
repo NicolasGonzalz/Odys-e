@@ -91,6 +91,17 @@ TEST_CASE("Ressources : le vrai data/resources.txt se charge") {
     CHECK(types.find("loose_stone")->yield.item == *items.catalog->findItem("stone"));
     CHECK(types.find("fallen_log")->yield.item == *items.catalog->findItem("wood_log"));
     CHECK_FALSE(isGroundPickup(ResourceShape::Rock));
+
+    // Loot des grottes : des caisses, jamais dispersées d'office.
+    for (const std::string_view key : {"supply_crate", "tech_crate"}) {
+        const ResourceDef* crate = types.find(key);
+        REQUIRE(crate != nullptr);
+        CHECK(crate->shape == ResourceShape::Crate);
+        CHECK(crate->abundance == 0);
+        CHECK_FALSE(isGroundPickup(crate->shape));
+    }
+    CHECK(parseResourceShape("crate") == ResourceShape::Crate);
+    CHECK(resourceShapeName(ResourceShape::Crate) == "crate");
 }
 
 TEST_CASE("Ressources : un bloc complet est lu") {

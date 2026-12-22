@@ -56,7 +56,7 @@ WING_STEPS, WING_STEP_M = 4, 4.0  # marches des murs en aile (leur hauteur suit 
 def stasis_center(relief):
     """Blocs, lumières et point d'apparition. `relief(a, b)` : hauteur du terrain au-dessus du sol
     du bunker (pour poser l'antenne et les aérations sur la butte, et boucher le trou)."""
-    boxes = (_room() + _corridor() + _capsules() + _facade() + _wings(relief) + _door()
+    boxes = (_room() + _corridor() + capsules() + _facade() + _wings(relief) + _door()
              + _esplanade() + _hilltop(relief) + _stasis_plugs(relief))
     lights = [Light("Lumière — salle des capsules", (0, 0, FLOOR + 3.5), (0.6, 0.8, 1.0), 14),
               Light("Lumière — couloir", (_corridor_mid(), 0, FLOOR + 2.6), (1.0, 0.85, 0.6), 14),
@@ -107,7 +107,7 @@ def _corridor():
     ]
 
 
-def _capsules():
+def capsules():
     boxes = []
     for index, (x, y) in enumerate([(x, y) for x in (-5.0, -1.5, 2.0) for y in (-4.0, 4.0)]):
         boxes.append(Box(f"Capsule de stase {index + 1}", (x, y, FLOOR + 1.1), (1.2, 1.2, 2.2),

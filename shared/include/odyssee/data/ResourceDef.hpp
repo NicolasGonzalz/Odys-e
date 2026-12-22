@@ -26,12 +26,13 @@ inline constexpr std::size_t kMaxResourceTypes = 128;
 
 /// Forme provisoire affichée par les clients tant qu'il n'y a pas de modèle 3D.
 enum class ResourceShape : std::uint8_t {
-    Tree, ///< tronc (cylindre)
-    Rock, ///< bloc
-    Bush, ///< touffe basse
+    Tree,   ///< tronc (cylindre)
+    Rock,   ///< bloc
+    Bush,   ///< touffe basse
     Vein,   ///< filon : bloc veiné, plus sombre
     Pebble, ///< caillou posé au sol : se ramasse d'un clic, disparaît puis revient
     Log,    ///< bûche couchée au sol : idem
+    Crate,  ///< caisse de survivant (loot des grottes) : s'ouvre à la main
 };
 
 /// Vrai pour ce qui se ramasse au sol (caillou, bûche) : invisible une fois pris.
@@ -39,7 +40,8 @@ enum class ResourceShape : std::uint8_t {
     return shape == ResourceShape::Pebble || shape == ResourceShape::Log;
 }
 
-/// « tree », « rock », « bush », « vein », « pebble », « log » → forme (nullopt si inconnue).
+/// « tree », « rock », « bush », « vein », « pebble », « log », « crate » → forme (nullopt si
+/// inconnue).
 [[nodiscard]] std::optional<ResourceShape> parseResourceShape(std::string_view text);
 [[nodiscard]] std::string_view resourceShapeName(ResourceShape shape);
 

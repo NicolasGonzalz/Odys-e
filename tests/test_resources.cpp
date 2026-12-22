@@ -1,6 +1,7 @@
 // Ressources récoltables côté serveur (T044) : règles de récolte, visée, placement déterministe,
 // repousse et snapshots.
 #include "GameWorld.hpp"
+#include "resources/CaveLoot.hpp"
 #include "resources/HarvestReach.hpp"
 #include "resources/Harvesting.hpp"
 #include "resources/ResourceScatter.hpp"
@@ -439,4 +440,30 @@ TEST_CASE("Monde : la hache tenue (case active) récolte deux fois plus vite (T0
     CHECK(hitsLeftOf(world, tree) == 2);
     tickHolding(world, 11); // avec l'outil : un coup tous les 10 ticks (20 à mains nues)
     CHECK(hitsLeftOf(world, tree) == 1);
+}
+
+TEST_CASE("Loot des grottes : une caisse par salle (contenu alterné), des filons, rien d'autre") {
+    const data::CatalogResult items =
+        data::Catalog::fromDirectory(std::string(ODYSSEE_SOURCE_DIR) + "/data");
+    REQUIRE(items.catalog.has_value());
+    const data::ResourceCatalogResult types = data::ResourceCatalog::fromDirectory(
+        std::string(ODYSSEE_SOURCE_DIR) + "/data", *items.catalog);
+    REQUIRE(types.catalog.has_value());
+
+    using world::Marker;
+    using world::MarkerKind;
+    const std::vector<Marker> markers{
+        {MarkerKind::Loot, {1, 2, 3}, 0, "grotte_01/caisse"},
+        {MarkerKind::Loot, {4, 5, 6}, 0, "grotte_01/filon_1"},
+        {MarkerKind::Cave, {0, 0, 0}, 0, "grotte_01"},
+        {MarkerKind::Loot, {7, 8, 9}, 0, "grotte_02/caisse"},
+        {MarkerKind::Loot, {0, 0, 0}, 0, "grotte_02/inconnu"},
+    };
+    const auto placed = caveLoot(markers, *types.catalog);
+
+    REQUIRE(placed.size() == 3);
+    CHECK(placed[0].type == types.catalog->find("supply_crate")->id);
+    CHECK(placed[0].position == std::array<std::int32_t, 3>{1, 2, 3});
+    CHECK(placed[1].type == types.catalog->find("ore_vein")->id);
+    CHECK(placed[2].type == types.catalog->find("tech_crate")->id);
 }

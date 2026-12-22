@@ -20,6 +20,13 @@ func _process(_delta: float) -> void:
 		_add_element(element)
 	add_child(WaterView.build(Game.world.get_size(), decor.get("lakes", [])))
 	add_child(TrackView.build(decor.get("tracks", [])))
+	add_child(CaveView.build(decor.get("caves", [])))
+	add_child(StasisView.build(decor.get("stasis", {})))
+	var blockout := get_node_or_null("../Blockout")
+	if blockout:
+		blockout.dress_caves(decor.get("caves", []))
+		blockout.dress_stasis(decor.get("stasis", {}))
+		blockout.add_lights(decor.get("lights", []))
 
 
 func _add_element(element: Dictionary) -> void:

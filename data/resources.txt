@@ -86,3 +86,25 @@ hits = 1
 hit_ticks = 5
 regrow = 7200
 abundance = 15
+
+# --- Loot des grottes : posées par le serveur aux marqueurs de la carte, jamais dispersées. --------
+# Une caisse de survivant au fond de chaque salle, en alternance d'une grotte à l'autre.
+
+[resource supply_crate]
+name = Caisse de ravitaillement
+shape = crate
+item = cloth 2
+hits = 3
+hit_ticks = 10
+regrow = 36000
+abundance = 0
+
+[resource tech_crate]
+name = Caisse de matériel
+shape = crate
+item = gun_part 1
+hits = 2
+hit_ticks = 15
+tool = crowbar
+regrow = 48000
+abundance = 0

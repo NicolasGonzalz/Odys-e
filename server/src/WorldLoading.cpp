@@ -4,8 +4,11 @@
 #include "odyssee/world/WorldFileLoader.hpp"
 #include "odyssee/world/WorldTerrain.hpp"
 
+#include <algorithm>
+#include <iterator>
 #include <memory>
 #include <utility>
+#include <vector>
 
 namespace odyssee::server {
 
@@ -28,10 +31,16 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     }
 
     const std::uint64_t fingerprint = decoded.world->fingerprint;
+    std::vector<world::Marker> loot;
+    std::ranges::copy_if(decoded.world->markers, std::back_inserter(loot),
+                         [](const world::Marker& m) { return m.kind == world::MarkerKind::Loot; });
     auto terrain = std::make_unique<world::WorldTerrain>(std::move(*decoded.world));
-    kLog.info("carte « {} » chargée : {} volumes de collision, apparition « {} »", path,
-              terrain->world().boxes.size(), marker->id);
-    return GameWorld(std::move(terrain), SpawnPoint{marker->position, marker->yaw}, fingerprint);
+    kLog.info(
+        "carte « {} » chargée : {} volumes de collision, {} points de loot, apparition « {} »",
+        path, terrain->world().boxes.size(), loot.size(), marker->id);
+    GameWorld world(std::move(terrain), SpawnPoint{marker->position, marker->yaw}, fingerprint);
+    world.setLootMarkers(std::move(loot));
+    return world;
 }
 
 } // namespace odyssee::server

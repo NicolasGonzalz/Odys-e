@@ -9,7 +9,9 @@ Format (little-endian) :
     puis, pour chaque élément de l'en-tête, dans l'ordre :
         u32 nombre d'instances, puis par instance 7 float32 : x, y, z (m), cap (°), échelle x, y, z
 L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "tracks": [{"points", "width_m"}...] (voies ferrées,
-que le client construit d'un seul tenant en suivant le sol), "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "parts"}...]} (parts : voir elements.json).
+que le client construit d'un seul tenant en suivant le sol), "caves": [{"id", "pos", "floor_m", "yaw_deg",
+"tunnel", "chamber", "wall_m"}...] (habillage des grottes), "lights": [{"pos", "color", "radius_m"}...] et "stasis": {"pos", "floor_m", "yaw_deg", "floor", "room",
+"corridor", "capsules"} (centre de stase), "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
     python3 tools/worldgen/export_decor.py
@@ -19,6 +21,7 @@ import struct
 from pathlib import Path
 
 from dry_run import build
+from odyssee_world import blockout, blockout_plan
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "output" / "decor.bin"
@@ -28,7 +31,7 @@ VERSION = 1
 SHOWN_LABELED = {"maison", "cocon", "arbre_geant"}
 
 
-def header(plan, catalog):
+def header(plan, layout_obj, terrain):
     """Les éléments présents sur la carte et de quoi les dessiner."""
     raw = json.loads((HERE / "elements.json").read_text(encoding="utf-8"))
     elements = []
@@ -39,7 +42,43 @@ def header(plan, catalog):
                          "footprint_m": spec.get("footprint_m", 0),
                          "parts": spec.get("parts", [])})
     layout = json.loads((HERE / "world_layout.json").read_text(encoding="utf-8"))
-    return {"elements": elements, "lakes": lakes(layout), "tracks": tracks(layout)}
+    return {"elements": elements, "lakes": lakes(layout), "tracks": tracks(layout),
+            "caves": caves(layout), "lights": stasis_lights(layout_obj, terrain),
+            "stasis": stasis(layout_obj, terrain)}
+
+
+def stasis(layout, terrain):
+    """Le centre de stase, pour que le client l'habille (capsules, plafonniers, tuyaux) : repère
+    du lieu (comme les grottes), dimensions de la salle et du couloir, places des capsules."""
+    group = _stasis_group(layout, terrain)
+    return {"pos": list(group.origin[:2]), "floor_m": group.origin[2], "yaw_deg": group.yaw,
+            "floor": blockout.FLOOR, "room": [blockout.ROOM_X, blockout.ROOM_Y, blockout.ROOM_H],
+            "corridor": [blockout.CORRIDOR_L, blockout.CORRIDOR_W, blockout.CORRIDOR_H],
+            "capsules": [list(box.center[:2]) for box in blockout.capsules()]}
+
+
+def _stasis_group(layout, terrain):
+    meta = json.loads((HERE / "output" / "terrain_meta.json").read_text(encoding="utf-8"))
+    return blockout_plan.blockout_plan(layout, terrain, meta).groups[0]
+
+
+def stasis_lights(layout, terrain):
+    """Les lumières du centre de stase (salle des capsules, couloir, sortie), en mètres monde."""
+    stasis = _stasis_group(layout, terrain)
+    return [{"pos": list(blockout.place(light.center, stasis.origin, stasis.yaw)),
+             "color": list(light.color), "radius_m": light.radius_m}
+            for light in stasis.lights]
+
+
+def caves(layout):
+    """Les grottes, pour que le client habille leurs volumes de collision (parois de roche,
+    voûte de pierre à l'entrée, lumières) : position de l'entrée, sol, cap, dimensions."""
+    meta = json.loads((HERE / "output" / "terrain_meta.json").read_text(encoding="utf-8"))
+    shapes = layout["cave_shapes"]
+    return [{"id": cave["id"], "pos": cave["pos"], "floor_m": meta["cave_floors_m"][cave["id"]],
+             "yaw_deg": cave["yaw_deg"], "tunnel": shapes[cave["type"]]["tunnel"],
+             "chamber": shapes[cave["type"]]["chamber"], "wall_m": shapes["wall_m"]}
+            for cave in layout.get("caves", [])]
 
 
 def tracks(layout):
@@ -70,9 +109,9 @@ def add_labeled(plan):
 
 
 def main():
-    _layout, _terrain, catalog, plan = build()
+    layout, terrain, _catalog, plan = build()
     add_labeled(plan)
-    head = header(plan, catalog)
+    head = header(plan, layout, terrain)
     text = json.dumps(head, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     body = b"".join(instances(plan.instances[e["name"]]) for e in head["elements"])
     OUTPUT.write_bytes(b"ODEC" + struct.pack("<HI", VERSION, len(text)) + text + body)

@@ -38,6 +38,7 @@ add_library(odyssee_server_core STATIC
     src/resources/HarvestReach.cpp
     src/resources/Harvesting.cpp
     src/resources/ResourceField.cpp
+    src/resources/CaveLoot.cpp
     src/resources/ResourceScatter.cpp
 )
 target_include_directories(odyssee_server_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

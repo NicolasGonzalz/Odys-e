@@ -24,6 +24,7 @@
 #include "odyssee/net/GameMessages.hpp"
 #include "odyssee/sim/Movement.hpp"
 #include "odyssee/sim/Terrain.hpp"
+#include "odyssee/world/WorldFile.hpp"
 
 #include <array>
 #include <functional>
@@ -115,9 +116,13 @@ class GameWorld {
     void step();
 
     /// Ressources récoltables (T044) : `types` (data/resources.txt), placées autour du point
-    /// d'apparition par un tirage déterministe (resources/ResourceScatter.hpp). Renvoie le nombre
-    /// de ressources créées. Une seule fois, au démarrage.
+    /// d'apparition par un tirage déterministe (resources/ResourceScatter.hpp), plus le loot des
+    /// grottes (setLootMarkers). Renvoie le nombre de ressources créées. Une seule fois, au
+    /// démarrage.
     std::size_t addResources(data::ResourceCatalog types, const ScatterSettings& settings);
+    /// Marqueurs de loot de la carte (caisses et filons des grottes, voir CaveLoot), posés par
+    /// addResources à la suite des ressources dispersées.
+    void setLootMarkers(std::vector<world::Marker> markers) { _lootMarkers = std::move(markers); }
     /// Même chose à des places données (tests ; plus tard, les marqueurs de la carte).
     std::size_t addResources(data::ResourceCatalog types, std::span<const PlacedResource> placed);
 
@@ -213,6 +218,7 @@ class GameWorld {
 
     std::unique_ptr<const sim::Terrain> _terrain;
     SpawnPoint _spawn;
+    std::vector<world::Marker> _lootMarkers;
     std::uint64_t _worldFingerprint = 0;
     data::Catalog _catalog;
     /// Événements en attente d'envoi, par joueur (voir takeEvents).

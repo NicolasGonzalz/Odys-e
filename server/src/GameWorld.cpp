@@ -1,6 +1,7 @@
 #include "GameWorld.hpp"
 
 #include "ItemUse.hpp"
+#include "resources/CaveLoot.hpp"
 
 #include "odyssee/core/Log.hpp"
 #include "odyssee/net/Quantize.hpp"
@@ -217,7 +218,9 @@ void GameWorld::pickUpBags() {
 }
 
 std::size_t GameWorld::addResources(data::ResourceCatalog types, const ScatterSettings& settings) {
-    const auto placed = scatterResources(*_terrain, _spawn.position, types.types(), settings);
+    auto placed = scatterResources(*_terrain, _spawn.position, types.types(), settings);
+    const auto loot = caveLoot(_lootMarkers, types);
+    placed.insert(placed.end(), loot.begin(), loot.end());
     return addResources(std::move(types), placed);
 }
 

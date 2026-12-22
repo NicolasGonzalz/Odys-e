@@ -22,14 +22,14 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "output"
 
-from odyssee_world import blockout_plan  # noqa: E402
+from odyssee_world import blockout, blockout_plan  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
 from odyssee_world.terrain import Terrain  # noqa: E402
 
 VERSION = 1
 UNITS_PER_METER = 256
 CHUNK_QUADS = 64
-KIND_SPAWN, KIND_PLACE, KIND_CAVE = 0, 1, 2
+KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT = 0, 1, 2, 3
 SHAPES = {"cube": 0, "cylinder": 1}
 
 
@@ -112,7 +112,8 @@ def boxes_section(boxes):
 
 
 def markers(layout, plan, meta, terrain):
-    """Apparition, lieux (au niveau du sol) et entrées de grotte (au niveau de leur sol)."""
+    """Apparition, lieux (au niveau du sol), entrées de grotte (au niveau de leur sol) et loot des
+    grottes (le serveur y pose caisses et filons, voir server/src/resources/CaveLoot.hpp)."""
     found = [(KIND_SPAWN, plan.spawn, plan.spawn_yaw, blockout_plan.SPAWN_PLACE)]
     for place in layout.places:
         x, y = place["pos"]
@@ -120,9 +121,25 @@ def markers(layout, plan, meta, terrain):
         floor = meta["stasis_floor_m"] if stasis else terrain(x, y)
         found.append((KIND_PLACE, (x, y, floor), place.get("yaw_deg", 0.0), place["id"]))
     for cave in layout.data.get("caves", []):
-        found.append((KIND_CAVE, (*cave["pos"], meta["cave_floors_m"][cave["id"]]),
-                      cave["yaw_deg"], cave["id"]))
+        floor = meta["cave_floors_m"][cave["id"]]
+        found.append((KIND_CAVE, (*cave["pos"], floor), cave["yaw_deg"], cave["id"]))
+        found += cave_loot(cave, floor, layout.data["cave_shapes"])
     return found
+
+
+def cave_loot(cave, floor, shapes):
+    """Au fond de la salle, la caisse (au point de loot du blockout) ; un filon contre chaque
+    paroi latérale, au milieu de la salle. Positions locales : x le long de l'entrée, vers le
+    dehors ; le sol de la salle affleure à +5 cm."""
+    tunnel, chamber = shapes[cave["type"]]["tunnel"], shapes[cave["type"]]["chamber"]
+    back = -tunnel[0] - chamber[0] + 2.5
+    middle = -tunnel[0] - chamber[0] / 2
+    side = chamber[1] / 2 - 0.6
+    spots = [("caisse", (back, 0, 0.05), 0), ("filon_1", (middle, -side, 0.05), 90),
+             ("filon_2", (middle, side, 0.05), -90)]
+    origin = (*cave["pos"], floor)
+    return [(KIND_LOOT, blockout.place(local, origin, cave["yaw_deg"]), cave["yaw_deg"] + turn,
+             f"{cave['id']}/{what}") for what, local, turn in spots]
 
 
 def markers_section(found):
