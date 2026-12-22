@@ -76,6 +76,12 @@ class Layout:
         """Distance au bord du chemin le plus proche (négative = sur le chemin)."""
         return min(distance_to_polyline(x, y, p["points"]) - p["width_m"] / 2 for p in self.paths)
 
+    def distance_to_rails(self, x, y):
+        """Distance au bord de la voie ferrée la plus proche (le ballast déborde d'environ 1 m)."""
+        rails = [p for p in self.paths if p["kind"] == "rails"]
+        return min((distance_to_polyline(x, y, p["points"]) - p["width_m"] / 2 for p in rails),
+                   default=math.inf)
+
     def distance_to_river(self, x, y):
         return distance_to_polyline(x, y, self.river["path"]) - self.river["width_m"] / 2
 

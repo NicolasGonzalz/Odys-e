@@ -98,6 +98,8 @@ def _clutter(place, layout, terrain, seed):
             on_model = "model" in place and distance < MODEL_CLEAR_M
             if element != "voiture_rouillee" and (on_road or on_model):
                 continue
+            if layout.distance_to_rails(px, py) < 2.5:
+                continue  # rien sur le ballast
             if terrain.height(px, py) > 0.4:
                 placements.append(Placement(element, px, py, terrain.height(px, py), rng.uniform(0, 360)))
     return placements

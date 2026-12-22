@@ -8,6 +8,7 @@ from .placement import Placement
 MIN_HEIGHT_M = 0.4   # rien dans l'eau (ponts effondrés, gués)
 MAX_SLOPE_DEG = 25
 GROUP_GAP_M = 6.5    # écart entre deux voitures d'un même bouchon
+RAILS_CLEAR_M = 2.5  # rien sur le ballast ni en travers des rails (passages à niveau compris)
 
 
 def scatter_roadsides(layout, terrain, catalog, rules, seed):
@@ -66,7 +67,7 @@ def _spot(x, y, dx, dy, member, path, rule, rng):
 def _accepts(x, y, terrain, layout, rule):
     if terrain.height(x, y) < MIN_HEIGHT_M or terrain.slope_deg(x, y) > MAX_SLOPE_DEG:
         return False
-    if layout.distance_to_river(x, y) < 3.0:
+    if layout.distance_to_river(x, y) < 3.0 or layout.distance_to_rails(x, y) < RAILS_CLEAR_M:
         return False
     return rule.get("on_road", False) or layout.distance_to_paths(x, y) > 0.8
 
