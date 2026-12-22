@@ -23,9 +23,11 @@ ODYSSÉE
  └─ Quitter
 ```
 
-- **Solo** : le client démarre `odyssee_server` en processus enfant (port local, accès limité à la machine),
-  s'y connecte, et l'arrête en quittant. Le monde est sauvegardé localement. **Pas besoin du homelab ni d'Internet**,
-  latence quasi nulle, impact négligeable sur les FPS.
+- **Solo** : le client démarre `odyssee_server` en processus enfant (port 27016), s'y connecte, et l'arrête en
+  quittant. Le monde est sauvegardé localement (dossier de données utilisateur de Godot, `solo/monde.sqlite`).
+  **Pas besoin du homelab ni d'Internet**, latence quasi nulle, impact négligeable sur les FPS.
+  Le serveur est lancé avec `--stop-on-stdin-close` : son entrée standard est un tube ouvert par le jeu ; quand le
+  jeu se ferme, même en plantant, le serveur sauvegarde et s'arrête (pas de serveur orphelin, pas de monde perdu).
 - **Duo / coop** : même chose que le solo, mais le serveur accepte d'autres joueurs (nombre max réglable).
   « Duo » et « coop » ne sont pas deux modes techniques différents : seule la limite de joueurs change.
 - **Monde persistant** : un serveur dédié qui tourne en permanence sur le homelab, même quand personne ne joue.

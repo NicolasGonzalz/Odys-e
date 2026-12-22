@@ -56,6 +56,11 @@ TEST_CASE("Ligne de commande : dossier des données") {
     CHECK_FALSE(parse({"--data", ""}).has_value());
 }
 
+TEST_CASE("Ligne de commande : arrêt à la fermeture de l'entrée standard (solo)") {
+    CHECK_FALSE(parse({}).value().stopOnStdinClose);
+    CHECK(parse({"--stop-on-stdin-close", "27016"}).value().stopOnStdinClose);
+}
+
 TEST_CASE("Ligne de commande : code d'invitation") {
     CHECK(parse({}).value().inviteCode.empty());
     CHECK(parse({"--invite", "ody-7kq2"}).value().inviteCode == "ODY7KQ2"); // normalisé

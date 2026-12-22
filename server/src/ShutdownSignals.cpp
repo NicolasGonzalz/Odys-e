@@ -1,6 +1,9 @@
 #include "ShutdownSignals.hpp"
 
 #include <csignal>
+#include <iostream>
+#include <string>
+#include <thread>
 
 namespace odyssee::server {
 
@@ -22,6 +25,15 @@ void stopOnShutdownSignals(Server& server) {
     gServer = &server;
     std::signal(SIGINT, onShutdownSignal);
     std::signal(SIGTERM, onShutdownSignal);
+}
+
+void stopWhenStdinCloses(Server& server) {
+    std::thread([&server] {
+        std::string ignored;
+        while (std::getline(std::cin, ignored)) {
+        }
+        server.stop(); // booléen atomique : sûr depuis un autre fil
+    }).detach();
 }
 
 } // namespace odyssee::server

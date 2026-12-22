@@ -41,7 +41,9 @@ add_library(odyssee_server_core STATIC
     src/resources/ResourceScatter.cpp
 )
 target_include_directories(odyssee_server_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(odyssee_server_core PUBLIC odyssee::shared PRIVATE odyssee::sqlite)
+# Un fil à part attend la fermeture de l'entrée standard (serveur du solo).
+find_package(Threads REQUIRED)
+target_link_libraries(odyssee_server_core PUBLIC odyssee::shared Threads::Threads PRIVATE odyssee::sqlite)
 odyssee_set_options(odyssee_server_core)
 
 # L'exécutable ne fait qu'assembler.

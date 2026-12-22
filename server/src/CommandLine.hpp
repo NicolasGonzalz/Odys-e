@@ -25,10 +25,13 @@ struct Options {
     /// Base SQLite où le monde est sauvegardé (T053). Vide (`--no-save`) : rien n'est gardé.
     std::string savePath = "odyssee_monde.sqlite";
     net::NetworkConditions network; ///< simulation de mauvais réseau (aucune par défaut)
+    /// Arrêt propre (avec sauvegarde) quand l'entrée standard se ferme : le jeu qui lance le
+    /// serveur du solo le garde ouvert, et sa fermeture (même un plantage) arrête le serveur.
+    bool stopOnStdinClose = false;
 };
 
 /// Lit les arguments (sans le nom du programme) : `[--verbose] [--world fichier] [--data dossier]
-/// [--invite code] [--save fichier | --no-save]
+/// [--invite code] [--save fichier | --no-save] [--stop-on-stdin-close]
 /// [--lag ms] [--jitter ms] [--loss %] [--dup %] [port]`, dans n'importe quel ordre.
 /// Renvoie std::nullopt si un argument est inconnu, une valeur invalide ou manquante, ou si le
 /// port est donné deux fois.

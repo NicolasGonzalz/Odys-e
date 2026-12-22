@@ -23,14 +23,17 @@ reconstruction dans Blender.
 ## Lancer
 
 ```sh
-godot --path godot                                         # seul sur la carte, sans serveur
-godot --path godot -- --spawn ferme                        # au marqueur « ferme » de la carte
+godot --path godot                                         # menu principal
+godot --path godot -- --solo                               # partie seule (serveur local lancé par le jeu)
+godot --path godot -- --offline                            # seul sur la carte, sans serveur
+godot --path godot -- --spawn ferme                        # idem, au marqueur « ferme » de la carte
 godot --path godot -- --connect 127.0.0.1:27015 --name Nico [--invite CODE]
 godot --path godot --editor                                # l'éditeur
 ```
 
 Essais automatiques : `--walk` (avance tout droit), `--screenshot fichier.png` (capture après
-`--wait` secondes, 4 par défaut, puis quitte), `--bracelet N` (ouvre l'onglet N du bracelet).
+`--wait` secondes, 4 par défaut, puis quitte), `--bracelet N` (ouvre l'onglet N du bracelet),
+`--survivor N` (incarne le survivant N sans passer par l'écran du choix).
 
 Touches : ZQSD (touches physiques : WASD en QWERTY), espace, Maj (courir), Ctrl
 (s'accroupir), E (utiliser), clic gauche, 1 à 5 et molette (barre d'outils), Tab (bracelet ;

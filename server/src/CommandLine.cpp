@@ -109,6 +109,10 @@ std::optional<Options> parseCommandLine(std::span<const std::string_view> args) 
             options.savePath.clear();
             continue;
         }
+        if (arg == "--stop-on-stdin-close") {
+            options.stopOnStdinClose = true;
+            continue;
+        }
         if (isTextOption(arg)) {
             if (i + 1 >= args.size() || !applyTextOption(arg, args[i + 1], options)) {
                 return std::nullopt; // valeur manquante ou invalide
@@ -137,7 +141,7 @@ std::optional<Options> parseCommandLine(std::span<const std::string_view> args) 
 std::string usage(std::string_view programName) {
     return std::format(
         "Usage : {} [--verbose] [--world fichier] [--data dossier] [--invite code] "
-        "[--save fichier | --no-save] [--lag ms] [--jitter ms] [--loss %] [--dup %] [port]\n"
+        "[--save fichier | --no-save] [--stop-on-stdin-close] [--lag ms] [--jitter ms] [--loss %] [--dup %] [port]\n"
         "  --verbose      affiche les messages de debug\n"
         "  --world f      carte à charger (fichier .world) ; sans elle, sol plat\n"
         "  --data d       dossier des données (items, recettes, ressources) ; défaut :\n"
@@ -147,6 +151,8 @@ std::string usage(std::string_view programName) {
         "  --save f       base où le monde est sauvegardé (défaut : odyssee_monde.sqlite,\n"
         "                 dans le dossier courant) ; reprise au démarrage\n"
         "  --no-save      ne rien sauvegarder (essais)\n"
+        "  --stop-on-stdin-close  s'arrête (et sauvegarde) quand l'entrée standard se\n"
+        "                 ferme : serveur du solo, lancé par le jeu\n"
         "  --lag ms       simulation réseau : délai ajouté à chaque envoi\n"
         "  --jitter ms    simulation réseau : ± au hasard autour du délai\n"
         "  --loss %       simulation réseau : envois perdus (0 à 100)\n"
