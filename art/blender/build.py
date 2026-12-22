@@ -55,13 +55,19 @@ def _tilt_for_preview(model, rotation_deg):
     model.rotation_euler = tuple(math.radians(a) for a in rotation_deg)
 
 
+def _outline_for(model):
+    """Trait noir à l'échelle de l'objet : 3,5 mm au plus, plus fin sous 30 cm (une pile de 7 cm
+    disparaîtrait dans un trait d'outil)."""
+    return min(0.0035, max(0.001, 0.012 * max(model.dimensions)))
+
+
 def build_one(path):
     category, name = path.parent.name, path.stem
     reset_scene()
     module = load_module(path)
     model = origin_at_base(join(module.build(), name))
     if getattr(module, "OUTLINE", True):  # contour noir des planches (désactivable par modèle)
-        ink_outline(model, getattr(module, "OUTLINE_THICKNESS", 0.0035))
+        ink_outline(model, getattr(module, "OUTLINE_THICKNESS", _outline_for(model)))
     if not getattr(module, "EXPORT", True):  # repère pour Blender seulement (ex. le squelette)
         blend = save_blend(category, name)
         print(f"[odyssee] {category}/{name} : {dimensions(model)} m -> {blend.name} (sans export)")

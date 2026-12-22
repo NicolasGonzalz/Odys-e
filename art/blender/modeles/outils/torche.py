@@ -5,7 +5,7 @@ Bâton de bois brut, tête entourée de tissu imbibé, ligaturée de corde, flam
 Les flammes émettent de la lumière ; dans Godot, particules et lumière vacillante.
 Debout, 0,55 m (flammes comprises).
 """
-from lowpoly.fire import AMBER, ORANGE, YELLOW, flame
+from lowpoly.fire import AMBER, ORANGE, flame
 from lowpoly.materials import flat_material
 from lowpoly.tool_parts import cloth_band, haft, lashing
 
@@ -26,7 +26,7 @@ def build():
     parts += lashing("ligature", center_x, radius_at, HEAD - 0.01, HEAD + 0.04, extra=0.012)
     top = (center_x(LENGTH), 0.0, LENGTH - 0.01)
     for i, (color, height, width, angle, tilt) in enumerate(
-            ((ORANGE, 0.2, 0.12, 0.0, 0.0), (AMBER, 0.15, 0.09, 35.0, 14.0),
-             (AMBER, 0.13, 0.08, -40.0, -14.0), (YELLOW, 0.1, 0.06, 70.0, 6.0))):
+            ((ORANGE, 0.23, 0.115, 20.0, 0.0), (ORANGE, 0.15, 0.075, 140.0, 20.0),
+             (AMBER, 0.14, 0.07, -35.0, 22.0), (AMBER, 0.11, 0.06, 250.0, 24.0))):
         parts += flame(f"flamme_{i}", color, height, width, angle, top, tilt)
     return parts

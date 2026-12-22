@@ -29,6 +29,8 @@ def _body():
     body = blob("gourde", 1.0, flat_material("gourde_metal", METAL), subdivisions=2,
                 scale=RADIUS, location=(0, 0, CENTER_Z))
     roughen(body, 0.0018, seed=4)
+    for vertex in body.data.vertices:  # fond plat : elle tient debout
+        vertex.co.z = max(vertex.co.z, -RADIUS[2] * 0.8)
     two_tone(body, METAL, METAL_DARK, "gourde_metal", dark_side=(0.4, 0.6, -0.5), threshold=0.1,
              seed=4)
     leather = len(body.data.materials)
