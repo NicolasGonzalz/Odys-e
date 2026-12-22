@@ -5,7 +5,7 @@ class_name UiStyle
 const TEXT := Color8(240, 252, 252)
 const DIM := Color8(170, 210, 214, 230)
 const ACCENT := Color8(175, 238, 242)
-const GLASS := Color(0.04, 0.30, 0.34, 0.62)
+const GLASS := Color(0.03, 0.22, 0.25, 0.9)
 const GLASS_EDGE := Color(0.55, 0.95, 0.98, 0.9)
 const SLOT := Color(0.02, 0.16, 0.19, 0.7)
 const SLOT_EDGE := Color(0.55, 0.95, 0.98, 0.35)
