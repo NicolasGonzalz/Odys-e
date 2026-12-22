@@ -2,7 +2,13 @@
 # prédiction, carte, catalogue). La présentation est en GDScript, dans godot/scripts.
 add_library(odyssee_godot SHARED
     src/RegisterTypes.cpp
+    src/OdysseeConnection.cpp
+    src/OdysseeMotion.cpp
     src/OdysseeShared.cpp
+    src/OdysseeWorld.cpp
+    src/ServerAddress.cpp
+    src/TerrainMesh.cpp
+    src/Units.cpp
 )
 
 target_link_libraries(odyssee_godot PRIVATE odyssee::shared godot::cpp)

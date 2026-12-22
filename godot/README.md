@@ -17,9 +17,17 @@ La première compilation de godot-cpp prend quelques minutes ; les suivantes, qu
 ## Lancer
 
 ```sh
-godot --path godot            # le jeu
-godot --path godot --editor   # l'éditeur
+godot --path godot                                         # seul sur la carte, sans serveur
+godot --path godot -- --spawn ferme                        # au marqueur « ferme » de la carte
+godot --path godot -- --connect 127.0.0.1:27015 --name Nico [--invite CODE]
+godot --path godot --editor                                # l'éditeur
 ```
+
+Essais automatiques : `--walk` (avance tout droit), `--screenshot fichier.png` (capture après
+quelques secondes, puis quitte).
+
+Touches : ZQSD (touches physiques : WASD en QWERTY), espace, Maj (courir), Ctrl ou C
+(s'accroupir), E (utiliser), clic gauche, Échap (libère la souris).
 
 ## Organisation
 

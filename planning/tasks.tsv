@@ -81,7 +81,7 @@ T079	21	M5	nicolas	art,blender,godot	6	Bracelet de stase : modèle et geste	Mod�
 T080	22	M5	nicolas	client,ui,godot	10	Bracelet de stase : les cinq onglets	Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés.	a_faire
 T082	6	M0.5	nicolas	doc,godot	2	Décision : client Godot en solo (ADR 0005)	ADR 0005 écrite ; docs et planning mis à jour pour le travail en solo sous Godot.	fait
 T083	6	M0.5	nicolas	client,godot,shared	6	Projet Godot et GDExtension	godot/ s'ouvre dans Godot 4 ; une GDExtension C++ compile shared/ sous Linux et Windows et répond depuis GDScript.	fait
-T084	7	M0.5	nicolas	client,godot,net	8	Connexion, déplacement et prédiction	Le client Godot se connecte au serveur, construit le terrain du fichier monde et y déplace le joueur avec la prédiction de shared/.	a_faire
+T084	7	M0.5	nicolas	client,godot,net	8	Connexion, déplacement et prédiction	Le client Godot se connecte au serveur, construit le terrain du fichier monde et y déplace le joueur avec la prédiction de shared/.	fait
 T085	7	M0.5	nicolas	client,godot	6	Monde synchronisé dans Godot	Autres joueurs interpolés ; ressources, sacs et indices affichés d'après les snapshots.	a_faire
 T086	8	M0.5	nicolas	client,ui,godot	8	Interface Godot : HUD, sac, artisanat, bracelet	HUD des besoins et barre d'outils ; bracelet en écusson (maquette retenue) avec Sac et Fabrication branchés au serveur.	a_faire
 T087	8	M0.5	nicolas	client,ui,godot	6	Histoire, carte, survivant et menus dans Godot	Menu principal (solo, multijoueur, code), choix du survivant, intro, journal, carte partagée, menu pause.	a_faire
