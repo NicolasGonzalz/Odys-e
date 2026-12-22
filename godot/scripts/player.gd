@@ -7,7 +7,6 @@ const CROUCHED_EYE_HEIGHT := 1.05
 const MOUSE_SENSITIVITY := 0.0025
 const MAX_PITCH := deg_to_rad(89.0)
 
-var held_slot := 0
 ## Essais automatiques : avance tout droit sans clavier (`-- --walk`).
 var auto_walk := false
 
@@ -37,9 +36,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_heading -= event.relative.x * MOUSE_SENSITIVITY
 		_pitch = clampf(_pitch - event.relative.y * MOUSE_SENSITIVITY, -MAX_PITCH, MAX_PITCH)
-	elif event.is_action_pressed("release_mouse"):
+	elif event.is_action_pressed("release_mouse") and not Game.menu_open:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and event.pressed and not Game.menu_open:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -49,7 +48,7 @@ func _process(delta: float) -> void:
 		move = Vector2.ZERO
 	if auto_walk:
 		move = Vector2(0.0, 1.0)
-	Game.motion.set_input(move, _heading, _pitch, _buttons(), held_slot)
+	Game.motion.set_input(move, _heading, _pitch, _buttons(), Game.held_slot)
 	Game.motion.update(delta)
 	_show(delta)
 

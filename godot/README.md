@@ -30,10 +30,11 @@ godot --path godot --editor                                # l'éditeur
 ```
 
 Essais automatiques : `--walk` (avance tout droit), `--screenshot fichier.png` (capture après
-`--wait` secondes, 4 par défaut, puis quitte).
+`--wait` secondes, 4 par défaut, puis quitte), `--bracelet N` (ouvre l'onglet N du bracelet).
 
-Touches : ZQSD (touches physiques : WASD en QWERTY), espace, Maj (courir), Ctrl ou C
-(s'accroupir), E (utiliser), clic gauche, Échap (libère la souris).
+Touches : ZQSD (touches physiques : WASD en QWERTY), espace, Maj (courir), Ctrl
+(s'accroupir), E (utiliser), clic gauche, 1 à 5 et molette (barre d'outils), Tab (bracelet ;
+I sac, C fabrication, J histoire, M carte), Échap (libère la souris ou ferme le bracelet).
 
 ## Organisation
 

@@ -34,7 +34,7 @@
 | Jalon | Tâches faites | Heures faites | En cours |
 |---|---|---|---|
 | M0 — Conception & fondations | 8 / 11 | 22 / 31 h | — |
-| M0.5 — Passage à Godot | 8 / 16 | 37 / 69 h | — |
+| M0.5 — Passage à Godot | 9 / 16 | 45 / 69 h | — |
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
@@ -119,7 +119,7 @@
 | ☑ | T024 | Nicolas | Messages du protocole (inputs, état) | 4 | Types de messages sérialisés et testés. |
 | ☑ | T025 | Nicolas | Simulateur de latence et de perte | 2 | Latence, gigue, perte et duplication configurables. |
 | ☐ | T061 | Nicolas | Survivant 3 (Teo) : modèle et rig | 5 | Corps + bras FPS riggés. |
-| ☐ | T086 | Nicolas | Interface Godot : HUD, sac, artisanat, bracelet | 8 | HUD des besoins et barre d'outils ; bracelet en écusson (maquette retenue) avec Sac et Fabrication branchés au serveur. |
+| ☑ | T086 | Nicolas | Interface Godot : HUD, sac, artisanat, bracelet | 8 | HUD des besoins et barre d'outils ; bracelet en écusson (maquette retenue) avec Sac et Fabrication branchés au serveur. |
 | ☐ | T087 | Nicolas | Histoire, carte, survivant et menus dans Godot | 6 | Menu principal (solo, multijoueur, code), choix du survivant, intro, journal, carte partagée, menu pause. |
 
 ### Semaine 9 — du 11 janv. 2027 · M0.5, M1 · Nicolas 18 h · Coéquipier 5 h

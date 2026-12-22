@@ -1,0 +1,245 @@
+#include "OdysseeSession.hpp"
+
+#include "CatalogDescriptions.hpp"
+#include "TextConvert.hpp"
+
+#include "odyssee/core/Config.hpp"
+#include "odyssee/data/StoryDef.hpp"
+
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/vector2i.hpp>
+
+#include <variant>
+
+namespace odyssee::godot {
+
+using ::godot::Array;
+using ::godot::ClassDB;
+using ::godot::D_METHOD;
+using ::godot::Dictionary;
+using ::godot::String;
+
+void OdysseeSession::setup(const ::godot::Ref<OdysseeConnection>& connection,
+                           const ::godot::Ref<OdysseeCatalog>& catalog) {
+    _connection = connection;
+    _catalog = catalog;
+    forgetSession();
+}
+
+void OdysseeSession::poll() {
+    if (_connection.is_null()) {
+        return;
+    }
+    if (_session != _connection->sessionId() || !_connection->connected()) {
+        if (_inventory || _survivors) {
+            forgetSession(); // déconnecté, ou nouvelle partie : rien ne reste de l'ancienne
+        }
+        _session = _connection->sessionId();
+    }
+    for (const net::GameEvent& event : _connection->takeEvents()) {
+        std::visit(*this, event);
+    }
+    _greeting = false;
+}
+
+void OdysseeSession::forgetSession() {
+    _inventory.reset();
+    _survivors.reset();
+    _journal.clear();
+    _map.clear();
+    emit_signal("inventory_changed");
+    emit_signal("map_changed");
+}
+
+void OdysseeSession::operator()(const net::InventoryContents& contents) {
+    _inventory = contents; // le serveur renvoie tout à chaque changement
+    emit_signal("inventory_changed");
+}
+
+void OdysseeSession::operator()(const net::CraftStatus& status) {
+    const float seconds = static_cast<float>(status.ticks) / static_cast<float>(kTickRate);
+    emit_signal("craft_changed", recipeKey(status.recipe), static_cast<int>(status.outcome), seconds);
+}
+
+void OdysseeSession::operator()(const net::PlayerDied& died) {
+    emit_signal("player_died", died.bag != 0); // 0 : rien à laisser, pas de sac
+}
+
+void OdysseeSession::operator()(const net::SurvivorStatus& status) {
+    _greeting = _greeting || !_survivors; // le journal déjà écrit suit, dans le même lot
+    _survivors = status;
+    emit_signal("survivors_changed", status.awakening);
+}
+
+void OdysseeSession::operator()(const net::JournalEntry& entry) {
+    _journal.add(entry);
+    // À la connexion, tout le journal revient : rien à montrer. Ensuite, chaque lecture s'affiche.
+    emit_signal("clue_read", static_cast<int>(entry.clue), !_greeting);
+}
+
+void OdysseeSession::operator()(const net::ClueLocked& locked) {
+    emit_signal("clue_locked", static_cast<int>(locked.clue), static_cast<int>(locked.owner));
+}
+
+void OdysseeSession::operator()(const net::MapChunks& chunks) {
+    _map.apply(chunks);
+    emit_signal("map_changed");
+}
+
+String OdysseeSession::recipeKey(std::uint16_t recipe) const {
+    const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
+    if (!items || recipe >= items->recipes().size()) {
+        return {};
+    }
+    return toGodot(items->recipes()[recipe].key);
+}
+
+Array OdysseeSession::get_inventory() const {
+    Array slots;
+    const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
+    if (!_inventory) {
+        return slots;
+    }
+    for (const net::InventorySlot& cell : _inventory->slots) {
+        const data::ItemDef* item = items && cell.count > 0 ? items->item(data::ItemId{cell.item}) : nullptr;
+        Dictionary shown = item ? describeItem(*item) : Dictionary();
+        shown["count"] = static_cast<int>(cell.count);
+        slots.push_back(shown);
+    }
+    return slots;
+}
+
+void OdysseeSession::request_move_item(int from, int to) {
+    const int count = static_cast<int>(net::kInventorySlots);
+    if (_connection.is_valid() && from >= 0 && to >= 0 && from < count && to < count) {
+        _connection->sendEvent(net::MoveItem{static_cast<std::uint8_t>(from), static_cast<std::uint8_t>(to)});
+    }
+}
+
+void OdysseeSession::request_craft(const String& key) {
+    const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
+    if (_connection.is_null() || !items) {
+        return;
+    }
+    const auto recipes = items->recipes();
+    for (std::size_t index = 0; index < recipes.size(); ++index) {
+        if (toGodot(recipes[index].key) == key) {
+            _connection->sendEvent(net::CraftRequest{static_cast<std::uint16_t>(index)});
+            return;
+        }
+    }
+}
+
+Array OdysseeSession::get_survivors() const {
+    Array survivors;
+    const data::StoryCatalog* story = _catalog.is_valid() ? _catalog->story() : nullptr;
+    if (!story) {
+        return survivors;
+    }
+    for (const data::SurvivorDef& def : story->survivors()) {
+        Dictionary shown = describeSurvivor(def);
+        // Le sien ne compte pas comme pris (reconnexion : on retrouve son survivant).
+        const bool taken = _survivors && (_survivors->taken & (1U << def.id.value)) != 0;
+        shown["taken"] = taken && _survivors->yours != def.id.value;
+        survivors.push_back(shown);
+    }
+    return survivors;
+}
+
+int OdysseeSession::get_my_survivor() const {
+    return _survivors && _survivors->yours != net::kNoSurvivor ? _survivors->yours : -1;
+}
+
+void OdysseeSession::request_choose_survivor(int index) {
+    if (_connection.is_valid() && index >= 0 && index < static_cast<int>(data::kMaxSurvivors)) {
+        _connection->sendEvent(net::ChooseSurvivor{static_cast<std::uint8_t>(index)});
+    }
+}
+
+Array OdysseeSession::get_journal() const {
+    Array entries;
+    for (const net::JournalEntry& entry : _journal.entries()) {
+        Dictionary shown;
+        shown["clue"] = static_cast<int>(entry.clue);
+        shown["generic"] = entry.version == net::ClueVersion::Generic;
+        shown["finder"] = entry.finder == net::kNoSurvivor ? -1 : static_cast<int>(entry.finder);
+        entries.push_back(shown);
+    }
+    return entries;
+}
+
+Array OdysseeSession::get_understood_steps() const {
+    Array steps;
+    const data::StoryCatalog* story = _catalog.is_valid() ? _catalog->story() : nullptr;
+    if (story) {
+        for (const std::uint8_t step : _journal.understoodSteps(*story)) {
+            steps.push_back(static_cast<int>(step));
+        }
+    }
+    return steps;
+}
+
+::godot::PackedStringArray OdysseeSession::get_memories() const {
+    ::godot::PackedStringArray found;
+    const data::StoryCatalog* story = _catalog.is_valid() ? _catalog->story() : nullptr;
+    const int self = get_my_survivor();
+    if (story) {
+        const auto who = self >= 0 ? std::optional(data::SurvivorId{static_cast<std::uint8_t>(self)}) : std::nullopt;
+        for (const std::string& memory : _journal.memories(*story, who)) {
+            found.push_back(toGodot(memory));
+        }
+    }
+    return found;
+}
+
+Array OdysseeSession::get_map_chunks(bool shared) const {
+    Array chunks;
+    for (const net::MapChunk& chunk : shared ? _map.shared() : _map.pending()) {
+        chunks.push_back(::godot::Vector2i(chunk.x, chunk.y));
+    }
+    return chunks;
+}
+
+int OdysseeSession::get_map_chunk_meters() {
+    return net::kMapChunkMeters;
+}
+
+void OdysseeSession::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("setup", "connection", "catalog"), &OdysseeSession::setup);
+    ClassDB::bind_method(D_METHOD("poll"), &OdysseeSession::poll);
+    ClassDB::bind_method(D_METHOD("get_inventory"), &OdysseeSession::get_inventory);
+    ClassDB::bind_method(D_METHOD("request_move_item", "from", "to"), &OdysseeSession::request_move_item);
+    ClassDB::bind_method(D_METHOD("request_craft", "recipe_key"), &OdysseeSession::request_craft);
+    ClassDB::bind_method(D_METHOD("get_survivors"), &OdysseeSession::get_survivors);
+    ClassDB::bind_method(D_METHOD("get_my_survivor"), &OdysseeSession::get_my_survivor);
+    ClassDB::bind_method(D_METHOD("knows_survivors"), &OdysseeSession::knows_survivors);
+    ClassDB::bind_method(D_METHOD("request_choose_survivor", "index"), &OdysseeSession::request_choose_survivor);
+    ClassDB::bind_method(D_METHOD("get_journal"), &OdysseeSession::get_journal);
+    ClassDB::bind_method(D_METHOD("get_understood_steps"), &OdysseeSession::get_understood_steps);
+    ClassDB::bind_method(D_METHOD("get_memories"), &OdysseeSession::get_memories);
+    ClassDB::bind_method(D_METHOD("get_map_chunks", "shared"), &OdysseeSession::get_map_chunks);
+    ClassDB::bind_static_method("OdysseeSession", D_METHOD("get_map_chunk_meters"),
+                                &OdysseeSession::get_map_chunk_meters);
+
+    BIND_ENUM_CONSTANT(CRAFT_STARTED);
+    BIND_ENUM_CONSTANT(CRAFT_DONE);
+    BIND_ENUM_CONSTANT(CRAFT_BUSY);
+    BIND_ENUM_CONSTANT(CRAFT_NEED_STATION);
+    BIND_ENUM_CONSTANT(CRAFT_MISSING_INGREDIENTS);
+    BIND_ENUM_CONSTANT(CRAFT_UNKNOWN_RECIPE);
+
+    using ::godot::MethodInfo;
+    using ::godot::PropertyInfo;
+    using ::godot::Variant;
+    ADD_SIGNAL(MethodInfo("inventory_changed"));
+    ADD_SIGNAL(MethodInfo("craft_changed", PropertyInfo(Variant::STRING, "recipe_key"),
+                          PropertyInfo(Variant::INT, "outcome"), PropertyInfo(Variant::FLOAT, "seconds")));
+    ADD_SIGNAL(MethodInfo("player_died", PropertyInfo(Variant::BOOL, "left_bag")));
+    ADD_SIGNAL(MethodInfo("survivors_changed", PropertyInfo(Variant::BOOL, "awakening")));
+    ADD_SIGNAL(MethodInfo("clue_read", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::BOOL, "fresh")));
+    ADD_SIGNAL(MethodInfo("clue_locked", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::INT, "owner")));
+    ADD_SIGNAL(MethodInfo("map_changed"));
+}
+
+} // namespace odyssee::godot

@@ -1,0 +1,93 @@
+// Ce que le serveur dit du joueur local, par événements fiables : inventaire, fabrication,
+// survivant, mort, journal, carte. Et les demandes qu'il peut lui faire. Pour l'interface.
+#pragma once
+
+#include "ExploredMap.hpp"
+#include "Journal.hpp"
+#include "OdysseeCatalog.hpp"
+#include "OdysseeConnection.hpp"
+
+#include "odyssee/net/GameEvents.hpp"
+
+#include <godot_cpp/classes/ref.hpp>
+#include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/variant/array.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/string.hpp>
+
+#include <cstdint>
+#include <optional>
+
+namespace odyssee::godot {
+
+/// À appeler après OdysseeConnection.poll : poll() lit les événements reçus et émet les signaux.
+class OdysseeSession : public ::godot::RefCounted {
+    GDCLASS(OdysseeSession, ::godot::RefCounted)
+
+  public:
+    // Mêmes valeurs que net::CraftOutcome.
+    enum CraftOutcome {
+        CRAFT_STARTED = 1,
+        CRAFT_DONE = 2,
+        CRAFT_BUSY = 3,
+        CRAFT_NEED_STATION = 4,
+        CRAFT_MISSING_INGREDIENTS = 5,
+        CRAFT_UNKNOWN_RECIPE = 6,
+    };
+
+    void setup(const ::godot::Ref<OdysseeConnection>& connection,
+               const ::godot::Ref<OdysseeCatalog>& catalog);
+    void poll();
+
+    /// 25 cases (les 5 premières : barre d'outils) : {key, name, icon, category, count} ; vide
+    /// avant la première réception.
+    [[nodiscard]] ::godot::Array get_inventory() const;
+    void request_move_item(int from, int to);
+    void request_craft(const ::godot::String& recipeKey);
+
+    /// Les survivants de data/story.txt, avec `taken` : déjà incarné par un autre joueur.
+    [[nodiscard]] ::godot::Array get_survivors() const;
+    /// Rang du survivant incarné, -1 tant qu'il n'est pas choisi ou connu.
+    [[nodiscard]] int get_my_survivor() const;
+    [[nodiscard]] bool knows_survivors() const { return _survivors.has_value(); }
+    void request_choose_survivor(int index);
+
+    /// Indices lus : {clue (voir OdysseeCatalog.get_clue), generic, finder}.
+    [[nodiscard]] ::godot::Array get_journal() const;
+    [[nodiscard]] ::godot::Array get_understood_steps() const;
+    [[nodiscard]] ::godot::PackedStringArray get_memories() const;
+
+    /// Carrés de carte (Vector2i, kMapChunkMeters de côté) : la carte commune, ou ses souvenirs.
+    [[nodiscard]] ::godot::Array get_map_chunks(bool shared) const;
+    [[nodiscard]] static int get_map_chunk_meters();
+
+    // --- Traitement des événements (std::visit) -------------------------------------------------
+    void operator()(const net::InventoryContents& contents);
+    void operator()(const net::CraftStatus& status);
+    void operator()(const net::PlayerDied& died);
+    void operator()(const net::SurvivorStatus& status);
+    void operator()(const net::JournalEntry& entry);
+    void operator()(const net::ClueLocked& locked);
+    void operator()(const net::MapChunks& chunks);
+    template <typename ClientRequest> void operator()(const ClientRequest& /*sent, not received*/) {}
+
+  protected:
+    static void _bind_methods();
+
+  private:
+    void forgetSession();
+    [[nodiscard]] ::godot::String recipeKey(std::uint16_t recipe) const;
+
+    ::godot::Ref<OdysseeConnection> _connection;
+    ::godot::Ref<OdysseeCatalog> _catalog;
+    std::uint32_t _session = 0;
+    std::optional<net::InventoryContents> _inventory;
+    std::optional<net::SurvivorStatus> _survivors;
+    Journal _journal;
+    ExploredMap _map;
+    bool _greeting = false; ///< premier lot après la connexion : le journal déjà écrit
+};
+
+} // namespace odyssee::godot
+
+VARIANT_ENUM_CAST(odyssee::godot::OdysseeSession::CraftOutcome);

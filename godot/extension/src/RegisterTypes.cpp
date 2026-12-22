@@ -3,6 +3,7 @@
 #include "OdysseeCatalog.hpp"
 #include "OdysseeConnection.hpp"
 #include "OdysseeMotion.hpp"
+#include "OdysseeSession.hpp"
 #include "OdysseeShared.hpp"
 #include "OdysseeWorld.hpp"
 
@@ -22,6 +23,7 @@ void initializeModule(godot::ModuleInitializationLevel level) {
     GDREGISTER_CLASS(odyssee::godot::OdysseeCatalog);
     GDREGISTER_CLASS(odyssee::godot::OdysseeConnection);
     GDREGISTER_CLASS(odyssee::godot::OdysseeMotion);
+    GDREGISTER_CLASS(odyssee::godot::OdysseeSession);
 }
 
 void uninitializeModule(godot::ModuleInitializationLevel /*level*/) {}
