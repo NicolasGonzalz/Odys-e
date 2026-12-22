@@ -1,6 +1,7 @@
 # ADR 0002 — Client Godot 4 + serveur C++ maison
 
 - **Statut :** **remplacé** par [ADR 0003](0003-client-unreal.md) (2026-11-09) : la répartition du travail à deux a fait pencher pour Unreal.
+  **Repris** par [ADR 0005](0005-client-godot-solo.md) (2026-12-22) : seul, retour à Godot.
 - **Date :** 2026-11-09
 - **Remplace partiellement :** [ADR 0001](0001-stack-technique.md) (le choix de raylib pour le client)
 

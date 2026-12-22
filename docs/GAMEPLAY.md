@@ -5,7 +5,7 @@
 > Voir aussi [MODES.md](MODES.md) (solo, coop, serveur) et [NETWORK.md](NETWORK.md).
 
 Rappel technique : le serveur est **autoritaire**. Tout ce qui change le monde (fabriquer, explorer, sauvegarder)
-est décidé par lui ; le client affiche et envoie des intentions. Les menus et la carte sont du client (Unreal),
+est décidé par lui ; le client affiche et envoie des intentions. Les menus et la carte sont du client (Godot),
 leur contenu vient du serveur.
 
 ## 1. Déplacement : marche et course

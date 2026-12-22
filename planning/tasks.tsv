@@ -4,30 +4,30 @@ T002	1	M0	both	doc,lore	3	Fiches des survivants prédéfinis	2 à 4 fiches (nom,
 T003	1	M0	both	doc,gameplay	2	Règles de progression en coop	docs/VISION.md précise si artefacts, zones et journal sont partagés en coop.	fait
 T004	1	M0	nicolas	tech,shared	2	Logger commun	Module odyssee::log (niveaux, horodatage) utilisé par le serveur ; testé.	fait
 T005	1	M0	nicolas	infra	1	Vérifier la CI et le badge	CI verte sur main, badge dans le README.	fait
-T006	2	M0	ami	design,figma	4	Plan des zones (Figma)	Carte macro des 5 zones (docs/ZONES.md) : départ, zones dangereuses, emplacements des boss et artefacts.	a_faire
-T007	2	M0	ami	design,figma	3	Guide de style visuel (Figma)	Moodboard « retour à l'état sauvage », palette par zone, références de silhouettes low-poly.	a_faire
-T008	2	M0	both	doc,gameplay	2	Construction, jour/nuit et météo	Choix documentés : type de construction, durée d'une journée, impact de la nuit.	a_faire
+T006	2	M0	nicolas	design,figma	4	Plan des zones (Figma)	Carte macro des 5 zones (docs/ZONES.md) : départ, zones dangereuses, emplacements des boss et artefacts.	a_faire
+T007	2	M0	nicolas	design,figma	3	Guide de style visuel (Figma)	Moodboard « retour à l'état sauvage », palette par zone, références de silhouettes low-poly.	a_faire
+T008	2	M0	nicolas	doc,gameplay	2	Construction, jour/nuit et météo	Choix documentés : type de construction, durée d'une journée, impact de la nuit.	a_faire
 T009	2	M0	both	doc,lore	3	Fiche détaillée de chaque zone	Pour chaque zone : ambiance, ressources, faune, ruines, indices, gardien, artefact.	fait
 T010	3	M0.5	ami	client,unreal,infra	3	Projet Unreal, version figée et Git LFS	Projet dans UnrealEngine/Odysse/, version d'Unreal notée dans le README, Git LFS et verrouillage fonctionnels pour les deux.	fait
 T011	3	M0.5	nicolas	client,unreal,shared	5	Plugin OdysseeNet embarquant odyssee_shared	Le plugin compile sous Windows ; un Blueprint appelle une fonction C++ qui utilise ByteWriter/ByteReader de shared.	fait
-T012	3	M0.5	ami	client,unreal	3	Pion 1re personne et terrain de test	Déplacement, saut, souris, sur un terrain de test.	a_faire
-T013	3	M0.5	ami	art,blender	2	Blockout du premier survivant	Silhouette low-poly validée par rapport au concept Figma.	a_faire
-T014	4	M0.5	ami	art,blender	5	Modèle, rig et bras FPS du survivant 1	Corps entier + bras FPS riggés, animations idle et marche.	a_faire
-T015	4	M0.5	ami	client,unreal	3	Import du survivant animé dans Unreal	Le survivant animé s'affiche ; bras FPS visibles en vue subjective.	a_faire
+T012	3	M0.5	nicolas	client,godot	3	Pion 1re personne et terrain de test	Repris par T084 : joueur 1re personne sur le terrain du fichier monde, dans Godot.	fait
+T013	3	M0.5	nicolas	art,blender	2	Blockout du premier survivant	Silhouette low-poly validée par rapport au concept Figma.	a_faire
+T014	4	M0.5	nicolas	art,blender	5	Modèle, rig et bras FPS du survivant 1	Corps entier + bras FPS riggés, animations idle et marche.	a_faire
+T015	4	M0.5	nicolas	client,godot	3	Import du survivant animé dans Godot	Le survivant Blender exporté en glTF s'affiche animé ; bras FPS visibles en vue subjective.	a_faire
 T016	4	M0.5	nicolas	client,unreal,sim	4	Composant de mouvement maison	Le pion est déplacé par une fonction de mouvement de shared/ (et non par le CharacterMovementComponent).	fait
-T017	5	M0.5	both	doc	2	Bilan du spike Unreal	Critères de l'ADR 0003 vérifiés ; problèmes et ajustements notés.	a_faire
+T017	5	M0.5	nicolas	doc	2	Bilan du passage à Godot	Critères de l'ADR 0005 vérifiés ; problèmes et ajustements notés.	a_faire
 T018	5	M1	nicolas	net,shared	4	Abstraction socket UDP (POSIX)	Socket UDP non bloquante, envoi/réception, testée en local.	fait
 T019	5	M1	nicolas	net,shared	3	Implémentation Winsock	Même API sous Windows ; compile dans la CI Windows.	fait
 T020	5	M1	nicolas	infra	3	Job CI Windows	La CI compile shared + serveur + tests sous Windows.	fait
-T058	5	M1	ami	art,blender	5	Animations de base du survivant 1	Course, saut, frappe, récolte ; intégrées dans Unreal.	a_faire
+T058	5	M1	nicolas	art,blender	5	Animations de base du survivant 1	Course, saut, frappe, récolte ; intégrées dans Unreal.	a_faire
 T021	6	M1	nicolas	net,shared	6	En-tête de paquet, séquences et acks	Header (protocole, seq, ack, ack_bits) + comparaison modulaire, tests unitaires.	fait
-T059	6	M1	ami	art,blender	5	Survivant 2 (Ilian) : modèle et rig	Corps + bras FPS riggés, animations de base réutilisées.	a_faire
+T059	6	M1	nicolas	art,blender	5	Survivant 2 (Ilian) : modèle et rig	Corps + bras FPS riggés, animations de base réutilisées.	a_faire
 T022	7	M1	nicolas	net,shared	6	Canal fiable et retransmission	Messages fiables livrés malgré 20 % de perte simulée en test.	fait
-T060	7	M1	ami	client,unreal,art	4	Prototype d'ambiance	Scène de test avec éclairage, brouillard, végétation au vent et cycle jour/nuit simple.	a_faire
+T060	7	M1	nicolas	client,godot,art	4	Prototype d'ambiance	Scène de test avec éclairage, brouillard, végétation au vent et cycle jour/nuit simple.	a_faire
 T023	8	M1	nicolas	net,server	6	Handshake avec challenge et timeouts	Connexion, refus de version, timeout 10 s, déconnexion explicite.	fait
 T024	8	M1	nicolas	net,shared	4	Messages du protocole (inputs, état)	Types de messages sérialisés et testés.	fait
 T025	8	M1	nicolas	net,tools	2	Simulateur de latence et de perte	Latence, gigue, perte et duplication configurables.	fait
-T061	8	M1	ami	art,blender	5	Survivant 3 (Teo) : modèle et rig	Corps + bras FPS riggés.	a_faire
+T061	8	M1	nicolas	art,blender	5	Survivant 3 (Teo) : modèle et rig	Corps + bras FPS riggés.	a_faire
 T026	9	M1	nicolas	server	5	Sessions et diffusion de l'état	Le serveur gère jusqu'à 4 joueurs et diffuse leurs positions à chaque tick.	fait
 T027	9	M1	nicolas	client,unreal,net	5	Client Unreal connecté au serveur	Connexion via OdysseeNet, affichage des autres joueurs.	fait
 T028	9	M1	nicolas	infra,homelab	2	Déploiement du serveur sur le homelab	Conteneur LXC, service systemd, odyssee.lan, Uptime Kuma.	fait
@@ -35,20 +35,20 @@ T062	9	M1	ami	design,ui	5	HUD et menus dans Unreal	HUD, menu principal, menu pau
 T029	10	M2	nicolas	sim,shared	5	Simulation de mouvement partagée	shared/sim : marche, course (endurance), saut + collisions de base, utilisé par client et serveur.	fait
 T030	10	M2	nicolas	sim,tests	3	Tests de déterminisme	Même suite d'inputs = même état, client et serveur.	fait
 T031	10	M2	nicolas	client,net	4	Prédiction côté client	Le joueur local bouge sans attendre le serveur.	fait
-T063	10	M2	ami	art,blender	5	Survivant 4 (Nadia) : modèle et rig	Corps + bras FPS riggés.	a_faire
+T063	10	M2	nicolas	art,blender	5	Survivant 4 (Nadia) : modèle et rig	Corps + bras FPS riggés.	a_faire
 T032	11	M2	nicolas	client,net	5	Réconciliation	Correction + rejeu des inputs, lissage des petites erreurs.	fait
 T033	11	M2	nicolas	client,net	5	Interpolation des entités distantes	Les autres joueurs bougent sans saccades à 150 ms + 5 % de perte.	fait
 T034	11	M2	nicolas	client,tools	2	HUD de debug réseau	RTT, perte, ko/s, corrections affichés à l'écran.	fait
-T064	11	M2	ami	art,blender	6	Kit de végétation low-poly	Arbres, buissons, herbe, lierre, mousse ; herbe animée par le vent dans Unreal.	a_faire
-T035	12	M2	both	devlog	4	Semaine tampon + post d'avancement	Retard rattrapé, post public M1/M2 publié.	a_faire
+T064	11	M2	nicolas	art,blender	6	Kit de végétation low-poly	Arbres, buissons, herbe, lierre, mousse ; herbe animée par le vent dans Unreal.	a_faire
+T035	12	M2	nicolas	devlog	4	Semaine tampon + post d'avancement	Retard rattrapé, post public M1/M2 publié.	a_faire
 T036	13	M3	ami	map,unreal	6	Terrain de la zone de départ	Relief, chemins et lieux de l'Abri (docs/ZONES.md) dans Unreal.	fait
-T037	13	M3	ami	art,blender	6	Kit de ruines modulaires	Murs, sols, débris, véhicules, végétation de ruines exportés vers Unreal.	a_faire
-T038	14	M3	both	map,unreal	4	Acteurs marqueurs de gameplay	Nicolas crée les acteurs ResourceSpawn, ClueSpot, BossArena, ZoneGate ; le coéquipier les place dans la zone de départ.	a_faire
-T039	14	M3	nicolas	tools,unreal	6	Outil d'export de la carte	Un utilitaire d'éditeur Unreal produit le fichier monde serveur (heightmap, collisions, marqueurs).	en_cours
+T037	13	M3	nicolas	art,blender	6	Kit de ruines modulaires	Murs, sols, débris, véhicules, végétation de ruines exportés vers Unreal.	a_faire
+T038	14	M3	nicolas	map,godot	4	Marqueurs de gameplay	Points ResourceSpawn, ClueSpot, BossArena, ZoneGate posés dans le plan de tools/worldgen et placés dans la zone de départ.	a_faire
+T039	14	M3	nicolas	tools,godot	6	Outil d'export de la carte	tools/worldgen produit le fichier monde (relief, collisions, marqueurs) lu par le serveur et par Godot.	en_cours
 T040	14	M3	nicolas	doc,shared	2	Format du fichier monde	Format documenté et versionné.	fait
 T041	15	M3	nicolas	server,world	8	Chargement de la carte et collisions serveur	Le serveur charge la carte par chunks et applique les collisions du terrain.	fait
 T042	15	M3	nicolas	server,net	4	Zone d'intérêt (AOI)	Chaque joueur ne reçoit que les entités proches.	a_faire
-T065	15	M3	ami	map,unreal	6	Habillage de la zone de départ	Centre de stase, village, ferme, pont effondré, premier cocon ; occlusion culling en place.	a_faire
+T065	15	M3	nicolas	map,godot	6	Habillage de la zone de départ	Centre de stase, village, ferme, pont effondré, premier cocon habillés dans Godot ; visibilité optimisée.	a_faire
 T043	16	M4	nicolas	server	6	ECS serveur	Entités et composants, système de mise à jour par tick.	fait
 T044	16	M4	nicolas	gameplay	6	Ressources récoltables avec repousse	Arbres et rochers récoltables, repousse côté serveur.	fait
 T066	16	M4	ami	art,blender	5	Objets, outils et ressources	Hache, pioche, ressources au sol, icônes d'inventaire.	fait
@@ -57,25 +57,33 @@ T046	17	M4	nicolas	gameplay,data	6	Objets et recettes data-driven	Objets et rece
 T047	18	M4	nicolas	gameplay	4	Artisanat	Fabriquer à la main, à l'établi ou à la forge (postes posés dans le monde) consomme les ressources, validé par le serveur.	fait
 T048	18	M4	ami	client,ui,unreal	8	UI d'inventaire et d'artisanat	Maquettes Figma intégrées en UMG, glisser-déposer, branchées sur l'état fourni par OdysseeNet.	fait
 T049	19	M4	both	gameplay,lore	8	Indices lisibles et journal du joueur	Lire un journal ou une inscription l'ajoute au journal (commun + personnel).	fait
-T050	19	M4	both	devlog	4	Tampon + post d'avancement M3/M4	Retard rattrapé, post publié.	a_faire
+T050	19	M4	nicolas	devlog	4	Tampon + post d'avancement M3/M4	Retard rattrapé, post publié.	a_faire
 T051	20	M5	both	gameplay	6	Santé, faim, soif, endurance	Stats simulées par le serveur (Nicolas), HUD côté client (coéquipier).	fait
 T052	20	M5	nicolas	gameplay	6	Mort, sac au sol et réapparition	Inventaire laissé sur place, récupérable ; réapparition au point de repos.	fait
 T053	21	M5	nicolas	server,data	10	Persistance SQLite	Joueurs, inventaires et modifications du monde sauvegardés et rechargés.	fait
 T054	21	M5	nicolas	tests	2	Test de redémarrage du serveur	Arrêt/redémarrage sans perte, automatisé.	fait
-T055	22	M5	both	client,ui	8	Menu principal et serveur local intégré	Solo (serveur en arrière-plan), Rejoindre, Favoris, Héberger ; choix du survivant.	a_faire
+T055	22	M5	nicolas	client,ui	8	Menu principal et serveur local intégré	Solo (serveur en arrière-plan), Rejoindre, Favoris, Héberger ; choix du survivant.	a_faire
 T056	22	M5	nicolas	net,server	4	Codes d'invitation V1	Connexion refusée sans le bon code.	fait
-T057	23	M5	both	tests,devlog	12	Playtest, corrections et sortie du MVP	Session de jeu avec des amis sur le homelab, bugs bloquants corrigés, post MVP.	a_faire
+T057	23	M5	nicolas	tests,devlog	12	Playtest, corrections et sortie du MVP	Session de jeu avec des amis sur le homelab, bugs bloquants corrigés, post MVP.	a_faire
 T067	2	M0	both	site,devlog	4	Site de présentation (Vercel)	Site public sur odyssee-sage.vercel.app : accueil, univers et survivants, sans spoiler du mystère ; images reprises de art/.	fait
 T068	16	M4	both	art,blender	4	Matériaux transformés et munitions	Planches, bâton, lingot de métal, munitions de pistolet et de fusil : .blend, .fbx et icônes d'inventaire, dans le style des outils.	fait
 T069	2	M0	both	doc,gameplay	3	Conception des systèmes de jeu	docs/GAMEPLAY.md : déplacement, artisanat (main, établi, forge), carte, GPS, menus, notifications, animations de combat.	fait
 T070	16	M4	ami	art,blender	2	Objet carte (Blender)	Carte vierge (seule la zone de départ dessinée) : .blend, .fbx et icône d'inventaire.	fait
 T071	15	M4	ami	art,blender	6	Postes d'artisanat (Blender)	Établi, forge et table de cartographie : modèles posables, .fbx et icônes.	fait
-T072	17	M4	ami	art,blender	8	Animations de combat	Animations de docs/GAMEPLAY.md § 7 (bras FPS + corps entier), intégrées dans Unreal.	a_faire
-T073	21	M4	ami	client,ui	3	Notifications du HUD	Messages courts de docs/GAMEPLAY.md § 6 : 3 au maximum, regroupés, sans interrompre le jeu.	a_faire
+T072	17	M4	nicolas	art,blender	8	Animations de combat	Animations de docs/GAMEPLAY.md § 7 (bras FPS + corps entier), intégrées dans Unreal.	a_faire
+T073	21	M4	nicolas	client,ui	3	Notifications du HUD	Messages courts de docs/GAMEPLAY.md § 6 : 3 au maximum, regroupés, sans interrompre le jeu.	a_faire
 T074	18	M4	nicolas	gameplay,net	6	Exploration et carte commune (serveur)	Chunks vus par joueur, report à une table de cartographie, carte commune sauvegardée avec le monde.	fait
-T075	21	M4	ami	client,ui,unreal	6	Grande carte plein écran	Touche M : biomes dévoilés, chemins, points d'intérêt, position des joueurs ; pas de mini-carte.	a_faire
-T076	20	M5	both	gameplay,client	4	Boussole du bracelet (ancien GPS)	Flèche vers le prochain point d'intérêt et détecteur de cocons, dans l'onglet Carte du bracelet ; recharge solaire (BRACELET.md).	a_faire
-T077	22	M5	both	client,ui,server	6	Menu pause, touches et sauvegardes	Pause réelle en solo, touches modifiables, sauvegarder, charger, nouvelle partie ; sauvegarde automatique.	a_faire
+T075	21	M4	nicolas	client,ui,godot	6	Grande carte plein écran	Touche M : biomes dévoilés, chemins, points d'intérêt, position des joueurs ; pas de mini-carte.	a_faire
+T076	20	M5	nicolas	gameplay,client	4	Boussole du bracelet (ancien GPS)	Flèche vers le prochain point d'intérêt et détecteur de cocons, dans l'onglet Carte du bracelet ; recharge solaire (BRACELET.md).	a_faire
+T077	22	M5	nicolas	client,ui,server	6	Menu pause, touches et sauvegardes	Pause réelle en solo, touches modifiables, sauvegarder, charger, nouvelle partie ; sauvegarde automatique.	a_faire
 T078	21	M5	nicolas	gameplay,server,data	4	Carnet de survie	Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5).	a_faire
-T079	21	M5	both	art,blender,unreal	6	Bracelet de stase : modèle et geste	Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi.	a_faire
-T080	22	M5	both	client,ui,unreal	10	Bracelet de stase : les cinq onglets	Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés.	a_faire
+T079	21	M5	nicolas	art,blender,godot	6	Bracelet de stase : modèle et geste	Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi.	a_faire
+T080	22	M5	nicolas	client,ui,godot	10	Bracelet de stase : les cinq onglets	Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés.	a_faire
+T082	6	M0.5	nicolas	doc,godot	2	Décision : client Godot en solo (ADR 0005)	ADR 0005 écrite ; docs et planning mis à jour pour le travail en solo sous Godot.	fait
+T083	6	M0.5	nicolas	client,godot,shared	6	Projet Godot et GDExtension	godot/ s'ouvre dans Godot 4 ; une GDExtension C++ compile shared/ sous Linux et Windows et répond depuis GDScript.	a_faire
+T084	7	M0.5	nicolas	client,godot,net	8	Connexion, déplacement et prédiction	Le client Godot se connecte au serveur, construit le terrain du fichier monde et y déplace le joueur avec la prédiction de shared/.	a_faire
+T085	7	M0.5	nicolas	client,godot	6	Monde synchronisé dans Godot	Autres joueurs interpolés ; ressources, sacs et indices affichés d'après les snapshots.	a_faire
+T086	8	M0.5	nicolas	client,ui,godot	8	Interface Godot : HUD, sac, artisanat, bracelet	HUD des besoins et barre d'outils ; bracelet en écusson (maquette retenue) avec Sac et Fabrication branchés au serveur.	a_faire
+T087	8	M0.5	nicolas	client,ui,godot	6	Histoire, carte, survivant et menus dans Godot	Menu principal (solo, multijoueur, code), choix du survivant, intro, journal, carte partagée, menu pause.	a_faire
+T088	9	M0.5	nicolas	ci,godot	4	Exports Linux et Windows en CI	GitHub Actions produit le client Godot pour Linux et Windows (GDExtension compilée pour les deux), téléchargeable.	a_faire
+T089	9	M0.5	nicolas	client,cleanup	2	Retrait du client Unreal	UnrealEngine/ et ses outils retirés une fois que Godot fait tout ce qu'il faisait ; docs nettoyées.	a_faire

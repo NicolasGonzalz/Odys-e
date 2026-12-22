@@ -24,10 +24,10 @@ C'est la suite logique de mes projets réseau et 3D (Zappy, Raytracer, Arcade).
 |---|---|
 | Langage | C++20 |
 | Build | CMake ≥ 3.24, dépendances via `FetchContent` |
-| Client | [Unreal Engine **5.6**](https://www.unrealengine.com/) (version figée) + plugin C++ `OdysseeNet` — voir [ADR 0003](docs/adr/0003-client-unreal.md) |
-| Client de debug | raylib (Linux, tests serveur et réseau sans Unreal) |
+| Client | [Godot **4**](https://godotengine.org/) + GDExtension C++ qui embarque `shared/` — voir [ADR 0005](docs/adr/0005-client-godot-solo.md) (migration depuis Unreal en cours, T082 à T089) |
+| Client de debug | raylib (Linux, tests serveur et réseau sans moteur) |
 | Serveur | C++20 headless, autoritaire — homelab Proxmox ou local (solo) |
-| Assets | Figma (2D, UI, concepts) → Blender (3D, animations) → Unreal (Git LFS) |
+| Assets | Figma (2D, UI, concepts) → Blender (3D, animations) → glTF → Godot |
 | Plateformes | Linux, Windows |
 | Réseau | UDP maison, fiabilité sélective (voir [docs/NETWORK.md](docs/NETWORK.md)) |
 | Tests | [doctest](https://github.com/doctest/doctest) |
@@ -39,7 +39,8 @@ C'est la suite logique de mes projets réseau et 3D (Zappy, Raytracer, Arcade).
 ├── shared/   # Code commun client/serveur : protocole, sérialisation, simulation
 ├── server/   # Serveur dédié autoritaire (headless)
 ├── client/   # Client de debug raylib (tests serveur/réseau sous Linux)
-├── UnrealEngine/Odysse/  # Client Unreal 5.6 (C++ dans Source/, assets via Git LFS)
+├── godot/    # Client Godot 4 (à venir, T083)
+├── UnrealEngine/Odysse/  # Ancien client Unreal 5.6, retiré une fois la migration finie (T089)
 ├── tests/    # Tests unitaires
 ├── cmake/    # Modules CMake (warnings, dépendances)
 ├── art/      # Références visuelles (concepts de la direction artistique, via Git LFS)
@@ -50,7 +51,7 @@ C'est la suite logique de mes projets réseau et 3D (Zappy, Raytracer, Arcade).
 
 ## Git LFS
 
-Les fichiers binaires (Unreal, art, audio) passent par Git LFS : `sudo apt install git-lfs && git lfs install` avant de cloner ou de committer des assets.
+Les fichiers binaires (art, audio, ancien client Unreal) passent par Git LFS : `sudo apt install git-lfs && git lfs install` avant de cloner ou de committer des assets.
 
 ## Compiler
 
@@ -67,7 +68,7 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-Sous **Windows** (Visual Studio 2022, utile pour le mode solo et le plugin Unreal) :
+Sous **Windows** (Visual Studio 2022, utile pour tester le serveur et l'export Windows) :
 
 ```powershell
 cmake -S . -B build -DODYSSEE_BUILD_CLIENT=OFF

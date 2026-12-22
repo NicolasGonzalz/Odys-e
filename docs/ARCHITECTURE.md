@@ -62,8 +62,12 @@
 
 ## Pipeline de la carte (monde fait main)
 
-Le serveur ne dépend pas d'Unreal ; il a pourtant besoin de connaître la carte. La carte a donc **une seule source**
-et deux formats dérivés :
+Le serveur ne dépend d'aucun moteur ; il a pourtant besoin de connaître la carte. La carte a donc **une seule source**
+et deux formats dérivés.
+
+> **Godot (ADR 0005)** : la source devient le plan de `tools/worldgen/` ; le client Godot construit le terrain à partir
+> du même fichier monde que le serveur, et les décors sont posés dans des scènes Godot. Le schéma ci-dessous décrit
+> l'ancien chemin par l'éditeur Unreal, gardé le temps de la migration.
 
 ```
 Blender (props, ruines, modèles)  ─┐
@@ -107,7 +111,7 @@ végétation animée par le vent, oiseaux, insectes, particules (pollen, luciole
 `sim::step(état, input, terrain)` fait avancer un joueur d'un tick : marche, course (endurance), accroupi,
 saut, gravité, marches de 25 cm, murs et pentes de plus de 45°. Le serveur l'applique pour faire autorité,
 le client pour prédire (puis réconcilier) : **le résultat doit être identique au bit près** sur le serveur
-(Linux, GCC) et le client (Windows, MSVC dans Unreal).
+(Linux, GCC) et le client (Windows, MSVC pour l'export Windows).
 
 - **Que des entiers** : positions en 1/256 m (celles du réseau), vitesses en 1/256 m par tick, endurance
   de 0 à 1000. Pas de `float` : leurs résultats varient d'un compilateur à l'autre (contractions FMA,
@@ -123,13 +127,13 @@ le client pour prédire (puis réconcilier) : **le résultat doit être identiqu
 - Réglages provisoires dans `sim::MovementTuning` (vitesses de docs/GAMEPLAY.md), à ajuster en jouant.
 - **Preuve du déterminisme (T030, `tests/test_determinism.cpp`)** : une partie scriptée de 2000 ticks
   (collines, falaises, course jusqu'à l'épuisement, sauts) produit une **empreinte de référence** figée.
-  La CI la vérifie sous Linux (GCC, sanitizers) et sous Windows (MSVC, le compilateur d'Unreal) : si
+  La CI la vérifie sous Linux (GCC, sanitizers) et sous Windows (MSVC, celui de l'export Windows) : si
   les deux passent, client et serveur calculent la même chose. Un changement voulu des règles ou des
   réglages change l'empreinte : la mettre à jour dans le même commit. D'autres tests vérifient que
   repartir d'un snapshot (`sim::restore`) puis rejouer retombe exactement sur l'état du serveur, et
   que le serveur (inputs en lots redondants) et la prédiction du client arrivent au même état.
 
-### Dans Unreal (T016)
+### Dans Unreal (T016) — ancien client, remplacé par Godot (ADR 0005, T083 à T087)
 
 - **`UOdysseeMovementComponent`** (plugin OdysseeNet) déplace le personnage avec `sim::step`, à 20 pas
   par seconde comme le serveur, et interpole l'affichage entre deux pas. Le `CharacterMovementComponent`
@@ -163,7 +167,7 @@ le client pour prédire (puis réconcilier) : **le résultat doit être identiqu
 
 - **Serveur** : un thread de simulation (pas de verrous dans la logique de jeu), un thread réseau I/O,
   un thread de persistance alimenté par une file. La génération de chunks pourra passer sur un pool de workers.
-- **Client** : thread de jeu Unreal (entrées + simulation locale), thread réseau dans le plugin OdysseeNet.
+- **Client** : thread principal de Godot (entrées + simulation locale), réseau dans la GDExtension.
 
 ## Conventions de code
 

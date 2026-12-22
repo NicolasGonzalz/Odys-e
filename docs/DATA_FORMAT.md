@@ -2,7 +2,7 @@
 
 Les objets (`data/items.txt`), les recettes (`data/recipes.txt`) et les ressources récoltables
 (`data/resources.txt`) sont décrits dans des fichiers texte, éditables à la main sans programmer. Le
-serveur et le client Unreal les lisent avec le même code (`shared/src/data/`, classes
+serveur et le client (Godot) les lisent avec le même code (`shared/src/data/`, classes
 `odyssee::data::Catalog` et `odyssee::data::ResourceCatalog`).
 
 ## Syntaxe

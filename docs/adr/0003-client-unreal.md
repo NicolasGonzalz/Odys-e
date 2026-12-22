@@ -1,6 +1,6 @@
 # ADR 0003 — Client Unreal Engine 5 + serveur C++ maison
 
-- **Statut :** **accepté** (2026-11-09)
+- **Statut :** **remplacé** par [ADR 0005](0005-client-godot-solo.md) (2026-12-22) : le projet se fait seul, retour à Godot.
 - **Remplace :** [ADR 0002](0002-client-godot.md) (client Godot)
 
 ## Contexte

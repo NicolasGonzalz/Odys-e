@@ -1,15 +1,15 @@
 # Fichier monde — format, version 1
 
-Le serveur ne charge pas Unreal ; il lui faut pourtant la carte : le sol, les trous, les murs, les
+Le serveur ne charge aucun moteur de jeu ; il lui faut pourtant la carte : le sol, les trous, les murs, les
 points d'intérêt. C'est le rôle du **fichier monde** `tools/worldgen/output/odyssee.world`.
 
 - **Écrit par** `tools/worldgen/export_world.py`, à lancer après `generate_terrain.py`.
 - **Lu par** `odyssee::world::decodeWorldFile` (`shared/include/odyssee/world/WorldFile.hpp`) : le
   serveur pour faire autorité, et le client pour prédire. Les deux doivent voir exactement le même
   monde, sinon la prédiction diverge.
-- **Une seule source** : les blocs et les trous viennent du même plan que ceux posés dans Unreal
-  (`tools/worldgen/unreal/odyssee_world/blockout_plan.py`), et le relief est le même
-  `heightmap.png` que celui importé dans le Landscape.
+- **Une seule source** : les blocs, les trous et le relief viennent du plan de `tools/worldgen`
+  (`tools/worldgen/unreal/odyssee_world/blockout_plan.py`, `heightmap.png`). Le client Godot
+  construit son terrain à partir du même fichier monde (ADR 0005).
 - Versionné avec Git LFS, comme les autres fichiers générés (environ 26 Mo).
 
 ## Conventions
@@ -96,7 +96,7 @@ Blender remplaceront le blockout, leurs collisions simplifiées prendront la mê
 | cap | `u16` |
 | identifiant | chaîne (64 octets au plus), celui de `world_layout.json` |
 
-Les marqueurs de gameplay posés dans Unreal (T038 : ressources, indices, boss, portes de zone)
+Les marqueurs de gameplay (T038 : ressources, indices, boss, portes de zone)
 s'y ajouteront comme nouveaux types, ce qui changera la version.
 
 ## Pas encore dans le fichier
