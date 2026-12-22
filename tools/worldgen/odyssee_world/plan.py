@@ -1,8 +1,10 @@
 """Assemble le plan complet du monde : végétation, ville, ronces, lieux, marqueurs, apparition."""
 import math
+import random
 
 from .city import generate_buildings
 from .placement import LabeledActor, Placement, WorldPlan
+from .roadside import scatter_roadsides
 from .scatter import scatter_barrier, scatter_region
 
 SEED = 2026
@@ -17,13 +19,19 @@ STRUCTURES = {
 }
 
 
-def build_plan(layout, terrain, catalog, rules, seed=SEED):
+def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     plan = WorldPlan()
     for region_id, region_rules in rules.items():
         for placement in scatter_region(region_id, region_rules, layout, terrain, catalog, seed):
             plan.add(placement)
+    for placement in scatter_roadsides(layout, terrain, catalog, roadside or {}, seed):
+        plan.add(placement)
     for placement in generate_buildings(layout, terrain, seed):
         plan.add(placement)
+    for place in layout.places:
+        if place["kind"] in ("village", "batiment") and place["id"] != "centre_stase":
+            for placement in _clutter(place, layout, terrain, seed):
+                plan.add(placement)
     for barrier in layout.data["barriers"]:
         for placement in scatter_barrier(barrier, layout, terrain, catalog, seed):
             plan.add(placement)
@@ -62,6 +70,28 @@ def _structure(place, terrain):
         height = 28  # la centrale domine les marais
     return [Placement("batiment", x, y, terrain.height(x, y), 0.0,
                       (width * radius * 2, depth * radius * 2, height))]
+
+
+# Ce qu'on laisse derrière soi en partant vite : (élément, nombre, distance au centre en rayons).
+CLUTTER = [("bidons", 3, (0.3, 0.9)), ("cloture", 4, (0.75, 1.0)), ("voiture_rouillee", 2, (0.2, 0.8)),
+           ("lampadaire_casse", 2, (0.15, 0.5)), ("tronc_couche", 1, (0.6, 1.0))]
+
+
+def _clutter(place, layout, terrain, seed):
+    """Traces de la vie d'avant autour d'un village ou d'un bâtiment (ferme, station-service…)."""
+    x, y = place["pos"]
+    radius = place["radius_m"]
+    rng = random.Random(f"{seed}-{place['id']}")
+    placements = []
+    for element, count, (near, far) in CLUTTER:
+        for _ in range(count):
+            angle = rng.uniform(0, 2 * math.pi)
+            distance = radius * rng.uniform(near, far)
+            px, py = x + math.cos(angle) * distance, y + math.sin(angle) * distance
+            on_road = layout.distance_to_paths(px, py) < 1.0
+            if terrain.height(px, py) > 0.4 and (element == "voiture_rouillee" or not on_road):
+                placements.append(Placement(element, px, py, terrain.height(px, py), rng.uniform(0, 360)))
+    return placements
 
 
 def _village(x, y, radius, terrain, houses=6):

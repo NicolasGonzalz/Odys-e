@@ -10,11 +10,18 @@
   ],
 
   "abri": [
-    { "element": "chene", "per_ha": 0.8, "cluster": 0.7 },
-    { "element": "buisson", "per_ha": 6.4, "cluster": 0.5 },
-    { "element": "herbe_haute", "per_ha": 120, "cluster": 0.4 },
-    { "element": "fleurs", "per_ha": 30, "cluster": 0.6 },
-    { "element": "rocher_mousse", "per_ha": 0.8, "cluster": 0.3 }
+    { "element": "chene", "per_ha": 4, "cluster": 0.8 },
+    { "element": "pommier", "per_ha": 2.5, "cluster": 0.92 },
+    { "element": "buisson", "per_ha": 14, "cluster": 0.55 },
+    { "element": "herbe_haute", "per_ha": 300, "cluster": 0.45 },
+    { "element": "fleurs", "per_ha": 60, "cluster": 0.65 },
+    { "element": "fougere", "per_ha": 12, "cluster": 0.7 },
+    { "element": "rocher_mousse", "per_ha": 2, "cluster": 0.4 },
+    { "element": "souche", "per_ha": 1.2, "cluster": 0.6 },
+    { "element": "tronc_couche", "per_ha": 0.5, "cluster": 0.6 },
+    { "element": "muret", "per_ha": 0.6, "cluster": 0.75 },
+    { "element": "cloture", "per_ha": 0.4, "cluster": 0.8 },
+    { "element": "bidons", "per_ha": 0.12, "cluster": 0.5 }
   ],
   "bois_lisiere": [
     { "element": "chene", "per_ha": 35, "cluster": 0.65 },
@@ -22,14 +29,18 @@
     { "element": "buisson", "per_ha": 28.8, "cluster": 0.3 },
     { "element": "fougere", "per_ha": 70, "cluster": 0.3 },
     { "element": "herbe_haute", "per_ha": 45, "cluster": 0.3 },
-    { "element": "rocher_mousse", "per_ha": 3, "cluster": 0.4 }
+    { "element": "rocher_mousse", "per_ha": 3, "cluster": 0.4 },
+    { "element": "souche", "per_ha": 4, "cluster": 0.5 },
+    { "element": "tronc_couche", "per_ha": 2, "cluster": 0.5 }
   ],
   "ville": [
     { "element": "chene", "per_ha": 4, "cluster": 0.6 },
     { "element": "buisson", "per_ha": 19.2, "cluster": 0.4 },
     { "element": "herbe_haute", "per_ha": 60, "cluster": 0.4 },
     { "element": "debris", "per_ha": 10, "cluster": 0.3 },
-    { "element": "voiture_rouillee", "per_ha": 0.6, "cluster": 0.2 }
+    { "element": "voiture_rouillee", "per_ha": 2, "cluster": 0.3 },
+    { "element": "bidons", "per_ha": 1, "cluster": 0.4 },
+    { "element": "lampadaire_casse", "per_ha": 1.5, "cluster": 0.2 }
   ],
   "centrale": [
     { "element": "arbre_mort", "per_ha": 5, "cluster": 0.5 },

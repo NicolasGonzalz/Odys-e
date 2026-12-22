@@ -28,7 +28,8 @@ def build():
     terrain = Terrain(HERE / "output")
     catalog = load_catalog(HERE / "elements.json")
     rules = load_rules(HERE / "scatter_rules.json")
-    return layout, terrain, catalog, build_plan(layout, terrain, catalog, rules)
+    roadside = load_rules(HERE / "roadside_rules.json")
+    return layout, terrain, catalog, build_plan(layout, terrain, catalog, rules, roadside)
 
 
 def report(plan):
@@ -47,7 +48,8 @@ def check(plan, layout, terrain):
         for p in items:
             if element != "roseaux" and element != "ronce" and terrain.height(p.x, p.y) < 0.3:
                 problems.append(f"{element} dans l'eau en ({p.x:.0f}, {p.y:.0f})")
-            if element not in ("ronce",) and layout.distance_to_paths(p.x, p.y) < 1.0:
+            on_road_allowed = ("ronce", "voiture_rouillee")  # voitures abandonnées sur la chaussée
+            if element not in on_road_allowed and layout.distance_to_paths(p.x, p.y) < 0.5:
                 problems.append(f"{element} sur un chemin en ({p.x:.0f}, {p.y:.0f})")
             if layout.zone_at(p.x, p.y) is None:
                 problems.append(f"{element} hors du monde en ({p.x:.0f}, {p.y:.0f})")

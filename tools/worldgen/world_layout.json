@@ -142,7 +142,7 @@
   "relief": {
     "stasis_hill": { "top_m": 7.5, "slope_m": 18, "footprint_m": [-11, 29, 9], "mouth_m": 29,
                      "notch_m": 5, "notch_flare": 0.9, "front_m": 15 },
-    "hills": { "cell_m": 240, "amplitude_m": { "plaine": 14, "collines": 16, "foret_coeur": 10, "marais": 1, "ville": 0, "montagne": 0 } },
+    "hills": { "cell_m": 240, "amplitude_m": { "plaine": 22, "collines": 28, "foret_coeur": 16, "marais": 1, "ville": 0, "montagne": 0 } },
     "ravines": [
       { "id": "ravin_ouest", "points": [[900, 2960], [1000, 2700], [950, 2460], [1060, 2260]], "width_m": 14, "depth_m": 9 },
       { "id": "ravin_est", "points": [[2920, 3000], [2860, 2830], [3000, 2730]], "width_m": 12, "depth_m": 7 },
@@ -156,7 +156,7 @@
     ],
     "outcrops": {
       "seed": 77,
-      "per_km2": { "plaine": 45, "collines": 90, "montagne": 60, "foret_coeur": 55, "marais": 6, "ville": 0 },
+      "per_km2": { "plaine": 70, "collines": 120, "montagne": 60, "foret_coeur": 55, "marais": 6, "ville": 0 },
       "radius_m": [8, 18],
       "height_m": [2, 7],
       "spawn_clearance_m": 150

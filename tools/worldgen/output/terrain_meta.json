@@ -15,17 +15,17 @@
   "encoding": "hauteur_m = (valeur - 32768) / 64",
   "seed": 2026,
   "cave_floors_m": {
-    "grotte_01": 17.921,
-    "grotte_02": 17.172,
+    "grotte_01": 20.841,
+    "grotte_02": 16.677,
     "grotte_03": 24.204,
-    "grotte_04": 16.407,
-    "grotte_05": 41.0,
+    "grotte_04": 14.462,
+    "grotte_05": 39.378,
     "grotte_06": 170.428,
     "grotte_07": 145.056,
     "grotte_08": 160.472,
-    "butte_01": 12.944,
+    "butte_01": 13.375,
     "butte_02": 7.865,
-    "butte_03": 3.892
+    "butte_03": 3.91
   },
-  "stasis_floor_m": 8.556
+  "stasis_floor_m": 7.571
 }

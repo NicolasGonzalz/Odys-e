@@ -1,0 +1,29 @@
+{
+  "_doc": [
+    "Bords de route : ce que l'ancien monde a laissé le long des tracés de world_layout.json (paths),",
+    "par type de tracé (route, chemin, rails). Pour chaque règle :",
+    "  element  : nom dans elements.json",
+    "  every_m  : un point tous les N mètres le long du tracé ; chance : probabilité d'y poser l'élément",
+    "  side_m   : [min, max] distance au bord de la chaussée (côté tiré au hasard)",
+    "  on_road  : sur la chaussée elle-même (voitures abandonnées), orienté dans le sens de la route",
+    "  group    : [min, max] éléments à la suite (bouchons de voitures)"
+  ],
+  "route": [
+    { "element": "lampadaire_casse", "every_m": 40, "chance": 0.55, "side_m": [0.8, 1.6] },
+    { "element": "poteau_electrique", "every_m": 55, "chance": 0.7, "side_m": [5, 7] },
+    { "element": "panneau_routier", "every_m": 220, "chance": 0.6, "side_m": [0.8, 1.5] },
+    { "element": "bidons", "every_m": 160, "chance": 0.35, "side_m": [2, 6] },
+    { "element": "voiture_rouillee", "every_m": 140, "chance": 0.35, "on_road": true, "group": [1, 4] },
+    { "element": "voiture_rouillee", "every_m": 200, "chance": 0.3, "side_m": [1, 4] }
+  ],
+  "chemin": [
+    { "element": "cloture", "every_m": 14, "chance": 0.5, "side_m": [1.5, 2.5] },
+    { "element": "muret", "every_m": 35, "chance": 0.3, "side_m": [3, 6] },
+    { "element": "poteau_electrique", "every_m": 70, "chance": 0.4, "side_m": [3, 5] },
+    { "element": "bidons", "every_m": 250, "chance": 0.3, "side_m": [2, 5] }
+  ],
+  "rails": [
+    { "element": "poteau_electrique", "every_m": 45, "chance": 0.75, "side_m": [3, 4] },
+    { "element": "bidons", "every_m": 300, "chance": 0.3, "side_m": [3, 6] }
+  ]
+}
