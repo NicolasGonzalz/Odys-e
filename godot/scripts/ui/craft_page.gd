@@ -77,7 +77,7 @@ func _show_recipe(recipe: Dictionary) -> void:
 		var have: int = owned.get(input.get("key", ""), 0)
 		ready = ready and have >= input.count
 		var color := UiStyle.TEXT if have >= input.count else UiStyle.WARNING
-		_detail.add_child(UiStyle.label("  %s  %d / %d" % [input.get("name", "?"), have, input.count], 15, color))
+		_detail.add_child(_ingredient_row(input, have, color))
 	var craft := UiStyle.button("Fabriquer")
 	craft.disabled = not ready
 	craft.pressed.connect(func() -> void: Game.session.request_craft(recipe.key))
@@ -87,6 +87,19 @@ func _show_recipe(recipe: Dictionary) -> void:
 	_progress.show_percentage = false
 	_progress.visible = _craft_left > 0.0
 	_detail.add_child(_progress)
+
+
+## Une ligne « icône  nom  possédé / requis ».
+func _ingredient_row(input: Dictionary, have: int, color: Color) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var picture := TextureRect.new()
+	picture.texture = UiStyle.icon(input.get("icon", ""))
+	picture.custom_minimum_size = Vector2(28, 28)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(picture)
+	row.add_child(UiStyle.label("%s  %d / %d" % [input.get("name", "?"), have, input.count], 15, color))
+	return row
 
 
 func _owned_counts() -> Dictionary:

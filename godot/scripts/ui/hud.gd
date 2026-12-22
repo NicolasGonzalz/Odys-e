@@ -15,6 +15,7 @@ var _gauges := {}
 var _hotbar: Array[ItemSlot] = []
 var _notice: Label
 var _notice_left := 0.0
+var _crosshair_shown := true
 
 
 func _ready() -> void:
@@ -40,6 +41,9 @@ func _process(delta: float) -> void:
 		slot.selected = slot.index == Game.held_slot
 	_notice_left -= delta
 	_notice.modulate.a = clampf(_notice_left, 0.0, 1.0)
+	if _crosshair_shown == Game.menu_open:
+		_crosshair_shown = not Game.menu_open
+		queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -56,6 +60,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	if Game.menu_open:
+		return
 	var center := size / 2.0
 	draw_circle(center, 3.0, Color(1, 1, 1, 0.8))
 	draw_arc(center, 6.0, 0.0, TAU, 24, Color(0, 0, 0, 0.35), 1.5)
