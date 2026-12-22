@@ -1,70 +1,75 @@
 """Gourde : l'eau, et donc la soif (docs/VISION.md, survie). Se remplit aux points d'eau.
 
-Référence : art/concepts/objets/outils-et-ressources.png (gourde au centre).
-Gourde militaire en métal cabossé, ronde et plate, la moitié basse dans une housse de cuir avec
-sa sangle et sa boucle, bouchon vissé. 0,13 × 0,07 m, 0,2 m de haut.
+D'après l'icône de l'interface (Gemini) : gourde militaire en plastique vert olive, large et
+épaisse, flancs droits aux arêtes coupées, épaules en pente vers un goulot court, gros bouchon
+brun-olive, anse qui part du bouchon et redescend sur l'épaule droite. Vert clair en haut, plus
+foncé en bas. Sans contour noir, comme l'icône. 0,13 × 0,075 m, 0,19 m de haut.
 """
 import bmesh
+import bpy
 
 from lowpoly.materials import flat_material
 from lowpoly.organic import tube
-from lowpoly.shading import two_tone
-from lowpoly.shapes import bevel, blob, box, cylinder, roughen
-from lowpoly.tool_parts import TOOL_COLORS, material
+from lowpoly.shapes import bevel, cylinder
 
 ICON = True
-VIEW = (0.4, -1.0, 0.35)
+OUTLINE = False
+VIEW = (-0.45, -1.0, 0.4)
 
-RADIUS = (0.065, 0.036, 0.075)    # demi-axes du corps (aplati de face)
-CENTER_Z = 0.077
-METAL = (0.70, 0.70, 0.70)
-METAL_DARK = (0.48, 0.48, 0.49)
-LEATHER = (0.55, 0.32, 0.19)
-LEATHER_DARK = (0.38, 0.22, 0.13)
-COVER_TOP = 0.08                  # la housse monte jusqu'ici
+HALF_X, HALF_Y = 0.065, 0.0375
+SIDE_TOP = 0.11                   # haut des flancs droits
+SHOULDER_TOP = 0.145              # haut des épaules (sous le goulot)
+GREEN_LIGHT = (0.62, 0.69, 0.44)
+GREEN = (0.53, 0.60, 0.37)
+GREEN_DARK = (0.43, 0.50, 0.30)
+CAP = (0.38, 0.35, 0.26)
+
+
+def _ring(half_x, half_y, z, corner=0.3):
+    """Rectangle aux coins coupés (8 sommets) à la hauteur z."""
+    cx, cy = half_x * (1 - corner), half_y * (1 - corner)
+    return [(half_x, cy, z), (cx, half_y, z), (-cx, half_y, z), (-half_x, cy, z),
+            (-half_x, -cy, z), (-cx, -half_y, z), (cx, -half_y, z), (half_x, -cy, z)]
 
 
 def _body():
-    """Corps arrondi : métal en haut, housse de cuir en bas (faces sous COVER_TOP), cabossé."""
-    body = blob("gourde", 1.0, flat_material("gourde_metal", METAL), subdivisions=2,
-                scale=RADIUS, location=(0, 0, CENTER_Z))
-    roughen(body, 0.0018, seed=4)
-    two_tone(body, METAL, METAL_DARK, "gourde_metal", dark_side=(0.4, 0.6, -0.5), threshold=0.1,
-             seed=4)
-    leather = len(body.data.materials)
-    body.data.materials.append(flat_material("gourde_cuir", LEATHER))
-    body.data.materials.append(flat_material("gourde_cuir_sombre", LEATHER_DARK))
-    for polygon in body.data.polygons:
-        if polygon.center.z < COVER_TOP - CENTER_Z:
-            polygon.material_index = leather + (1 if polygon.normal.dot((0.4, 0.6, -0.5)) > 0.1 else 0)
-    return body
+    bm = bmesh.new()
+    for x, y, z in (_ring(HALF_X * 0.97, HALF_Y * 0.97, 0.0) + _ring(HALF_X, HALF_Y, 0.008)
+                    + _ring(HALF_X, HALF_Y, SIDE_TOP) + _ring(0.03, 0.022, SHOULDER_TOP, 0.4)):
+        bm.verts.new((x, y, z))
+    bmesh.ops.convex_hull(bm, input=bm.verts[:])
+    bmesh.ops.dissolve_limit(bm, angle_limit=0.02, verts=bm.verts[:], edges=bm.edges[:])
+    mesh = bpy.data.meshes.new("gourde")
+    bm.to_mesh(mesh)
+    bm.free()
+    body = bpy.data.objects.new("gourde", mesh)
+    bpy.context.scene.collection.objects.link(body)
+    for name, color in (("gourde_haut", GREEN_LIGHT), ("gourde_milieu", GREEN),
+                        ("gourde_bas", GREEN_DARK)):
+        body.data.materials.append(flat_material(name, color))
+    for polygon in body.data.polygons:  # vert clair en haut, foncé en bas
+        z = polygon.center.z
+        polygon.material_index = 0 if z > SIDE_TOP - 0.01 else 1 if z > 0.05 else 2
+    return bevel(body, 0.006, segments=2)
 
 
 def _cap():
-    """Goulot et bouchon vissé, avec sa petite chaînette."""
-    top = CENTER_Z + RADIUS[2]
-    neck = cylinder("goulot", 0.016, 0.02, material("metal_sombre"), vertices=8,
-                    location=(0, 0, top + 0.004))
-    cap = cylinder("bouchon", 0.021, 0.022, flat_material("gourde_bouchon", METAL_DARK),
-                   vertices=8, location=(0, 0, top + 0.022))
-    return [neck, bevel(cap, 0.003)]
+    neck = cylinder("goulot", 0.02, 0.014, flat_material("gourde_goulot", GREEN_DARK),
+                    vertices=10, location=(0, 0, SHOULDER_TOP + 0.005))
+    cap = cylinder("bouchon", 0.029, 0.024, flat_material("gourde_bouchon", CAP), vertices=10,
+                   location=(0, 0, SHOULDER_TOP + 0.022))
+    return [neck, bevel(cap, 0.004, segments=2)]
 
 
-def _strap():
-    """Sangle de cuir qui fait le tour de la housse, et sa boucle sur le devant."""
-    dark = flat_material("gourde_sangle", LEATHER_DARK)
-    z = COVER_TOP - 0.005
-    ring = [(RADIUS[0] * 1.03 * c, RADIUS[1] * 1.12 * s, z)
-            for c, s in ((1, 0), (0.7, 0.7), (0, 1), (-0.7, 0.7), (-1, 0), (-0.7, -0.7), (0, -1),
-                         (0.7, -0.7), (1, 0))]
-    parts = [tube("sangle_tour", ring, [0.006] * len(ring), dark, sides=4)]
-    loop = [(-0.03, 0.0, CENTER_Z + RADIUS[2] - 0.004), (-0.012, 0.0, CENTER_Z + RADIUS[2] + 0.03),
-            (0.012, 0.0, CENTER_Z + RADIUS[2] + 0.03), (0.03, 0.0, CENTER_Z + RADIUS[2] - 0.004)]
-    parts.append(tube("anse", loop, [0.004] * 4, dark, sides=4))  # petite anse près du bouchon
-    parts.append(box("boucle", (0.018, 0.006, 0.02), material("metal_clair"),
-                     location=(0, -RADIUS[1] * 1.14, z)))
-    return parts
+def _handle():
+    """Anse : du bouchon, elle sort vers la droite, puis redescend se poser sur l'épaule."""
+    z = SHOULDER_TOP
+    points = [(0.022, 0, z + 0.03), (0.04, 0, z + 0.037), (0.058, 0, z + 0.033),
+              (0.07, 0, z + 0.019), (0.074, 0, z + 0.001), (0.071, 0, z - 0.016),
+              (0.064, 0, z - 0.03)]
+    return [tube("anse", points, [0.006] + [0.0065] * 5 + [0.006],
+                 flat_material("gourde_anse", GREEN), sides=8)]
 
 
 def build():
-    return [_body()] + _cap() + _strap()
+    return [_body()] + _cap() + _handle()

@@ -1,49 +1,73 @@
 """Viande de gibier (ressource, grosse viande) : obtenue en dépeçant un cerf ou un grand animal.
 
-Sans concept : un gros cuissot cru, chair rouge sombre marbrée de gras crème, os épais qui
-dépasse avec sa tête articulaire. ~30 cm, deux fois la viande d'oiseau, pour qu'on ne les
-confonde pas. Choix de design à valider.
+D'après l'icône de l'interface (Gemini) : un steak épais en deux lobes (un gros, un petit, reliés
+par une taille), dessus rouge rosé marbré de gras, bordé d'une bande de gras rose pâle qui fait
+aussi tout le tour du flanc. ~22 cm, posé à plat. Sans contour noir, comme l'icône.
+Rien à voir avec le pilon de la viande d'oiseau, pour qu'on ne les confonde pas.
 """
+from lowpoly.finish import posed
 from lowpoly.materials import flat_material
-from lowpoly.organic import tube
-from lowpoly.rock import on_surface, rock
-from lowpoly.shading import blotches, two_tone
-from lowpoly.shapes import blob, cylinder
+from lowpoly.profile import profile_solid
+from lowpoly.shapes import roughen
 
 ICON = True
-VIEW = (0.4, -1.0, 0.75)
+OUTLINE = False
+VIEW = (-0.15, -0.8, 1.0)
 
-MEAT = (0.66, 0.18, 0.16)        # chair rouge sombre
-MEAT_DARK = (0.44, 0.10, 0.10)
-FAT = (0.94, 0.87, 0.76)         # gras crème
-BONE = (0.92, 0.87, 0.76)
-MARROW = (0.62, 0.36, 0.28)
+MEAT = (0.90, 0.36, 0.42)        # chair rouge rosé
+MEAT_DEEP = (0.76, 0.25, 0.31)   # chair plus sombre au centre des lobes
+FAT = (0.98, 0.73, 0.66)         # gras rose pâle (bord et flanc)
+MARBLING = (0.99, 0.74, 0.76)    # veines de gras
+
+THICKNESS = 0.03
+TOP = THICKNESS / 2
+
+# Contour (x, z) vu de dessus, z vers le fond : gros lobe en bas à gauche, petit en haut à droite.
+OUTLINE_POINTS = [
+    (-0.115, -0.02), (-0.105, 0.02), (-0.08, 0.045), (-0.045, 0.055), (-0.012, 0.048),
+    (0.02, 0.058), (0.05, 0.075), (0.085, 0.076), (0.107, 0.056), (0.106, 0.025), (0.086, 0.002),
+    (0.056, -0.01), (0.03, -0.032), (0.0, -0.062), (-0.04, -0.08), (-0.08, -0.075),
+    (-0.106, -0.055),
+]
+CENTER = (-0.005, -0.002)
 
 
-def _haunch():
-    """Masse charnue : un bloc irrégulier, plus large côté cuisse (x < 0)."""
-    meat = rock("cuissot", (0.15, 0.1, 0.06), flat_material("gibier_chair", MEAT), count=30,
-                dents=2, base=0.8, facets=0.06, seed=14)
-    two_tone(meat, MEAT, MEAT_DARK, "gibier_chair", dark_side=(0.3, 0.7, -0.6), threshold=0.0,
-             spread=0.07, seed=14)
-    blotches(meat, flat_material("gibier_gras", FAT), count=9, radius=0.016, seed=3)
-    return meat
+def _inset(points, k):
+    cx, cz = CENTER
+    return [(cx + (x - cx) * k, cz + (z - cz) * k) for x, z in points]
 
 
-def _bone(meat):
-    """Os qui sort du bout étroit, et sa coupe (moelle) sur le dessus du côté large."""
-    bone = flat_material("gibier_os", BONE)
-    shaft = tube("os", [(0.08, 0, 0.05), (0.15, 0, 0.055), (0.2, 0, 0.058)],
-                 [0.017, 0.015, 0.016], bone, sides=7)
-    head = [blob(f"tete_os_{i}", 0.024, bone, location=(0.215, y, 0.058)) for i, y in
-            enumerate((-0.013, 0.013))]
-    top = on_surface(meat, -0.06, 0.0)
-    cut = cylinder("coupe_os", 0.02, 0.012, bone, vertices=9, location=top)
-    marrow = cylinder("moelle", 0.011, 0.014, flat_material("gibier_moelle", MARROW), vertices=7,
-                      location=top)
-    return [shaft, *head, cut, marrow]
+def _slab(name, points, thickness, material, lift=0.0):
+    cuts = (-0.06, 0.0, 0.05) if thickness > 0.003 else ()
+    slab = profile_solid(name, points, lambda _: thickness, [material], lambda _: 0,
+                         cuts_x=cuts, chamfer=min(0.004, thickness / 3), segments=2)
+    for vertex in slab.data.vertices:
+        vertex.co.y += lift
+    slab.data.update()
+    return slab
+
+
+def _marbling():
+    """Veines de gras plates posées sur la chair : un Y dans la taille, des filets sur les lobes."""
+    material = flat_material("gibier_marbre", MARBLING)
+    veins = [
+        [(-0.03, -0.035), (-0.003, -0.01), (-0.024, 0.024), (-0.019, 0.027), (0.001, -0.002),
+         (0.017, 0.024), (0.022, 0.021), (0.005, -0.006), (0.036, -0.01), (0.035, -0.015),
+         (0.002, -0.013), (-0.025, -0.039)],
+        [(-0.095, -0.025), (-0.08, -0.03), (-0.06, -0.05), (-0.072, -0.034), (-0.088, -0.022)],
+        [(-0.082, 0.004), (-0.066, 0.024), (-0.046, 0.036), (-0.062, 0.03), (-0.076, 0.012)],
+        [(0.052, 0.054), (0.07, 0.054), (0.09, 0.036), (0.072, 0.048)],
+        [(-0.05, -0.06), (-0.03, -0.064), (-0.012, -0.058), (-0.03, -0.059)],
+    ]
+    return [_slab(f"veine_{i}", vein, 0.002, material, lift=TOP + 0.0035)
+            for i, vein in enumerate(veins)]
 
 
 def build():
-    meat = _haunch()
-    return [meat, *_bone(meat)]
+    fat = _slab("gibier_gras", OUTLINE_POINTS, THICKNESS, flat_material("gibier_gras", FAT))
+    meat = _slab("gibier_chair", _inset(OUTLINE_POINTS, 0.86), 0.006,
+                 flat_material("gibier_chair", MEAT), lift=TOP)
+    deep = _slab("gibier_coeur", _inset(OUTLINE_POINTS, 0.5), 0.004,
+                 flat_material("gibier_coeur", MEAT_DEEP), lift=TOP + 0.0012)
+    roughen(fat, 0.0012, seed=2)
+    return posed([fat, meat, deep, *_marbling()], (90, 0, 0), (0, 0, TOP))
