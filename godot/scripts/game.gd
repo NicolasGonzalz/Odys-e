@@ -6,6 +6,15 @@ var world := OdysseeWorld.new()
 var catalog := OdysseeCatalog.new()
 var connection := OdysseeConnection.new()
 var motion := OdysseeMotion.new()
+var session := OdysseeSession.new()
+
+## Case de la barre d'outils tenue en main (0 à 4).
+var held_slot := 0
+## Un menu ou le bracelet est ouvert : souris libre, pas de geste.
+var menu_open := false
+
+## Message court à montrer en haut de l'écran.
+signal notice(text: String)
 
 
 func _ready() -> void:
@@ -14,11 +23,17 @@ func _ready() -> void:
 	catalog.load(GamePaths.data_dir())
 	connection.set_world(world)
 	motion.setup(world, connection)
+	session.setup(connection, catalog)
 
 
 # L'autoload passe avant les scènes : elles voient le réseau de cette image.
 func _process(delta: float) -> void:
 	connection.poll(delta)
+	session.poll()
+
+
+func notify(text: String) -> void:
+	notice.emit(text)
 
 
 func _exit_tree() -> void:

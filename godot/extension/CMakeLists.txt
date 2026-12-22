@@ -3,9 +3,12 @@
 add_library(odyssee_godot SHARED
     src/RegisterTypes.cpp
     src/CatalogDescriptions.cpp
+    src/ExploredMap.cpp
+    src/Journal.cpp
     src/OdysseeCatalog.cpp
     src/OdysseeConnection.cpp
     src/OdysseeMotion.cpp
+    src/OdysseeSession.cpp
     src/OdysseeShared.cpp
     src/OdysseeWorld.cpp
     src/ServerAddress.cpp

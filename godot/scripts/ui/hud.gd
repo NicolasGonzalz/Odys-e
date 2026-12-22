@@ -1,0 +1,123 @@
+extends Control
+## Le HUD : viseur, besoins vitaux et endurance, barre d'outils (touches 1 à 5, molette), messages
+## courts (fabrication, mort, indice d'un autre).
+
+const NOTICE_SECONDS := 4.0
+const CRAFT_TEXTS := {
+	OdysseeSession.CRAFT_DONE: "Fabriqué : %s",
+	OdysseeSession.CRAFT_BUSY: "Une fabrication est déjà en cours",
+	OdysseeSession.CRAFT_NEED_STATION: "Il faut un établi ou une forge à côté",
+	OdysseeSession.CRAFT_MISSING_INGREDIENTS: "Il manque des ingrédients",
+	OdysseeSession.CRAFT_UNKNOWN_RECIPE: "Recette inconnue du serveur",
+}
+
+var _gauges := {}
+var _hotbar: Array[ItemSlot] = []
+var _notice: Label
+var _notice_left := 0.0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_build_gauges()
+	_build_hotbar()
+	_build_notice()
+	Game.notice.connect(_show_notice)
+	Game.session.inventory_changed.connect(_show_hotbar)
+	Game.session.craft_changed.connect(_on_craft)
+	Game.session.player_died.connect(_on_died)
+	_show_hotbar()
+
+
+func _process(delta: float) -> void:
+	var vitals := Game.connection.get_vitals()
+	_gauges.health.value = vitals.health
+	_gauges.hunger.value = vitals.hunger
+	_gauges.thirst.value = vitals.thirst
+	_gauges.stamina.value = Game.motion.get_stamina()
+	for slot in _hotbar:
+		slot.selected = slot.index == Game.held_slot
+	_notice_left -= delta
+	_notice.modulate.a = clampf(_notice_left, 0.0, 1.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Game.menu_open:
+		return
+	for i in _hotbar.size():
+		if event.is_action_pressed("hotbar_%d" % (i + 1)):
+			Game.held_slot = i
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			Game.held_slot = (Game.held_slot + 1) % _hotbar.size()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			Game.held_slot = (Game.held_slot + _hotbar.size() - 1) % _hotbar.size()
+
+
+func _draw() -> void:
+	var center := size / 2.0
+	draw_circle(center, 3.0, Color(1, 1, 1, 0.8))
+	draw_arc(center, 6.0, 0.0, TAU, 24, Color(0, 0, 0, 0.35), 1.5)
+
+
+func _build_gauges() -> void:
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, 24)
+	column.grow_vertical = GROW_DIRECTION_BEGIN
+	for spec: Array in [["health", "Vie", Color8(230, 90, 90)], ["hunger", "Faim", Color8(230, 170, 80)],
+			["thirst", "Soif", Color8(90, 170, 230)], ["stamina", "Endurance", Color8(200, 230, 120)]]:
+		_gauges[spec[0]] = Gauge.new(spec[1], spec[2])
+		column.add_child(_gauges[spec[0]])
+	add_child(column)
+
+
+func _build_hotbar() -> void:
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_MINSIZE, 24)
+	row.grow_horizontal = GROW_DIRECTION_BOTH
+	row.grow_vertical = GROW_DIRECTION_BEGIN
+	row.add_theme_constant_override("separation", 6)
+	for i in 5:
+		var slot := ItemSlot.new()
+		slot.index = i
+		slot.mouse_filter = MOUSE_FILTER_IGNORE
+		_hotbar.append(slot)
+		row.add_child(slot)
+	add_child(row)
+
+
+func _build_notice() -> void:
+	_notice = UiStyle.label("", 20)
+	_notice.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, 80)
+	_notice.grow_horizontal = GROW_DIRECTION_BOTH
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_notice)
+
+
+func _show_hotbar() -> void:
+	var inventory := Game.session.get_inventory()
+	for slot in _hotbar:
+		slot.show_item(inventory[slot.index] if slot.index < inventory.size() else {})
+
+
+func _show_notice(text: String) -> void:
+	_notice.text = text
+	_notice_left = NOTICE_SECONDS
+
+
+func _on_craft(recipe_key: String, outcome: int, _seconds: float) -> void:
+	if CRAFT_TEXTS.has(outcome):
+		var name := _recipe_name(recipe_key)
+		Game.notify(CRAFT_TEXTS[outcome] % name if "%s" in CRAFT_TEXTS[outcome] else CRAFT_TEXTS[outcome])
+
+
+func _on_died(left_bag: bool) -> void:
+	Game.notify("Vous êtes mort. " + ("Votre sac est resté sur place." if left_bag else ""))
+
+
+func _recipe_name(key: String) -> String:
+	for recipe: Dictionary in Game.catalog.get_recipes():
+		if recipe.key == key:
+			return recipe.name
+	return key

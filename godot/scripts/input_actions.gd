@@ -1,6 +1,6 @@
 class_name InputActions
-## Les touches du jeu, déclarées en touches physiques : ZQSD sur un clavier AZERTY, WASD sur un
-## QWERTY, sans rien changer.
+## Les touches du jeu. Déplacements en touches physiques (ZQSD sur un clavier AZERTY, WASD sur un
+## QWERTY, sans rien changer) ; raccourcis du bracelet d'après la lettre écrite sur la touche.
 
 const KEYS := {
 	"move_forward": [KEY_W],
@@ -9,9 +9,23 @@ const KEYS := {
 	"move_right": [KEY_D],
 	"jump": [KEY_SPACE],
 	"sprint": [KEY_SHIFT],
-	"crouch": [KEY_CTRL, KEY_C],
+	"crouch": [KEY_CTRL],
 	"use": [KEY_E],
 	"release_mouse": [KEY_ESCAPE],
+	"hotbar_1": [KEY_1],
+	"hotbar_2": [KEY_2],
+	"hotbar_3": [KEY_3],
+	"hotbar_4": [KEY_4],
+	"hotbar_5": [KEY_5],
+	"bracelet": [KEY_TAB],
+}
+
+## docs/BRACELET.md § 6 : I sac, C fabrication, J histoire, M carte.
+const LETTERS := {
+	"bracelet_bag": KEY_I,
+	"bracelet_craft": KEY_C,
+	"bracelet_story": KEY_J,
+	"bracelet_map": KEY_M,
 }
 
 const MOUSE_BUTTONS := {
@@ -27,6 +41,11 @@ static func install() -> void:
 			var event := InputEventKey.new()
 			event.physical_keycode = key
 			InputMap.action_add_event(action, event)
+	for action: String in LETTERS:
+		_add_action(action)
+		var letter := InputEventKey.new()
+		letter.keycode = LETTERS[action]
+		InputMap.action_add_event(action, letter)
 	for action: String in MOUSE_BUTTONS:
 		_add_action(action)
 		var event := InputEventMouseButton.new()

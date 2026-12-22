@@ -16,6 +16,8 @@ func _ready() -> void:
 	if options.has("connect"):
 		Game.connection.connect_to_server(options.connect, options.get("name", "Survivant"),
 			options.get("invite", ""))
+	if options.has("bracelet"):
+		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))
 	if options.has("screenshot"):
 		var capture := preload("res://scripts/screenshot.gd").new()
 		capture.path = options.screenshot
