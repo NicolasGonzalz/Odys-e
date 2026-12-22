@@ -28,20 +28,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Configuration
-        run: >
-          cmake -S . -B build -DODYSSEE_BUILD_GODOT=ON -DGODOTCPP_TARGET=template_release
-          -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF -DODYSSEE_WARNINGS_AS_ERRORS=ON
+      # Deux dossiers de build : godot-cpp impose sa bibliothèque C d'exécution, que SQLite n'attend
+      # pas (symboles __imp_* introuvables à l'édition de liens du serveur). Le serveur, à part, est
+      # lié à la bibliothèque C statique : il tourne sans redistribuable Visual C++.
+      - name: Extension Godot
+        run: |
+          cmake -S . -B build -DODYSSEE_BUILD_GODOT=ON -DGODOTCPP_TARGET=template_release -DODYSSEE_BUILD_SERVER=OFF -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF -DODYSSEE_WARNINGS_AS_ERRORS=ON
+          cmake --build build --config Release -j 4 --target odyssee_godot
 
-      - name: Compilation
-        run: cmake --build build --config Release -j --target odyssee_godot odyssee_server
+      - name: Serveur
+        run: |
+          cmake -S . -B build-server -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF -DODYSSEE_WARNINGS_AS_ERRORS=ON
+          cmake --build build-server --config Release -j 4 --target odyssee_server
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows-binaires
           path: |
             godot/bin/libodyssee.windows.template_release.x86_64.dll
-            build/server/Release/odyssee_server.exe
+            build-server/server/Release/odyssee_server.exe
           retention-days: 1
 
   jeu:
@@ -79,7 +84,7 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DODYSSEE_BUILD_GODOT=ON \
             -DGODOTCPP_TARGET=template_release -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF \
             -DODYSSEE_STATIC_SERVER=ON -DODYSSEE_WARNINGS_AS_ERRORS=ON
-          cmake --build build -j --target odyssee_godot odyssee_server
+          cmake --build build -j 4 --target odyssee_godot odyssee_server
           strip build/server/odyssee_server
 
       - uses: actions/download-artifact@v4
@@ -93,7 +98,7 @@ jobs:
       - name: Export Windows
         run: |
           cp windows-binaires/godot/bin/*.dll godot/bin/
-          scripts/package_client.py windows --server windows-binaires/build/server/Release/odyssee_server.exe \
+          scripts/package_client.py windows --server windows-binaires/build-server/server/Release/odyssee_server.exe \
             --out odyssee-windows
 
       - uses: actions/upload-artifact@v4
