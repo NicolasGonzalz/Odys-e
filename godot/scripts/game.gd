@@ -8,8 +8,9 @@ signal notice(text: String)
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"
-## Couleurs du relief, réduites pour tenir en mémoire (la carte fait 4 × 3 km).
-const COLORMAP_WIDTH := 2048
+## Couleurs du relief, réduites si besoin pour tenir en mémoire. La carte fait 4 × 3 km : à 4096 px,
+## elle garde son mètre par pixel (~50 Mo avec les mipmaps), et les bords des chemins restent nets.
+const COLORMAP_WIDTH := 4096
 
 var world := OdysseeWorld.new()
 var catalog := OdysseeCatalog.new()
@@ -98,6 +99,7 @@ func _load_colormap() -> Texture2D:
 	var image := Image.load_from_file(GamePaths.colormap_file())
 	if image == null:
 		return null
-	image.resize(COLORMAP_WIDTH, COLORMAP_WIDTH * image.get_height() / image.get_width())
+	if image.get_width() > COLORMAP_WIDTH:
+		image.resize(COLORMAP_WIDTH, COLORMAP_WIDTH * image.get_height() / image.get_width())
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)

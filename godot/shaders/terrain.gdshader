@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 
-uniform sampler2D colormap : source_color, filter_nearest;
+uniform sampler2D colormap : source_color, filter_linear_mipmap;
 uniform vec3 rock_color : source_color = vec3(0.46, 0.44, 0.41);
 uniform float saturation = 1.25;
 uniform float facet_variation = 0.07; // écart de teinte d'une facette de 8 m à l'autre

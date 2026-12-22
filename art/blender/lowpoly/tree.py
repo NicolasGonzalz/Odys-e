@@ -9,11 +9,13 @@ import math
 import random
 from dataclasses import dataclass
 
+import bmesh
+import bpy
 from mathutils import Vector
 
 from .materials import flat_material
 from .organic import tube
-from .shading import two_tone
+from .shading import cover_top, two_tone
 from .shapes import blob, roughen
 
 
@@ -128,3 +130,61 @@ def _clump(name, center, shape, top, rng, seed):
 
 def _mix(a, b, t):
     return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+# --- Conifères -------------------------------------------------------------------------------
+
+@dataclass
+class ConiferShape:
+    tiers: list              # (rayon, hauteur, altitude de la base) de chaque étage, du bas vers le haut
+    trunk_radius: float = 0.2
+    tips: int = 9            # pointes de branches par étage
+    needles_light: tuple = (0.24, 0.47, 0.22)
+    needles_dark: tuple = (0.10, 0.24, 0.15)
+    bark: tuple = (0.28, 0.19, 0.13)
+
+
+def conifer(shape, seed=0, snow=None):
+    """Sapin : tronc, puis des étages en jupe dentelée (pointes de branches qui retombent).
+    `snow` : matériau posé sur le dessus des étages (sapin de montagne)."""
+    rng = random.Random(seed)
+    top = shape.tiers[-1][2] + shape.tiers[-1][1]
+    parts = [tube("tronc", [(0, 0, -0.3), (0, 0, 0.3), (0, 0, top * 0.7)],
+                  [shape.trunk_radius * 1.5, shape.trunk_radius, shape.trunk_radius * 0.5],
+                  flat_material("ecorce_sapin", shape.bark), sides=6)]
+    for i, (radius, height, base) in enumerate(shape.tiers):
+        tier = _skirt(f"etage_{i}", radius, height, base, shape.tips, rng)
+        two_tone(tier, shape.needles_light, shape.needles_dark, "aiguilles",
+                 dark_side=(0.3, -0.2, -1.0), threshold=-0.1, spread=0.1, seed=seed + i)
+        if snow is not None:
+            cover_top(tier, snow, threshold=0.35, seed=i, patchy=0.25)
+        parts.append(tier)
+    return parts
+
+
+def _skirt(name, radius, height, base, tips, rng):
+    """Cône dont le bord alterne pointes (larges, tombantes) et creux (rentrés, relevés)."""
+    turn = rng.uniform(0, 2 * math.pi)
+    ring = []
+    for k in range(tips * 2):
+        a = turn + math.pi * k / tips + rng.uniform(-0.08, 0.08)
+        tip = k % 2 == 0
+        r = radius * (rng.uniform(0.95, 1.1) if tip else 0.62)
+        z = base - (rng.uniform(0.15, 0.3) if tip else -0.15) * height * 0.5
+        ring.append((math.cos(a) * r, math.sin(a) * r, z))
+    apex = (rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), base + height)
+    under = (0.0, 0.0, base + height * 0.18)
+    count = len(ring)
+    faces = [(count, k, (k + 1) % count) for k in range(count)]
+    faces += [(count + 1, (k + 1) % count, k) for k in range(count)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(ring + [apex, under], [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])  # vers l'extérieur, pour two_tone
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj

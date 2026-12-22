@@ -25,6 +25,7 @@ PATH_COLORS = {"route": (120, 112, 96), "chemin": (150, 124, 88), "rails": (104,
 SAND = (196, 180, 128)       # berges
 WATER_BED = (92, 104, 96)    # fond de la rivière et du lac (sous l'eau, ou à sec en attendant)
 PLACE_GROUND = (150, 136, 108)
+PLACE_DARK = (124, 110, 86)  # terre tassée, humide : taches dans la terre battue
 # Taches de prairie (plaine, collines) : herbe sèche, herbe grasse, trèfle sombre. Seuils sur un
 # bruit doux de 0 à 1, transitions courtes : des aplats francs, comme les facettes.
 MEADOW_TONES = [(0.0, 0.22, (138, 146, 84)), (0.62, 0.84, (106, 140, 68)), (0.84, 1.01, (90, 128, 62))]
@@ -32,7 +33,10 @@ MEADOW_EDGE = 0.05
 MEADOW_CELLS_M = (120, 34)  # deux échelles de taches
 MEADOW_TERRAINS = ("plaine", "collines")
 MEADOW_SEED = 404
-PLACE_STRENGTH = 0.4      # herbe piétinée autour des lieux, pas un aplat de terre nue
+PLACE_STRENGTH = 0.8      # terre battue : assez pour que l'herbe du client n'y pousse pas
+PLACE_CORE = 0.22         # part du rayon d'un lieu en terre battue continue (la place)
+PLACE_PATCH_M = 9         # taille des plaques de terre autour, entre lesquelles l'herbe repousse
+PLACE_SEED = 405
 
 
 def _color(rgb):
@@ -105,11 +109,35 @@ def _fine_line(shape, points, width_m):
     return mask
 
 
-def _path_layers(layout, shape, colors):
+def _place_masks(layout, shape):
+    """Sol de chaque lieu : une place de terre battue au centre, puis des plaques de terre de plus
+    en plus rares vers le bord, et de l'herbe entre elles (pas un disque uni)."""
+    patches = _smooth_noise(shape, PLACE_PATCH_M, np.random.default_rng(PLACE_SEED))
     for place in layout["places"]:
         ground = place.get("ground", place)  # sol nu du lieu (centre de stase : l'esplanade seule)
-        mask = disk_mask(shape, ground["pos"], ground["radius_m"], 8) * PLACE_STRENGTH
+        (x, y), radius = ground["pos"], ground["radius_m"]
+        rows, cols = _window(shape, x, y, radius)
+        ys, xs = np.mgrid[rows, cols].astype(np.float32)
+        distance = np.hypot(xs - x, ys - y) / radius  # 0 au centre, 1 au bord
+        core = np.clip((PLACE_CORE - distance) / 0.08, 0, 1)
+        fading = np.clip(1.0 - distance, 0, 1)
+        scattered = np.clip((patches[rows, cols] - 1.0 + fading * 0.8) / 0.08, 0, 1)
+        mask = np.zeros(shape, dtype=np.float32)
+        mask[rows, cols] = np.maximum(core, scattered) * PLACE_STRENGTH
+        dark = np.zeros(shape, dtype=np.float32)
+        dark[rows, cols] = mask[rows, cols] * np.clip((0.4 - patches[rows, cols]) / 0.08, 0, 1)
+        yield mask, dark
+
+
+def _window(shape, x, y, radius):
+    return (slice(max(0, int(y - radius)), min(shape[0], int(y + radius) + 1)),
+            slice(max(0, int(x - radius)), min(shape[1], int(x + radius) + 1)))
+
+
+def _path_layers(layout, shape, colors):
+    for mask, dark in _place_masks(layout, shape):
         colors = _paint(colors, mask, PLACE_GROUND)
+        colors = _paint(colors, dark, PLACE_DARK)
     for path in layout["paths"]:
         mask = _fine_line(shape, path["points"], path["width_m"])
         colors = _paint(colors, mask, PATH_COLORS.get(path["kind"], PATH_COLORS["chemin"]))

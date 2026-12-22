@@ -1,28 +1,15 @@
-"""Sapin enneigé : le sapin de la montagne, étages pâles chargés de neige.
+"""Sapin enneigé : le sapin de la montagne, aiguilles plus froides, neige sur le dessus de chaque
+étage (voir lowpoly/tree.py).
 
-Hauteur ~7 m.
+Hauteur ~7,5 m.
 """
 from lowpoly.materials import flat_material
-from lowpoly.shapes import cone, cylinder, roughen
+from lowpoly.tree import ConiferShape, conifer
 
-TIERS = [  # (rayon, hauteur, altitude du centre) de chaque étage, en mètres
-    (2.0, 2.6, 2.4),
-    (1.6, 2.2, 3.6),
-    (1.15, 1.9, 4.7),
-    (0.7, 1.6, 5.7),
-]
+SHAPE = ConiferShape(tiers=[(2.1, 2.4, 1.0), (1.7, 2.1, 2.3), (1.3, 1.9, 3.5), (0.9, 1.7, 4.6),
+                            (0.55, 1.6, 5.8)],
+                     needles_light=(0.20, 0.34, 0.28), needles_dark=(0.09, 0.19, 0.16))
 
 
 def build():
-    trunk = cylinder("tronc", 0.22, 2.0, flat_material("bois_sombre"), vertices=6,
-                     location=(0, 0, 1.0), radius_top=0.16)
-    needles = flat_material("feuillage_sombre")
-    snow = flat_material("neige", (0.90, 0.94, 0.97))
-    parts = [trunk]
-    for index, (radius, height, z) in enumerate(TIERS):
-        parts.append(roughen(cone(f"etage_{index}", radius, height, needles, vertices=7,
-                                  location=(0, 0, z), rotation_deg=(0, 0, index * 23)),
-                             0.06, seed=index))
-        parts.append(cone(f"neige_{index}", radius * 0.75, height * 0.5, snow, vertices=7,
-                          location=(0, 0, z + height * 0.3), rotation_deg=(0, 0, index * 23)))
-    return parts
+    return conifer(SHAPE, seed=5, snow=flat_material("neige", (0.90, 0.94, 0.97)))
