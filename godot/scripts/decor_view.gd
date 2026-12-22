@@ -30,6 +30,15 @@ func _process(_delta: float) -> void:
 
 
 func _add_element(element: Dictionary) -> void:
+	var variants: Array = element.get("variants", [])
+	if variants.size() > 1: # une instance sur n pour chaque modèle (couleurs des voitures…)
+		for k in variants.size():
+			var part := element.duplicate()
+			part.mesh = variants[k]
+			part.variants = []
+			part.instances = _every_nth(element.instances, k, variants.size())
+			_add_element(part)
+		return
 	var looks := _looks(element)
 	var cull: float = element.cull_m if element.cull_m > 0 else FAR
 	var cells := _transforms_by_cell(element.instances, element.get("sink_m", 0.0),
@@ -37,6 +46,14 @@ func _add_element(element: Dictionary) -> void:
 	for cell: Vector2i in cells:
 		for look: Array in looks:
 			add_child(_cell_view(look[0], look[1], cells[cell], cull))
+
+
+## Les instances n° k, k + n, k + 2n… (7 valeurs chacune, voir DecorFile).
+func _every_nth(values: PackedFloat32Array, k: int, n: int) -> PackedFloat32Array:
+	var kept := PackedFloat32Array()
+	for i in range(k * 7, values.size(), n * 7):
+		kept.append_array(values.slice(i, i + 7))
+	return kept
 
 
 ## [[Mesh, Transform3D dans l'élément]…] : le modèle Blender, sinon les formes provisoires.

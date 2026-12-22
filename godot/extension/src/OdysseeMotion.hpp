@@ -2,12 +2,14 @@
 // en ligne (client::Prediction), seule hors ligne. Godot ne fait que l'afficher.
 #pragma once
 
+#include "OdysseeCatalog.hpp"
 #include "OdysseeConnection.hpp"
 #include "OdysseeWorld.hpp"
 
 #include "odyssee/client/Prediction.hpp"
 #include "odyssee/net/GameMessages.hpp"
 #include "odyssee/sim/Movement.hpp"
+#include "odyssee/sim/ObstacleTerrain.hpp"
 
 #include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
@@ -34,8 +36,11 @@ class OdysseeMotion : public ::godot::RefCounted {
         BUTTON_SECONDARY = 1 << 5,
     };
 
+    /// `catalog` donne la forme des ressources : la prédiction bute sur les mêmes troncs et
+    /// rochers que le serveur.
     void setup(const ::godot::Ref<OdysseeWorld>& world,
-               const ::godot::Ref<OdysseeConnection>& connection);
+               const ::godot::Ref<OdysseeConnection>& connection,
+               const ::godot::Ref<OdysseeCatalog>& catalog);
 
     /// Ce que le joueur demande en ce moment. `move` : x vers la droite, y vers l'avant (-1 à 1).
     /// `heading` et `pitch` : rotation.y et rotation.x de la caméra.
@@ -70,9 +75,15 @@ class OdysseeMotion : public ::godot::RefCounted {
     void stepOnline();
     void followServer();
     void startPrediction(const net::Snapshot& snapshot, net::PlayerId self);
+    const sim::Terrain& movementTerrain();
+    void updateObstacles(const net::Snapshot& snapshot);
 
     ::godot::Ref<OdysseeWorld> _world;
     ::godot::Ref<OdysseeConnection> _connection;
+    ::godot::Ref<OdysseeCatalog> _catalog;
+    /// Le terrain de la carte plus les ressources vues dans le dernier snapshot.
+    std::unique_ptr<sim::ObstacleTerrain> _movement;
+    const sim::Terrain* _movementBase = nullptr;
     std::unique_ptr<client::Prediction> _prediction;
     std::uint32_t _predictionSession = 0;
     std::uint64_t _seenSnapshot = 0;

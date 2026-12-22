@@ -39,6 +39,9 @@ class OdysseeCatalog : public ::godot::RefCounted {
 
     // --- C++ seulement ---------------------------------------------------------------------------
     [[nodiscard]] const data::Catalog* items() const { return _items ? &*_items : nullptr; }
+    [[nodiscard]] const data::ResourceCatalog* resources() const {
+        return _resources ? &*_resources : nullptr;
+    }
     [[nodiscard]] const data::StoryCatalog* story() const { return _story ? &*_story : nullptr; }
 
   protected:

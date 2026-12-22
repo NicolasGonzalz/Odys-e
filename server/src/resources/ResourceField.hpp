@@ -7,6 +7,7 @@
 
 #include "odyssee/data/ResourceCatalog.hpp"
 #include "odyssee/net/GameMessages.hpp"
+#include "odyssee/sim/ObstacleTerrain.hpp"
 
 #include <array>
 #include <cstddef>
@@ -58,6 +59,8 @@ class ResourceField {
                       std::vector<net::EntityState>& entities, std::size_t limit) const;
 
     [[nodiscard]] std::size_t size() const { return _nodes.size(); }
+    /// Les volumes des ressources pleines (data::resourceObstacle) : les épuisées ne gênent plus.
+    [[nodiscard]] std::vector<sim::Obstacle> obstacles(const ecs::Registry& registry) const;
     /// Les entités des ressources, dans l'ordre de création.
     [[nodiscard]] std::span<const ecs::Entity> nodes() const { return _nodes; }
 

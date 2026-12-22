@@ -5,6 +5,7 @@ add_library(odyssee_shared STATIC
     src/client/InputHistory.cpp
     src/client/Interpolation.cpp
     src/client/Prediction.cpp
+    src/client/SnapshotObstacles.cpp
     src/client/ServerLink.cpp
     src/client/TrafficMeter.cpp
     src/data/Catalog.cpp
@@ -16,6 +17,7 @@ add_library(odyssee_shared STATIC
     src/data/RecipeReader.cpp
     src/data/ResourceCatalog.cpp
     src/data/ResourceDef.cpp
+    src/data/ResourceObstacle.cpp
     src/data/ResourceReader.cpp
     src/data/StoryCatalog.cpp
     src/data/StoryReader.cpp
@@ -40,6 +42,7 @@ add_library(odyssee_shared STATIC
     src/net/Session.cpp
     src/sim/FixedMath.cpp
     src/sim/Movement.cpp
+    src/sim/ObstacleTerrain.cpp
     src/sim/ProvisionalGround.cpp
     src/sim/Replication.cpp
     src/world/BoxGrid.cpp

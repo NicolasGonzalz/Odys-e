@@ -22,13 +22,14 @@ WHEELS = [(1.35, 1), (1.35, -1), (-1.35, 1), (-1.35, -1)]
 PAINT, PAINT_DARK = (0.42, 0.52, 0.52), (0.45, 0.27, 0.15)
 
 
-def build():
-    paint = flat_material("peinture_passee", PAINT)
-    body = two_tone(_prism("caisse", BODY, HALF_W, paint), PAINT, PAINT_DARK, "carrosserie",
+def build(color=PAINT):
+    """`color` : la peinture d'origine, passée (les variantes : voiture_rouge, voiture_beige…)."""
+    paint = flat_material("peinture_passee", color)
+    body = two_tone(_prism("caisse", BODY, HALF_W, paint), color, PAINT_DARK, "carrosserie",
                     dark_side=(0, 0, -1), threshold=0.3, spread=0.12, seed=1)
     _subdivide(body)
     blotches(body, flat_material("rouille"), count=7, radius=0.35, seed=3)
-    return [body, *_cabin(paint), *_wheels(), *_front(), *_back(), *_sides(), *_growth()]
+    return [body, *_cabin(paint), *_wheels(), *_front(), *_back(), *_sides(paint), *_growth()]
 
 
 def _prism(name, profile, half_width, material):
@@ -117,11 +118,10 @@ def _back():
             *[box(f"feu_{side}", (0.04, 0.3, 0.14), red, location=(-2.2, side * 0.62, 0.72)) for side in (-1, 1)]]
 
 
-def _sides():
+def _sides(paint):
     """Joints des portières, poignées, rétroviseurs (un arraché)."""
     seam = flat_material("joint", (0.12, 0.12, 0.12))
     chrome = flat_material("chrome_pique", (0.55, 0.55, 0.52))
-    paint = flat_material("peinture_passee", PAINT)
     parts = []
     for side in (-1, 1):
         y = side * (HALF_W + 0.004)

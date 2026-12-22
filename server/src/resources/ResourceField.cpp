@@ -2,6 +2,8 @@
 
 #include "resources/HarvestReach.hpp"
 
+#include "odyssee/data/ResourceObstacle.hpp"
+
 #include <algorithm>
 #include <utility>
 
@@ -23,6 +25,25 @@ std::size_t ResourceField::spawn(ecs::Registry& registry, std::span<const Placed
         ++created;
     }
     return created;
+}
+
+std::vector<sim::Obstacle> ResourceField::obstacles(const ecs::Registry& registry) const {
+    std::vector<sim::Obstacle> found;
+    if (!_types) {
+        return found;
+    }
+    for (const ecs::Entity entity : _nodes) {
+        const ResourceNode& node = *registry.get<ResourceNode>(entity);
+        const data::ResourceDef* type = _types->type(node.type);
+        if (node.depleted() || type == nullptr) {
+            continue;
+        }
+        const Placement& placement = *registry.get<Placement>(entity);
+        if (const auto obstacle = data::resourceObstacle(type->shape, placement.position)) {
+            found.push_back(*obstacle);
+        }
+    }
+    return found;
 }
 
 void ResourceField::stepRegrowth(ecs::Registry& registry) const {

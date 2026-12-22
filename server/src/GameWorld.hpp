@@ -1,38 +1,39 @@
 #pragma once
 
 #include "ConnectedPlayer.hpp"
-#include "InputQueue.hpp"
 #include "Crafting.hpp"
+#include "InputQueue.hpp"
 #include "Inventory.hpp"
 #include "PlayerComponents.hpp"
 #include "Vitals.hpp"
 #include "death/DroppedBags.hpp"
+#include "ecs/Registry.hpp"
 #include "exploration/Explorer.hpp"
 #include "exploration/MapTables.hpp"
 #include "exploration/WorldMap.hpp"
 #include "persistence/WorldSave.hpp"
+#include "resources/ResourceField.hpp"
 #include "story/ClueField.hpp"
 #include "story/ClueReading.hpp"
 #include "story/Journal.hpp"
 #include "story/SurvivorRoster.hpp"
-#include "ecs/Registry.hpp"
-#include "resources/ResourceField.hpp"
 
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/ResourceCatalog.hpp"
 #include "odyssee/net/ControlMessages.hpp"
 #include "odyssee/net/GameMessages.hpp"
 #include "odyssee/sim/Movement.hpp"
+#include "odyssee/sim/ObstacleTerrain.hpp"
 #include "odyssee/sim/Terrain.hpp"
 #include "odyssee/world/WorldFile.hpp"
 
 #include <array>
+#include <cstdint>
 #include <functional>
 #include <map>
-#include <set>
-#include <cstdint>
 #include <memory>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <utility>
@@ -86,7 +87,8 @@ class GameWorld {
     /// L'inventaire d'un joueur s'il a changé depuis le dernier appel (à lui renvoyer), sinon rien.
     [[nodiscard]] std::optional<net::InventoryContents> takeInventoryUpdate(net::PlayerId player);
 
-    /// Les autres événements à envoyer à un joueur (réponses d'artisanat…), depuis le dernier appel.
+    /// Les autres événements à envoyer à un joueur (réponses d'artisanat…), depuis le dernier
+    /// appel.
     [[nodiscard]] std::vector<net::GameEvent> takeEvents(net::PlayerId player);
 
     /// Inventaire d'un joueur (tests, outils), s'il est dans le monde.
@@ -217,6 +219,9 @@ class GameWorld {
     [[nodiscard]] Inventory* mutableInventoryOf(net::PlayerId player);
 
     std::unique_ptr<const sim::Terrain> _terrain;
+    /// La carte plus les ressources pleines (troncs, rochers) : ce que les joueurs heurtent.
+    /// Mis à jour à chaque tick, avant de faire avancer les joueurs.
+    sim::ObstacleTerrain _movement;
     SpawnPoint _spawn;
     std::vector<world::Marker> _lootMarkers;
     std::uint64_t _worldFingerprint = 0;
@@ -228,12 +233,13 @@ class GameWorld {
     std::array<std::optional<ecs::Entity>, kMaxPlayers> _players;
     ResourceField _resources; ///< arbres, rochers… (T044)
     DroppedBags _bags;        ///< sacs laissés à la mort (T052)
-    std::optional<data::StoryCatalog> _story; ///< l'histoire (T049) ; sans : ni indices ni survivants
-    ClueField _clues;                         ///< indices posés dans le monde
-    Journal _journal;                         ///< journal commun du monde
-    SurvivorRoster _roster;                   ///< qui incarne quel survivant
-    WorldMap _worldMap;                       ///< carte commune (T074)
-    MapTables _tables;                        ///< tables de cartographie (T074)
+    std::optional<data::StoryCatalog>
+        _story;             ///< l'histoire (T049) ; sans : ni indices ni survivants
+    ClueField _clues;       ///< indices posés dans le monde
+    Journal _journal;       ///< journal commun du monde
+    SurvivorRoster _roster; ///< qui incarne quel survivant
+    WorldMap _worldMap;     ///< carte commune (T074)
+    MapTables _tables;      ///< tables de cartographie (T074)
     /// Joueurs sauvegardés qui ne sont pas connectés, par nom (T053).
     std::map<std::string, SavedPlayer, std::less<>> _absent;
 };

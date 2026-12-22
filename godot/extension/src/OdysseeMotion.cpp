@@ -2,8 +2,10 @@
 
 #include "Units.hpp"
 
+#include "odyssee/client/SnapshotObstacles.hpp"
 #include "odyssee/core/Config.hpp"
 #include "odyssee/net/Quantize.hpp"
+#include "odyssee/world/WorldTerrain.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
 
@@ -27,10 +29,13 @@ float axis(double value) {
 } // namespace
 
 void OdysseeMotion::setup(const ::godot::Ref<OdysseeWorld>& world,
-                          const ::godot::Ref<OdysseeConnection>& connection) {
+                          const ::godot::Ref<OdysseeConnection>& connection,
+                          const ::godot::Ref<OdysseeCatalog>& catalog) {
     _world = world;
     _connection = connection;
+    _catalog = catalog;
     _prediction.reset();
+    _movement.reset();
 }
 
 void OdysseeMotion::set_input(const ::godot::Vector2& move, double heading, double pitch,
@@ -40,7 +45,8 @@ void OdysseeMotion::set_input(const ::godot::Vector2& move, double heading, doub
     _input.yaw = units::headingFromGodot(heading);
     _input.pitch = units::pitchFromGodot(pitch);
     _input.buttons = static_cast<std::uint16_t>(buttons & net::kKnownInputButtons);
-    _input.heldSlot = static_cast<std::uint8_t>(std::clamp(heldSlot, 0, static_cast<int>(kHotbarSlots) - 1));
+    _input.heldSlot =
+        static_cast<std::uint8_t>(std::clamp(heldSlot, 0, static_cast<int>(kHotbarSlots) - 1));
 }
 
 void OdysseeMotion::update(double delta) {
@@ -76,13 +82,14 @@ void OdysseeMotion::step() {
 }
 
 void OdysseeMotion::stepOffline() {
-    _state = sim::step(_state, _input, _world->terrain());
+    _state = sim::step(_state, _input, movementTerrain());
     _currentShown = _state.position;
 }
 
 void OdysseeMotion::stepOnline() {
+    const sim::Terrain& terrain = movementTerrain();
     if (!_prediction || _predictionSession != _connection->sessionId()) {
-        _prediction = std::make_unique<client::Prediction>(_world->terrain()); // nouvelle partie
+        _prediction = std::make_unique<client::Prediction>(terrain); // nouvelle partie
         _predictionSession = _connection->sessionId();
         _seenSnapshot = 0;
     }
@@ -104,6 +111,7 @@ void OdysseeMotion::followServer() {
         return;
     }
     _seenSnapshot = _connection->snapshotVersion();
+    updateObstacles(*snapshot);
     if (_prediction->started()) {
         _prediction->reconcile(*snapshot, *self); // recalage sur la vérité du serveur
         return;
@@ -121,6 +129,24 @@ void OdysseeMotion::startPrediction(const net::Snapshot& snapshot, net::PlayerId
     emit_signal("spawned", units::headingToGodot(_state.yaw)); // la caméra prend ce cap
 }
 
+const sim::Terrain& OdysseeMotion::movementTerrain() {
+    const sim::Terrain& base = _world->terrain();
+    if (!_movement || _movementBase != &base) { // la carte a été (re)chargée
+        _prediction.reset();
+        _movement =
+            std::make_unique<sim::ObstacleTerrain>(base, world::WorldTerrain::kPlayerRadius);
+        _movementBase = &base;
+    }
+    return *_movement;
+}
+
+void OdysseeMotion::updateObstacles(const net::Snapshot& snapshot) {
+    const data::ResourceCatalog* types = _catalog.is_valid() ? _catalog->resources() : nullptr;
+    if (types != nullptr) {
+        _movement->setObstacles(client::snapshotObstacles(snapshot, *types));
+    }
+}
+
 Vector3 OdysseeMotion::get_feet_position() const {
     const auto alpha = static_cast<float>(_accumulated / kTickSeconds);
     return units::toGodot(_previousShown).lerp(units::toGodot(_currentShown), alpha);
@@ -130,7 +156,8 @@ Vector3 OdysseeMotion::get_velocity() const {
     // 1/256 m par tick → m/s.
     const auto scale = static_cast<float>(kTickRate) / net::kPositionUnitsPerMeter;
     const auto& v = _state.velocity;
-    return Vector3(static_cast<float>(v[0]), static_cast<float>(v[2]), static_cast<float>(v[1])) * scale;
+    return Vector3(static_cast<float>(v[0]), static_cast<float>(v[2]), static_cast<float>(v[1])) *
+           scale;
 }
 
 float OdysseeMotion::get_stamina() const {
@@ -142,7 +169,8 @@ int OdysseeMotion::get_corrections() const {
 }
 
 void OdysseeMotion::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("setup", "world", "connection"), &OdysseeMotion::setup);
+    ClassDB::bind_method(D_METHOD("setup", "world", "connection", "catalog"),
+                         &OdysseeMotion::setup);
     ClassDB::bind_method(D_METHOD("set_input", "move", "heading", "pitch", "buttons", "held_slot"),
                          &OdysseeMotion::set_input);
     ClassDB::bind_method(D_METHOD("update", "delta"), &OdysseeMotion::update);
@@ -163,7 +191,8 @@ void OdysseeMotion::_bind_methods() {
     BIND_ENUM_CONSTANT(BUTTON_PRIMARY);
     BIND_ENUM_CONSTANT(BUTTON_SECONDARY);
 
-    ADD_SIGNAL(::godot::MethodInfo("spawned", ::godot::PropertyInfo(::godot::Variant::FLOAT, "heading")));
+    ADD_SIGNAL(
+        ::godot::MethodInfo("spawned", ::godot::PropertyInfo(::godot::Variant::FLOAT, "heading")));
 }
 
 } // namespace odyssee::godot

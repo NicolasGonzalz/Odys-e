@@ -22,6 +22,7 @@ add_executable(odyssee_tests
     test_session.cpp
     test_fixed_math.cpp
     test_movement.cpp
+    test_obstacles.cpp
     test_determinism.cpp
     test_network_simulator.cpp
     test_fuzz_decoders.cpp

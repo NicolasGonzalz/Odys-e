@@ -34,7 +34,7 @@ func _ready() -> void:
 	catalog.load(GamePaths.data_dir())
 	colormap = _load_colormap()
 	connection.set_world(world)
-	motion.setup(world, connection)
+	motion.setup(world, connection, catalog)
 	session.setup(connection, catalog)
 
 

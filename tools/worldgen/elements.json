@@ -11,6 +11,7 @@
     "  scale      : variation de taille aléatoire [min, max] ; yaw_only : rotation sur l'axe vertical seulement.",
     "  sink_m     : enfoncement dans le sol (m) ; footprint_m : rayon d'appui (m), posé au plus bas sous ce rayon",
     "               (rien ne flotte au-dessus d'une pente).",
+    "  variants   : (facultatif) plusieurs modèles pour le même élément, répartis entre les instances (couleurs des voitures).",
     "  colliders  : volumes qui arrêtent le joueur (cube ou cylinder ; size, offset comme parts, dans le repère du modèle Blender, mis à l'échelle de l'instance) ;",
     "               écrits dans le fichier monde (export_world.py). Obligatoire si collision est vrai."
   ],
@@ -95,7 +96,7 @@
     "parts": [
     { "shape": "cube", "color": [0.55, 0.53, 0.50], "size": [2, 1.5, 0.6], "offset": [0, 0, 0.3] } ] },
 
-  "voiture_rouillee": { "mesh": "ruines/voiture_rouillee", "sink_m": 0.12, "footprint_m": 2, "collision": true, "cull_m": 0, "scale": [1, 1], "colliders": [
+  "voiture_rouillee": { "mesh": "ruines/voiture_rouillee", "variants": ["ruines/voiture_rouillee", "ruines/voiture_rouge", "ruines/voiture_beige", "ruines/voiture_blanche", "ruines/voiture_jaune"], "sink_m": 0.12, "footprint_m": 2, "collision": true, "cull_m": 0, "scale": [1, 1], "colliders": [
     {"shape": "cube", "size": [4.4, 1.8, 1.0], "offset": [0.0, 0.0, 0.5]},
     {"shape": "cube", "size": [2.2, 1.45, 0.5], "offset": [-0.3, 0.0, 1.2]} ],
     "parts": [

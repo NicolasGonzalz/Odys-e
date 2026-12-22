@@ -1,5 +1,7 @@
 #include "GameWorld.hpp"
 
+#include "odyssee/world/WorldTerrain.hpp"
+
 #include "ItemUse.hpp"
 #include "resources/CaveLoot.hpp"
 
@@ -66,7 +68,8 @@ GameWorld::GameWorld()
 
 GameWorld::GameWorld(std::unique_ptr<const sim::Terrain> terrain, SpawnPoint spawn,
                      std::uint64_t worldFingerprint)
-    : _terrain(std::move(terrain)), _spawn(spawn), _worldFingerprint(worldFingerprint) {
+    : _terrain(std::move(terrain)), _movement(*_terrain, world::WorldTerrain::kPlayerRadius),
+      _spawn(spawn), _worldFingerprint(worldFingerprint) {
     // T074 : la zone de départ est déjà sur la carte.
     (void)_worldMap.reveal(chunksAround(chunkOf(_spawn.position), kStartZoneChunks));
 }
@@ -92,7 +95,9 @@ void GameWorld::receiveInputs(net::PlayerId player, const net::InputBatch& batch
 }
 
 void GameWorld::step() {
-    // Système « joueurs » : chaque entité pilotée par un joueur avance d'un tick.
+    // Système « joueurs » : chaque entité pilotée par un joueur avance d'un tick, en butant sur
+    // la carte et sur les ressources pleines.
+    _movement.setObstacles(_resources.obstacles(_registry));
     _registry.each<PlayerControl, Motion>([this](ecs::Entity, PlayerControl& control,
                                                  Motion& motion) { stepPlayer(control, motion); });
 
@@ -155,8 +160,8 @@ void GameWorld::harvestWith(const PlayerControl& control, const Motion& motion,
     }
     // L'outil tenu (case active de la barre d'outils, T047) ; sinon mains nues.
     const Inventory* inventory = inventoryOf(control.id);
-    const HeldTool tool = inventory ? heldToolOf(*inventory, control.lastCommand.heldSlot, _catalog)
-                                    : kBareHands;
+    const HeldTool tool =
+        inventory ? heldToolOf(*inventory, control.lastCommand.heldSlot, _catalog) : kBareHands;
     const auto strike = _resources.strike(_registry, motion.state.position, motion.state.yaw, tool);
     if (!strike) {
         return;
@@ -257,7 +262,7 @@ void GameWorld::stepPlayer(PlayerControl& control, Motion& motion) const {
         return;
     }
     // Rien de plausible à rejouer : le joueur subit quand même la simulation (gravité, arrêt).
-    motion.state = sim::step(motion.state, idleCommand(motion.state), *_terrain);
+    motion.state = sim::step(motion.state, idleCommand(motion.state), _movement);
 }
 
 void GameWorld::catchUp(PlayerControl& control, Motion& motion) const {
@@ -272,7 +277,7 @@ void GameWorld::catchUp(PlayerControl& control, Motion& motion) const {
 
 void GameWorld::apply(PlayerControl& control, Motion& motion, const net::InputCommand& command,
                       net::Tick tick) const {
-    motion.state = sim::step(motion.state, command, *_terrain);
+    motion.state = sim::step(motion.state, command, _movement);
     control.pressedThisTick = static_cast<std::uint16_t>(
         control.pressedThisTick | (command.buttons & ~control.lastCommand.buttons));
     control.lastCommand = command;
@@ -353,7 +358,8 @@ std::optional<net::InventoryContents> GameWorld::takeInventoryUpdate(net::Player
 }
 
 std::vector<net::GameEvent> GameWorld::takeEvents(net::PlayerId player) {
-    return player < kMaxPlayers ? std::exchange(_outbox[player], {}) : std::vector<net::GameEvent>{};
+    return player < kMaxPlayers ? std::exchange(_outbox[player], {})
+                                : std::vector<net::GameEvent>{};
 }
 
 const Inventory* GameWorld::inventoryOf(net::PlayerId player) const {
