@@ -29,11 +29,18 @@ class WorldTerrain final : public sim::Terrain {
     [[nodiscard]] bool isSolid(std::int32_t x, std::int32_t y, std::int32_t bottom,
                                std::int32_t top) const override;
 
+    /// Comme groundBelow, sans les volumes du décor : là où le client pose les modèles du décor
+    /// (un arbre ne doit pas se poser sur son propre tronc).
+    [[nodiscard]] std::int32_t groundBelowWithoutDecor(std::int32_t x, std::int32_t y,
+                                                       std::int32_t z) const;
+
     [[nodiscard]] const WorldFile& world() const { return _world; }
 
   private:
     [[nodiscard]] std::optional<std::int32_t> reliefAt(std::int32_t x, std::int32_t y) const;
     [[nodiscard]] bool isInside(std::int32_t x, std::int32_t y) const;
+    [[nodiscard]] std::int32_t highestBelow(std::int32_t x, std::int32_t y, std::int32_t z,
+                                            bool withDecor) const;
 
     WorldFile _world;
     BoxGrid _grid;

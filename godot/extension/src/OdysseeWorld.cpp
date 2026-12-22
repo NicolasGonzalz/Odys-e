@@ -39,6 +39,7 @@ Dictionary describeBox(const world::CollisionBox& box) {
                             meters(2 * std::int64_t{box.halfExtents[1]}));
     shown["rotation_y"] = units::rotationToGodot(box.yaw);
     shown["cylinder"] = box.shape == world::BoxShape::Cylinder;
+    shown["decor"] = box.decor;
     return shown;
 }
 
@@ -59,7 +60,8 @@ bool OdysseeWorld::load(const String& path) {
     auto decoded = world::loadWorldFile(path.utf8().get_data());
     if (!decoded.world) {
         _error = String::utf8(world::describe(decoded.error));
-        ::godot::UtilityFunctions::push_warning(String::utf8("Carte non chargée : ") + path + " (" + _error + ")");
+        ::godot::UtilityFunctions::push_warning(String::utf8("Carte non chargée : ") + path + " (" +
+                                                _error + ")");
         return false;
     }
     _map = std::make_unique<world::WorldTerrain>(std::move(*decoded.world));
@@ -105,6 +107,14 @@ float OdysseeWorld::ground_below(const Vector3& feet) const {
     return meters(terrain().groundBelow(position[0], position[1], position[2]));
 }
 
+float OdysseeWorld::ground_below_without_decor(const Vector3& feet) const {
+    const auto position = units::fromGodot(feet);
+    if (!_map) {
+        return meters(terrain().groundBelow(position[0], position[1], position[2]));
+    }
+    return meters(_map->groundBelowWithoutDecor(position[0], position[1], position[2]));
+}
+
 Array OdysseeWorld::get_boxes() const {
     Array boxes;
     if (_map) {
@@ -146,6 +156,8 @@ void OdysseeWorld::_bind_methods() {
     ClassDB::bind_method(D_METHOD("build_chunk_mesh", "chunk_x", "chunk_y", "step"),
                          &OdysseeWorld::build_chunk_mesh);
     ClassDB::bind_method(D_METHOD("ground_below", "feet"), &OdysseeWorld::ground_below);
+    ClassDB::bind_method(D_METHOD("ground_below_without_decor", "feet"),
+                         &OdysseeWorld::ground_below_without_decor);
     ClassDB::bind_method(D_METHOD("get_boxes"), &OdysseeWorld::get_boxes);
     ClassDB::bind_method(D_METHOD("get_markers"), &OdysseeWorld::get_markers);
 }

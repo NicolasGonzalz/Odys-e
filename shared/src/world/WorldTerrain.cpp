@@ -17,6 +17,16 @@ std::int32_t WorldTerrain::groundHeight(std::int32_t x, std::int32_t y) const {
 }
 
 std::int32_t WorldTerrain::groundBelow(std::int32_t x, std::int32_t y, std::int32_t z) const {
+    return highestBelow(x, y, z, true);
+}
+
+std::int32_t WorldTerrain::groundBelowWithoutDecor(std::int32_t x, std::int32_t y,
+                                                   std::int32_t z) const {
+    return highestBelow(x, y, z, false);
+}
+
+std::int32_t WorldTerrain::highestBelow(std::int32_t x, std::int32_t y, std::int32_t z,
+                                        bool withDecor) const {
     std::int32_t ground = sim::kNoGround;
     if (const auto relief = reliefAt(x, y); relief && *relief <= z) {
         ground = *relief;
@@ -24,7 +34,8 @@ std::int32_t WorldTerrain::groundBelow(std::int32_t x, std::int32_t y, std::int3
     for (const std::uint32_t index : _grid.near(x, y)) {
         const CollisionBox& box = _world.boxes[index];
         const std::int32_t top = topOf(box);
-        if (top <= z && top > ground && covers(box, x, y, kPlayerRadius)) {
+        if ((withDecor || !box.decor) && top <= z && top > ground &&
+            covers(box, x, y, kPlayerRadius)) {
             ground = top;
         }
     }

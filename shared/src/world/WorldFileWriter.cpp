@@ -60,7 +60,7 @@ std::vector<std::byte> boxesSection(const std::vector<CollisionBox>& boxes) {
         }
         out.writeU16(box.yaw);
         out.writeU8(static_cast<std::uint8_t>(box.shape));
-        out.writeU8(0); // réservé
+        out.writeU8(box.decor ? 1 : 0);
     }
     return toBytes(out);
 }

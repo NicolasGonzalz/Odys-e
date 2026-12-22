@@ -79,11 +79,14 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 | demi-tailles x, y, z | `u32` × 3, non nulles (axes du bloc, avant rotation) |
 | cap | `u16` (rotation autour de z, autour du centre) |
 | forme | `u8` : 0 = pavé, 1 = cylindre vertical (section elliptique, demi-axes x et y) |
-| réservé | `u8` = 0 |
+| décor | `u8` : 0 = bloc du blockout, 1 = volume d'un élément du décor (0 ou 1, rien d'autre) |
 
-Ce sont les blocs **solides** du blockout : sols, murs, plafonds et bouchons des grottes, centre de
-stase. Les blocs sans collision (balises, lampes) n'y sont pas. Quand les modèles
-Blender remplaceront le blockout, leurs collisions simplifiées prendront la même forme.
+Ce sont les blocs **solides** du blockout (sols, murs, plafonds et bouchons des grottes, centre de
+stase, porte des bunkers) et les collisions simplifiées des éléments du décor qui arrêtent le
+joueur : troncs, rochers, murs des maisons (porte ouverte), voitures, clôtures… (champ `colliders`
+de tools/worldgen/elements.json, posés comme dans decor.bin). Le client dessine les blocs du
+blockout, mais pas ceux du décor : il montre leurs modèles. Les blocs sans collision (balises,
+lampes) et les éléments traversables (herbe, buissons, fleurs) n'y sont pas.
 
 ### `MARK` — les points d'intérêt
 
@@ -91,7 +94,7 @@ Blender remplaceront le blockout, leurs collisions simplifiées prendront la mê
 
 | Champ | Type |
 |---|---|
-| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte |
+| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot |
 | position x, y, z | `i32` × 3 (au sol) |
 | cap | `u16` |
 | identifiant | chaîne (64 octets au plus), celui de `world_layout.json` |

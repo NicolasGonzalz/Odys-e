@@ -163,6 +163,22 @@ TEST_CASE("WorldTerrain : murs, plafond et bords de la carte") {
     CHECK(terrain.isSolid(21 * kMeter, y, 0, 10));
 }
 
+TEST_CASE("WorldTerrain : un volume du décor arrête le joueur, mais pas la pose du décor") {
+    WorldFile world = bunkerWorld();
+    CollisionBox rock = box({4 * kMeter, 14 * kMeter, 11 * kMeter}, {kMeter, kMeter, kMeter});
+    rock.decor = true;
+    world.boxes.push_back(rock);
+    const WorldTerrain terrain(std::move(world));
+    const std::int32_t x = 4 * kMeter;
+    const std::int32_t y = 14 * kMeter;
+
+    // On marche dessus (12 m) et on s'y cogne…
+    CHECK(terrain.groundBelow(x, y, 20 * kMeter) == 12 * kMeter);
+    CHECK(terrain.isSolid(x, y, 10 * kMeter + 64, 11 * kMeter));
+    // … mais le client pose les modèles sur le relief (10 m), pas sur leurs propres volumes.
+    CHECK(terrain.groundBelowWithoutDecor(x, y, 20 * kMeter) == 10 * kMeter);
+}
+
 TEST_CASE("WorldTerrain : le joueur du bunker bute sur le mur, sans le traverser") {
     const WorldTerrain terrain(bunkerWorld());
     const auto start = standingAt(8 * kMeter, 6 * kMeter, 2 * kMeter);

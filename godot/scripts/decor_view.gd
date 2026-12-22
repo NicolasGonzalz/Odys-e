@@ -73,7 +73,7 @@ func _on_ground(x: float, y: float, z: float, footprint: float) -> Vector3:
 
 
 func _ground_at(x: float, y: float, z: float) -> float:
-	var ground := Game.world.ground_below(Vector3(x, z + 2.0, y))
+	var ground := Game.world.ground_below_without_decor(Vector3(x, z + 2.0, y))
 	return ground if ground > z - 3.0 else z
 
 

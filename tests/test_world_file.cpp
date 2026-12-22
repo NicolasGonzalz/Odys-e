@@ -41,7 +41,7 @@ WorldFile smallWorld() {
     w.terrain = smallTerrain();
     w.holes = {{1, 0}, {4, 0}, {0, 2}};
     w.boxes = {{{256, -512, 1024}, {128, 64, 256}, 16384, BoxShape::Box},
-               {{0, 0, 0}, {300, 300, 512}, 0, BoxShape::Cylinder}};
+               {{0, 0, 0}, {300, 300, 512}, 0, BoxShape::Cylinder, true}};
     w.markers = {{MarkerKind::PlayerSpawn, {1, 2, 3}, 49152, "centre_stase"},
                  {MarkerKind::Cave, {-4, 5, -6}, 0, "grotte_03"},
                  {MarkerKind::Loot, {-9, 5, -6}, 0, "grotte_03/caisse"}};

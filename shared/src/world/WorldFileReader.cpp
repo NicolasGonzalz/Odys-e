@@ -174,13 +174,14 @@ std::optional<CollisionBox> readBox(net::ByteReader& in) {
     }
     box.yaw = *in.readU16();
     const std::uint8_t shape = *in.readU8();
-    const std::uint8_t reserved = *in.readU8();
+    const std::uint8_t decor = *in.readU8();
     const bool empty =
         std::find(box.halfExtents.begin(), box.halfExtents.end(), 0U) != box.halfExtents.end();
-    if (shape > static_cast<std::uint8_t>(BoxShape::Cylinder) || reserved != 0 || empty) {
+    if (shape > static_cast<std::uint8_t>(BoxShape::Cylinder) || decor > 1 || empty) {
         return std::nullopt;
     }
     box.shape = static_cast<BoxShape>(shape);
+    box.decor = decor == 1;
     return box;
 }
 

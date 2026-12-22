@@ -22,7 +22,10 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "output"
 
+from dry_run import build  # noqa: E402
+from export_decor import add_labeled  # noqa: E402
 from odyssee_world import blockout, blockout_plan  # noqa: E402
+from odyssee_world.decor_colliders import decor_colliders  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
 from odyssee_world.terrain import Terrain  # noqa: E402
 
@@ -101,13 +104,22 @@ def collision_boxes(plan):
                 continue
             center, yaw = blockout_plan.world_box(group, box)
             half = [max(1, units(size / 2)) for size in box.size]
-            boxes.append(([units(v) for v in center], half, yaw_units(yaw), SHAPES[box.shape]))
+            boxes.append(([units(v) for v in center], half, yaw_units(yaw), SHAPES[box.shape], 0))
     return boxes
 
 
+def decor_boxes(ground):
+    """Les volumes du décor solide (même plan et même graine que decor.bin), marqués « décor »."""
+    _layout, _terrain, _catalog, plan = build()
+    add_labeled(plan)
+    elements = json.loads((HERE / "elements.json").read_text(encoding="utf-8"))
+    return [([units(v) for v in center], [max(1, units(v / 2)) for v in size], yaw_units(yaw), SHAPES[shape], 1)
+            for center, size, yaw, shape in decor_colliders(plan.instances, elements, ground)]
+
+
 def boxes_section(boxes):
-    records = [struct.pack("<iiiIIIHBB", *center, *half, yaw, shape, 0)
-               for center, half, yaw, shape in boxes]
+    records = [struct.pack("<iiiIIIHBB", *center, *half, yaw, shape, decor)
+               for center, half, yaw, shape, decor in boxes]
     return struct.pack("<I", len(boxes)) + b"".join(records)
 
 
@@ -177,7 +189,7 @@ def main():
     exact = lambda x, y: (float(raw[int(round(y)), int(round(x))]) - 32768) / 64  # noqa: E731
 
     quads = hole_quads(plan.holes, raw.shape)
-    boxes = collision_boxes(plan)
+    boxes = collision_boxes(plan) + decor_boxes(exact)
     found = markers(layout, plan, meta, exact)
     data = world_file([(b"TERR", terrain_section(raw)), (b"HOLE", holes_section(quads)),
                        (b"BOXS", boxes_section(boxes)), (b"MARK", markers_section(found))])

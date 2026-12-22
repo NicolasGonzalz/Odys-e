@@ -28,7 +28,7 @@ OUTPUT = HERE / "output" / "decor.bin"
 VERSION = 1
 # Éléments nommés du plan qu'on dessine aussi (les « batiment » sont l'emprise entière d'un lieu,
 # les marqueurs de boss et d'artefacts servaient de repères dans l'éditeur).
-SHOWN_LABELED = {"maison", "cocon", "arbre_geant", "station_service", "puits", "charrette",
+SHOWN_LABELED = {"maison", "cocon", "arbre_geant", "station_service", "ferme", "puits", "charrette",
                  "maison_effondree"}
 
 

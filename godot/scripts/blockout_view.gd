@@ -1,6 +1,7 @@
 extends Node3D
-## Les volumes de collision de la carte (murs, sols, plafonds du bunker…), affichés tels quels
-## en attendant les vrais décors : ce sont eux qui arrêtent le joueur. Dans les grottes, CaveView
+## Les volumes de collision du blockout (murs, sols, plafonds du bunker…), affichés tels quels
+## en attendant les vrais décors : ce sont eux qui arrêtent le joueur. Ceux du décor (troncs,
+## rochers, murs des maisons) ne sont pas dessinés : leurs modèles le sont. Dans les grottes, CaveView
 ## les habille : dress_caves masque ceux qu'elle remplace.
 
 const CAVE_ROCK := preload("res://shaders/cave_rock.gdshader")
@@ -11,6 +12,8 @@ var _views: Array = [] # [MeshInstance3D, boîte] pour chaque volume affiché
 func _ready() -> void:
 	var material := _concrete()
 	for box: Dictionary in Game.world.get_boxes():
+		if box.decor: # le modèle du décor se montre déjà (DecorView)
+			continue
 		var view := _view_of(box, material)
 		add_child(view)
 		_views.append([view, box])

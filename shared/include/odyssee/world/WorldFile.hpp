@@ -67,13 +67,16 @@ enum class BoxShape : std::uint8_t {
     Cylinder = 1, ///< cylindre vertical (section elliptique de demi-axes halfExtents x et y)
 };
 
-/// Volume de collision : un bloc du blockout (murs, sols, plafonds, bouchons…), tourné autour
-/// de son centre.
+/// Volume de collision : un bloc du blockout (murs, sols, plafonds, bouchons…) ou d'un élément du
+/// décor (arbres, rochers, maisons…), tourné autour de son centre.
 struct CollisionBox {
     std::array<std::int32_t, 3> center{};
     std::array<std::uint32_t, 3> halfExtents{};
     std::uint16_t yaw = 0;
     BoxShape shape = BoxShape::Box;
+    /// Volume d'un élément du décor (tronc, rocher, mur de maison) : le client montre le modèle,
+    /// pas le bloc. Sans effet sur la simulation.
+    bool decor = false;
 
     friend bool operator==(const CollisionBox&, const CollisionBox&) = default;
 };
@@ -82,7 +85,7 @@ enum class MarkerKind : std::uint8_t {
     PlayerSpawn = 0, ///< apparition des joueurs
     Place = 1,       ///< lieu nommé (village, ferme…)
     Cave = 2,        ///< entrée de grotte
-    Loot = 3,        ///< loot posé par le serveur : « grotte_03/caisse », « grotte_03/filon_1 »…
+    Loot = 3, ///< loot posé par le serveur : « grotte_03/caisse », « grotte_03/filon_1 »…
 };
 
 /// Point d'intérêt pour le gameplay. Les marqueurs posés à la main (T038) s'y ajouteront.

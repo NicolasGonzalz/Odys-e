@@ -39,8 +39,11 @@ class OdysseeWorld : public ::godot::RefCounted {
 
     /// Hauteur du sol (relief ou dessus d'un volume) sous des pieds en `feet`, en mètres.
     [[nodiscard]] float ground_below(const ::godot::Vector3& feet) const;
+    /// Pareil sans les volumes du décor : pour poser les modèles du décor sur le sol.
+    [[nodiscard]] float ground_below_without_decor(const ::godot::Vector3& feet) const;
 
-    /// Volumes du blockout : {center, size, rotation_y, cylinder}, en mètres (repère Godot).
+    /// Volumes de collision : {center, size, rotation_y, cylinder, decor}, en mètres (repère
+    /// Godot). `decor` : volume d'un élément du décor (le client montre son modèle, pas le bloc).
     [[nodiscard]] ::godot::Array get_boxes() const;
     /// Marqueurs : {kind, id, position, heading}. kind : 0 apparition, 1 lieu, 2 grotte.
     [[nodiscard]] ::godot::Array get_markers() const;

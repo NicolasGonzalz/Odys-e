@@ -79,6 +79,9 @@ CLUTTER = [("bidons", 3, (0.3, 0.9)), ("cloture", 4, (0.75, 1.0)), ("voiture_rou
            ("lampadaire_casse", 2, (0.15, 0.5)), ("tronc_couche", 1, (0.6, 1.0))]
 
 
+MODEL_CLEAR_M = 16  # rayon laissé libre autour d'un lieu modélisé d'un seul tenant
+
+
 def _clutter(place, layout, terrain, seed):
     """Traces de la vie d'avant autour d'un village ou d'un bâtiment (ferme, station-service…)."""
     x, y = place["pos"]
@@ -91,7 +94,11 @@ def _clutter(place, layout, terrain, seed):
             distance = radius * rng.uniform(near, far)
             px, py = x + math.cos(angle) * distance, y + math.sin(angle) * distance
             on_road = layout.distance_to_paths(px, py) < 1.0
-            if terrain.height(px, py) > 0.4 and (element == "voiture_rouillee" or not on_road):
+            # Sur la dalle d'un lieu modélisé (station-service), seules les voitures restent.
+            on_model = "model" in place and distance < MODEL_CLEAR_M
+            if element != "voiture_rouillee" and (on_road or on_model):
+                continue
+            if terrain.height(px, py) > 0.4:
                 placements.append(Placement(element, px, py, terrain.height(px, py), rng.uniform(0, 360)))
     return placements
 
