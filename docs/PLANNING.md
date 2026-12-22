@@ -34,7 +34,7 @@
 | Jalon | Tâches faites | Heures faites | En cours |
 |---|---|---|---|
 | M0 — Conception & fondations | 8 / 11 | 22 / 31 h | — |
-| M0.5 — Passage à Godot | 6 / 16 | 23 / 69 h | — |
+| M0.5 — Passage à Godot | 7 / 16 | 31 / 69 h | — |
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
@@ -108,7 +108,7 @@
 |---|---|---|---|---|---|
 | ☑ | T022 | Nicolas | Canal fiable et retransmission | 6 | Messages fiables livrés malgré 20 % de perte simulée en test. |
 | ☐ | T060 | Nicolas | Prototype d'ambiance | 4 | Scène de test avec éclairage, brouillard, végétation au vent et cycle jour/nuit simple. |
-| ☐ | T084 | Nicolas | Connexion, déplacement et prédiction | 8 | Le client Godot se connecte au serveur, construit le terrain du fichier monde et y déplace le joueur avec la prédiction de shared/. |
+| ☑ | T084 | Nicolas | Connexion, déplacement et prédiction | 8 | Le client Godot se connecte au serveur, construit le terrain du fichier monde et y déplace le joueur avec la prédiction de shared/. |
 | ☐ | T085 | Nicolas | Monde synchronisé dans Godot | 6 | Autres joueurs interpolés ; ressources, sacs et indices affichés d'après les snapshots. |
 
 ### Semaine 8 — du 4 janv. 2027 · M0.5, M1 · Nicolas 31 h · Coéquipier 0 h

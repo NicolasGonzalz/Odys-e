@@ -1,0 +1,89 @@
+// Le déplacement du joueur local : la simulation de shared/ à pas fixe, prédite et réconciliée
+// en ligne (client::Prediction), seule hors ligne. Godot ne fait que l'afficher.
+#pragma once
+
+#include "OdysseeConnection.hpp"
+#include "OdysseeWorld.hpp"
+
+#include "odyssee/client/Prediction.hpp"
+#include "odyssee/net/GameMessages.hpp"
+#include "odyssee/sim/Movement.hpp"
+
+#include <godot_cpp/classes/ref.hpp>
+#include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/variant/vector2.hpp>
+#include <godot_cpp/variant/vector3.hpp>
+
+#include <array>
+#include <cstdint>
+#include <memory>
+
+namespace odyssee::godot {
+
+class OdysseeMotion : public ::godot::RefCounted {
+    GDCLASS(OdysseeMotion, ::godot::RefCounted)
+
+  public:
+    // Mêmes valeurs que net::InputButton.
+    enum Button {
+        BUTTON_JUMP = 1 << 0,
+        BUTTON_SPRINT = 1 << 1,
+        BUTTON_CROUCH = 1 << 2,
+        BUTTON_USE = 1 << 3,
+        BUTTON_PRIMARY = 1 << 4,
+        BUTTON_SECONDARY = 1 << 5,
+    };
+
+    void setup(const ::godot::Ref<OdysseeWorld>& world,
+               const ::godot::Ref<OdysseeConnection>& connection);
+
+    /// Ce que le joueur demande en ce moment. `move` : x vers la droite, y vers l'avant (-1 à 1).
+    /// `heading` et `pitch` : rotation.y et rotation.x de la caméra.
+    void set_input(const ::godot::Vector2& move, double heading, double pitch, int buttons,
+                   int heldSlot);
+
+    /// Joue les pas de simulation dus depuis la dernière image.
+    void update(double delta);
+
+    /// Place les pieds ici (hors ligne : point de départ).
+    void teleport(const ::godot::Vector3& feet);
+
+    /// Pieds à afficher, entre les deux derniers pas.
+    [[nodiscard]] ::godot::Vector3 get_feet_position() const;
+    /// Vitesse en m/s.
+    [[nodiscard]] ::godot::Vector3 get_velocity() const;
+    [[nodiscard]] bool is_grounded() const { return _state.has(sim::kGrounded); }
+    [[nodiscard]] bool is_crouched() const { return _state.has(sim::kCrouched); }
+    [[nodiscard]] bool is_sprinting() const { return _state.has(sim::kSprinting); }
+    [[nodiscard]] bool is_exhausted() const { return _state.has(sim::kExhausted); }
+    /// Endurance de 0 à 1.
+    [[nodiscard]] float get_stamina() const;
+    /// Recalages réels sur le serveur depuis la connexion (HUD réseau).
+    [[nodiscard]] int get_corrections() const;
+
+  protected:
+    static void _bind_methods();
+
+  private:
+    void step();
+    void stepOffline();
+    void stepOnline();
+    void followServer();
+    void startPrediction(const net::Snapshot& snapshot, net::PlayerId self);
+
+    ::godot::Ref<OdysseeWorld> _world;
+    ::godot::Ref<OdysseeConnection> _connection;
+    std::unique_ptr<client::Prediction> _prediction;
+    std::uint32_t _predictionSession = 0;
+    std::uint64_t _seenSnapshot = 0;
+
+    net::InputCommand _input;
+    sim::PlayerState _state;
+    std::array<std::int32_t, 3> _previousShown{};
+    std::array<std::int32_t, 3> _currentShown{};
+    double _accumulated = 0.0;
+};
+
+} // namespace odyssee::godot
+
+VARIANT_ENUM_CAST(odyssee::godot::OdysseeMotion::Button);
