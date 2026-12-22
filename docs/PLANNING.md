@@ -34,7 +34,7 @@
 | Jalon | Tâches faites | Heures faites | En cours |
 |---|---|---|---|
 | M0 — Conception & fondations | 8 / 11 | 22 / 31 h | — |
-| M0.5 — Passage à Godot | 11 / 16 | 53 / 69 h | T088 |
+| M0.5 — Passage à Godot | 12 / 16 | 57 / 69 h | — |
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
@@ -130,7 +130,7 @@
 | ☑ | T027 | Nicolas | Client Unreal connecté au serveur | 5 | Connexion via OdysseeNet, affichage des autres joueurs. |
 | ☑ | T028 | Nicolas | Déploiement du serveur sur le homelab | 2 | Conteneur LXC, service systemd, odyssee.lan, Uptime Kuma. |
 | ☑ | T062 | Coéquipier | HUD et menus dans Unreal | 5 | HUD, menu principal, menu pause et options faits directement dans Unreal (UMG/C++, sans Figma), branchés ensuite par T027 et T051. |
-| ◐ | T088 | Nicolas | Exports Linux et Windows en CI | 4 | GitHub Actions produit le client Godot pour Linux et Windows (GDExtension compilée pour les deux), téléchargeable. |
+| ☑ | T088 | Nicolas | Exports Linux et Windows en CI | 4 | GitHub Actions produit le client Godot pour Linux et Windows (GDExtension compilée pour les deux), téléchargeable. |
 | ☑ | T089 | Nicolas | Retrait du client Unreal | 2 | UnrealEngine/ et ses outils retirés une fois que Godot fait tout ce qu'il faisait ; docs nettoyées. |
 
 ### Semaine 10 — du 18 janv. 2027 · M2 · Nicolas 17 h · Coéquipier 0 h

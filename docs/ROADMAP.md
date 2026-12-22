@@ -19,7 +19,7 @@ Chaque jalon se termine par quelque chose de **jouable ou démontrable**, et fai
 - [x] Projet Godot 4 et GDExtension qui embarque `odyssee_shared` (Linux et Windows)
 - [x] Joueur 1re personne connecté au serveur, piloté par la simulation maison, sur le terrain du fichier monde
 - [x] Monde synchronisé, interface et histoire repris de l'ancien client
-- [ ] Exports Linux et Windows par la CI (Windows à vérifier)
+- [x] Exports Linux et Windows par la CI
 - [x] Retrait de l'ancien client Unreal
 
 ## M1 — Premier contact réseau
