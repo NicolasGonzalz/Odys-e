@@ -6,7 +6,7 @@
 - **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 23 (25 avr. 2027)
 - **Équipe :** Nicolas (code, serveur, réseau) et son coéquipier (Unreal, art, cartes) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 375 h, 80 tâches
+- **Charge totale :** 378 h, 81 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -39,7 +39,7 @@
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
 | M4 — Récolter, fabriquer, enquêter | 12 / 16 | 67 / 88 h | — |
-| M5 — Survivre & persister (MVP) | 5 / 12 | 28 / 78 h | — |
+| M5 — Survivre & persister (MVP) | 6 / 13 | 31 / 81 h | — |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -225,7 +225,7 @@
 | ☐ | T078 | Nicolas | Carnet de survie | 4 | Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5). |
 | ☐ | T079 | Les deux | Bracelet de stase : modèle et geste | 6 | Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi. |
 
-### Semaine 22 — du 12 avr. 2027 · M5 · Nicolas 28 h · Coéquipier 24 h
+### Semaine 22 — du 12 avr. 2027 · M5 · Nicolas 31 h · Coéquipier 24 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
@@ -233,6 +233,7 @@
 | ☑ | T056 | Nicolas | Codes d'invitation V1 | 4 | Connexion refusée sans le bon code. |
 | ☐ | T077 | Les deux | Menu pause, touches et sauvegardes | 6 | Pause réelle en solo, touches modifiables, sauvegarder, charger, nouvelle partie ; sauvegarde automatique. |
 | ☐ | T080 | Les deux | Bracelet de stase : les cinq onglets | 10 | Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés. |
+| ☑ | T081 | Nicolas | Dégâts des armes et vie des survivants | 3 | Chaque arme et outil a ses dégâts, son type (contondant, tranchant, perçant, balle), sa portée et sa cadence dans data/items.txt ; un survivant a 100 PV (docs/COMBAT.md). |
 
 ### Semaine 23 — du 19 avr. 2027 · M5 · Nicolas 12 h · Coéquipier 12 h
 

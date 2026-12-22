@@ -41,6 +41,32 @@ std::optional<std::uint32_t> parseNumber(std::string_view text, std::uint32_t mi
     return value;
 }
 
+std::optional<std::uint32_t> parseHundredths(std::string_view text, std::uint32_t min,
+                                             std::uint32_t max) {
+    const std::size_t dot = text.find('.');
+    const std::string_view whole = text.substr(0, dot);
+    const std::string_view fraction =
+        dot == std::string_view::npos ? std::string_view{} : text.substr(dot + 1);
+    const bool fractionOk =
+        dot == std::string_view::npos ||
+        (!fraction.empty() && fraction.size() <= 2 &&
+         std::all_of(fraction.begin(), fraction.end(), [](char c) { return c >= '0' && c <= '9'; }));
+    const auto units = whole.empty() ? std::nullopt : parseNumber(whole, 0, max / 100);
+    if (!units || !fractionOk) {
+        return std::nullopt;
+    }
+    std::uint32_t cents = 0;
+    for (std::size_t i = 0; i < 2; ++i) {
+        const char digit = i < fraction.size() ? fraction[i] : '0';
+        cents = cents * 10 + static_cast<std::uint32_t>(digit - '0');
+    }
+    const std::uint32_t value = *units * 100 + cents;
+    if (value < min || value > max) {
+        return std::nullopt;
+    }
+    return value;
+}
+
 bool isValidKey(std::string_view text) {
     if (text.empty() || text.size() > kMaxKeyLength || !isKeyStart(text.front())) {
         return false;

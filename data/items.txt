@@ -7,6 +7,13 @@
 #   model    : modèle 3D dans art/exports, sans extension (facultatif)
 #   eat      : consommable seulement : faim rendue, en points de % (0 à 100, facultatif)
 #   drink    : consommable seulement : soif rendue, en points de % (0 à 100, facultatif)
+#   Coup d'un outil ou d'une arme (docs/COMBAT.md, facultatif ; sans coup, il frappe comme le poing) :
+#   damage      : PV retirés par coup (le survivant en a 100)
+#   damage_type : blunt (contondant), slash (tranchant), pierce (perçant) ou bullet (balle)
+#   reach       : portée, en mètres (ex. 2.5)
+#   cooldown    : délai entre deux coups, en secondes (ex. 0.8)
+#   pellets     : projectiles par tir (fusil à pompe ; 1 par défaut)
+#   ammo        : munition consommée à chaque tir (identifiant d'un objet « ammo »)
 #
 # L'identifiant ne doit plus changer une fois utilisé (sauvegardes, recettes, client Unreal).
 # Valeurs provisoires, à équilibrer en jeu.
@@ -80,24 +87,40 @@ name = Hache de pierre
 stack = 1
 category = tool
 model = outils/hache_pierre
+damage = 12
+damage_type = slash
+reach = 2
+cooldown = 0.83
 
 [item metal_axe]
 name = Hache de métal
 stack = 1
 category = tool
 model = outils/hache_metal
+damage = 20
+damage_type = slash
+reach = 2
+cooldown = 0.77
 
 [item stone_pickaxe]
 name = Pioche de pierre
 stack = 1
 category = tool
 model = outils/pioche_pierre
+damage = 10
+damage_type = pierce
+reach = 2
+cooldown = 1
 
 [item metal_pickaxe]
 name = Pioche de métal
 stack = 1
 category = tool
 model = outils/pioche_metal
+damage = 16
+damage_type = pierce
+reach = 2
+cooldown = 1
 
 [item hammer]
 name = Marteau
@@ -110,6 +133,10 @@ name = Torche
 stack = 5
 category = tool
 model = outils/torche
+damage = 6
+damage_type = blunt
+reach = 1.8
+cooldown = 0.67
 
 [item lamp]
 name = Lampe
@@ -134,6 +161,10 @@ name = Pied-de-biche
 stack = 1
 category = tool
 model = outils/pied_de_biche
+damage = 16
+damage_type = blunt
+reach = 2
+cooldown = 0.77
 
 # --- Armes et munitions ------------------------------------------------------
 
@@ -142,36 +173,65 @@ name = Lance
 stack = 1
 category = weapon
 model = armes/lance
+damage = 18
+damage_type = pierce
+reach = 2.8
+cooldown = 1
 
 [item knife]
 name = Couteau
 stack = 1
 category = weapon
 model = armes/couteau
+damage = 10
+damage_type = slash
+reach = 1.6
+cooldown = 0.4
 
 [item bow]
 name = Arc
 stack = 1
 category = weapon
 model = armes/arc
+damage = 22
+damage_type = pierce
+reach = 40
+cooldown = 1.25
+ammo = arrow
 
 [item crossbow]
 name = Arbalète
 stack = 1
 category = weapon
 model = armes/arbalete
+damage = 40
+damage_type = pierce
+reach = 50
+cooldown = 2.5
+ammo = arrow
 
 [item pistol]
 name = Pistolet
 stack = 1
 category = weapon
 model = armes/pistolet
+damage = 30
+damage_type = bullet
+reach = 60
+cooldown = 0.5
+ammo = pistol_ammo
 
 [item shotgun]
 name = Fusil à pompe
 stack = 1
 category = weapon
 model = armes/fusil_pompe
+damage = 8
+damage_type = bullet
+reach = 15
+cooldown = 1.25
+pellets = 8
+ammo = shotgun_ammo
 
 [item arrow]
 name = Flèche

@@ -38,6 +38,18 @@ category = tool
 | `eat` | non | consommable seulement : faim rendue, en points de % (0 à 100) |
 | `drink` | non | consommable seulement : soif rendue, en points de % (0 à 100) |
 
+Coup d'un outil ou d'une arme (`tool` ou `weapon` seulement ; voir [COMBAT.md](COMBAT.md)). Facultatif : sans
+coup, l'objet frappe comme le poing. Les quatre premières clés vont ensemble.
+
+| Clé | Valeur |
+|---|---|
+| `damage` | PV retirés par coup (le survivant en a 100), 1 à 1000 |
+| `damage_type` | `blunt` (contondant), `slash` (tranchant), `pierce` (perçant), `bullet` (balle) |
+| `reach` | portée en mètres, 0.1 à 100, deux décimales au plus (`2.5`) |
+| `cooldown` | délai entre deux coups en secondes, 0.05 à 10 (`0.8`) |
+| `pellets` | projectiles par tir, 1 à 16 (1 par défaut ; fusil à pompe : 8) |
+| `ammo` | munition consommée à chaque tir : identifiant d'un objet `ammo` du fichier |
+
 Chaque objet reçoit au chargement un indice compact (`ItemId`) dans l'ordre du fichier : c'est cet
 indice qui circule dans la simulation, jamais d'une partie à l'autre (utiliser l'identifiant texte
 pour tout ce qui est sauvegardé).

@@ -7,6 +7,8 @@ add_library(odyssee_shared STATIC
     src/client/Prediction.cpp
     src/client/ServerLink.cpp
     src/client/TrafficMeter.cpp
+    src/data/AttackDef.cpp
+    src/data/AttackReader.cpp
     src/data/Catalog.cpp
     src/data/DataText.cpp
     src/data/DataValues.cpp
