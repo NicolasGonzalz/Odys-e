@@ -6,7 +6,7 @@
 - **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 23 (25 avr. 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 423 h, 89 tâches
+- **Charge totale :** 426 h, 90 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -34,7 +34,7 @@
 | Jalon | Tâches faites | Heures faites | En cours |
 |---|---|---|---|
 | M0 — Conception & fondations | 8 / 11 | 22 / 31 h | — |
-| M0.5 — Passage à Godot | 12 / 17 | 57 / 75 h | T090 |
+| M0.5 — Passage à Godot | 13 / 18 | 60 / 78 h | T090 |
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
@@ -122,7 +122,7 @@
 | ☑ | T086 | Nicolas | Interface Godot : HUD, sac, artisanat, bracelet | 8 | HUD des besoins et barre d'outils ; bracelet en écusson (maquette retenue) avec Sac et Fabrication branchés au serveur. |
 | ☑ | T087 | Nicolas | Histoire, carte, survivant et menus dans Godot | 6 | Menu principal (solo, multijoueur, code), choix du survivant, intro, journal, carte partagée, menu pause. |
 
-### Semaine 9 — du 11 janv. 2027 · M0.5, M1 · Nicolas 24 h · Coéquipier 5 h
+### Semaine 9 — du 11 janv. 2027 · M0.5, M1 · Nicolas 27 h · Coéquipier 5 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
@@ -133,6 +133,7 @@
 | ☑ | T088 | Nicolas | Exports Linux et Windows en CI | 4 | GitHub Actions produit le client Godot pour Linux et Windows (GDExtension compilée pour les deux), téléchargeable. |
 | ☑ | T089 | Nicolas | Retrait du client Unreal | 2 | UnrealEngine/ et ses outils retirés une fois que Godot fait tout ce qu'il faisait ; docs nettoyées. |
 | ◐ | T090 | Nicolas | Décor low-poly du client Godot | 6 | Arbres, herbes, rochers, maisons et immeubles affichés sur toute la carte (modèles Blender par milliers d'instances), sol à facettes. |
+| ☑ | T091 | Nicolas | HUD à icônes (vie, faim, soif, endurance) | 3 | Jauges avec les icônes de art/ui (cœur, viande, goutte, éclair), barre en segments, valeur, alerte sous 25 % ; style holo à coins coupés partout. |
 
 ### Semaine 10 — du 18 janv. 2027 · M2 · Nicolas 17 h · Coéquipier 0 h
 

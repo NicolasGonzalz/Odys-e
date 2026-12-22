@@ -1,7 +1,7 @@
 name: Modèles et couleurs de la carte (Git LFS)
 description: >
   Télécharge depuis Git LFS ce que le client Godot embarque en plus de la carte : les exports de
-  Blender (art/exports : modèles, palettes, icônes), les couleurs du relief
+  Blender (art/exports : modèles, palettes, icônes), les icônes du HUD (art/ui), les couleurs du relief
   (tools/worldgen/output/colormap.png) et le décor (decor.bin). Gardés en cache tant qu'ils ne changent pas : la bande
   passante LFS de GitHub est limitée.
 runs:
@@ -11,7 +11,7 @@ runs:
     - id: pointer
       shell: bash
       run: |
-        hash=$(git ls-files -s art/exports tools/worldgen/output/colormap.png tools/worldgen/output/decor.bin | sha256sum | cut -c1-16)
+        hash=$(git ls-files -s art/exports art/ui tools/worldgen/output/colormap.png tools/worldgen/output/decor.bin | sha256sum | cut -c1-16)
         echo "hash=$hash" >> "$GITHUB_OUTPUT"
 
     - id: cache
@@ -23,13 +23,15 @@ runs:
     - if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        git lfs pull --include "art/exports/**,tools/worldgen/output/colormap.png,tools/worldgen/output/decor.bin"
+        git lfs pull --include "art/exports/**,art/ui/icone_*.png,tools/worldgen/output/colormap.png,tools/worldgen/output/decor.bin"
         mkdir -p .art-lfs
         cp -r art/exports .art-lfs/exports
+        mkdir -p .art-lfs/ui && cp art/ui/icone_*.png .art-lfs/ui/
         cp tools/worldgen/output/colormap.png tools/worldgen/output/decor.bin .art-lfs/
 
     - shell: bash
       run: |
         cp -r .art-lfs/exports/. art/exports/
+        cp .art-lfs/ui/icone_*.png art/ui/
         cp .art-lfs/colormap.png .art-lfs/decor.bin tools/worldgen/output/
         head -c 4 tools/worldgen/output/colormap.png | grep -q PNG || { echo "couleurs invalides"; exit 1; }

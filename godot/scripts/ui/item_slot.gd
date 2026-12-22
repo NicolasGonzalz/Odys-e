@@ -13,6 +13,7 @@ var selected := false:
 		selected = value
 		queue_redraw()
 var accent := UiStyle.ACCENT
+var show_number := false # numéro de la touche (barre d'outils)
 
 
 func _init() -> void:
@@ -34,7 +35,10 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var area := Rect2(Vector2.ZERO, size)
-	draw_style_box(UiStyle.box(UiStyle.SLOT, accent if selected else UiStyle.SLOT_EDGE, 6, 2 if selected else 1), area)
+	draw_style_box(UiStyle.box(UiStyle.SLOT, accent if selected else UiStyle.SLOT_EDGE, 8, 2 if selected else 1), area)
+	if show_number:
+		draw_string(get_theme_default_font(), Vector2(7, 16), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT,
+			-1, 12, accent if selected else UiStyle.DIM)
 	if item.get("count", 0) <= 0:
 		return
 	var texture := UiStyle.icon(item.get("icon", ""))

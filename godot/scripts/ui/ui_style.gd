@@ -48,8 +48,18 @@ static func box(fill: Color, edge: Color, radius := 6, border := 1) -> StyleBoxF
 	style.border_color = edge
 	style.set_border_width_all(border)
 	style.set_corner_radius_all(radius)
+	style.corner_detail = 1 # coins coupés en biseau, comme les facettes du jeu
 	style.set_content_margin_all(6)
 	return style
+
+
+## Une icône du HUD (art/ui/icone_<nom>.png : sante, faim, soif, endurance), ou null.
+static func hud_icon(name: String) -> Texture2D:
+	var key := "ui/" + name
+	if not _icons.has(key):
+		var file := "res://assets/ui/icone_%s.png" % name
+		_icons[key] = load(file) if ResourceLoader.exists(file) else null
+	return _icons[key]
 
 
 ## Un bouton à l'allure de l'hologramme.

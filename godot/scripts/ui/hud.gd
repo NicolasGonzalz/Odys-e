@@ -71,8 +71,9 @@ func _build_gauges() -> void:
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, 24)
 	column.grow_vertical = GROW_DIRECTION_BEGIN
-	for spec: Array in [["health", "Vie", Color8(230, 90, 90)], ["hunger", "Faim", Color8(230, 170, 80)],
-			["thirst", "Soif", Color8(90, 170, 230)], ["stamina", "Endurance", Color8(200, 230, 120)]]:
+	column.add_theme_constant_override("separation", 6)
+	for spec: Array in [["health", "sante", Color8(235, 85, 85)], ["hunger", "faim", Color8(235, 165, 75)],
+			["thirst", "soif", Color8(85, 170, 240)], ["stamina", "endurance", Color8(205, 235, 110)]]:
 		_gauges[spec[0]] = Gauge.new(spec[1], spec[2])
 		column.add_child(_gauges[spec[0]])
 	add_child(column)
@@ -87,6 +88,7 @@ func _build_hotbar() -> void:
 	for i in 5:
 		var slot := ItemSlot.new()
 		slot.index = i
+		slot.show_number = true
 		slot.mouse_filter = MOUSE_FILTER_IGNORE
 		_hotbar.append(slot)
 		row.add_child(slot)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copie les modèles, palettes et icônes de art/exports dans godot/assets (ADR 0005).
+"""Copie les modèles, palettes et icônes de art/exports (et les icônes du HUD de art/ui) dans godot/assets (ADR 0005).
 
 Godot ne lit que les fichiers de son projet : on y recopie les exports de Blender, sans les
 versionner une seconde fois (godot/assets est ignoré par Git). À relancer après une
@@ -16,26 +16,30 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "art" / "exports"
 TARGET = ROOT / "godot" / "assets"
+# (dossier source, sous-dossier de godot/assets, motif des fichiers)
+SOURCES = [
+    (ROOT / "art" / "exports", TARGET, "*"),
+    (ROOT / "art" / "ui", TARGET / "ui", "icone_*.png"),  # vie, faim, soif, endurance
+]
 SUFFIXES = {".fbx", ".png", ".glb", ".gltf"}
 
 
-def stale_files() -> list[Path]:
-    """Les fichiers de art/exports absents de godot/assets ou différents."""
+def stale_files() -> list[tuple[Path, Path]]:
+    """Les (source, copie) absentes de godot/assets ou différentes."""
     stale = []
-    for source in sorted(SOURCE.rglob("*")):
-        if source.suffix.lower() not in SUFFIXES or not source.is_file():
-            continue
-        target = TARGET / source.relative_to(SOURCE)
-        if not target.exists() or not filecmp.cmp(source, target, shallow=False):
-            stale.append(source)
+    for folder, target_folder, pattern in SOURCES:
+        for source in sorted(folder.rglob(pattern)):
+            if source.suffix.lower() not in SUFFIXES or not source.is_file():
+                continue
+            target = target_folder / source.relative_to(folder)
+            if not target.exists() or not filecmp.cmp(source, target, shallow=False):
+                stale.append((source, target))
     return stale
 
 
-def copy(files: list[Path]) -> None:
-    for source in files:
-        target = TARGET / source.relative_to(SOURCE)
+def copy(files: list[tuple[Path, Path]]) -> None:
+    for source, target in files:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
 
@@ -46,8 +50,8 @@ def main() -> int:
     args = parser.parse_args()
     stale = stale_files()
     if args.check:
-        for source in stale:
-            print(source.relative_to(SOURCE))
+        for source, _target in stale:
+            print(source.relative_to(ROOT))
         return 1 if stale else 0
     copy(stale)
     print(f"{len(stale)} fichier(s) copié(s) dans {TARGET.relative_to(ROOT)}")
