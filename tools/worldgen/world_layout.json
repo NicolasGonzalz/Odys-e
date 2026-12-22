@@ -60,7 +60,10 @@
                [4032, 2200]]
     },
     "lakes": [
-      { "id": "lac_gele", "name": "Lac gelé", "center": [875, 1250], "radius_m": 150, "frozen": true }
+      { "id": "lac_gele", "name": "Lac gelé", "center": [875, 1250], "radius_m": 150, "frozen": true },
+      { "id": "etang_ferme", "name": "Étang de la ferme", "center": [1290, 2420], "radius_m": 38, "shore_falloff_m": 35, "depth_m": 2.5 },
+      { "id": "etang_village", "name": "Mare du village", "center": [2520, 2470], "radius_m": 28, "shore_falloff_m": 30, "depth_m": 2 },
+      { "id": "etang_sud", "name": "Étang des saules", "center": [2180, 2880], "radius_m": 50, "shore_falloff_m": 40, "depth_m": 3 }
     ]
   },
 
@@ -74,7 +77,14 @@
     { "id": "col_du_plateau", "kind": "chemin", "width_m": 6,
       "points": [[1300, 1388], [1125, 1300], [1050, 1050], [825, 825], [670, 730]] },
     { "id": "voie_ferree", "kind": "rails", "width_m": 4,
-      "points": [[2050, 2525], [2500, 2650], [2950, 2900], [3400, 2725], [4032, 2500]] }
+      "points": [[1150, 2880], [1600, 2820], [2000, 2730], [2250, 2620], [2500, 2650], [2950, 2900], [3400, 2725], [4032, 2500]] },
+    { "id": "route_ouest", "name": "Route de l'ouest", "kind": "route", "width_m": 7, "points": [[1900, 2552], [1650, 2600], [1400, 2620], [1170, 2660]] },
+    { "id": "chemin_stase_ferme", "name": "Chemin de la ferme", "kind": "chemin", "width_m": 4, "points": [[1820, 2560], [1700, 2440], [1560, 2290], [1500, 2200]] },
+    { "id": "chemin_ferme_ouest", "name": "Chemin des prés", "kind": "chemin", "width_m": 4, "points": [[1500, 2200], [1380, 2330], [1340, 2480], [1240, 2560], [1170, 2660]] },
+    { "id": "chemin_village_station", "name": "Chemin du village", "kind": "chemin", "width_m": 4, "points": [[2325, 2325], [2420, 2420], [2600, 2560], [2650, 2750]] },
+    { "id": "chemin_village_nord", "name": "Chemin de la rivière", "kind": "chemin", "width_m": 4, "points": [[2325, 2325], [2420, 2220], [2560, 2120], [2700, 2090]] },
+    { "id": "chemin_sud", "name": "Chemin des saules", "kind": "chemin", "width_m": 4, "points": [[1940, 2660], [2020, 2800], [2260, 2830], [2400, 2860], [2620, 2950]] },
+    { "id": "chemin_est", "name": "Chemin de la butte", "kind": "chemin", "width_m": 4, "points": [[2650, 2750], [2900, 2840], [3150, 2860], [3330, 2800]] }
   ],
 
   "places": [

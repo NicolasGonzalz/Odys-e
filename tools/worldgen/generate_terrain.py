@@ -285,10 +285,11 @@ def carve_water(layout, shape, height, noise):
     height = lerp(height, -river["depth_m"], channel)
 
     for lake in layout["water"]["lakes"]:
-        shore = disk_mask(shape, lake["center"], lake["radius_m"] * 1.8, 80)
+        falloff = lake.get("shore_falloff_m", 80)  # les étangs ont des berges courtes
+        shore = disk_mask(shape, lake["center"], lake["radius_m"] * 1.8, falloff)
         height = lerp(height, 2.0 + noise, shore)
-        bed = disk_mask(shape, lake["center"], lake["radius_m"], 15)
-        height = lerp(height, -4.0, bed)
+        bed = disk_mask(shape, lake["center"], lake["radius_m"], min(15, falloff / 2))
+        height = lerp(height, -lake.get("depth_m", 4.0), bed)
     return height
 
 

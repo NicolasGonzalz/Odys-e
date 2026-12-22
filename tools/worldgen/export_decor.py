@@ -8,7 +8,7 @@ Format (little-endian) :
     "ODEC"  u16 version (1)  u32 taille de l'en-tête  en-tête JSON (UTF-8)
     puis, pour chaque élément de l'en-tête, dans l'ordre :
         u32 nombre d'instances, puis par instance 7 float32 : x, y, z (m), cap (°), échelle x, y, z
-L'en-tête : {"elements": [{"name", "mesh", "cull_m", "emissive", "parts"}...]} (parts : voir elements.json).
+L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
     python3 tools/worldgen/export_decor.py
@@ -34,9 +34,17 @@ def header(plan, catalog):
     for name in sorted(plan.instances):
         spec = raw[name]
         elements.append({"name": name, "mesh": spec.get("mesh", ""), "cull_m": spec.get("cull_m", 0),
-                         "emissive": spec.get("emissive", 0),
+                         "emissive": spec.get("emissive", 0), "sink_m": spec.get("sink_m", 0),
+                         "footprint_m": spec.get("footprint_m", 0),
                          "parts": spec.get("parts", [])})
-    return {"elements": elements}
+    return {"elements": elements, "lakes": lakes()}
+
+
+def lakes():
+    """Lacs et étangs (le client y pose la glace des lacs gelés ; l'eau est un plan à 0 m)."""
+    layout = json.loads((HERE / "world_layout.json").read_text(encoding="utf-8"))
+    return [{"center": lake["center"], "radius_m": lake["radius_m"], "frozen": lake.get("frozen", False)}
+            for lake in layout["water"]["lakes"]]
 
 
 def instances(items):

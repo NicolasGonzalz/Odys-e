@@ -18,12 +18,14 @@ func _process(_delta: float) -> void:
 	var decor := DecorFile.read(GamePaths.decor_file())
 	for element: Dictionary in decor.get("elements", []):
 		_add_element(element)
+	add_child(WaterView.build(Game.world.get_size(), decor.get("lakes", [])))
 
 
 func _add_element(element: Dictionary) -> void:
 	var looks := _looks(element)
 	var cull: float = element.cull_m if element.cull_m > 0 else FAR
-	var cells := _transforms_by_cell(element.instances)
+	var cells := _transforms_by_cell(element.instances, element.get("sink_m", 0.0),
+		element.get("footprint_m", 0.0))
 	for cell: Vector2i in cells:
 		for look: Array in looks:
 			add_child(_cell_view(look[0], look[1], cells[cell], cull))
@@ -37,11 +39,12 @@ func _looks(element: Dictionary) -> Array:
 	return looks
 
 
-## Carré (Vector2i) -> [Transform3D…] des instances, posées sur le sol.
-func _transforms_by_cell(values: PackedFloat32Array) -> Dictionary:
+## Carré (Vector2i) -> [Transform3D…] des instances, ancrées dans le sol.
+func _transforms_by_cell(values: PackedFloat32Array, sink: float, footprint: float) -> Dictionary:
 	var cells := {}
 	for i in range(0, values.size(), 7):
-		var at := _on_ground(values[i], values[i + 1], values[i + 2])
+		var at := _on_ground(values[i], values[i + 1], values[i + 2], footprint)
+		at.y -= sink
 		var basis := Basis(Vector3.UP, -deg_to_rad(values[i + 3]))
 		basis = basis * Basis.from_scale(Vector3(values[i + 4], values[i + 6], values[i + 5]))
 		var cell := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
@@ -51,10 +54,19 @@ func _transforms_by_cell(values: PackedFloat32Array) -> Dictionary:
 	return cells
 
 
-## Le plan pose les éléments sur un relief à 4 m près : on les recale sur le vrai sol.
-func _on_ground(x: float, y: float, z: float) -> Vector3:
+## Le plan pose les éléments sur un relief à 4 m près : on les recale sur le vrai sol, au plus bas
+## de leur appui (rayon `footprint` autour du pied), pour qu'aucun bord ne flotte sur une pente.
+func _on_ground(x: float, y: float, z: float, footprint: float) -> Vector3:
+	var lowest := _ground_at(x, y, z)
+	if footprint > 0.0:
+		for offset: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			lowest = minf(lowest, _ground_at(x + offset.x * footprint, y + offset.y * footprint, z))
+	return Vector3(x, lowest, y)
+
+
+func _ground_at(x: float, y: float, z: float) -> float:
 	var ground := Game.world.ground_below(Vector3(x, z + 2.0, y))
-	return Vector3(x, ground if ground > z - 3.0 else z, y)
+	return ground if ground > z - 3.0 else z
 
 
 func _cell_view(mesh: Mesh, inside: Transform3D, transforms: Array, cull: float) -> MultiMeshInstance3D:
