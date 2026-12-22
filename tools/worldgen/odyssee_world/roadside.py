@@ -50,8 +50,6 @@ def _stations(points, every_m):
 
 def _spot(x, y, dx, dy, member, path, rule, rng):
     """(x, y, cap) : sur le bas-côté (`side_m` depuis le bord), ou sur la chaussée si `on_road`."""
-    if rule.get("aligned"):  # bout à bout sur l'axe : voie ferrée
-        return x, y, math.degrees(math.atan2(dy, dx))
     along = member * GROUP_GAP_M + rng.uniform(-1.5, 1.5)
     side = rng.choice((-1, 1))
     if rule.get("on_road"):

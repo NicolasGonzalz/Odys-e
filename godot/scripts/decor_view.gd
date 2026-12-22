@@ -19,6 +19,7 @@ func _process(_delta: float) -> void:
 	for element: Dictionary in decor.get("elements", []):
 		_add_element(element)
 	add_child(WaterView.build(Game.world.get_size(), decor.get("lakes", [])))
+	add_child(TrackView.build(decor.get("tracks", [])))
 
 
 func _add_element(element: Dictionary) -> void:

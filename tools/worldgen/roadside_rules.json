@@ -6,8 +6,7 @@
     "  every_m  : un point tous les N mètres le long du tracé ; chance : probabilité d'y poser l'élément",
     "  side_m   : [min, max] distance au bord de la chaussée (côté tiré au hasard)",
     "  on_road  : sur la chaussée elle-même (voitures abandonnées), orienté dans le sens de la route",
-    "  group    : [min, max] éléments à la suite (bouchons de voitures)",
-    "  aligned  : posé exactement sur l'axe du tracé, bout à bout (tronçons de voie ferrée)"
+    "  group    : [min, max] éléments à la suite (bouchons de voitures)"
   ],
 
   "route": [
@@ -25,7 +24,6 @@
     { "element": "bidons", "every_m": 250, "chance": 0.3, "side_m": [2, 5] }
   ],
   "rails": [
-    { "element": "voie_ferree", "every_m": 6, "chance": 1, "on_road": true, "aligned": true },
     { "element": "poteau_electrique", "every_m": 45, "chance": 0.75, "side_m": [3, 4] },
     { "element": "bidons", "every_m": 300, "chance": 0.3, "side_m": [3, 6] }
   ]

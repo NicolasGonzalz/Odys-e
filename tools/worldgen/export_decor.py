@@ -8,7 +8,8 @@ Format (little-endian) :
     "ODEC"  u16 version (1)  u32 taille de l'en-tête  en-tête JSON (UTF-8)
     puis, pour chaque élément de l'en-tête, dans l'ordre :
         u32 nombre d'instances, puis par instance 7 float32 : x, y, z (m), cap (°), échelle x, y, z
-L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "parts"}...]} (parts : voir elements.json).
+L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "tracks": [{"points", "width_m"}...] (voies ferrées,
+que le client construit d'un seul tenant en suivant le sol), "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
     python3 tools/worldgen/export_decor.py
@@ -37,12 +38,18 @@ def header(plan, catalog):
                          "emissive": spec.get("emissive", 0), "sink_m": spec.get("sink_m", 0),
                          "footprint_m": spec.get("footprint_m", 0),
                          "parts": spec.get("parts", [])})
-    return {"elements": elements, "lakes": lakes()}
-
-
-def lakes():
-    """Lacs et étangs (le client y pose la glace des lacs gelés ; l'eau est un plan à 0 m)."""
     layout = json.loads((HERE / "world_layout.json").read_text(encoding="utf-8"))
+    return {"elements": elements, "lakes": lakes(layout), "tracks": tracks(layout)}
+
+
+def tracks(layout):
+    """Les voies ferrées : le tracé brut, le client l'arrondit et le pose sur le relief."""
+    return [{"points": path["points"], "width_m": path["width_m"]}
+            for path in layout["paths"] if path["kind"] == "rails"]
+
+
+def lakes(layout):
+    """Lacs et étangs (le client y pose la glace des lacs gelés ; l'eau est un plan à 0 m)."""
     return [{"center": lake["center"], "radius_m": lake["radius_m"], "frozen": lake.get("frozen", False)}
             for lake in layout["water"]["lakes"]]
 

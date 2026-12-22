@@ -3,7 +3,7 @@ class_name LaunchOptions
 ## « --clé valeur » donne {clé: valeur} ; « --clé » seule donne {clé: ""}.
 
 ## Options qui lancent directement la partie, sans le menu principal.
-const GAME_OPTIONS := ["connect", "solo", "offline", "spawn", "walk", "screenshot", "bracelet"]
+const GAME_OPTIONS := ["connect", "solo", "offline", "spawn", "at", "walk", "screenshot", "bracelet"]
 
 static var _parsed := {}
 static var _done := false

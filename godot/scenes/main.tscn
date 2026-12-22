@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/terrain_view.gd" id="2"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/ui/survivor_choice.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/ui/connection_overlay.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/decor_view.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/grass_field.gd" id="15"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.25, 0.47, 0.78, 1)
@@ -27,8 +28,13 @@ sky_material = SubResource("sky_material")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
+ambient_light_sky_contribution = 0.75
+ambient_light_energy = 0.8
 tonemap_mode = 2
 tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 2.5
 adjustment_enabled = true
 adjustment_saturation = 1.15
 fog_enabled = true
@@ -43,7 +49,9 @@ script = ExtResource("1")
 environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 100, 0)
+transform = Transform3D(0.766, 0.359, -0.533, 0.000, 0.829, 0.559, 0.643, -0.428, 0.635, 0, 100, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.35
 shadow_enabled = true
 directional_shadow_max_distance = 200.0
 
@@ -52,6 +60,9 @@ script = ExtResource("2")
 
 [node name="Decor" type="Node3D" parent="."]
 script = ExtResource("14")
+
+[node name="GrassField" type="Node3D" parent="."]
+script = ExtResource("15")
 
 [node name="Blockout" type="Node3D" parent="."]
 script = ExtResource("3")

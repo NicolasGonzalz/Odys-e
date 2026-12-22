@@ -27,6 +27,12 @@ func place_at(feet: Vector3, heading: float) -> void:
 	_face(heading)
 
 
+## Oriente la caméra (essais de rendu).
+func look(heading: float, pitch: float) -> void:
+	_heading = heading
+	_pitch = clampf(pitch, -MAX_PITCH, MAX_PITCH)
+
+
 func _face(heading: float) -> void:
 	_heading = heading
 	_pitch = 0.0

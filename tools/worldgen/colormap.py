@@ -25,6 +25,13 @@ PATH_COLORS = {"route": (120, 112, 96), "chemin": (150, 124, 88), "rails": (104,
 SAND = (196, 180, 128)       # berges
 WATER_BED = (92, 104, 96)    # fond de la rivière et du lac (sous l'eau, ou à sec en attendant)
 PLACE_GROUND = (150, 136, 108)
+# Taches de prairie (plaine, collines) : herbe sèche, herbe grasse, trèfle sombre. Seuils sur un
+# bruit doux de 0 à 1, transitions courtes : des aplats francs, comme les facettes.
+MEADOW_TONES = [(0.0, 0.22, (138, 146, 84)), (0.62, 0.84, (106, 140, 68)), (0.84, 1.01, (90, 128, 62))]
+MEADOW_EDGE = 0.05
+MEADOW_CELLS_M = (120, 34)  # deux échelles de taches
+MEADOW_TERRAINS = ("plaine", "collines")
+MEADOW_SEED = 404
 PLACE_STRENGTH = 0.4      # herbe piétinée autour des lieux, pas un aplat de terre nue
 
 
@@ -41,6 +48,29 @@ def _zone_layer(layout, shape):
         weighted += mask[..., None] * _color(ZONE_COLORS[region["terrain"]])
         weights += mask
     return weighted / weights[..., None]
+
+
+def _smooth_noise(shape, cell_m, rng):
+    """Bruit doux de 0 à 1 : une grille aléatoire de `cell_m` mètres, agrandie en bicubique."""
+    rows, cols = shape[0] // cell_m + 2, shape[1] // cell_m + 2
+    grid = Image.fromarray((rng.random((rows, cols)) * 255).astype(np.uint8))
+    big = grid.resize((cols * cell_m, rows * cell_m), Image.BICUBIC)
+    return np.asarray(big, dtype=np.float32)[:shape[0], :shape[1]] / 255.0
+
+
+def _meadow_layer(layout, shape, colors):
+    """Taches de prairie dans la plaine et les collines : le sol n'est plus un aplat uniforme."""
+    rng = np.random.default_rng(MEADOW_SEED)
+    coarse, fine = (_smooth_noise(shape, cell, rng) for cell in MEADOW_CELLS_M)
+    noise = np.clip((0.7 * coarse + 0.3 * fine - 0.5) * 1.4 + 0.5, 0.0, 1.0)
+    meadow = np.zeros(shape, dtype=np.float32)
+    for region in list(layout["zones"].values()) + list(layout["areas"].values()):
+        if region["terrain"] in MEADOW_TERRAINS:
+            meadow = np.maximum(meadow, polygon_mask(shape, region["polygon"], 60))
+    for low, high, rgb in MEADOW_TONES:
+        inside = (np.clip((noise - low) / MEADOW_EDGE, 0, 1) * np.clip((high - noise) / MEADOW_EDGE, 0, 1))
+        colors = _paint(colors, inside * meadow, rgb)
+    return colors
 
 
 def _paint(colors, mask, rgb):
@@ -90,6 +120,7 @@ def write_colormap(layout, height, path):
     """Calcule à pleine résolution (les chemins font quelques mètres), écrit à STEP_M m par pixel."""
     shape = height.shape
     colors = _zone_layer(layout, shape)
+    colors = _meadow_layer(layout, shape, colors)
     colors = _water_layers(layout, shape, height, colors)
     colors = _path_layers(layout, shape, colors)
     small = colors[::STEP_M, ::STEP_M]

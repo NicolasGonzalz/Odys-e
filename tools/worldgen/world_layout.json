@@ -144,7 +144,7 @@
     "hills : collines douces (bruit de cellule cell_m), amplitude par type de terrain.",
     "ravines : ravins en gradins le long d'une ligne (largeur au fond, profondeur) ; le fond reste au sec (>= 1 m).",
     "buttes : buttes à deux étages et flancs raides (rayon, hauteur au-dessus du sol local).",
-    "outcrops : rochers affleurants tirés au hasard (graine fixe), densité par km² et par type de terrain,",
+    "outcrops : mamelons arrondis tirés au hasard (graine fixe), densité par km² et par type de terrain,",
     "  jamais sur les chemins, les lieux, l'eau, les grottes ni près du point de départ.",
     "facet_m : le relief final est fait de triangles plans de cette taille (style low-poly), sommets décalés de ± facet_jitter_m ;",
     "  pas autour des grottes, dont l'entrée doit rester une falaise nette."
@@ -152,7 +152,7 @@
   "relief": {
     "stasis_hill": { "top_m": 7.5, "slope_m": 18, "footprint_m": [-11, 29, 9], "mouth_m": 29,
                      "notch_m": 5, "notch_flare": 0.9, "front_m": 15 },
-    "hills": { "cell_m": 240, "amplitude_m": { "plaine": 22, "collines": 28, "foret_coeur": 16, "marais": 1, "ville": 0, "montagne": 0 } },
+    "hills": { "cell_m": 300, "amplitude_m": { "plaine": 22, "collines": 28, "foret_coeur": 16, "marais": 1, "ville": 0, "montagne": 0 } },
     "ravines": [
       { "id": "ravin_ouest", "points": [[900, 2960], [1000, 2700], [950, 2460], [1060, 2260]], "width_m": 14, "depth_m": 9 },
       { "id": "ravin_est", "points": [[2920, 3000], [2860, 2830], [3000, 2730]], "width_m": 12, "depth_m": 7 },
@@ -166,9 +166,9 @@
     ],
     "outcrops": {
       "seed": 77,
-      "per_km2": { "plaine": 70, "collines": 120, "montagne": 60, "foret_coeur": 55, "marais": 6, "ville": 0 },
-      "radius_m": [8, 18],
-      "height_m": [2, 7],
+      "per_km2": { "plaine": 35, "collines": 60, "montagne": 40, "foret_coeur": 30, "marais": 4, "ville": 0 },
+      "radius_m": [18, 42],
+      "height_m": [2, 6],
       "spawn_clearance_m": 150
     },
     "facet_m": 8,

@@ -11,7 +11,15 @@ extends Node3D
 func _ready() -> void:
 	var options := LaunchOptions.all()
 	var spawn := Game.spawn_point(options.get("spawn", ""))
+	if options.has("at"): # essais de rendu : « --at 1500,2300 » (mètres de la carte, x est, y sud)
+		var at: PackedFloat64Array = options.at.split_floats(",")
+		spawn.position = Vector3(at[0], Game.world.ground_below(Vector3(at[0], 500.0, at[1])), at[1])
 	_player.place_at(spawn.position, spawn.heading)
+	if options.has("look"): # « --look 45,-20 » : cap et inclinaison de la caméra, en degrés
+		var look: PackedFloat64Array = options.look.split_floats(",")
+		_player.look(deg_to_rad(look[0]), deg_to_rad(look[1]))
+	if options.has("no-hud"):
+		$Hud.visible = false
 	_player.auto_walk = options.has("walk")
 	if options.has("bracelet"):
 		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))

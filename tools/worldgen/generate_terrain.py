@@ -486,8 +486,21 @@ def add_hills(layout, shape, height):
     """Collines douces : surtout dans la plaine de départ, qui sinon paraît plate."""
     hills = layout["relief"]["hills"]
     rng = np.random.default_rng(SEED + 1)
-    noise = fractal_noise(shape, rng, base_cell_m=hills["cell_m"], octaves=3)
+    noise = rolling_noise(shape, rng, hills["cell_m"], octaves=4)
     return height + _terrain_amplitude_map(layout, shape, hills["amplitude_m"]) * noise
+
+
+def rolling_noise(shape, rng, cell_m, octaves, warp_m=70.0):
+    """Bruit de Perlin sur un domaine tordu, calculé à 4 m par point : des ondulations rondes qui
+    ne s'alignent jamais sur une grille (le bruit de valeurs laisse des plis droits)."""
+    small = (shape[0] // WORK_SCALE + 1, shape[1] // WORK_SCALE + 1)
+    rows, cols = np.indices(small, dtype=np.float32)
+    rows += 30  # coordonnées positives, même tordues
+    cols += 30
+    warp = warp_m / WORK_SCALE
+    xs = cols + perlin_fbm(cols, rows, rng, 2 * cell_m / WORK_SCALE, 2) * warp
+    ys = rows + perlin_fbm(cols, rows, rng, 2 * cell_m / WORK_SCALE, 2) * warp
+    return resize(perlin_fbm(xs, ys, rng, cell_m / WORK_SCALE, octaves), shape)
 
 
 def carve_ravines(layout, shape, height):
@@ -509,6 +522,10 @@ def _outline(rng, sides):
                                    for k, (w, p) in enumerate(zip(weights, phases)))
 
 
+def _smoothstep(t):
+    return t * t * (3 - 2 * t)
+
+
 def _raise_shape(height, center, radius, rise, profile, outline):
     """Ajoute `rise` × profile(distance relative) dans une fenêtre autour de `center`."""
     x0, y0 = center
@@ -524,8 +541,8 @@ def _raise_shape(height, center, radius, rise, profile, outline):
 def raise_buttes(layout, height):
     """Buttes à deux étages : un socle large et un sommet plus petit, flancs raides."""
     rng = np.random.default_rng(SEED + 2)
-    tiers = lambda r: (0.55 * np.clip((1.0 - r) / 0.15, 0, 1)
-                       + 0.45 * np.clip((0.72 - r) / 0.12, 0, 1))
+    tiers = lambda r: (0.55 * _smoothstep(np.clip((1.0 - r) / 0.22, 0, 1))
+                       + 0.45 * _smoothstep(np.clip((0.72 - r) / 0.18, 0, 1)))
     for butte in layout["relief"]["buttes"]:
         _raise_shape(height, butte["pos"], butte["radius_m"], butte["height_m"], tiers,
                      _outline(rng, 6))
@@ -559,10 +576,11 @@ def _outcrop_spots(layout, rules, rng):
 
 
 def scatter_outcrops(layout, height):
-    """Rochers affleurants : flancs raides et sommet plat, pour accrocher la lumière en facettes."""
+    """Mamelons : petites bosses arrondies (dôme en cosinus, contour irrégulier), sans arête ni
+    plateau. Les rochers eux-mêmes sont des modèles du décor, pas du relief."""
     rules = layout["relief"]["outcrops"]
     rng = np.random.default_rng(rules["seed"])
-    rock = lambda r: np.clip((1.0 - r) / 0.3, 0, 1)
+    rock = lambda r: 0.5 + 0.5 * np.cos(np.pi * np.clip(r, 0, 1))
     count = 0
     for x, y in list(_outcrop_spots(layout, rules, rng)):
         radius = rng.uniform(*rules["radius_m"])
