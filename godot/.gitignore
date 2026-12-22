@@ -1,0 +1,4 @@
+# Générés par Godot et par la compilation de l'extension
+.godot/
+bin/
+export/
