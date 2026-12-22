@@ -80,5 +80,8 @@ int main(int argc, char** argv) {
         gameServer.saveTo(std::move(*store));
     }
     server::stopOnShutdownSignals(gameServer);
+    if (options->stopOnStdinClose) {
+        server::stopWhenStdinCloses(gameServer);
+    }
     return gameServer.run() ? EXIT_SUCCESS : EXIT_FAILURE;
 }
