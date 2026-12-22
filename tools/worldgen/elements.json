@@ -100,7 +100,7 @@
     { "shape": "cube", "color": [0.55, 0.55, 0.53], "size": [4, 0.6, 0.9], "offset": [0, 0, 0.45] } ] },
   "cloture": { "mesh": "ruines/cloture", "sink_m": 0.15, "footprint_m": 2, "collision": true, "cull_m": 350, "scale": [0.9, 1.1], "parts": [
     { "shape": "cube", "color": [0.40, 0.25, 0.13], "size": [4.4, 0.1, 1.1], "offset": [0, 0, 0.55] } ] },
-  "maison": { "mesh": "", "sink_m": 0.4, "footprint_m": 4, "collision": true, "cull_m": 0, "scale": [1, 1], "parts": [
+  "maison": { "mesh": "ruines/maison", "sink_m": 0.25, "footprint_m": 4, "collision": true, "cull_m": 0, "scale": [1, 1], "parts": [
     { "shape": "cube", "color": [0.55, 0.42, 0.30], "size": [8, 6, 5], "offset": [0, 0, 2.5] },
     { "shape": "cone", "color": [0.45, 0.20, 0.15], "size": [9, 7, 3], "offset": [0, 0, 6.5] } ] },
 

@@ -1,28 +1,30 @@
-"""Pommier redevenu sauvage : tronc court et tordu, couronne large et basse, pommes rouges.
+"""Pommier redevenu sauvage : tronc court et tordu, couronne large et basse, pommes rouges
+(voir lowpoly/tree.py).
 
 Vergers de la zone 1. Hauteur ~4,5 m.
 """
+import math
 import random
 
-from lowpoly.materials import flat_material
-from lowpoly.organic import tube
-from lowpoly.shapes import blob, roughen
+from mathutils import Vector
 
-CROWN = [(1.5, (0.0, 0.0, 3.3)), (1.1, (1.1, 0.4, 3.0)), (1.1, (-1.0, -0.5, 3.0)), (1.0, (0.2, 1.0, 3.6))]
+from lowpoly.materials import flat_material
+from lowpoly.shapes import blob
+from lowpoly.tree import TreeShape, leafy_tree
+
+SHAPE = TreeShape(height=4.5, trunk_radius=0.17, crown_base=1.6, crown_radius=2.2, crown_depth=1.2,
+                  branches=4, clumps=9, clump_radius=(0.75, 1.05), lean=0.4,
+                  bark=(0.30, 0.22, 0.16), leaves_light=(0.48, 0.64, 0.26), leaves_dark=(0.20, 0.38, 0.16))
 
 
 def build():
-    bark = flat_material("bois_sombre")
-    trunk = tube("tronc", [(0, 0, 0), (0.2, 0.1, 1.2), (0.0, 0.2, 2.4)], [0.2, 0.15, 0.12], bark, sides=6)
-    leaves = flat_material("feuillage")
-    crown = [roughen(blob(f"feuillage_{i}", r, leaves, location=at), 0.12, seed=i)
-             for i, (r, at) in enumerate(CROWN)]
+    parts, centers = leafy_tree(SHAPE, seed=8)
     apple = flat_material("pomme", (0.80, 0.16, 0.12))
     rng = random.Random(5)
     apples = []
-    for i in range(14):
-        r, (cx, cy, cz) = CROWN[i % len(CROWN)]
-        apples.append(blob(f"pomme_{i}", 0.1, apple, subdivisions=1,
-                           location=(cx + rng.uniform(-r, r) * 0.8, cy + rng.uniform(-r, r) * 0.8,
-                                     cz - r * rng.uniform(0.4, 0.8))))
-    return [trunk, *crown, *apples]
+    for i in range(16):
+        a = rng.uniform(0, 2 * math.pi)  # sur le flanc d'une touffe, plutôt vers le bas
+        out = Vector((math.cos(a), math.sin(a), rng.uniform(-0.6, 0.1))).normalized()
+        at = centers[i % len(centers)] + out * 0.95
+        apples.append(blob(f"pomme_{i}", 0.11, apple, subdivisions=1, location=tuple(at)))
+    return [*parts, *apples]
