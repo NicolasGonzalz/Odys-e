@@ -115,6 +115,14 @@ float OdysseeWorld::ground_below_without_decor(const Vector3& feet) const {
     return meters(_map->groundBelowWithoutDecor(position[0], position[1], position[2]));
 }
 
+bool OdysseeWorld::is_under_decor(const Vector3& point) const {
+    if (!_map) {
+        return false;
+    }
+    const auto position = units::fromGodot(point);
+    return _map->isUnderDecor(position[0], position[1]);
+}
+
 Array OdysseeWorld::get_boxes() const {
     Array boxes;
     if (_map) {
@@ -158,6 +166,7 @@ void OdysseeWorld::_bind_methods() {
     ClassDB::bind_method(D_METHOD("ground_below", "feet"), &OdysseeWorld::ground_below);
     ClassDB::bind_method(D_METHOD("ground_below_without_decor", "feet"),
                          &OdysseeWorld::ground_below_without_decor);
+    ClassDB::bind_method(D_METHOD("is_under_decor", "point"), &OdysseeWorld::is_under_decor);
     ClassDB::bind_method(D_METHOD("get_boxes"), &OdysseeWorld::get_boxes);
     ClassDB::bind_method(D_METHOD("get_markers"), &OdysseeWorld::get_markers);
 }

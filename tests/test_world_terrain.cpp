@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 
 using namespace odyssee;
 using namespace odyssee::world;
@@ -187,6 +188,19 @@ TEST_CASE("WorldTerrain : le joueur du bunker bute sur le mur, sans le traverser
     CHECK(after.position[0] < 12 * kMeter - kMeter / 4 - WorldTerrain::kPlayerRadius);
     CHECK(after.position[0] > 10 * kMeter);
     CHECK(after.position[2] == 2 * kMeter); // toujours sur le sol du bunker, pas sur le relief
+}
+
+TEST_CASE("WorldTerrain : en biais contre un mur, le joueur glisse le long") {
+    const WorldTerrain terrain(bunkerWorld());
+    const auto start = standingAt(10 * kMeter, 6 * kMeter, 2 * kMeter);
+    // Vers l'est et sur le côté à la fois : le mur (x = 12 m) arrête l'est, pas le côté.
+    const net::InputCommand diagonal{
+        net::quantizeAxis(1.0f), net::quantizeAxis(1.0f), net::quantizeYaw(0.0f), 0, 0, 0};
+
+    const auto after = run(start, diagonal, 20, terrain); // 1 s
+    CHECK(after.position[0] < 12 * kMeter - kMeter / 4 - WorldTerrain::kPlayerRadius);
+    CHECK(std::abs(after.position[1] - start.position[1]) > 2 * kMeter);
+    CHECK(after.position[2] == 2 * kMeter);
 }
 
 TEST_CASE("WorldTerrain : un saut sous un plafond s'y cogne et retombe") {

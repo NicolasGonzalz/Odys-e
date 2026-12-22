@@ -41,6 +41,8 @@ class OdysseeWorld : public ::godot::RefCounted {
     [[nodiscard]] float ground_below(const ::godot::Vector3& feet) const;
     /// Pareil sans les volumes du décor : pour poser les modèles du décor sur le sol.
     [[nodiscard]] float ground_below_without_decor(const ::godot::Vector3& feet) const;
+    /// Vrai si un volume du décor couvre ce point (x, z Godot) : rien n'y pousse.
+    [[nodiscard]] bool is_under_decor(const ::godot::Vector3& point) const;
 
     /// Volumes de collision : {center, size, rotation_y, cylinder, decor}, en mètres (repère
     /// Godot). `decor` : volume d'un élément du décor (le client montre son modèle, pas le bloc).

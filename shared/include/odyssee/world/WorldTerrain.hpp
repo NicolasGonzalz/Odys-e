@@ -33,6 +33,9 @@ class WorldTerrain final : public sim::Terrain {
     /// (un arbre ne doit pas se poser sur son propre tronc).
     [[nodiscard]] std::int32_t groundBelowWithoutDecor(std::int32_t x, std::int32_t y,
                                                        std::int32_t z) const;
+    /// Vrai si un volume du décor couvre le point (x, y) : l'herbe et les petites plantes n'y
+    /// poussent pas (sous une voiture, dans une maison, sur une dalle).
+    [[nodiscard]] bool isUnderDecor(std::int32_t x, std::int32_t y) const;
 
     [[nodiscard]] const WorldFile& world() const { return _world; }
 

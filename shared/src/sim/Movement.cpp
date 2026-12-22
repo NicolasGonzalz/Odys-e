@@ -4,7 +4,10 @@
 #include "odyssee/sim/FixedMath.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
 
 namespace odyssee::sim {
@@ -80,8 +83,7 @@ void accelerate(PlayerState& state, Vec2 wish, std::int32_t speed, std::int32_t 
 /// Saute si on est au sol, qu'on le demande et qu'il reste assez d'endurance.
 bool tryJump(PlayerState& state, const net::InputCommand& input, bool grounded,
              const MovementTuning& tuning) {
-    if (!grounded || !input.isPressed(net::InputButton::Jump) ||
-        state.stamina < tuning.jumpCost) {
+    if (!grounded || !input.isPressed(net::InputButton::Jump) || state.stamina < tuning.jumpCost) {
         return false;
     }
     state.velocity[2] = toInt16(tuning.jumpSpeed);
@@ -108,29 +110,59 @@ void stopHorizontally(PlayerState& state) {
     state.velocity[1] = 0;
 }
 
-/// Déplacement horizontal. Un volume solide entre les genoux (au-dessus d'une petite marche) et
-/// la tête bloque le joueur, au sol comme en l'air. Au sol, une pente de plus de 45° (montée plus
-/// grande que la distance parcourue, au-delà d'une petite marche) le bloque aussi.
+/// Vrai si le joueur ne peut pas aller en (x, y) en parcourant `distance` : un volume solide entre
+/// les genoux (au-dessus d'une petite marche) et la tête, au sol comme en l'air ; au sol, une
+/// pente de plus de 45° (montée plus grande que la distance, au-delà d'une petite marche).
+bool isBlocked(const PlayerState& state, std::int32_t x, std::int32_t y, std::int64_t distance,
+               const Terrain& terrain, bool grounded, const MovementTuning& tuning) {
+    const std::int32_t z = state.position[2];
+    if (terrain.isSolid(x, y, reachUp(z, tuning.stepHeight), reachUp(z, tuning.height))) {
+        return true;
+    }
+    if (!grounded) {
+        return false;
+    }
+    const std::int32_t ground = terrain.groundBelow(x, y, reachUp(z, distance + tuning.stepHeight));
+    return std::int64_t{ground} - z > distance + tuning.stepHeight;
+}
+
+/// Glisse le long d'un obstacle : garde le seul axe (x ou y) qui passe, le plus rapide d'abord,
+/// et annule la vitesse sur l'autre. Renvoie faux si aucun des deux ne passe.
+bool slide(PlayerState& state, const Terrain& terrain, bool grounded,
+           const MovementTuning& tuning) {
+    const bool xFirst = std::abs(state.velocity[0]) >= std::abs(state.velocity[1]);
+    for (const int axis : {xFirst ? 0 : 1, xFirst ? 1 : 0}) {
+        const std::int32_t speed = state.velocity[static_cast<std::size_t>(axis)];
+        if (speed == 0) {
+            continue;
+        }
+        std::array<std::int32_t, 2> to{state.position[0], state.position[1]};
+        to[static_cast<std::size_t>(axis)] = advance(to[static_cast<std::size_t>(axis)], speed);
+        if (!isBlocked(state, to[0], to[1], std::abs(speed), terrain, grounded, tuning)) {
+            state.position[0] = to[0];
+            state.position[1] = to[1];
+            state.velocity[static_cast<std::size_t>(1 - axis)] = 0;
+            return true;
+        }
+    }
+    return false;
+}
+
+/// Déplacement horizontal : tout droit si rien ne gêne, sinon en glissant le long de l'obstacle
+/// (mur, tronc, pente trop raide), sinon arrêt.
 void moveHorizontally(PlayerState& state, const Terrain& terrain, bool grounded,
                       const MovementTuning& tuning) {
     const std::int32_t x = advance(state.position[0], state.velocity[0]);
     const std::int32_t y = advance(state.position[1], state.velocity[1]);
-    const std::int32_t z = state.position[2];
-    if (terrain.isSolid(x, y, reachUp(z, tuning.stepHeight), reachUp(z, tuning.height))) {
-        stopHorizontally(state);
+    const std::int64_t distance = length(state.velocity[0], state.velocity[1]);
+    if (!isBlocked(state, x, y, distance, terrain, grounded, tuning)) {
+        state.position[0] = x;
+        state.position[1] = y;
         return;
     }
-    if (grounded) {
-        const std::int64_t distance = length(state.velocity[0], state.velocity[1]);
-        const std::int32_t ground =
-            terrain.groundBelow(x, y, reachUp(z, distance + tuning.stepHeight));
-        if (std::int64_t{ground} - z > distance + tuning.stepHeight) {
-            stopHorizontally(state);
-            return;
-        }
+    if (!slide(state, terrain, grounded, tuning)) {
+        stopHorizontally(state);
     }
-    state.position[0] = x;
-    state.position[1] = y;
 }
 
 /// En montant (saut), la tête bute sur un plafond : le joueur reste sous le plafond et retombe.
@@ -168,8 +200,7 @@ bool moveVertically(PlayerState& state, const Terrain& terrain, bool stickToGrou
     return false;
 }
 
-void updateStamina(PlayerState& state, bool sprinted, bool moving,
-                   const MovementTuning& tuning) {
+void updateStamina(PlayerState& state, bool sprinted, bool moving, const MovementTuning& tuning) {
     std::int32_t stamina = state.stamina;
     if (sprinted) {
         stamina -= std::min(tuning.sprintCost, stamina);

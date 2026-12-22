@@ -33,7 +33,7 @@ func _add_element(element: Dictionary) -> void:
 	var looks := _looks(element)
 	var cull: float = element.cull_m if element.cull_m > 0 else FAR
 	var cells := _transforms_by_cell(element.instances, element.get("sink_m", 0.0),
-		element.get("footprint_m", 0.0))
+		element.get("footprint_m", 0.0), not element.get("collision", false))
 	for cell: Vector2i in cells:
 		for look: Array in looks:
 			add_child(_cell_view(look[0], look[1], cells[cell], cull))
@@ -48,9 +48,14 @@ func _looks(element: Dictionary) -> Array:
 
 
 ## Carré (Vector2i) -> [Transform3D…] des instances, ancrées dans le sol.
-func _transforms_by_cell(values: PackedFloat32Array, sink: float, footprint: float) -> Dictionary:
+## `plant` : élément traversable (herbe, fleurs, fougères…), qu'on ne pose pas sous un volume du
+## décor (pas d'herbe qui traverse le toit d'une voiture ou le plancher d'une maison).
+func _transforms_by_cell(values: PackedFloat32Array, sink: float, footprint: float,
+		plant: bool) -> Dictionary:
 	var cells := {}
 	for i in range(0, values.size(), 7):
+		if plant and Game.world.is_under_decor(Vector3(values[i], 0.0, values[i + 1])):
+			continue
 		var at := _on_ground(values[i], values[i + 1], values[i + 2], footprint)
 		at.y -= sink
 		var basis := Basis(Vector3.UP, -deg_to_rad(values[i + 3]))

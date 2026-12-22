@@ -72,8 +72,10 @@ func _build_cell(cell: Vector2i) -> MultiMeshInstance3D:
 		var x := (cell.x + rng.randf()) * CELL
 		var z := (cell.y + rng.randf()) * CELL
 		var ground := _ground_color(x, z)
-		var height := Game.world.ground_below(Vector3(x, 400.0, z))
-		if ground.a == 0.0 or height < 0.3:
+		if ground.a == 0.0 or Game.world.is_under_decor(Vector3(x, 0.0, z)):
+			continue # pas de chemin, ni sous une voiture, dans une maison, sur une dalle
+		var height := Game.world.ground_below_without_decor(Vector3(x, 400.0, z))
+		if height < 0.3:
 			continue
 		var size := rng.randf_range(0.7, 1.3)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size * rng.randf_range(0.8, 1.3), size))

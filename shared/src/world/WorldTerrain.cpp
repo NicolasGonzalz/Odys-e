@@ -25,6 +25,13 @@ std::int32_t WorldTerrain::groundBelowWithoutDecor(std::int32_t x, std::int32_t 
     return highestBelow(x, y, z, false);
 }
 
+bool WorldTerrain::isUnderDecor(std::int32_t x, std::int32_t y) const {
+    return std::ranges::any_of(_grid.near(x, y), [&](std::uint32_t index) {
+        const CollisionBox& box = _world.boxes[index];
+        return box.decor && covers(box, x, y, 0);
+    });
+}
+
 std::int32_t WorldTerrain::highestBelow(std::int32_t x, std::int32_t y, std::int32_t z,
                                         bool withDecor) const {
     std::int32_t ground = sim::kNoGround;

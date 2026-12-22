@@ -11,7 +11,7 @@ Format (little-endian) :
 L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "tracks": [{"points", "width_m"}...] (voies ferrées,
 que le client construit d'un seul tenant en suivant le sol), "caves": [{"id", "pos", "floor_m", "yaw_deg",
 "tunnel", "chamber", "wall_m", "bunker"}...] (habillage des grottes et des bunkers), "lights": [{"pos", "color", "radius_m"}...] et "stasis": {"pos", "floor_m", "yaw_deg", "floor", "room",
-"corridor", "capsules"} (centre de stase), "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "parts"}...]} (parts : voir elements.json).
+"corridor", "capsules"} (centre de stase), "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "collision", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
     python3 tools/worldgen/export_decor.py
@@ -40,7 +40,7 @@ def header(plan, layout_obj, terrain):
         spec = raw[name]
         elements.append({"name": name, "mesh": spec.get("mesh", ""), "cull_m": spec.get("cull_m", 0),
                          "emissive": spec.get("emissive", 0), "sink_m": spec.get("sink_m", 0),
-                         "footprint_m": spec.get("footprint_m", 0),
+                         "footprint_m": spec.get("footprint_m", 0), "collision": spec.get("collision", False),
                          "parts": spec.get("parts", [])})
     layout = json.loads((HERE / "world_layout.json").read_text(encoding="utf-8"))
     return {"elements": elements, "lakes": lakes(layout), "tracks": tracks(layout),
