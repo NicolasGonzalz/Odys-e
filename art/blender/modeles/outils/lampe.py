@@ -4,7 +4,7 @@ Référence : art/concepts/ambiances/zone-4-site-des-portes-lieux.jpeg (Les Hang
 lampe trapue gris anthracite à facettes, tête plus large, verre jaune lumineux, bouton orange.
 Ajouts : bagues de prise en caoutchouc, ruban adhésif de réparation, dragonne.
 
-Couchée, faisceau vers +x. Longueur 0,2 m. Le verre est émissif (il éclaire déjà dans Unreal ;
+Couchée, faisceau vers +x. Longueur 0,2 m. Le verre est émissif (il éclaire déjà dans le jeu ;
 la vraie lumière sera une SpotLight attachée au bout).
 """
 from lowpoly.materials import flat_material

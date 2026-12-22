@@ -1,4 +1,4 @@
-"""Carte des couleurs du sol (output/colormap.png), lue par le matériau du Landscape dans Unreal.
+"""Carte des couleurs du sol (output/colormap.png), pour colorer le terrain du client Godot.
 
 Une teinte par zone (fondue aux frontières), puis par-dessus : berges, lits de l'eau, chemins et
 lieux. Le matériau y ajoute lui-même la roche sur les pentes raides et la neige en altitude, et

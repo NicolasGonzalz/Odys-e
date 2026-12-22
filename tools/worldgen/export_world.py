@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Fichier monde du serveur : output/odyssee.world (format : docs/WORLD_FORMAT.md, version 1).
 
-Tout ce que la simulation doit savoir de la carte, sans Unreal : le relief (output/heightmap.png,
-le même que celui importé dans le Landscape), les cases percées (entrées de grotte et du centre de
-stase), les blocs de collision du blockout et les points d'intérêt (apparition, lieux, grottes).
+Tout ce que la simulation doit savoir de la carte, sans moteur : le relief (output/heightmap.png),
+les cases percées (entrées de grotte et du centre de stase), les blocs de collision du blockout et les points d'intérêt (apparition, lieux, grottes).
 
-Blocs et trous viennent de unreal/odyssee_world/blockout_plan.py, comme dans l'éditeur : le
-serveur et Unreal voient exactement les mêmes murs.
+Blocs et trous viennent de odyssee_world/blockout_plan.py : le serveur et le client
+voient exactement les mêmes murs.
 
 Lancer après generate_terrain.py (depuis la racine du dépôt) :
     python3 tools/worldgen/export_world.py
@@ -22,9 +21,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "output"
-sys.path.insert(0, str(HERE / "unreal"))
 
-from odyssee_world import blockout_plan  # noqa: E402 (chemin ajouté juste au-dessus)
+from odyssee_world import blockout_plan  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
 from odyssee_world.terrain import Terrain  # noqa: E402
 
@@ -66,8 +64,8 @@ def terrain_section(heights):
 
 
 def hole_quads(holes, shape):
-    """Cases percées : une case l'est dès qu'un de ses 4 points est dans un rectangle (le
-    Landscape retire tous les triangles qui touchent un point masqué)."""
+    """Cases percées : une case l'est dès qu'un de ses 4 points est dans un rectangle (un
+    triangle qui touche un point masqué disparaît)."""
     rows, cols = shape
     hidden = np.zeros(shape, dtype=bool)
     for hole in holes:

@@ -1,8 +1,8 @@
 # Art — références visuelles
 
 > Ces images sont des **concepts** (générés par IA à partir de nos descriptions) : elles fixent la
-> **direction artistique** et servent de modèle pour Blender et Unreal. Ce ne sont **pas** des assets du jeu.
-> Les vrais modèles 3D iront dans le projet Unreal (`UnrealEngine/Odysse/Content/`).
+> **direction artistique** et servent de modèle pour Blender. Ce ne sont **pas** des assets du jeu.
+> Les vrais modèles 3D sont dans `exports/`, recopiés dans le projet Godot par `scripts/godot_assets.py`.
 
 Style commun : **low-poly stylisé**, contours légèrement marqués, couleurs franches ; rouille et lierre
 sur tout ce qui est humain, lumière verte des cocons et de Gaïa, brume en zone 1, violet toxique en zone 3.
@@ -74,7 +74,7 @@ blender -b --python art/blender/build.py -- --all        # tous
 | `blender/lowpoly/` | Outils communs : matériaux, formes, **formes organiques** (tubes courbés, volumes par tranches), assemblage, export, aperçu |
 | `blender/references/` | L'image de concept de chaque modèle, découpée dans les planches (`crop.py`), et `compare.py` qui met concept et rendu côte à côte |
 | `blender/sources/<catégorie>/<nom>.blend` | Le modèle, **retouchable à la main** dans Blender |
-| `exports/<catégorie>/<nom>.fbx` | Le modèle prêt pour Unreal (mètres → centimètres, pivot au pied) |
+| `exports/<catégorie>/<nom>.fbx` | Le modèle prêt pour le jeu (pivot au pied, importé par Godot) |
 | `blender/apercus/<nom>.png` | Rendu de vérification |
 | `exports/icones/<nom>.png` | Icône d'inventaire (PNG transparent 256 px), pour les modèles qui déclarent `ICON = True` |
 | `exports/<catégorie>/<nom>_palette.png` | Texture-palette du modèle : **1 matériau par modèle** (2 s'il a des parties lumineuses), voir `lowpoly/palette.py`. Dans Blender, mettre la vue en mode **Texture** (Viewport Shading → Color → Texture) |

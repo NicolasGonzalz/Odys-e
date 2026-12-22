@@ -42,7 +42,7 @@ MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin",
 LABEL_COLORS = {
     "doc": "0e8a16", "lore": "5319e7", "gameplay": "fbca04", "design": "d876e3", "figma": "d876e3",
     "art": "c5def5", "blender": "c5def5", "tech": "1d76db", "shared": "1d76db", "net": "0052cc",
-    "server": "b60205", "client": "0075ca", "unreal": "313131", "sim": "006b75", "tests": "bfd4f2",
+    "server": "b60205", "client": "0075ca", "godot": "478cbf", "sim": "006b75", "tests": "bfd4f2",
     "infra": "6f42c1", "homelab": "6f42c1", "tools": "e99695", "map": "7057ff", "world": "7057ff",
     "data": "c2e0c6", "ui": "f9d0c4", "devlog": "ededed",
 }
@@ -103,7 +103,7 @@ def render():
         "",
         f"- **Début :** lundi {fmt(START)} · **Fin prévue du MVP :** semaine {last_week} "
         f"({fmt(week_monday(last_week) + dt.timedelta(days=6))})",
-        "- **Équipe :** Nicolas (code, serveur, réseau) et son coéquipier (Unreal, art, cartes) — voir [TEAM.md](TEAM.md)",
+        "- **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)",
         "- **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine",
         f"- **Charge totale :** {total} h, {len(tasks)} tâches",
         "- **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)",

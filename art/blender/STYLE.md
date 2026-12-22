@@ -53,10 +53,10 @@ nouveau modèle ; la plupart sont **déjà automatiques** via les modules de `lo
   Désactivable par modèle avec `OUTLINE = False`.
 - **Pivot au pied**, mètres → centimètres à l'export FBX.
 - **Faces orientées vers l'extérieur** (`finish.outward_normals`, à l'assemblage). Une face tournée
-  vers l'intérieur disparaît dès que les faces arrière sont masquées (Unreal, contour noir) :
+  vers l'intérieur disparaît dès que les faces arrière sont masquées (jeu, contour noir) :
   la pièce devient invisible ou noire.
 - Pour voir le contour correctement dans Blender en mode Solid : **Viewport Shading → Backface
-  Culling**. Sans ça, l'intérieur de la coque noire recouvre le modèle (dans Unreal c'est automatique).
+  Culling**. Sans ça, l'intérieur de la coque noire recouvre le modèle (dans Godot c'est automatique).
 
 ## 6. Vérifier avant de montrer
 

@@ -5,7 +5,7 @@ Référence : art/concepts/objets/objets-interactifs.jpg (découpe : references/
 Cercle de neuf grosses pierres claires, six bûches en tipi et du petit bois, lit de braises,
 flammes orange et jaunes et étincelles, cendres au sol ; broche de cuisson et marmite suspendue
 (ajout au concept, pour l'ambiance survie). Flammes et braises émettent de la lumière ; l'animation des flammes viendra plus
-tard (dans Unreal). Environ 1 m de diamètre.
+tard (dans Godot). Environ 1 m de diamètre.
 """
 import math
 import random

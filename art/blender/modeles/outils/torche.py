@@ -2,7 +2,7 @@
 
 Référence : art/concepts/objets/outils-et-ressources.png (torche à droite).
 Bâton de bois brut, tête entourée de tissu imbibé, ligaturée de corde, flammes et braises au bout.
-Les flammes émettent de la lumière ; dans Unreal, particules et lumière vacillante.
+Les flammes émettent de la lumière ; dans Godot, particules et lumière vacillante.
 Debout, 0,55 m (flammes comprises).
 """
 from lowpoly.fire import AMBER, ORANGE, YELLOW, flame

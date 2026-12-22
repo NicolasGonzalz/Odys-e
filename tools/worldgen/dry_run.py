@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exécute la génération de la carte HORS d'Unreal, pour la vérifier sous Linux.
+"""Exécute la génération de la carte du décor, pour la vérifier.
 
 Calcule exactement le même plan que build_map.py (mêmes fichiers, même graine), puis :
   - affiche le nombre d'éléments par type ;
@@ -14,7 +14,6 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "unreal"))
 
 from odyssee_world.catalog import load_catalog, load_rules  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
@@ -27,8 +26,8 @@ SCALE = 4  # 1 pixel de l'aperçu = 4 m
 def build():
     layout = Layout.load(HERE / "world_layout.json")
     terrain = Terrain(HERE / "output")
-    catalog = load_catalog(HERE / "unreal" / "elements.json")
-    rules = load_rules(HERE / "unreal" / "scatter_rules.json")
+    catalog = load_catalog(HERE / "elements.json")
+    rules = load_rules(HERE / "scatter_rules.json")
     return layout, terrain, catalog, build_plan(layout, terrain, catalog, rules)
 
 

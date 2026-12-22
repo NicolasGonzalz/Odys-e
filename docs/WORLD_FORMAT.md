@@ -8,7 +8,7 @@ points d'intérêt. C'est le rôle du **fichier monde** `tools/worldgen/output/o
   serveur pour faire autorité, et le client pour prédire. Les deux doivent voir exactement le même
   monde, sinon la prédiction diverge.
 - **Une seule source** : les blocs, les trous et le relief viennent du plan de `tools/worldgen`
-  (`tools/worldgen/unreal/odyssee_world/blockout_plan.py`, `heightmap.png`). Le client Godot
+  (`tools/worldgen/odyssee_world/blockout_plan.py`, `heightmap.png`). Le client Godot
   construit son terrain à partir du même fichier monde (ADR 0005).
 - Versionné avec Git LFS, comme les autres fichiers générés (environ 26 Mo).
 
@@ -56,7 +56,7 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 - **Hauteur** d'un point : `z (1/256 m) = (brut − 32768) × 4`, soit des pas de 1/64 m entre
   −512 m et +512 m. C'est le codage de `heightmap.png`.
 - **Surface** : chaque case est coupée en deux triangles par sa diagonale du point (col, row) au
-  point (col + 1, row + 1), comme le Landscape d'Unreal. La hauteur entre les points s'interpole
+  point (col + 1, row + 1). La hauteur entre les points s'interpole
   sur ces triangles (T041).
 
 ### `HOLE` — les cases percées
@@ -65,7 +65,7 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 
 - Une case percée n'a **ni sol ni collision** : ce sont les entrées des grottes et du centre de
   stase, où le joueur passe sous le relief. Le sol y est donné par les blocs (`BOXS`).
-- Une case est percée dès qu'un de ses 4 points est dans un des rectangles du plan : le Landscape
+- Une case est percée dès qu'un de ses 4 points est dans un des rectangles du plan : le relief
   retire tous les triangles qui touchent un point masqué.
 - Triées ligne par ligne puis colonne, sans doublon (recherche par dichotomie).
 
@@ -82,7 +82,7 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 | réservé | `u8` = 0 |
 
 Ce sont les blocs **solides** du blockout : sols, murs, plafonds et bouchons des grottes, centre de
-stase. Les blocs sans collision dans Unreal (balises, lampes) n'y sont pas. Quand les modèles
+stase. Les blocs sans collision (balises, lampes) n'y sont pas. Quand les modèles
 Blender remplaceront le blockout, leurs collisions simplifiées prendront la même forme.
 
 ### `MARK` — les points d'intérêt

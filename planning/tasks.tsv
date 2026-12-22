@@ -86,4 +86,4 @@ T085	7	M0.5	nicolas	client,godot	6	Monde synchronisé dans Godot	Autres joueurs 
 T086	8	M0.5	nicolas	client,ui,godot	8	Interface Godot : HUD, sac, artisanat, bracelet	HUD des besoins et barre d'outils ; bracelet en écusson (maquette retenue) avec Sac et Fabrication branchés au serveur.	fait
 T087	8	M0.5	nicolas	client,ui,godot	6	Histoire, carte, survivant et menus dans Godot	Menu principal (solo, multijoueur, code), choix du survivant, intro, journal, carte partagée, menu pause.	fait
 T088	9	M0.5	nicolas	ci,godot	4	Exports Linux et Windows en CI	GitHub Actions produit le client Godot pour Linux et Windows (GDExtension compilée pour les deux), téléchargeable.	fait
-T089	9	M0.5	nicolas	client,cleanup	2	Retrait du client Unreal	UnrealEngine/ et ses outils retirés une fois que Godot fait tout ce qu'il faisait ; docs nettoyées.	a_faire
+T089	9	M0.5	nicolas	client,cleanup	2	Retrait du client Unreal	UnrealEngine/ et ses outils retirés une fois que Godot fait tout ce qu'il faisait ; docs nettoyées.	fait

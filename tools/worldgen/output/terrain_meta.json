@@ -13,18 +13,6 @@
     "row_major": true
   },
   "encoding": "hauteur_m = (valeur - 32768) / 64",
-  "unreal_landscape": {
-    "location_cm": [
-      0,
-      0,
-      0
-    ],
-    "scale": [
-      100,
-      100,
-      200
-    ]
-  },
   "seed": 2026,
   "cave_floors_m": {
     "grotte_01": 17.921,

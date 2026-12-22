@@ -42,7 +42,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 
 /// Un joueur, avec le vrai lien client du jeu (client::ServerLink, celui du client de debug et du
-/// plugin Unreal) : poignée de main, puis à chaque tick un lot de ses derniers inputs, et lecture
+/// extension Godot) : poignée de main, puis à chaque tick un lot de ses derniers inputs, et lecture
 /// des snapshots.
 struct GameClient {
     client::ServerLink link;

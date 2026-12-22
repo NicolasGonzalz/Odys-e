@@ -24,7 +24,7 @@ C'est la suite logique de mes projets réseau et 3D (Zappy, Raytracer, Arcade).
 |---|---|
 | Langage | C++20 |
 | Build | CMake ≥ 3.24, dépendances via `FetchContent` |
-| Client | [Godot **4**](https://godotengine.org/) + GDExtension C++ qui embarque `shared/` — voir [ADR 0005](docs/adr/0005-client-godot-solo.md) (migration depuis Unreal en cours, T082 à T089) |
+| Client | [Godot **4**](https://godotengine.org/) + GDExtension C++ qui embarque `shared/` — voir [ADR 0005](docs/adr/0005-client-godot-solo.md) |
 | Client de debug | raylib (Linux, tests serveur et réseau sans moteur) |
 | Serveur | C++20 headless, autoritaire — homelab Proxmox ou local (solo) |
 | Assets | Figma (2D, UI, concepts) → Blender (3D, animations) → glTF → Godot |
@@ -39,8 +39,7 @@ C'est la suite logique de mes projets réseau et 3D (Zappy, Raytracer, Arcade).
 ├── shared/   # Code commun client/serveur : protocole, sérialisation, simulation
 ├── server/   # Serveur dédié autoritaire (headless)
 ├── client/   # Client de debug raylib (tests serveur/réseau sous Linux)
-├── godot/    # Client Godot 4 (à venir, T083)
-├── UnrealEngine/Odysse/  # Ancien client Unreal 5.6, retiré une fois la migration finie (T089)
+├── godot/    # Client du jeu : projet Godot 4 et extension C++ (voir godot/README.md)
 ├── tests/    # Tests unitaires
 ├── cmake/    # Modules CMake (warnings, dépendances)
 ├── art/      # Références visuelles (concepts de la direction artistique, via Git LFS)
@@ -51,7 +50,7 @@ C'est la suite logique de mes projets réseau et 3D (Zappy, Raytracer, Arcade).
 
 ## Git LFS
 
-Les fichiers binaires (art, audio, ancien client Unreal) passent par Git LFS : `sudo apt install git-lfs && git lfs install` avant de cloner ou de committer des assets.
+Les fichiers binaires (art, audio) passent par Git LFS : `sudo apt install git-lfs && git lfs install` avant de cloner ou de committer des assets.
 
 ## Compiler
 
