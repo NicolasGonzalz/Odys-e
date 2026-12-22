@@ -39,3 +39,14 @@ if(ODYSSEE_BUILD_SERVER)
     set_target_properties(odyssee_sqlite PROPERTIES POSITION_INDEPENDENT_CODE ON)
     add_library(odyssee::sqlite ALIAS odyssee_sqlite)
 endif()
+
+# godot-cpp (client Godot, ADR 0005) : liaisons C++ de l'API GDExtension, ciblant Godot 4.8.
+if(ODYSSEE_BUILD_GODOT)
+    set(GODOTCPP_API_VERSION "4.8" CACHE STRING "" FORCE)
+    set(GODOTCPP_TARGET "template_debug" CACHE STRING "")
+    FetchContent_Declare(godot-cpp
+        GIT_REPOSITORY https://github.com/godotengine/godot-cpp.git
+        GIT_TAG        10.0.1-stable
+        GIT_SHALLOW    TRUE)
+    FetchContent_MakeAvailable(godot-cpp)
+endif()

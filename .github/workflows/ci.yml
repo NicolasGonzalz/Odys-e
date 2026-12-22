@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v7
 
       # Le client raylib est un outil de debug Linux : sous Windows, on vérifie shared/, le serveur
-      # (utilisé en solo) et les tests, c'est-à-dire tout ce que le plugin Unreal réutilisera.
+      # (utilisé en solo) et les tests, c'est-à-dire tout ce que l'extension Godot réutilise.
       - name: Configuration
         run: cmake -S . -B build -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_WARNINGS_AS_ERRORS=ON
 
@@ -53,3 +53,24 @@ jobs:
 
       - name: Tests
         run: ctest --test-dir build -C Debug --output-on-failure
+
+  godot:
+    name: Extension Godot (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40 # godot-cpp se compile entièrement à chaque fois (~10 min)
+    steps:
+      - uses: actions/checkout@v7
+
+      # Seulement shared/ et l'extension (ADR 0005) : le reste est vérifié par les jobs ci-dessus.
+      - name: Configuration
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DODYSSEE_BUILD_GODOT=ON
+          -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_SERVER=OFF -DODYSSEE_BUILD_TESTS=OFF
+          -DODYSSEE_WARNINGS_AS_ERRORS=ON
+
+      - name: Compilation
+        run: cmake --build build --config Debug -j

@@ -69,6 +69,11 @@ target_compile_definitions(odyssee_shared PUBLIC
     ODYSSEE_VERSION_STRING="${PROJECT_VERSION}")
 odyssee_set_options(odyssee_shared)
 
+# L'extension Godot est une bibliothèque dynamique : shared/ y est lié, il doit être relogeable.
+if(ODYSSEE_BUILD_GODOT)
+    set_target_properties(odyssee_shared PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()
+
 # shared/ se compile aussi dans le plugin Unreal, sans RTTI (ADR 0003) : on le vérifie ici.
 if(MSVC)
     target_compile_options(odyssee_shared PRIVATE /GR-)

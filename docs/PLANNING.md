@@ -34,7 +34,7 @@
 | Jalon | Tâches faites | Heures faites | En cours |
 |---|---|---|---|
 | M0 — Conception & fondations | 8 / 11 | 22 / 31 h | — |
-| M0.5 — Passage à Godot | 5 / 16 | 17 / 69 h | — |
+| M0.5 — Passage à Godot | 6 / 16 | 23 / 69 h | — |
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
@@ -100,7 +100,7 @@
 | ☑ | T021 | Nicolas | En-tête de paquet, séquences et acks | 6 | Header (protocole, seq, ack, ack_bits) + comparaison modulaire, tests unitaires. |
 | ☐ | T059 | Nicolas | Survivant 2 (Ilian) : modèle et rig | 5 | Corps + bras FPS riggés, animations de base réutilisées. |
 | ☑ | T082 | Nicolas | Décision : client Godot en solo (ADR 0005) | 2 | ADR 0005 écrite ; docs et planning mis à jour pour le travail en solo sous Godot. |
-| ☐ | T083 | Nicolas | Projet Godot et GDExtension | 6 | godot/ s'ouvre dans Godot 4 ; une GDExtension C++ compile shared/ sous Linux et Windows et répond depuis GDScript. |
+| ☑ | T083 | Nicolas | Projet Godot et GDExtension | 6 | godot/ s'ouvre dans Godot 4 ; une GDExtension C++ compile shared/ sous Linux et Windows et répond depuis GDScript. |
 
 ### Semaine 7 — du 28 déc. 2026 · M0.5, M1 · Nicolas 24 h · Coéquipier 0 h
 
