@@ -143,5 +143,6 @@ func _show_survivor() -> void:
 	for tab in _tabs:
 		tab.accent = accent
 		tab.queue_redraw()
-	if _pages[0].has_method("set_accent"):
-		_pages[0].set_accent(accent)
+	for page in _pages:
+		if page.has_method("set_accent"):
+			page.set_accent(accent)

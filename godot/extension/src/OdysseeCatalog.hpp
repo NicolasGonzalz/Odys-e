@@ -33,6 +33,8 @@ class OdysseeCatalog : public ::godot::RefCounted {
     /// Texte d'introduction pour ce survivant (un paragraphe par élément).
     [[nodiscard]] ::godot::PackedStringArray get_intro(int survivor) const;
     [[nodiscard]] ::godot::Dictionary get_clue(int index) const;
+    /// Les étapes du fil de l'histoire : {number, text}.
+    [[nodiscard]] ::godot::Array get_steps() const;
     [[nodiscard]] int get_clue_count() const;
 
     // --- C++ seulement ---------------------------------------------------------------------------

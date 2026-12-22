@@ -111,6 +111,19 @@ Dictionary OdysseeCatalog::get_clue(int index) const {
     return clue ? describeClue(*clue) : Dictionary();
 }
 
+Array OdysseeCatalog::get_steps() const {
+    Array steps;
+    if (_story) {
+        for (const data::StepDef& step : _story->steps()) {
+            Dictionary shown;
+            shown["number"] = static_cast<int>(step.number);
+            shown["text"] = toGodot(step.text);
+            steps.push_back(shown);
+        }
+    }
+    return steps;
+}
+
 int OdysseeCatalog::get_clue_count() const {
     return _story ? static_cast<int>(_story->clues().size()) : 0;
 }
@@ -126,6 +139,7 @@ void OdysseeCatalog::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_intro", "survivor"), &OdysseeCatalog::get_intro);
     ClassDB::bind_method(D_METHOD("get_clue", "index"), &OdysseeCatalog::get_clue);
     ClassDB::bind_method(D_METHOD("get_clue_count"), &OdysseeCatalog::get_clue_count);
+    ClassDB::bind_method(D_METHOD("get_steps"), &OdysseeCatalog::get_steps);
 }
 
 } // namespace odyssee::godot

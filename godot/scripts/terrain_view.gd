@@ -6,8 +6,6 @@ extends Node3D
 const LEVELS := [[180.0, 1], [450.0, 4], [INF, 16]]
 const REBUILDS_PER_FRAME := 6
 const RESCAN_DISTANCE := 16.0
-## Couleurs du relief : réduites pour tenir en mémoire (la carte fait 4 × 3 km).
-const COLORMAP_WIDTH := 2048
 
 var _chunks := {} # Vector2i -> MeshInstance3D
 var _steps := {} # Vector2i -> pas affiché
@@ -18,7 +16,7 @@ var _material := StandardMaterial3D.new()
 
 func _ready() -> void:
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED # jupes vues des deux côtés
-	_material.albedo_texture = _load_colormap()
+	_material.albedo_texture = Game.colormap
 	_material.roughness = 1.0
 
 
@@ -32,15 +30,6 @@ func _process(_delta: float) -> void:
 		_queue = _chunks_to_rebuild(focus)
 	for i in mini(REBUILDS_PER_FRAME, _queue.size()):
 		_rebuild(_queue.pop_front(), focus)
-
-
-func _load_colormap() -> Texture2D:
-	var image := Image.load_from_file(GamePaths.colormap_file())
-	if image == null:
-		return null
-	image.resize(COLORMAP_WIDTH, COLORMAP_WIDTH * image.get_height() / image.get_width())
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
 
 
 ## Les blocs dont la résolution doit changer, du plus proche au plus loin.
