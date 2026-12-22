@@ -9,6 +9,7 @@ le client Godot (format : `docs/WORLD_FORMAT.md`).
 | `world_layout.json` | **Source unique** de la géographie : zones, sous-régions, rivière, lac, chemins, lieux, boss, artefacts, cocons, brouillard toxique. Relevé sur `art/concepts/monde/carte-du-monde-plan.png` |
 | `generate_terrain.py` | Génère le relief (heightmap), ses fichiers dérivés et la carte des couleurs du sol |
 | `export_world.py` | Écrit le **fichier monde** `output/odyssee.world` (relief, trous, collisions, marqueurs) |
+| `export_decor.py` | Écrit le **décor du client** `output/decor.bin` (végétation, rochers, immeubles, maisons ; affichage seulement) |
 | `elements.json` | Catalogue des éléments : forme provisoire **ou modèle Blender** |
 | `scatter_rules.json` | Végétation et détails par zone : éléments, densités, bosquets, altitudes, pentes |
 | `odyssee_world/` | Le code commun, une notion par fichier (plan, blockout, dispersion, ville, relief) |
@@ -25,6 +26,7 @@ Toute l'eau (rivière, lac, mares) est au **niveau 0 m** : un seul plan d'eau su
 pip install -r tools/worldgen/requirements.txt   # une fois (numpy, Pillow)
 python3 tools/worldgen/generate_terrain.py        # ~15 s
 python3 tools/worldgen/export_world.py            # fichier monde, < 1 s
+python3 tools/worldgen/export_decor.py            # décor du client, ~10 s
 ```
 
 Le résultat est **déterministe** (graine fixe) : même plan → même relief, même fichier monde à l'octet
@@ -51,16 +53,25 @@ client Godot (`blockout_view.gd`).
     relief, on **perce** les cases là où le tunnel sort de la pente (section `HOLE`).
   - `butte` : butte rocheuse creuse posée sur un terrain plat (rien à percer).
 
-## Décor dispersé (`dry_run.py`)
+## Décor dispersé (`export_decor.py`, `dry_run.py`)
+
+`scatter_rules.json` dit quoi pousser où (végétation, rochers, épaves, immeubles de la ville).
+`export_decor.py` écrit le résultat dans `output/decor.bin`, que le client Godot dessine par
+milliers d'instances (`godot/scripts/decor_view.gd`) avec les modèles Blender de
+`art/exports/vegetation/` (champ `mesh` de `elements.json`), ou les formes provisoires sinon.
+C'est **seulement de l'affichage** : le serveur ne le lit pas, et on traverse encore ces éléments.
 
 ```sh
 python3 tools/worldgen/dry_run.py
 ```
 
-Calcule la végétation et les détails de `scatter_rules.json`, affiche le nombre d'éléments par type,
-vérifie les règles (rien dans l'eau ni sur les chemins, tout dans une zone) et dessine
-`output/scatter_preview.png`. Le client Godot ne pose pas encore ce décor : seules les ressources
-récoltables, placées par le serveur, sont affichées.
+Affiche le nombre d'éléments par type, vérifie les règles (rien dans l'eau ni sur les chemins, tout
+dans une zone) et dessine `output/scatter_preview.png`.
+
+> Le relief versionné (`heightmap.png`, `odyssee.world`) date d'une version antérieure du
+> générateur : relancer `generate_terrain.py` aujourd'hui donne une carte un peu différente, donc un
+> nouveau fichier monde à redéployer sur le serveur. Pour ne changer que les couleurs, appeler
+> `colormap.write_colormap` sur la heightmap versionnée.
 
 ## Vérifications faites
 

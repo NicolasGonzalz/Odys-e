@@ -1,0 +1,72 @@
+extends Node3D
+## Le décor dispersé sur la carte (arbres, herbes, rochers, immeubles…), lu dans decor.bin.
+## Seulement de l'affichage : rien ici ne bloque le joueur (les collisions sont celles du fichier
+## monde). Dessiné par carrés de CELL mètres, un MultiMesh par élément et par carré, masqué au-delà
+## de sa distance d'affichage.
+
+const CELL := 256.0
+const FAR := 1500.0 # distance d'affichage des éléments sans limite (cull_m = 0)
+const NO_SHADOW_BELOW := 150.0 # les petits éléments (herbe, fleurs) ne projettent pas d'ombre
+
+var _built := false
+
+
+func _process(_delta: float) -> void:
+	if _built or not Game.world.is_loaded():
+		return
+	_built = true
+	var decor := DecorFile.read(GamePaths.decor_file())
+	for element: Dictionary in decor.get("elements", []):
+		_add_element(element)
+
+
+func _add_element(element: Dictionary) -> void:
+	var looks := _looks(element)
+	var cull: float = element.cull_m if element.cull_m > 0 else FAR
+	var cells := _transforms_by_cell(element.instances)
+	for cell: Vector2i in cells:
+		for look: Array in looks:
+			add_child(_cell_view(look[0], look[1], cells[cell], cull))
+
+
+## [[Mesh, Transform3D dans l'élément]…] : le modèle Blender, sinon les formes provisoires.
+func _looks(element: Dictionary) -> Array:
+	var looks := Models.meshes(element.mesh) if element.mesh != "" else []
+	if looks.is_empty():
+		looks = [[DecorShapes.build(element.parts, element.get("emissive", 0.0)), Transform3D.IDENTITY]]
+	return looks
+
+
+## Carré (Vector2i) -> [Transform3D…] des instances, posées sur le sol.
+func _transforms_by_cell(values: PackedFloat32Array) -> Dictionary:
+	var cells := {}
+	for i in range(0, values.size(), 7):
+		var at := _on_ground(values[i], values[i + 1], values[i + 2])
+		var basis := Basis(Vector3.UP, -deg_to_rad(values[i + 3]))
+		basis = basis * Basis.from_scale(Vector3(values[i + 4], values[i + 6], values[i + 5]))
+		var cell := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
+		if not cells.has(cell):
+			cells[cell] = []
+		cells[cell].append(Transform3D(basis, at))
+	return cells
+
+
+## Le plan pose les éléments sur un relief à 4 m près : on les recale sur le vrai sol.
+func _on_ground(x: float, y: float, z: float) -> Vector3:
+	var ground := Game.world.ground_below(Vector3(x, z + 2.0, y))
+	return Vector3(x, ground if ground > z - 3.0 else z, y)
+
+
+func _cell_view(mesh: Mesh, inside: Transform3D, transforms: Array, cull: float) -> MultiMeshInstance3D:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = transforms.size()
+	for i in transforms.size():
+		multimesh.set_instance_transform(i, transforms[i] * inside)
+	var view := MultiMeshInstance3D.new()
+	view.multimesh = multimesh
+	view.visibility_range_end = cull
+	if cull < NO_SHADOW_BELOW:
+		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return view

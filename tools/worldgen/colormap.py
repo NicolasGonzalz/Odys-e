@@ -25,6 +25,7 @@ PATH_COLORS = {"route": (120, 112, 96), "chemin": (150, 124, 88), "rails": (104,
 SAND = (196, 180, 128)       # berges
 WATER_BED = (92, 104, 96)    # fond de la rivière et du lac (sous l'eau, ou à sec en attendant)
 PLACE_GROUND = (150, 136, 108)
+PLACE_STRENGTH = 0.4      # herbe piétinée autour des lieux, pas un aplat de terre nue
 
 
 def _color(rgb):
@@ -77,7 +78,8 @@ def _fine_line(shape, points, width_m):
 def _path_layers(layout, shape, colors):
     for place in layout["places"]:
         ground = place.get("ground", place)  # sol nu du lieu (centre de stase : l'esplanade seule)
-        colors = _paint(colors, disk_mask(shape, ground["pos"], ground["radius_m"], 8), PLACE_GROUND)
+        mask = disk_mask(shape, ground["pos"], ground["radius_m"], 8) * PLACE_STRENGTH
+        colors = _paint(colors, mask, PLACE_GROUND)
     for path in layout["paths"]:
         mask = _fine_line(shape, path["points"], path["width_m"])
         colors = _paint(colors, mask, PATH_COLORS.get(path["kind"], PATH_COLORS["chemin"]))

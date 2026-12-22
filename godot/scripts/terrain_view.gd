@@ -11,13 +11,12 @@ var _chunks := {} # Vector2i -> MeshInstance3D
 var _steps := {} # Vector2i -> pas affiché
 var _queue: Array[Vector2i] = []
 var _scanned_at := Vector3.INF
-var _material := StandardMaterial3D.new()
+var _material := ShaderMaterial.new()
 
 
 func _ready() -> void:
-	_material.cull_mode = BaseMaterial3D.CULL_DISABLED # jupes vues des deux côtés
-	_material.albedo_texture = Game.colormap
-	_material.roughness = 1.0
+	_material.shader = preload("res://shaders/terrain.gdshader") # facettes, jupes vues des deux côtés
+	_material.set_shader_parameter("colormap", Game.colormap)
 
 
 func _process(_delta: float) -> void:

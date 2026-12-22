@@ -13,6 +13,10 @@ static func colormap_file() -> String:
 	return _find("tools/worldgen/output/colormap.png", "world/colormap.png")
 
 
+static func decor_file() -> String:
+	return _find("tools/worldgen/output/decor.bin", "world/decor.bin")
+
+
 static func data_dir() -> String:
 	return _find("data", "data")
 

@@ -13,7 +13,7 @@ Le dossier produit :
     odyssee(.exe), odyssee.pck, libodyssee…  le jeu (export Godot)
     odyssee_server(.exe)                     le serveur, lancé par le jeu en solo
     data/                                    objets, recettes, ressources, histoire
-    world/odyssee.world, world/colormap.png  la carte et ses couleurs
+    world/odyssee.world, colormap.png, decor.bin  la carte, ses couleurs et son décor
 """
 
 import argparse
@@ -45,7 +45,7 @@ def add_game_files(out: Path, server: Path, server_name: str) -> None:
     shutil.copytree(ROOT / "data", out / "data", dirs_exist_ok=True)
     world = out / "world"
     world.mkdir(exist_ok=True)
-    for name in ("odyssee.world", "colormap.png"):
+    for name in ("odyssee.world", "colormap.png", "decor.bin"):
         shutil.copy2(ROOT / "tools" / "worldgen" / "output" / name, world / name)
     shutil.copy2(ROOT / "packaging" / "LISEZMOI.txt", out / "LISEZMOI.txt")
 

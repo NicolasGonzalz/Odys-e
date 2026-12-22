@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/terrain_view.gd" id="2"]
@@ -13,10 +13,11 @@
 [ext_resource type="Script" path="res://scripts/ui/story_overlay.gd" id="11"]
 [ext_resource type="Script" path="res://scripts/ui/survivor_choice.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/ui/connection_overlay.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/decor_view.gd" id="14"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.36, 0.52, 0.72, 1)
-sky_horizon_color = Color(0.72, 0.76, 0.78, 1)
+sky_top_color = Color(0.25, 0.47, 0.78, 1)
+sky_horizon_color = Color(0.70, 0.80, 0.86, 1)
 ground_horizon_color = Color(0.72, 0.76, 0.78, 1)
 
 [sub_resource type="Sky" id="sky"]
@@ -27,9 +28,12 @@ background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
 tonemap_mode = 2
+tonemap_white = 6.0
+adjustment_enabled = true
+adjustment_saturation = 1.15
 fog_enabled = true
-fog_light_color = Color(0.72, 0.76, 0.78, 1)
-fog_density = 0.0012
+fog_light_color = Color(0.70, 0.80, 0.86, 1)
+fog_density = 0.0005
 fog_sky_affect = 0.3
 
 [node name="Main" type="Node3D"]
@@ -45,6 +49,9 @@ directional_shadow_max_distance = 200.0
 
 [node name="Terrain" type="Node3D" parent="."]
 script = ExtResource("2")
+
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("14")
 
 [node name="Blockout" type="Node3D" parent="."]
 script = ExtResource("3")
