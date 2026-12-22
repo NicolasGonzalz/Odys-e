@@ -10,7 +10,7 @@ Format (little-endian) :
         u32 nombre d'instances, puis par instance 7 float32 : x, y, z (m), cap (°), échelle x, y, z
 L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "tracks": [{"points", "width_m"}...] (voies ferrées,
 que le client construit d'un seul tenant en suivant le sol), "caves": [{"id", "pos", "floor_m", "yaw_deg",
-"tunnel", "chamber", "wall_m"}...] (habillage des grottes), "lights": [{"pos", "color", "radius_m"}...] et "stasis": {"pos", "floor_m", "yaw_deg", "floor", "room",
+"tunnel", "chamber", "wall_m", "bunker"}...] (habillage des grottes et des bunkers), "lights": [{"pos", "color", "radius_m"}...] et "stasis": {"pos", "floor_m", "yaw_deg", "floor", "room",
 "corridor", "capsules"} (centre de stase), "elements": [{"name", "mesh", "cull_m", "emissive", "sink_m", "footprint_m", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
@@ -28,7 +28,8 @@ OUTPUT = HERE / "output" / "decor.bin"
 VERSION = 1
 # Éléments nommés du plan qu'on dessine aussi (les « batiment » sont l'emprise entière d'un lieu,
 # les marqueurs de boss et d'artefacts servaient de repères dans l'éditeur).
-SHOWN_LABELED = {"maison", "cocon", "arbre_geant"}
+SHOWN_LABELED = {"maison", "cocon", "arbre_geant", "station_service", "puits", "charrette",
+                 "maison_effondree"}
 
 
 def header(plan, layout_obj, terrain):
@@ -77,7 +78,8 @@ def caves(layout):
     shapes = layout["cave_shapes"]
     return [{"id": cave["id"], "pos": cave["pos"], "floor_m": meta["cave_floors_m"][cave["id"]],
              "yaw_deg": cave["yaw_deg"], "tunnel": shapes[cave["type"]]["tunnel"],
-             "chamber": shapes[cave["type"]]["chamber"], "wall_m": shapes["wall_m"]}
+             "chamber": shapes[cave["type"]]["chamber"], "wall_m": shapes["wall_m"],
+             "bunker": cave.get("bunker", False)}
             for cave in layout.get("caves", [])]
 
 
@@ -102,7 +104,8 @@ def instances(items):
 
 
 def add_labeled(plan):
-    """Ajoute aux instances les maisons des villages, les cocons et l'Arbre-Cœur."""
+    """Ajoute aux instances les maisons des villages (et leur puits, leur charrette), la
+    station-service, les cocons et l'Arbre-Cœur."""
     for actor in plan.labeled:
         if actor.placement.element in SHOWN_LABELED:
             plan.add(actor.placement)

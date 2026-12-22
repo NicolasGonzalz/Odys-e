@@ -70,7 +70,7 @@ def _caves(layout, terrain, floors):
         floor = floors[cave["id"]]
         label = f"Grotte {index:02d}"
         boxes, lights = blockout.cave(label, shapes, cave["type"],
-                                      _relief_around(terrain, cave, floor))
+                                      _relief_around(terrain, cave, floor), cave.get("bunker", False))
         groups.append(Group(label, f"Odyssee/Blockout/Grottes/{cave['id']}",
                             (*cave["pos"], floor), cave["yaw_deg"], boxes, lights))
         along, half_width = blockout.cave_hole(shapes, cave["type"],

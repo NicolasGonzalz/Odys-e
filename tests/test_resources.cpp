@@ -442,7 +442,8 @@ TEST_CASE("Monde : la hache tenue (case active) récolte deux fois plus vite (T0
     CHECK(hitsLeftOf(world, tree) == 1);
 }
 
-TEST_CASE("Loot des grottes : une caisse par salle (contenu alterné), des filons, rien d'autre") {
+TEST_CASE(
+    "Loot des grottes et des bunkers : caisses de vivres ou de matériel, filons, rien d'autre") {
     const data::CatalogResult items =
         data::Catalog::fromDirectory(std::string(ODYSSEE_SOURCE_DIR) + "/data");
     REQUIRE(items.catalog.has_value());
@@ -453,10 +454,10 @@ TEST_CASE("Loot des grottes : une caisse par salle (contenu alterné), des filon
     using world::Marker;
     using world::MarkerKind;
     const std::vector<Marker> markers{
-        {MarkerKind::Loot, {1, 2, 3}, 0, "grotte_01/caisse"},
+        {MarkerKind::Loot, {1, 2, 3}, 0, "grotte_01/caisse_vivres"},
         {MarkerKind::Loot, {4, 5, 6}, 0, "grotte_01/filon_1"},
         {MarkerKind::Cave, {0, 0, 0}, 0, "grotte_01"},
-        {MarkerKind::Loot, {7, 8, 9}, 0, "grotte_02/caisse"},
+        {MarkerKind::Loot, {7, 8, 9}, 0, "grotte_02/caisse_tech_1"},
         {MarkerKind::Loot, {0, 0, 0}, 0, "grotte_02/inconnu"},
     };
     const auto placed = caveLoot(markers, *types.catalog);

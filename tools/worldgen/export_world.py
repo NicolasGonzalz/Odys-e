@@ -128,15 +128,20 @@ def markers(layout, plan, meta, terrain):
 
 
 def cave_loot(cave, floor, shapes):
-    """Au fond de la salle, la caisse (au point de loot du blockout) ; un filon contre chaque
-    paroi latérale, au milieu de la salle. Positions locales : x le long de l'entrée, vers le
-    dehors ; le sol de la salle affleure à +5 cm."""
+    """Au fond de la salle, une caisse (au point de loot du blockout) ; contre chaque paroi
+    latérale, au milieu de la salle, un filon (grotte) ou une caisse de matériel (bunker, derrière
+    sa porte à code). Positions locales : x le long de l'entrée, vers le dehors ; le sol de la
+    salle affleure à +5 cm."""
     tunnel, chamber = shapes[cave["type"]]["tunnel"], shapes[cave["type"]]["chamber"]
     back = -tunnel[0] - chamber[0] + 2.5
     middle = -tunnel[0] - chamber[0] / 2
     side = chamber[1] / 2 - 0.6
-    spots = [("caisse", (back, 0, 0.05), 0), ("filon_1", (middle, -side, 0.05), 90),
-             ("filon_2", (middle, side, 0.05), -90)]
+    if cave.get("bunker"):
+        spots = [("caisse_tech_1", (back, 0, 0.05), 0), ("caisse_vivres", (middle, -side, 0.05), 90),
+                 ("caisse_tech_2", (middle, side, 0.05), -90)]
+    else:
+        spots = [("caisse_vivres", (back, 0, 0.05), 0), ("filon_1", (middle, -side, 0.05), 90),
+                 ("filon_2", (middle, side, 0.05), -90)]
     origin = (*cave["pos"], floor)
     return [(KIND_LOOT, blockout.place(local, origin, cave["yaw_deg"]), cave["yaw_deg"] + turn,
              f"{cave['id']}/{what}") for what, local, turn in spots]

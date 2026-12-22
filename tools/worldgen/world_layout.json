@@ -81,10 +81,10 @@
     { "id": "route_ouest", "name": "Route de l'ouest", "kind": "route", "width_m": 7, "points": [[1900, 2552], [1650, 2600], [1400, 2620], [1170, 2660]] },
     { "id": "chemin_stase_ferme", "name": "Chemin de la ferme", "kind": "chemin", "width_m": 4, "points": [[1820, 2560], [1700, 2440], [1560, 2290], [1500, 2200]] },
     { "id": "chemin_ferme_ouest", "name": "Chemin des prés", "kind": "chemin", "width_m": 4, "points": [[1500, 2200], [1380, 2330], [1340, 2480], [1240, 2560], [1170, 2660]] },
-    { "id": "chemin_village_station", "name": "Chemin du village", "kind": "chemin", "width_m": 4, "points": [[2325, 2325], [2420, 2420], [2600, 2560], [2650, 2750]] },
+    { "id": "chemin_village_station", "name": "Chemin du village", "kind": "chemin", "width_m": 4, "points": [[2325, 2325], [2420, 2420], [2600, 2560], [2650, 2758]] },
     { "id": "chemin_village_nord", "name": "Chemin de la rivière", "kind": "chemin", "width_m": 4, "points": [[2325, 2325], [2420, 2220], [2560, 2120], [2700, 2090]] },
     { "id": "chemin_sud", "name": "Chemin des saules", "kind": "chemin", "width_m": 4, "points": [[1940, 2660], [2020, 2800], [2260, 2830], [2400, 2860], [2620, 2950]] },
-    { "id": "chemin_est", "name": "Chemin de la butte", "kind": "chemin", "width_m": 4, "points": [[2650, 2750], [2900, 2840], [3150, 2860], [3330, 2800]] }
+    { "id": "chemin_est", "name": "Chemin de la butte", "kind": "chemin", "width_m": 4, "points": [[2650, 2758], [2900, 2840], [3150, 2860], [3330, 2800]] }
   ],
 
   "places": [
@@ -96,8 +96,8 @@
       "kind": "pont" },
     { "id": "village", "name": "Village — 1er cocon", "zone": "abri", "pos": [2325, 2325], "radius_m": 70,
       "kind": "village" },
-    { "id": "station_service", "name": "Station-service", "zone": "abri", "pos": [2650, 2750],
-      "radius_m": 30, "kind": "batiment" },
+    { "id": "station_service", "name": "Station-service", "zone": "abri", "pos": [2650, 2758],
+      "radius_m": 30, "kind": "batiment", "model": "station_service", "yaw_deg": -82 },
     { "id": "metro_inonde", "name": "Métro inondé", "zone": "ville", "pos": [1600, 1725], "radius_m": 40,
       "kind": "entree" },
     { "id": "centre_recrutement", "name": "Centre de recrutement", "zone": "ville", "pos": [2025, 1300],
@@ -192,15 +192,15 @@
   },
   "caves": [
     { "id": "grotte_01", "type": "montagne", "zone": "abri", "pos": [370, 1858], "yaw_deg": 97 },
-    { "id": "grotte_02", "type": "montagne", "zone": "abri", "pos": [1058, 1650], "yaw_deg": 108 },
+    { "id": "grotte_02", "type": "montagne", "bunker": true, "zone": "abri", "pos": [1058, 1650], "yaw_deg": 108 },
     { "id": "grotte_03", "type": "montagne", "zone": "ville", "pos": [1282, 1250], "yaw_deg": 53 },
-    { "id": "grotte_04", "type": "montagne", "zone": "coeur", "pos": [1362, 722], "yaw_deg": -12 },
+    { "id": "grotte_04", "type": "montagne", "bunker": true, "zone": "coeur", "pos": [1362, 722], "yaw_deg": -12 },
     { "id": "grotte_05", "type": "montagne", "zone": "coeur", "pos": [3570, 418], "yaw_deg": 11 },
-    { "id": "grotte_06", "type": "montagne", "zone": "portes", "pos": [482, 1218], "yaw_deg": 84 },
+    { "id": "grotte_06", "type": "montagne", "bunker": true, "zone": "portes", "pos": [482, 1218], "yaw_deg": 84 },
     { "id": "grotte_07", "type": "montagne", "zone": "portes", "pos": [610, 210], "yaw_deg": 10 },
-    { "id": "grotte_08", "type": "montagne", "zone": "portes", "pos": [306, 642], "yaw_deg": 114 },
+    { "id": "grotte_08", "type": "montagne", "bunker": true, "zone": "portes", "pos": [306, 642], "yaw_deg": 114 },
     { "id": "butte_01", "type": "butte", "zone": "abri", "pos": [1430, 2430], "yaw_deg": 20 },
-    { "id": "butte_02", "type": "butte", "zone": "ville", "pos": [1550, 1470], "yaw_deg": 90 },
+    { "id": "butte_02", "type": "butte", "bunker": true, "zone": "ville", "pos": [1550, 1470], "yaw_deg": 90 },
     { "id": "butte_03", "type": "butte", "zone": "centrale", "pos": [3390, 990], "yaw_deg": 90 }
   ],
 

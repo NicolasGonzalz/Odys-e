@@ -7,20 +7,26 @@ namespace odyssee::server {
 
 namespace {
 
-/// Caisses, dans l'ordre d'alternance d'une grotte à l'autre.
-constexpr std::string_view kCrates[] = {"supply_crate", "tech_crate"};
-constexpr std::string_view kVein = "ore_vein";
+/// Début de la fin de l'identifiant d'un marqueur → type de ressource posé.
+struct LootRule {
+    std::string_view prefix;
+    std::string_view type;
+};
+
+constexpr LootRule kRules[] = {
+    {"caisse_vivres", "supply_crate"},
+    {"caisse_tech", "tech_crate"},
+    {"filon", "ore_vein"},
+};
 
 /// Type de ressource que désigne la fin de l'identifiant du marqueur (caisse, filon), ou rien.
-/// `crates` compte les caisses déjà rencontrées, pour alterner leur contenu.
-std::optional<std::string_view> lootKey(std::string_view id, std::size_t& crates) {
+std::optional<std::string_view> lootKey(std::string_view id) {
     const std::size_t slash = id.rfind('/');
     const std::string_view what = slash == std::string_view::npos ? id : id.substr(slash + 1);
-    if (what == "caisse") {
-        return kCrates[crates++ % std::size(kCrates)];
-    }
-    if (what.starts_with("filon")) {
-        return kVein;
+    for (const LootRule& rule : kRules) {
+        if (what.starts_with(rule.prefix)) {
+            return rule.type;
+        }
     }
     return std::nullopt;
 }
@@ -30,12 +36,11 @@ std::optional<std::string_view> lootKey(std::string_view id, std::size_t& crates
 std::vector<PlacedResource> caveLoot(std::span<const world::Marker> markers,
                                      const data::ResourceCatalog& types) {
     std::vector<PlacedResource> placed;
-    std::size_t crates = 0;
     for (const world::Marker& marker : markers) {
         if (marker.kind != world::MarkerKind::Loot) {
             continue;
         }
-        const auto key = lootKey(marker.id, crates);
+        const auto key = lootKey(marker.id);
         const data::ResourceDef* type = key ? types.find(*key) : nullptr;
         if (type != nullptr) {
             placed.push_back(PlacedResource{type->id, marker.position, marker.yaw});

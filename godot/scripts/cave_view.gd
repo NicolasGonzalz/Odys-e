@@ -25,7 +25,7 @@ static func build(caves: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Caves"
 	for cave: Dictionary in caves:
-		root.add_child(_cave(cave))
+		root.add_child(BunkerView.build(cave) if cave.get("bunker", false) else _cave(cave))
 	return root
 
 
@@ -44,7 +44,7 @@ static func _cave(cave: Dictionary) -> Node3D:
 	node.add_child(_lining(cave, rng))
 	node.add_child(_floor(cave))
 	node.add_child(_arch(cave, rng))
-	_add_facade(node, cave, rng)
+	add_facade(node, cave, rng)
 	_add_life(node, cave, rng)
 	return node
 
@@ -69,7 +69,7 @@ static func _lining(cave: Dictionary, rng: RandomNumberGenerator) -> MeshInstanc
 	rings.append(_ring(back, chamber[1] / 2.0, chamber[2], rng, false))
 	var tool := _sweep(rings)
 	_cap(tool, rings[rings.size() - 1], Vector3(back - 0.8, chamber[2] * 0.45, 0))
-	return _view(tool, _rock_material(ROCK_COLOR))
+	return _view(tool, rock_material(ROCK_COLOR))
 
 
 ## Un profil de paroi en x : murs droits (juste derrière les murs de collision) jusqu'à
@@ -121,7 +121,7 @@ static func _floor(cave: Dictionary) -> MeshInstance3D:
 	# triangles retirés autour).
 	_quad(tool, Vector2(3.2, -tunnel[0] - cave.wall_m), tunnel[1] / 2.0 + 1.2)
 	_quad(tool, Vector2(-tunnel[0] - 0.5, -tunnel[0] - chamber[0] - 1.0), chamber[1] / 2.0 + 0.7)
-	return _view(tool, _rock_material(FLOOR_COLOR))
+	return _view(tool, rock_material(FLOOR_COLOR))
 
 
 static func _quad(tool: SurfaceTool, along: Vector2, half_width: float) -> void:
@@ -143,7 +143,7 @@ static func _arch(cave: Dictionary, rng: RandomNumberGenerator) -> Node3D:
 	var tunnel: Array = cave.tunnel
 	var radius: float = tunnel[1] / 2.0 + 0.55
 	var spring := WALL_SAFE_M
-	var stone := _flat_material(STONE_COLOR, 0.08)
+	var stone := flat_material(STONE_COLOR, 0.08)
 	for side: float in [-1.0, 1.0]:
 		for row in 3:
 			var size := Vector3(1.1, spring / 3.0 - 0.04, rng.randf_range(0.75, 0.95))
@@ -174,7 +174,7 @@ static func _block(size: Vector3, at: Vector3, roll: float, material: Material,
 
 ## Gros rochers moussus de part et d'autre et au-dessus de l'arche : ils cachent les blocs de
 ## collision de l'auvent et donnent sa silhouette naturelle à l'entrée.
-static func _add_facade(node: Node3D, cave: Dictionary, rng: RandomNumberGenerator) -> void:
+static func add_facade(node: Node3D, cave: Dictionary, rng: RandomNumberGenerator) -> void:
 	var tunnel: Array = cave.tunnel
 	var half: float = tunnel[1] / 2.0 + cave.wall_m
 	var spots := [Vector3(0.6, 0.6, -half - 1.4), Vector3(0.6, 0.6, half + 1.4),
@@ -205,16 +205,16 @@ static func _add_life(node: Node3D, cave: Dictionary, rng: RandomNumberGenerator
 		var side := -1.0 if rng.randf() < 0.5 else 1.0
 		node.add_child(_shrooms(Vector3(x, 0.06, side * (half - 0.25)), rng))
 	var back: float = -tunnel[0] - chamber[0] + 2.5
-	node.add_child(_lamp(Vector3(back + 1.2, 1.4, 0.0), 1.3, max(chamber[0], chamber[1]) * 1.1))
-	node.add_child(_lamp(Vector3(-tunnel[0] * 0.5, tunnel[2] - 0.8, 0.0), 0.35, tunnel[0] * 0.7))
+	node.add_child(lamp(Vector3(back + 1.2, 1.4, 0.0), 1.3, max(chamber[0], chamber[1]) * 1.1))
+	node.add_child(lamp(Vector3(-tunnel[0] * 0.5, tunnel[2] - 0.8, 0.0), 0.35, tunnel[0] * 0.7))
 
 
 ## Une touffe de 3 à 5 champignons à chapeau lumineux.
 static func _shrooms(at: Vector3, rng: RandomNumberGenerator) -> Node3D:
 	var group := Node3D.new()
 	group.position = at
-	var cap := _flat_material(SHROOM_COLOR, 0.0, 2.5)
-	var stem := _flat_material(Color(0.80, 0.82, 0.74))
+	var cap := flat_material(SHROOM_COLOR, 0.0, 2.5)
+	var stem := flat_material(Color(0.80, 0.82, 0.74))
 	for i in rng.randi_range(3, 5):
 		var height := rng.randf_range(0.08, 0.22)
 		var offset := Vector3(rng.randf_range(-0.2, 0.2), 0, rng.randf_range(-0.2, 0.2))
@@ -240,7 +240,7 @@ static func _cylinder(top: float, bottom: float, height: float, material: Materi
 	return view
 
 
-static func _lamp(at: Vector3, energy: float, reach: float) -> OmniLight3D:
+static func lamp(at: Vector3, energy: float, reach: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.position = at
 	light.light_color = LAMP_COLOR
@@ -264,14 +264,14 @@ static func _view(tool: SurfaceTool, material: Material) -> MeshInstance3D:
 
 
 ## Roche (ou terre) qui s'assombrit vers le fond : voir cave_rock.gdshader.
-static func _rock_material(color: Color) -> ShaderMaterial:
+static func rock_material(color: Color) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = ROCK
 	material.set_shader_parameter("albedo", color)
 	return material
 
 
-static func _flat_material(color: Color, speckle := 0.0, emission := 0.0) -> ShaderMaterial:
+static func flat_material(color: Color, speckle := 0.0, emission := 0.0) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = FLAT
 	material.set_shader_parameter("albedo", color)

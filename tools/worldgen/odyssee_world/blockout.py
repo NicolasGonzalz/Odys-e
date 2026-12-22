@@ -318,12 +318,15 @@ def _highest(relief, a_from, a_to, half_width, step=0.5):
     return max(samples)
 
 
-def cave(label, shapes, kind, relief):
+def cave(label, shapes, kind, relief, bunker=False):
     """Grotte cachée dans le relief (`kind` : montagne ou butte, voir cave_shapes) : l'intérieur,
     un auvent de roche sur l'entrée, des bouchons dans le trou du relief et une balise. Le relief
-    autour (falaise, butte, rochers) vient de generate_terrain.py ; `relief(a, b)` le lit."""
+    autour (falaise, butte, rochers) vient de generate_terrain.py ; `relief(a, b)` le lit.
+    Un bunker a les mêmes volumes, plus une porte blindée fermée à l'entrée de la salle."""
     tunnel, chamber, wall = shapes[kind]["tunnel"], shapes[kind]["chamber"], shapes["wall_m"]
     boxes, lights = cave_interior(label, tunnel, chamber, wall)
+    if bunker:
+        boxes.append(bunker_door(label, tunnel, wall))
     half = tunnel[1] / 2 + wall
     boxes += _plugs(label, tunnel, half, relief)
     boxes += [
@@ -335,6 +338,12 @@ def cave(label, shapes, kind, relief):
         _beacon(label, tunnel),
     ]
     return boxes, lights
+
+
+def bunker_door(label, tunnel, wall):
+    """Porte blindée dans l'ouverture de la salle (à code : elle reste fermée pour l'instant)."""
+    return Box(f"{label} — porte blindée", (-tunnel[0] - wall / 2, 0, tunnel[2] / 2),
+               (0.4, tunnel[1], tunnel[2]), CONCRETE)
 
 
 def cave_hole(shapes, kind, hole_length_m):

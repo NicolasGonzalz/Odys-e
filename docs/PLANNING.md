@@ -6,7 +6,7 @@
 - **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 23 (25 avr. 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 426 h, 90 tâches
+- **Charge totale :** 436 h, 91 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -38,7 +38,7 @@
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
-| M4 — Récolter, fabriquer, enquêter | 12 / 16 | 67 / 88 h | — |
+| M4 — Récolter, fabriquer, enquêter | 12 / 17 | 67 / 98 h | — |
 | M5 — Survivre & persister (MVP) | 5 / 12 | 28 / 78 h | — |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
@@ -183,7 +183,7 @@
 | ☐ | T065 | Nicolas | Habillage de la zone de départ | 6 | Centre de stase, village, ferme, pont effondré, premier cocon habillés dans Godot ; visibilité optimisée. |
 | ☑ | T071 | Coéquipier | Postes d'artisanat (Blender) | 6 | Établi, forge et table de cartographie : modèles posables, .fbx et icônes. |
 
-### Semaine 16 — du 1 mars 2027 · M4 · Nicolas 16 h · Coéquipier 11 h
+### Semaine 16 — du 1 mars 2027 · M4 · Nicolas 26 h · Coéquipier 11 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
@@ -192,6 +192,7 @@
 | ☑ | T066 | Coéquipier | Objets, outils et ressources | 5 | Hache, pioche, ressources au sol, icônes d'inventaire. |
 | ☑ | T068 | Les deux | Matériaux transformés et munitions | 4 | Planches, bâton, lingot de métal, munitions de pistolet et de fusil : .blend, .fbx et icônes d'inventaire, dans le style des outils. |
 | ☑ | T070 | Coéquipier | Objet carte (Blender) | 2 | Carte vierge (seule la zone de départ dessinée) : .blend, .fbx et icône d'inventaire. |
+| ☐ | T094 | Nicolas | Bunkers à code | 10 | Une grotte sur deux est un bunker fermé par une porte blindée à code : le code se trouve en explorant (note, journal, terminal d'un autre bunker), le joueur le tape sur le pavé, la porte s'ouvre pour tous et le reste (sauvegarde) ; collision de la porte suivie par la simulation partagée. |
 
 ### Semaine 17 — du 8 mars 2027 · M4 · Nicolas 20 h · Coéquipier 0 h
 

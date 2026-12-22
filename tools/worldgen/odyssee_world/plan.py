@@ -61,6 +61,8 @@ def _structure(place, terrain):
     kind = place["kind"]
     if kind == "village":
         return _village(x, y, radius, terrain)
+    if "model" in place:  # lieu modélisé d'un seul tenant (station-service…)
+        return [Placement(place["model"], x, y, terrain.height(x, y), place.get("yaw_deg", 0.0))]
     if kind == "arbre_geant":
         return [Placement("arbre_geant", x, y, terrain.height(x, y), 0.0, (3.0, 3.0, 3.0))]
     if kind not in STRUCTURES:
@@ -94,14 +96,23 @@ def _clutter(place, layout, terrain, seed):
     return placements
 
 
-def _village(x, y, radius, terrain, houses=6):
+def _village(x, y, radius, terrain, houses=7):
+    """Maisons autour d'une place irrégulière, tournées vers elle (un peu de travers) ; deux sont
+    effondrées. Au milieu, le puits ; au bord de la place, une charrette abandonnée."""
+    rng = random.Random(f"village-{x}-{y}")
     placements = []
     for index in range(houses):
-        angle = 2 * math.pi * index / houses
-        hx = x + math.cos(angle) * radius * 0.6
-        hy = y + math.sin(angle) * radius * 0.6
-        yaw = math.degrees(angle) + 90  # les maisons font face à la place du village
-        placements.append(Placement("maison", hx, hy, terrain.height(hx, hy), yaw))
+        angle = 2 * math.pi * (index + rng.uniform(-0.2, 0.2)) / houses
+        distance = radius * rng.uniform(0.32, 0.45)
+        hx, hy = x + math.cos(angle) * distance, y + math.sin(angle) * distance
+        yaw = math.degrees(angle) + 180 + rng.uniform(-15, 15)  # la porte (+x) regarde la place
+        element = "maison_effondree" if index in (2, 5) else "maison"
+        placements.append(Placement(element, hx, hy, terrain.height(hx, hy), yaw))
+    wx, wy = x + rng.uniform(-3, 3), y + rng.uniform(-3, 3)
+    placements.append(Placement("puits", wx, wy, terrain.height(wx, wy), rng.uniform(0, 360)))
+    angle = rng.uniform(0, 2 * math.pi)
+    cx, cy = x + math.cos(angle) * radius * 0.3, y + math.sin(angle) * radius * 0.3
+    placements.append(Placement("charrette", cx, cy, terrain.height(cx, cy), rng.uniform(0, 360)))
     return placements
 
 
