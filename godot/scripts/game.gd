@@ -1,8 +1,9 @@
 extends Node
-## Le jeu côté Godot (autoload « Game ») : la carte, le lien avec le serveur et le déplacement du
-## joueur local, partagés par toutes les scènes. La logique vit dans l'extension C++ (shared/).
+## Le jeu côté Godot (autoload « Game ») : la carte, les données, le lien avec le serveur et le
+## déplacement du joueur local, partagés par toutes les scènes. La logique vit dans l'extension C++ (shared/).
 
 var world := OdysseeWorld.new()
+var catalog := OdysseeCatalog.new()
 var connection := OdysseeConnection.new()
 var motion := OdysseeMotion.new()
 
@@ -10,6 +11,7 @@ var motion := OdysseeMotion.new()
 func _ready() -> void:
 	InputActions.install()
 	world.load(GamePaths.world_file())
+	catalog.load(GamePaths.data_dir())
 	connection.set_world(world)
 	motion.setup(world, connection)
 

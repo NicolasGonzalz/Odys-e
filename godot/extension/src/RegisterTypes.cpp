@@ -1,5 +1,6 @@
 // Point d'entrée de l'extension : Godot appelle odyssee_library_init au chargement, puis on
 // enregistre nos classes pour qu'elles soient visibles depuis GDScript et l'éditeur.
+#include "OdysseeCatalog.hpp"
 #include "OdysseeConnection.hpp"
 #include "OdysseeMotion.hpp"
 #include "OdysseeShared.hpp"
@@ -18,6 +19,7 @@ void initializeModule(godot::ModuleInitializationLevel level) {
     }
     GDREGISTER_CLASS(odyssee::godot::OdysseeShared);
     GDREGISTER_CLASS(odyssee::godot::OdysseeWorld);
+    GDREGISTER_CLASS(odyssee::godot::OdysseeCatalog);
     GDREGISTER_CLASS(odyssee::godot::OdysseeConnection);
     GDREGISTER_CLASS(odyssee::godot::OdysseeMotion);
 }

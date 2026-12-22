@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/terrain_view.gd" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/remote_players.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/debug_hud.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/world_entities.gd" id="7"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.52, 0.72, 1)
@@ -41,6 +42,9 @@ script = ExtResource("2")
 
 [node name="Blockout" type="Node3D" parent="."]
 script = ExtResource("3")
+
+[node name="WorldEntities" type="Node3D" parent="."]
+script = ExtResource("7")
 
 [node name="RemotePlayers" type="Node3D" parent="."]
 script = ExtResource("4")

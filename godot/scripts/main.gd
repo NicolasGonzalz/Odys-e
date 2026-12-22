@@ -19,6 +19,7 @@ func _ready() -> void:
 	if options.has("screenshot"):
 		var capture := preload("res://scripts/screenshot.gd").new()
 		capture.path = options.screenshot
+		capture.wait_seconds = float(options.get("wait", "4"))
 		add_child(capture)
 
 
