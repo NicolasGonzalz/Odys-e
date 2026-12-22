@@ -73,4 +73,6 @@ jobs:
           -DODYSSEE_WARNINGS_AS_ERRORS=ON
 
       - name: Compilation
-        run: cmake --build build --config Debug -j
+        # -j sans nombre lance autant de compilations que de fichiers : godot-cpp épuise alors la
+        # mémoire du runner Linux, qui est coupé.
+        run: cmake --build build --config Debug -j 4
