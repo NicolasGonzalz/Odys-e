@@ -29,5 +29,6 @@ set_target_properties(odyssee_godot PROPERTIES
     PREFIX "lib"
     OUTPUT_NAME "odyssee${GODOT_CPP_SUFFIX}"
     CXX_VISIBILITY_PRESET hidden
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin")
+    # « $<1:…> » : pas de sous-dossier Debug/Release avec Visual Studio, Godot cherche ici.
+    LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_SOURCE_DIR}/../bin>"
+    RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_SOURCE_DIR}/../bin>")

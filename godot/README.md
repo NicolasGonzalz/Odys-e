@@ -44,3 +44,18 @@ I sac, C fabrication, J histoire, M carte), Échap (libère la souris ou ferme l
 - `extension/src/` : classes C++ exposées à GDScript (préfixe `Odyssee`), une notion par fichier.
 - `scripts/` : comportement des scènes, en GDScript.
 - `scenes/` : scènes Godot (texte, versionnées sans verrou LFS).
+
+## Exporter le jeu (Linux, Windows)
+
+```sh
+scripts/godot_templates.py   # une fois : modèles d'export Linux et Windows (~170 Mo)
+cmake -S . -B build-godot-release -DCMAKE_BUILD_TYPE=Release -DODYSSEE_BUILD_GODOT=ON \
+      -DGODOTCPP_TARGET=template_release -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF \
+      -DODYSSEE_STATIC_SERVER=ON
+cmake --build build-godot-release -j8
+scripts/package_client.py linux --server build-godot-release/server/odyssee_server
+```
+
+Le jeu assemblé (`build-export/linux/`) contient l'export Godot, le serveur du solo, `data/` et
+`world/`. Pour Windows, l'extension (DLL) et le serveur se compilent avec MSVC : la CI s'en charge
+(workflow « Paquets », artefacts `odyssee-linux` et `odyssee-windows`).

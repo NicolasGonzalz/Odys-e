@@ -56,3 +56,4 @@ __pycache__/
 
 # Journal de mise à niveau de Visual Studio
 UpgradeLog*.htm
+.art-lfs/

@@ -1,0 +1,35 @@
+name: Modèles et couleurs de la carte (Git LFS)
+description: >
+  Télécharge depuis Git LFS ce que le client Godot embarque en plus de la carte : les exports de
+  Blender (art/exports : modèles, palettes, icônes) et les couleurs du relief
+  (tools/worldgen/output/colormap.png). Gardés en cache tant qu'ils ne changent pas : la bande
+  passante LFS de GitHub est limitée.
+runs:
+  using: composite
+  steps:
+    # Sans LFS, l'extraction contient les pointeurs : leur empreinte commune sert de clé de cache.
+    - id: pointer
+      shell: bash
+      run: |
+        hash=$(git ls-files -s art/exports tools/worldgen/output/colormap.png | sha256sum | cut -c1-16)
+        echo "hash=$hash" >> "$GITHUB_OUTPUT"
+
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: .art-lfs
+        key: art-lfs-${{ steps.pointer.outputs.hash }}
+
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        git lfs pull --include "art/exports/**,tools/worldgen/output/colormap.png"
+        mkdir -p .art-lfs
+        cp -r art/exports .art-lfs/exports
+        cp tools/worldgen/output/colormap.png .art-lfs/
+
+    - shell: bash
+      run: |
+        cp -r .art-lfs/exports/. art/exports/
+        cp .art-lfs/colormap.png tools/worldgen/output/colormap.png
+        head -c 4 tools/worldgen/output/colormap.png | grep -q PNG || { echo "couleurs invalides"; exit 1; }
