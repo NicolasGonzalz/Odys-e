@@ -1,46 +1,87 @@
 """Peau (ressource) : obtenue en dépeçant un animal au couteau. Cuir, sacs, vêtements chauds.
 
-Sans concept : peau de cerf tannée à la va-vite, étalée au sol, fourrure fauve vers le haut,
-quatre pattes, cou et queue courte reconnaissables ; bord ondulé et taches plus sombres sur le dos.
-~70 cm. Choix de design à valider.
+Sans concept : peau de cerf étalée, fourrure vers le haut. Bande sombre le long de l'échine,
+flancs fauves mouchetés de clair, bord de cuir pâle qui rebique ; cou, quatre pattes et courte
+queue reconnaissables. ~1,1 × 0,8 m (un petit cerf). Choix de design à valider.
 """
-from lowpoly.finish import posed
+import math
+import random
+
+import bmesh
+import bpy
+
 from lowpoly.materials import flat_material
-from lowpoly.profile import profile_solid
-from lowpoly.shading import blotches, two_tone
-from lowpoly.shapes import roughen
+from lowpoly.shading import shade_variants
 
 ICON = True
-VIEW = (0.2, -0.9, 1.3)
+VIEW = (0.25, -0.75, 1.3)
 
-FUR = (0.64, 0.45, 0.28)         # fauve
-FUR_DARK = (0.45, 0.30, 0.18)
-BACK = (0.36, 0.24, 0.15)        # taches sombres du dos
-LEATHER = (0.86, 0.76, 0.60)     # bord du cuir, côté chair
+FUR, BACK = (0.60, 0.41, 0.25), (0.36, 0.24, 0.15)
+SPOT, LEATHER = (0.80, 0.69, 0.53), (0.83, 0.72, 0.56)
 
-# Moitié haute du contour (x, z), du cou (x > 0) à la queue ; la moitié basse en est le miroir,
-# légèrement déformé pour ne pas faire « découpé au gabarit ».
-HALF = [(0.34, 0.035), (0.27, 0.07), (0.25, 0.16), (0.2, 0.2), (0.16, 0.18), (0.15, 0.1),
-        (0.05, 0.125), (-0.08, 0.12), (-0.15, 0.1), (-0.18, 0.19), (-0.23, 0.2), (-0.245, 0.09),
-        (-0.31, 0.05), (-0.37, 0.02)]
-LOWER_SHIFT = [(0.0, 0.0), (0.01, -0.005), (-0.02, 0.01), (0.01, -0.012), (0.0, 0.0), (0.0, 0.0),
-               (0.0, 0.008), (0.01, 0.0), (0.0, 0.0), (0.015, -0.01), (0.0, 0.006), (0.0, 0.0),
-               (0.0, 0.0), (0.0, 0.0)]
-
-
-def _outline():
-    upper = HALF + [(-0.4, 0.0)]
-    lower = [(x + dx, -(z + dz)) for (x, z), (dx, dz) in zip(reversed(HALF), reversed(LOWER_SHIFT))]
-    return upper + lower[1:] if lower[0] == upper[-1] else upper + lower
+# Moitié haute du contour (x, y), du cou (x > 0) à la queue ; l'autre moitié en est le miroir,
+# un peu déformé pour ne pas faire « découpé au gabarit ».
+HALF = [(0.53, 0.05), (0.45, 0.085), (0.37, 0.12), (0.355, 0.24), (0.34, 0.35), (0.27, 0.385), (0.225, 0.34),
+        (0.225, 0.23), (0.16, 0.19), (0.04, 0.215), (-0.09, 0.21), (-0.2, 0.185), (-0.27, 0.24), (-0.345, 0.365),
+        (-0.42, 0.385), (-0.445, 0.32), (-0.405, 0.2), (-0.41, 0.1), (-0.47, 0.045), (-0.57, 0.022)]
+RINGS = (0.0, 0.3, 0.58, 0.8, 0.95, 1.0)  # de l'échine au bord
 
 
 def build():
-    hide = profile_solid("peau", _outline(), lambda _: 0.012,
-                         [flat_material("peau_fourrure", FUR)], lambda _: 0,
-                         cuts_x=(-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.28), chamfer=0.004)
-    roughen(hide, 0.006, seed=4)  # bord ondulé, peau qui ne tombe pas à plat
-    two_tone(hide, FUR, FUR_DARK, "peau_fourrure", dark_side=(0.3, 0.8, -0.5), threshold=0.1,
-             spread=0.06, seed=4)
-    blotches(hide, flat_material("peau_dos", BACK), count=5, radius=0.05, seed=7)
-    blotches(hide, flat_material("peau_cuir", LEATHER), count=3, radius=0.025, seed=11)
-    return posed([hide], (90, 0, 0), (0, 0, 0.006))
+    rng = random.Random(4)
+    lower = [(x + rng.uniform(-0.015, 0.015), -y * rng.uniform(0.94, 1.06)) for x, y in reversed(HALF)]
+    outline = HALF + [(-0.6, 0.0)] + lower + [(0.545, 0.0)]
+    hide = _surface(outline, rng)
+    _paint(hide, outline, rng)
+    skin = hide.modifiers.new("Epaisseur", "SOLIDIFY")  # le dessous est le côté chair
+    skin.thickness, skin.offset = 0.012, -1.0
+    skin.material_offset = skin.material_offset_rim = len(hide.data.materials)  # ramené au dernier : le cuir
+    return [hide]
+
+
+def _surface(outline, rng):
+    """Anneaux qui vont de l'échine au contour ; la peau ondule et ses bords rebiquent."""
+    count, vertices = len(outline), []
+    for t in RINGS:
+        for x, y in outline:
+            spine = max(-0.4, min(0.4, x * 0.88))
+            px, py = spine + (x - spine) * t, y * t
+            wave = 0.012 * math.sin(9 * px + 4 * py) + 0.010 * math.cos(13 * py)
+            curl = 0.05 * max(0.0, t - 0.75) / 0.25 * (0.4 + 0.6 * abs(math.sin(5 * px + 7 * py)))
+            jitter = 0 if t in (0.0, 1.0) else 0.008
+            vertices.append((px + rng.uniform(-jitter, jitter), py + rng.uniform(-jitter, jitter),
+                             0.035 + wave + curl + 0.018 * (1 - t)))
+    faces = [(r * count + k, r * count + (k + 1) % count, (r + 1) * count + (k + 1) % count, (r + 1) * count + k)
+             for r in range(len(RINGS) - 1) for k in range(count)]
+    mesh = bpy.data.meshes.new("peau")
+    mesh.from_pydata(vertices, [], faces)
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    bmesh.ops.remove_doubles(work, verts=work.verts[:], dist=0.0015)
+    bmesh.ops.triangulate(work, faces=work.faces[:])
+    for face in work.faces:
+        face.normal_update()
+        if face.normal.z < 0:
+            face.normal_flip()
+    work.to_mesh(mesh)
+    work.free()
+    hide = bpy.data.objects.new("peau", mesh)
+    bpy.context.scene.collection.objects.link(hide)
+    return hide
+
+
+def _paint(hide, outline, rng):
+    """Couleur selon la distance au bord et à l'échine : dos sombre, flancs fauves, bord de cuir."""
+    for material in (*shade_variants("peau_dos", BACK, 0.12, 3), *shade_variants("peau_fourrure", FUR, 0.10, 3),
+                     flat_material("peau_tache", SPOT), flat_material("peau_cuir", LEATHER)):
+        hide.data.materials.append(material)
+    for face in hide.data.polygons:
+        x, y, _ = face.center
+        edge = min(math.hypot(x - (ax + (bx - ax) * t), y - (ay + (by - ay) * t))
+                   for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]) for t in (0.0, 0.33, 0.66))
+        if edge < 0.018:
+            face.material_index = 7
+        elif abs(y) < 0.055 + rng.uniform(-0.015, 0.02):
+            face.material_index = rng.randrange(3)
+        else:
+            face.material_index = 6 if rng.random() < 0.09 and abs(y) < 0.2 else 3 + rng.randrange(3)
