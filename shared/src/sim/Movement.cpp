@@ -35,7 +35,7 @@ std::int32_t advance(std::int32_t position, std::int32_t delta) {
 }
 
 /// Direction voulue, en Q15 (longueur 1 au plus) : avancer selon le cap, pas de côté à droite.
-/// Avant = (cos, sin) du cap ; droite = (-sin, cos) (x est, y sud : comme Unreal, X puis Y).
+/// Avant = (cos, sin) du cap ; droite = (-sin, cos) (x est, y sud).
 /// En diagonale, la longueur est ramenée à 1 : on ne va pas plus vite en crabe.
 Vec2 wishDirection(const net::InputCommand& input) {
     const std::int64_t c = cosQ15(input.yaw);

@@ -16,10 +16,11 @@ Chaque jalon se termine par quelque chose de **jouable ou démontrable**, et fai
 **Démo :** le serveur tourne à 20 ticks/s, le client affiche une scène 3D.
 
 ## M0.5 — Passage à Godot (ADR 0005)
-- [ ] Projet Godot 4 et GDExtension qui embarque `odyssee_shared` (Linux et Windows)
-- [ ] Joueur 1re personne connecté au serveur, piloté par la simulation maison, sur le terrain du fichier monde
-- [ ] Monde synchronisé, interface et histoire repris du client Unreal
-- [ ] Exports Linux et Windows par la CI, puis retrait d'Unreal
+- [x] Projet Godot 4 et GDExtension qui embarque `odyssee_shared` (Linux et Windows)
+- [x] Joueur 1re personne connecté au serveur, piloté par la simulation maison, sur le terrain du fichier monde
+- [x] Monde synchronisé, interface et histoire repris de l'ancien client
+- [ ] Exports Linux et Windows par la CI (Windows à vérifier)
+- [x] Retrait de l'ancien client Unreal
 
 ## M1 — Premier contact réseau
 - [ ] Couche UDP (sockets non bloquantes, abstraction POSIX/Win32)

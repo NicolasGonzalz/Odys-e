@@ -24,13 +24,7 @@ odyssee_tests
 *.a
 *.so
 
-# Unreal (générés, jamais versionnés)
-# Motifs valables quel que soit l'emplacement du projet (aujourd'hui UnrealEngine/Odysse/),
-# y compris pour les plugins (Plugins/*/Binaries…).
-**/Binaries/
-**/Intermediate/
-**/Saved/
-**/DerivedDataCache/
+# Visual Studio (build MSVC sous Windows)
 *.sln
 *.VC.db
 .vs/

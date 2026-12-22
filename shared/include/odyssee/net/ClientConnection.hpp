@@ -20,7 +20,7 @@ enum class ConnectionState : std::uint8_t {
 };
 
 /// Connexion d'un client à un serveur, **sans réseau** : on lui donne les messages reçus,
-/// elle dit quoi envoyer. Le transport (socket, plugin Unreal, test) est fait par l'appelant.
+/// elle dit quoi envoyer. Le transport (socket, extension Godot, test) est fait par l'appelant.
 ///
 /// Le temps est passé en paramètre (`now`), comme pour le canal fiable.
 class ClientConnection {

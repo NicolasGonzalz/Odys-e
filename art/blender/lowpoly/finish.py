@@ -52,7 +52,7 @@ def posed(objects, rotation_deg, offset):
 
 def outward_normals(obj):
     """Oriente toutes les faces vers l'extérieur. Indispensable : une face tournée vers l'intérieur
-    disparaît quand les faces arrière sont masquées (Unreal, contour noir) et laisse un trou noir."""
+    disparaît quand les faces arrière sont masquées (jeu, contour noir) et laisse un trou noir."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -62,7 +62,7 @@ def outward_normals(obj):
 
 
 def origin_at_base(obj):
-    """Pivot au centre du pied du modèle (posé au sol, z = 0), comme l'attend Unreal."""
+    """Pivot au centre du pied du modèle (posé au sol, z = 0), comme l'attend le jeu."""
     corners = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
     base = Vector((sum(c.x for c in corners) / 8, sum(c.y for c in corners) / 8,
                    min(c.z for c in corners)))

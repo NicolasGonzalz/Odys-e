@@ -1,7 +1,7 @@
 """Flammes : langues de feu low-poly, communes au feu de camp, à la torche et à la forge.
 
 Un contour ondulé et pointu en deux plans croisés, pour se voir de tous les côtés. Elles émettent
-de la lumière ; dans Unreal, des particules (Niagara) les remplaceront ou s'y ajouteront.
+de la lumière ; dans Godot, des particules (GPUParticles3D) les remplaceront ou s'y ajouteront.
 """
 from .finish import posed
 from .materials import flat_material

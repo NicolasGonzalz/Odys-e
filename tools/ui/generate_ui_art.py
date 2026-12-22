@@ -6,7 +6,7 @@ Tout est généré (graine fixe) : relancer ce script redonne les mêmes images.
 sont tirées des rendus Blender (art/blender/apercus/), détourés. Le fond du menu principal est une
 ambiance de la zone de départ (art/concepts/ambiances/), recadrée.
 
-Ensuite, dans l'éditeur Unreal : tools/ui/import_ui_art.py.
+Le client Godot dessine son interface lui-même (godot/scripts/ui/) : ces images servent de référence.
 
 Usage (depuis la racine du dépôt) : python3 tools/ui/generate_ui_art.py
 """

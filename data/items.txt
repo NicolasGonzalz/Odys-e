@@ -8,7 +8,7 @@
 #   eat      : consommable seulement : faim rendue, en points de % (0 à 100, facultatif)
 #   drink    : consommable seulement : soif rendue, en points de % (0 à 100, facultatif)
 #
-# L'identifiant ne doit plus changer une fois utilisé (sauvegardes, recettes, client Unreal).
+# L'identifiant ne doit plus changer une fois utilisé (sauvegardes, recettes, client Godot).
 # Valeurs provisoires, à équilibrer en jeu.
 
 # --- Ressources --------------------------------------------------------------

@@ -2,14 +2,14 @@
 """Génère le relief d'Odyssée à partir de world_layout.json.
 
 Sorties (dans tools/worldgen/output/) :
-  heightmap.png      16 bits, 4033 x 3025 : à importer dans Unreal (Landscape > Import from file)
-  heights_4m.bin     hauteurs tous les 4 m (uint16 little-endian) : lues par le script Unreal
+  heightmap.png      16 bits, 4033 x 3025 : source du relief du fichier monde
+  heights_4m.bin     hauteurs tous les 4 m (uint16 little-endian) : lues par odyssee_world/terrain.py
   terrain_meta.json  dimensions, échelle et encodage des hauteurs
-  preview.png        aperçu en couleur (zones, eau, relief, lieux) pour vérifier sans Unreal
-  colormap.png       couleurs du sol (1 m par pixel) pour le matériau du Landscape
+  preview.png        aperçu en couleur (zones, eau, relief, lieux) pour vérifier d'un coup d'œil
+  colormap.png       couleurs du sol (1 m par pixel) pour le terrain du client
 
 Encodage des hauteurs (identique pour les deux fichiers) : valeur = 32768 + hauteur_m * 64.
-Dans Unreal : Landscape à l'origine, échelle (100, 100, 200) => 1 m par point, ±512 m.
+1 m par point, hauteurs de −512 à +512 m.
 
 Usage : python3 tools/worldgen/generate_terrain.py   (dépendances : numpy, Pillow)
 """
@@ -26,8 +26,7 @@ OUTPUT = HERE / "output"
 SEED = 2026
 
 # Les modules « purs » de odyssee_world (géométrie du plan) servent aussi ici.
-sys.path.insert(0, str(HERE / "unreal"))
-HEIGHT_SCALE = 64  # unités de heightmap par mètre (échelle Z Unreal = 200)
+HEIGHT_SCALE = 64  # unités de heightmap par mètre (pas de 1/64 m)
 WORK_SCALE = 4     # les masques sont calculés à 1/4 de résolution, puis agrandis
 
 # Profils de terrain : hauteur de base (m) et amplitude du bruit (m).
@@ -363,8 +362,8 @@ def carve_caves(layout, height):
     """Grottes : un replat devant l'entrée, à la hauteur du sol de la grotte.
 
     Le tunnel et la salle ne sont PAS creusés ici : une heightmap n'a pas de plafond (creuser
-    enlèverait aussi la montagne au-dessus). Ils sont construits en roche sous le relief dans
-    Unreal, et le Landscape est percé (couche de visibilité) là où le tunnel sort de la pente.
+    enlèverait aussi la montagne au-dessus). Ils sont construits en roche sous le relief (blockout),
+    et le relief est percé (cases percées du fichier monde) là où le tunnel sort de la pente.
     Renvoie aussi la hauteur du sol de chaque grotte ({id: m}).
     """
     shapes = layout["cave_shapes"]
@@ -407,7 +406,7 @@ def raise_butte_caves(layout, height):
 def raise_cave_cliffs(layout, height, floors):
     """Au-dessus de l'entrée de chaque grotte, une masse de roche à flanc vertical :
     l'entrée s'ouvre dans une petite falaise, et le tunnel passe aussitôt sous le relief (le trou
-    à percer dans le Landscape se réduit à la face de la falaise)."""
+    à percer dans le relief se réduit à la face de la falaise)."""
     shapes = layout["cave_shapes"]
     rng = np.random.default_rng(SEED + 6)
     rock = lambda r: np.clip((1.0 - r) / 0.35, 0, 1)
@@ -426,7 +425,7 @@ def raise_cave_cliffs(layout, height, floors):
 
 
 def raise_stasis_hill(layout, height):
-    """Butte au-dessus du centre de stase (salle et couloir, voir unreal/odyssee_world/blockout.py) :
+    """Butte au-dessus du centre de stase (salle et couloir, voir odyssee_world/blockout.py) :
     le bunker est enterré, seule sa sortie se voit, au fond d'une entaille qui s'évase vers le monde.
     Renvoie aussi le sol du lieu (mesuré avant la butte : c'est celui du bunker)."""
     place = next(p for p in layout["places"] if p.get("spawn"))
@@ -534,7 +533,7 @@ def raise_buttes(layout, height):
 
 def _outcrop_spots(layout, rules, rng):
     """Emplacements des rochers : tirés zone par zone, loin de tout ce qui doit rester dégagé."""
-    from odyssee_world.layout import Layout, bounds, point_in_polygon  # module pur, sans Unreal
+    from odyssee_world.layout import Layout, bounds, point_in_polygon  
 
     geo = Layout(layout)
     spawn = next(p["pos"] for p in layout["places"] if p.get("spawn"))
@@ -606,7 +605,7 @@ def facet(layout, height, step, jitter_m):
     fy, fx = gy - i, gx - j
     h00, h10 = coarse[i, j], coarse[i, j + 1]
     h01, h11 = coarse[i + 1, j], coarse[i + 1, j + 1]
-    # Diagonale de (0, 0) à (1, 1), comme les carrés de 1 m du Landscape d'Unreal : sinon les
+    # Diagonale de (0, 0) à (1, 1), comme les carrés de 1 m du fichier monde : sinon les
     # arêtes des grandes facettes coupent les petits carrés en travers (dents de scie).
     below = fx >= fy
     faceted = np.where(below, h00 + fx * (h10 - h00) + fy * (h11 - h10),
@@ -666,7 +665,6 @@ def write_coarse_heights(height, cave_floors, stasis_floor, step_m=4):
         "coarse": {"file": "heights_4m.bin", "width": coarse.shape[1], "height": coarse.shape[0],
                    "step_m": step_m, "dtype": "uint16-le", "row_major": True},
         "encoding": "hauteur_m = (valeur - 32768) / 64",
-        "unreal_landscape": {"location_cm": [0, 0, 0], "scale": [100, 100, 200]},
         "seed": SEED,
         # Sol des grottes creusées : trop étroites pour la grille à 4 m, on le donne exactement.
         "cave_floors_m": cave_floors,
@@ -687,7 +685,7 @@ def main():
     from preview import write_preview  # aperçu dans son propre fichier (une notion par fichier)
     write_preview(layout, height, OUTPUT / "preview.png")
 
-    from colormap import write_colormap  # couleurs du sol pour le matériau Unreal
+    from colormap import write_colormap  # couleurs du sol du client Godot
     write_colormap(layout, height, OUTPUT / "colormap.png")
 
     print(f"Relief : {height.shape[1]} x {height.shape[0]} points, "

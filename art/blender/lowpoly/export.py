@@ -1,4 +1,4 @@
-"""Écrit le modèle : .blend (à retoucher dans Blender) et .fbx (à importer dans Unreal)."""
+"""Écrit le modèle : .blend (à retoucher dans Blender) et .fbx (à importer dans Godot)."""
 import stat
 from pathlib import Path
 
@@ -25,7 +25,7 @@ def save_blend(category, name):
 
 
 def save_palette(image, category, name):
-    """La texture-palette, à côté du .fbx (Unreal la retrouve à l'import) et dans le .blend."""
+    """La texture-palette, à côté du .fbx (Godot la retrouve à l'import) et dans le .blend."""
     path = ART / "exports" / category / f"{name}_palette.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     _make_writable(path)
@@ -47,7 +47,7 @@ def export_model(obj, category, name):
     bpy.ops.export_scene.fbx(
         filepath=str(fbx),
         use_selection=True,
-        apply_scale_options="FBX_SCALE_UNITS",  # mètres Blender → centimètres Unreal
+        apply_scale_options="FBX_SCALE_UNITS",  # unités du FBX ; Godot les ramène en mètres
         axis_forward="-Y",
         axis_up="Z",
         mesh_smooth_type="FACE",  # facettes nettes (low-poly)

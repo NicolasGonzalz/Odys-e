@@ -1,9 +1,9 @@
 {
   "_doc": [
-    "Plan du monde d'Odyssée : SOURCE UNIQUE de la géographie (relief, Unreal, et plus tard le serveur).",
+    "Plan du monde d'Odyssée : SOURCE UNIQUE de la géographie (relief, fichier monde du serveur et du client).",
     "Relevé sur art/concepts/monde/carte-du-monde-plan.png (1600 x 1200 px = 4 x 3 km, 1 px = 2,5 m).",
     "Repère : x vers l'est, y vers le sud, origine au coin nord-ouest, en mètres.",
-    "Dans Unreal : X = x, Y = y (en cm x 100), Z vers le haut. Niveau de l'eau = 0 m."
+    "Fichier monde : x est, y sud, z vers le haut. Niveau de l'eau = 0 m."
   ],
   "world": { "width_m": 4032, "height_m": 3024, "water_level_m": 0 },
 
@@ -168,8 +168,8 @@
   "_caves_doc": [
     "Grottes. pos = centre de l'entrée ; yaw_deg = direction vers laquelle l'entrée s'ouvre.",
     "Toutes sont cachées dans le relief : l'entrée s'ouvre dans une petite falaise (generate_terrain.py),",
-    "  encadrée de rochers, avec un replat devant ; tunnel et salle en roche SOUS le relief (Unreal),",
-    "  Landscape percé seulement sur la face de la falaise.",
+    "  encadrée de rochers, avec un replat devant ; tunnel et salle en roche SOUS le relief,",
+    "  relief percé seulement sur la face de la falaise.",
     "type montagne : sur un flanc naturel (pente ~27°, le relief monte d'au moins 10 m derrière).",
     "type butte : en terrain plat ; generate_terrain.py élève d'abord une butte qui contient la grotte.",
     "Dimensions intérieures dans cave_shapes : [longueur, largeur, hauteur] en mètres. Loot : plus tard."

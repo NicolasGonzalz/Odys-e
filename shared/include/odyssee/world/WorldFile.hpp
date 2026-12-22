@@ -11,7 +11,7 @@
 namespace odyssee::world {
 
 /// Fichier monde (docs/WORLD_FORMAT.md) : tout ce que la simulation doit savoir de la carte,
-/// sans Unreal. Écrit par tools/worldgen/export_world.py, lu par le serveur et par le client
+/// sans moteur. Écrit par tools/worldgen/export_world.py, lu par le serveur et par le client
 /// (prédiction : les deux doivent voir exactement le même sol et les mêmes murs).
 ///
 /// Unités de la simulation : positions en 1/256 m (net::quantizePosition), x vers l'est, y vers le
@@ -84,7 +84,7 @@ enum class MarkerKind : std::uint8_t {
     Cave = 2,        ///< entrée de grotte
 };
 
-/// Point d'intérêt pour le gameplay. Les marqueurs Unreal (T038) s'y ajouteront.
+/// Point d'intérêt pour le gameplay. Les marqueurs posés à la main (T038) s'y ajouteront.
 struct Marker {
     MarkerKind kind = MarkerKind::Place;
     std::array<std::int32_t, 3> position{};

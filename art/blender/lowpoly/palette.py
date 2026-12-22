@@ -1,7 +1,7 @@
 """Palette : toutes les couleurs d'un modèle dans une petite texture, un seul matériau.
 
 Pour l'effet « peint à la main », les modèles sont construits avec un matériau uni par nuance
-(des dizaines, voire des centaines : la forge en avait 282). Dans Unreal, chaque matériau coûte un
+(des dizaines, voire des centaines : la forge en avait 282). Dans le jeu, chaque matériau coûte un
 appel de dessin : un seul objet en vaudrait des centaines.
 
 À l'export, bake() range chaque couleur dans une case d'une texture (4 × 4 pixels, filtrage au plus
@@ -14,7 +14,7 @@ import math
 import bpy
 
 CELL = 4                 # pixels par case de couleur
-GLOW_STRENGTH = 3.0      # intensité des parties lumineuses (à régler dans Unreal)
+GLOW_STRENGTH = 3.0      # intensité des parties lumineuses (à régler dans Godot)
 
 
 def _linear_to_srgb(c):

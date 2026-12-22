@@ -34,7 +34,7 @@ FORE_THICKNESS = 0.046
 STOCK_TOP = 0.113
 
 # Où poser la flèche (son encoche) dans la rainure, dans le repère de construction ; le modèle
-# exporté est recentré (pivot au pied) : ARROW_REST sert de repère pour le socket Unreal.
+# exporté est recentré (pivot au pied) : ARROW_REST sert de repère pour le point d'attache dans Godot.
 ARROW_REST = (0.354, 0.0, 0.1185)
 LATCH_X = 0.35                 # noix : là où la corde est retenue
 PROD_X, PROD_Z = 0.775, 0.095  # milieu de l'arc
