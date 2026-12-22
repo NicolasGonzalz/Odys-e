@@ -14,6 +14,12 @@ cmake --build build-godot -j8
 La bibliothèque arrive dans `godot/bin/` (non versionné), là où `odyssee.gdextension` la cherche.
 La première compilation de godot-cpp prend quelques minutes ; les suivantes, quelques secondes.
 
+## Modèles et icônes
+
+Godot ne lit que les fichiers de son projet : `scripts/godot_assets.py` recopie `art/exports`
+(modèles FBX, palettes, icônes) dans `godot/assets/`, non versionné. À relancer après une
+reconstruction dans Blender.
+
 ## Lancer
 
 ```sh
@@ -24,7 +30,7 @@ godot --path godot --editor                                # l'éditeur
 ```
 
 Essais automatiques : `--walk` (avance tout droit), `--screenshot fichier.png` (capture après
-quelques secondes, puis quitte).
+`--wait` secondes, 4 par défaut, puis quitte).
 
 Touches : ZQSD (touches physiques : WASD en QWERTY), espace, Maj (courir), Ctrl ou C
 (s'accroupir), E (utiliser), clic gauche, Échap (libère la souris).
