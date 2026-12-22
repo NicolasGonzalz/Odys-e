@@ -144,6 +144,15 @@ def _path_layers(layout, shape, colors):
     return colors
 
 
+def _bridge_layers(layout, height, colors):
+    """Sous un pont, la route n'est plus peinte au sol : la berge et le lit de la rivière."""
+    for bridge in (p for p in layout["places"] if p["kind"] == "pont"):
+        under = disk_mask(height.shape, bridge["pos"], 18, 4)
+        colors = _paint(colors, under * np.clip((2.0 - height) / 0.5, 0, 1), SAND)
+        colors = _paint(colors, under * np.clip(-height, 0, 1), WATER_BED)
+    return colors
+
+
 def write_colormap(layout, height, path):
     """Calcule à pleine résolution (les chemins font quelques mètres), écrit à STEP_M m par pixel."""
     shape = height.shape
@@ -151,5 +160,6 @@ def write_colormap(layout, height, path):
     colors = _meadow_layer(layout, shape, colors)
     colors = _water_layers(layout, shape, height, colors)
     colors = _path_layers(layout, shape, colors)
+    colors = _bridge_layers(layout, height, colors)
     small = colors[::STEP_M, ::STEP_M]
     Image.fromarray(np.clip(small, 0, 255).astype(np.uint8)).save(path)

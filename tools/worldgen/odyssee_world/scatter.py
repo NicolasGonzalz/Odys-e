@@ -25,6 +25,7 @@ def scatter_rule(region_id, rule, layout, terrain, catalog, seed):
     cell = math.sqrt(10_000 / rule["per_ha"])
     x0, y0, x1, y1 = bounds(layout.region_polygon(region_id))
     element = catalog[rule["element"]]
+    near_water = rule.get("near_water_m")
     placements = []
 
     for ix in range(int((x1 - x0) / cell) + 1):
@@ -32,6 +33,8 @@ def scatter_rule(region_id, rule, layout, terrain, catalog, seed):
             rng = seeded_random(seed, region_id, rule["element"], ix, iy)
             x = x0 + (ix + rng.random()) * cell
             y = y0 + (iy + rng.random()) * cell
+            if near_water is not None and layout.distance_to_water(x, y) > near_water:
+                continue
             if rng.random() > _keep_probability(x, y, rule, seed):
                 continue
             if not _accepts(x, y, region_id, rule, layout, terrain):

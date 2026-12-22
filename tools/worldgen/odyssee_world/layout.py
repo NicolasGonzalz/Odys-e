@@ -85,6 +85,12 @@ class Layout:
     def distance_to_river(self, x, y):
         return distance_to_polyline(x, y, self.river["path"]) - self.river["width_m"] / 2
 
+    def distance_to_water(self, x, y):
+        """Distance à la rive la plus proche (rivière, lac ou étang ; négative = dans l'eau)."""
+        lakes = (math.hypot(x - lake["center"][0], y - lake["center"][1]) - lake["radius_m"]
+                 for lake in self.data["water"]["lakes"])
+        return min(self.distance_to_river(x, y), *lakes)
+
     def inside_place(self, x, y, margin_m=0.0):
         """Vrai si le point est dans l'emprise d'un lieu (bâtiment, village…)."""
         return any(math.hypot(x - p["pos"][0], y - p["pos"][1]) < p["radius_m"] + margin_m

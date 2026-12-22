@@ -338,6 +338,35 @@ def smooth_paths(layout, shape, height):
     return height
 
 
+BRIDGE_REACH_M = 70  # portée du remblai de la route de part et d'autre d'un pont
+
+
+def carve_bridges(layout, height):
+    """Sous un pont, la rivière repasse (la route et le lieu l'avaient comblée) ; de chaque côté, un
+    remblai amène la route à la hauteur du tablier (`deck_m`). Le devant du remblai est caché dans
+    les culées du modèle (art/blender/modeles/ruines/pont_effondre.py : de 17,5 à 21 m du centre)."""
+    river = layout["water"]["river"]
+    height = height.copy()
+    for bridge in (p for p in layout["places"] if p["kind"] == "pont"):
+        window, a, b = _cave_frame(height, bridge, BRIDGE_REACH_M)
+        a, b, relief = np.abs(a), np.abs(b), height[window]
+        ys, xs = np.mgrid[window].astype(np.float32)
+        to_river = np.full(relief.shape, np.inf, dtype=np.float32)
+        for (ax, ay), (bx, by) in zip(river["path"], river["path"][1:]):
+            dx, dy = bx - ax, by - ay
+            t = np.clip(((xs - ax) * dx + (ys - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+            to_river = np.minimum(to_river, np.hypot(xs - ax - t * dx, ys - ay - t * dy))
+        bed = np.clip((river["width_m"] / 2 + 6 - to_river) / 8, 0, 1)
+        near = np.hypot(a, b) < BRIDGE_REACH_M - 10
+        relief = np.where(near & (bed > 0), np.minimum(relief, lerp(1.4, -river["depth_m"], bed)), relief)
+
+        away = np.clip((a - 23) / 40, 0, 1)
+        road = lerp(np.float32(bridge["deck_m"]), relief, away * away * (3 - 2 * away))
+        bank = road - np.maximum(b - 5.5, 0) * 0.5 - np.clip(19.5 - a, 0, None) * 2.0
+        height[window] = np.where(a > 17.6, np.maximum(relief, bank), relief)
+    return height
+
+
 def raise_world_border(shape, height):
     """Relève les bords du monde : on ne peut pas tomber dans le vide."""
     rows, cols = np.indices(shape, dtype=np.float32)
@@ -631,8 +660,9 @@ def facet(layout, height, step, jitter_m):
                        h00 + fy * (h01 - h00) + fx * (h11 - h01))
 
     keep = np.zeros(height.shape, dtype=np.float32)
-    spawn = [p for p in layout["places"] if p.get("spawn")]  # la face nette de l'entaille
-    for cave in layout.get("caves", []) + spawn:
+    sharp = [p for p in layout["places"]  # la face nette de l'entaille, les culées du pont
+             if p.get("spawn") or p["kind"] == "pont"]
+    for cave in layout.get("caves", []) + sharp:
         x, y = cave["pos"]
         keep = np.maximum(keep, np.clip(1.0 - (np.hypot(cols - x, rows - y) - 30) / 15, 0, 1))
     return lerp(faceted.astype(np.float32), height, keep)
@@ -655,6 +685,7 @@ def build_height(layout):
     height = carve_mountain_pass(layout, shape, height)
     height = smooth_paths(layout, shape, height)
     height = flatten_places(layout, shape, height)
+    height = carve_bridges(layout, height)
     height = raise_world_border(shape, height)
     height, stasis_floor = raise_stasis_hill(layout, height)
     height = raise_butte_caves(layout, height)

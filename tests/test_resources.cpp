@@ -468,3 +468,28 @@ TEST_CASE(
     CHECK(placed[1].type == types.catalog->find("ore_vein")->id);
     CHECK(placed[2].type == types.catalog->find("tech_crate")->id);
 }
+
+TEST_CASE("Ressources : un arbre debout arrête le joueur, abattu il le laisse passer") {
+    GameWorld world = worldWithTreeAhead(); // arbre 1,5 m au nord
+    const std::int32_t tree = playerZeroFeet(world)[1] - 3 * kMeter / 2;
+    net::InputCommand north;
+    north.yaw = net::quantizeYaw(270.0f);
+    north.moveForward = net::quantizeAxis(1.0f);
+    net::Tick tick = 1;
+    const auto walk = [&](int ticks) {
+        for (int i = 0; i < ticks; ++i) {
+            world.receiveInputs(0, net::InputBatch{tick++, {north}});
+            world.step();
+        }
+    };
+
+    walk(40); // 2 s : 7 m sans obstacle
+    CHECK(playerZeroFeet(world)[1] > tree + world::WorldTerrain::kPlayerRadius);
+
+    while (!world.resourceNode(net::kFirstResourceEntity).value().depleted()) {
+        tickHolding(world, tick++);
+        REQUIRE(tick < 400);
+    }
+    walk(40);
+    CHECK(playerZeroFeet(world)[1] < tree - kMeter);
+}

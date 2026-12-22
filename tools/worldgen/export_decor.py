@@ -29,7 +29,7 @@ VERSION = 1
 # Éléments nommés du plan qu'on dessine aussi (les « batiment » sont l'emprise entière d'un lieu,
 # les marqueurs de boss et d'artefacts servaient de repères dans l'éditeur).
 SHOWN_LABELED = {"maison", "cocon", "arbre_geant", "station_service", "ferme", "puits", "charrette",
-                 "maison_effondree"}
+                 "maison_effondree", "pont_effondre"}
 
 
 def header(plan, layout_obj, terrain):
@@ -105,7 +105,7 @@ def instances(items):
 
 def add_labeled(plan):
     """Ajoute aux instances les maisons des villages (et leur puits, leur charrette), la
-    station-service, les cocons et l'Arbre-Cœur."""
+    station-service, le pont, les cocons et l'Arbre-Cœur."""
     for actor in plan.labeled:
         if actor.placement.element in SHOWN_LABELED:
             plan.add(actor.placement)

@@ -11,7 +11,7 @@ STONE_LIGHT, STONE_DARK = (0.60, 0.59, 0.55), (0.40, 0.39, 0.37)
 
 
 def build():
-    moss = flat_material("mousse", (0.36, 0.52, 0.20))
+    moss = flat_material("mousse", (0.32, 0.42, 0.20))
     parts = []
     for i, (size, at, seed) in enumerate([((1.1, 0.9, 0.75), (0, 0, 0), 3),
                                           ((0.45, 0.35, 0.3), (1.15, 0.5, -0.1), 8),

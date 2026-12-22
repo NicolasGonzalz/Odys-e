@@ -1,15 +1,20 @@
 """Voiture abandonnée : berline des années d'avant, peinture passée et rouille qui monte du bas,
 habitacle vitré à montants fins, passages de roue sombres, pneus à plat, pare-chocs piqués, un
-phare cassé, mousse et feuilles sur le toit et le capot. Les routes bloquées de la zone 1, les
+phare cassé, plaques de mousse sourde sur la tôle, feuilles mortes, herbe contre les roues. Les routes bloquées de la zone 1, les
 avenues de la ville.
 
 Longueur ~4,4 m, largeur 1,8 m, hauteur ~1,45 m. L'avant est vers +x.
 """
+import math
+import random
+
+import bmesh
 import bpy
+from mathutils import Vector
 
 from lowpoly.materials import flat_material
-from lowpoly.shading import blotches, two_tone
-from lowpoly.shapes import blob, box, cylinder, roughen
+from lowpoly.shading import blotches, shade_variants, two_tone
+from lowpoly.shapes import box, cone, cylinder
 
 HALF_W = 0.88  # demi-largeur de la caisse
 CABIN_HALF_W = 0.72
@@ -19,6 +24,7 @@ BODY = [(2.15, 0.32), (2.22, 0.55), (2.12, 0.84), (0.95, 0.96), (-1.35, 0.96), (
 # Habitacle : pare-brise, toit, lunette arrière.
 CABIN = [(0.95, 0.95), (0.2, 1.42), (-0.85, 1.42), (-1.4, 0.95)]
 WHEELS = [(1.35, 1), (1.35, -1), (-1.35, 1), (-1.35, -1)]
+MOSS = (0.29, 0.35, 0.18)  # vert sourd, un peu brun : elle a séché sur la tôle
 PAINT, PAINT_DARK = (0.42, 0.52, 0.52), (0.45, 0.27, 0.15)
 
 
@@ -27,8 +33,9 @@ def build(color=PAINT):
     paint = flat_material("peinture_passee", color)
     body = two_tone(_prism("caisse", BODY, HALF_W, paint), color, PAINT_DARK, "carrosserie",
                     dark_side=(0, 0, -1), threshold=0.3, spread=0.12, seed=1)
-    _subdivide(body)
+    _subdivide(body, cuts=6)
     blotches(body, flat_material("rouille"), count=7, radius=0.35, seed=3)
+    _grow_moss(body, [(1.75, -0.55, 0.42), (-1.85, 0.5, 0.38)], seed=5)
     return [body, *_cabin(paint), *_wheels(), *_front(), *_back(), *_sides(paint), *_growth()]
 
 
@@ -55,20 +62,35 @@ def _prism(name, profile, half_width, material):
     return obj
 
 
-def _subdivide(obj):
-    """Assez de facettes pour que la rouille fasse des plaques, pas des faces entières."""
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.mesh.subdivide(number_cuts=3)
-    bpy.ops.object.mode_set(mode="OBJECT")
+def _subdivide(obj, cuts=3):
+    """Assez de facettes pour que rouille et mousse fassent des plaques, pas des faces entières.
+    Les sommets au milieu d'un panneau glissent un peu dans son plan et tout finit en triangles :
+    les bords des plaques sont irréguliers, la tôle reste plane."""
+    rng = random.Random(obj.name)
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    bmesh.ops.subdivide_edges(mesh, edges=mesh.edges[:], cuts=cuts, use_grid_fill=True)
+    mesh.normal_update()
+    for vertex in mesh.verts:
+        normal = vertex.normal
+        if all(face.normal.dot(normal) > 0.999 for face in vertex.link_faces):
+            reach = 0.33 * min(edge.calc_length() for edge in vertex.link_edges)
+            push = Vector([rng.uniform(-reach, reach) for _ in range(3)])
+            vertex.co += push - normal * push.dot(normal)
+    bmesh.ops.triangulate(mesh, faces=mesh.faces[:])
+    mesh.to_mesh(obj.data)
+    mesh.free()
 
 
 def _cabin(paint):
     """Vitres sombres (un bloc), toit et montants peints par-dessus."""
     glass = flat_material("vitre", (0.10, 0.13, 0.15))
-    parts = [_prism("vitres", CABIN, CABIN_HALF_W, glass),
-             box("toit", (1.12, 2 * CABIN_HALF_W + 0.04, 0.06), paint, location=(-0.32, 0, 1.44))]
+    roof = box("toit", (1.12, 2 * CABIN_HALF_W + 0.04, 0.06), paint, location=(-0.32, 0, 1.44))
+    _subdivide(roof, cuts=9)
+    bpy.context.view_layer.update()  # place du toit à jour, pour semer la mousse au bon endroit
+    blotches(roof, flat_material("rouille"), count=3, radius=0.14, seed=2)
+    _grow_moss(roof, [(-0.6, 0.55, 0.34), (-0.25, 0.7, 0.24), (0.1, -0.6, 0.2)], seed=8)
+    parts = [_prism("vitres", CABIN, CABIN_HALF_W, glass), roof]
     for side in (-1, 1):
         y = side * (CABIN_HALF_W + 0.005)
         parts += [box(f"montant_a_{side}", (0.89, 0.05, 0.07), paint, location=(0.575, y, 1.19),
@@ -133,11 +155,35 @@ def _sides(paint):
     return parts
 
 
+def _grow_moss(obj, centers, seed):
+    """Mousse à même la tôle : les facettes tournées vers le ciel, autour de quelques points
+    (x, y, rayon), passent en vert sourd ; deux nuances et des bords irréguliers."""
+    first = len(obj.data.materials)
+    for material in shade_variants("mousse_tole", MOSS, 0.14, 2):
+        obj.data.materials.append(material)
+    rng = random.Random(seed)
+    for face in obj.data.polygons:
+        at = obj.matrix_world @ face.center
+        near = any(math.hypot(at.x - x, at.y - y) < radius * rng.uniform(0.7, 1.15) for x, y, radius in centers)
+        if face.normal.z > 0.7 and near:
+            face.material_index = first + rng.randrange(2)
+
+
 def _growth():
-    """Mousse et feuilles mortes sur le toit et le capot, herbe sous les bas de caisse."""
-    moss = flat_material("mousse")
-    leaves = flat_material("feuilles_mortes", (0.52, 0.38, 0.18))
-    parts = [blob("mousse_toit", 0.45, moss, scale=(1.3, 1.1, 0.18), location=(-0.4, 0.15, 1.47)),
-             blob("mousse_capot", 0.38, moss, scale=(1.1, 1.4, 0.18), location=(1.55, -0.25, 0.92)),
-             blob("feuilles", 0.3, leaves, scale=(1.4, 1.0, 0.15), location=(-1.7, -0.2, 0.92))]
-    return [roughen(p, 0.02, seed=i) for i, p in enumerate(parts)]
+    """Feuilles mortes au pied du pare-brise et sur le coffre, touffes d'herbe contre les roues."""
+    rng = random.Random(11)
+    leaves = shade_variants("feuilles_mortes", (0.46, 0.33, 0.17), 0.2, 3)
+    parts = []
+    for i in range(22):
+        x, z = (rng.uniform(1.0, 1.35), 0.975) if i < 14 else (rng.uniform(-1.9, -1.5), 0.965)
+        parts.append(box(f"feuille_{i}", (rng.uniform(0.06, 0.13), 0.07, 0.012), leaves[i % 3],
+                         location=(x, rng.uniform(-0.7, 0.7), z),
+                         rotation_deg=(rng.uniform(-12, 12), rng.uniform(-12, 12), rng.uniform(0, 180))))
+    grass = shade_variants("herbe_roue", (0.34, 0.44, 0.19), 0.2, 3)
+    for i, (wheel, side) in enumerate(WHEELS):
+        for k in range(5):
+            height = rng.uniform(0.2, 0.42)
+            parts.append(cone(f"brin_{i}_{k}", 0.035, height, grass[k % 3], vertices=3,
+                              location=(wheel + rng.uniform(-0.45, 0.45), side * rng.uniform(0.86, 0.9), height / 2),
+                              rotation_deg=(rng.uniform(-14, 14), rng.uniform(-18, 18), 0)))
+    return parts

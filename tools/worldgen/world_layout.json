@@ -69,7 +69,7 @@
 
   "paths": [
     { "id": "route_pont", "kind": "route", "width_m": 8,
-      "points": [[1900, 2552], [1975, 2250], [1975, 2000]] },
+      "points": [[1900, 2552], [1975, 2250], [1975, 1900]] },
     { "id": "route_est", "kind": "route", "width_m": 8,
       "points": [[1900, 2552], [2250, 2400], [2500, 2700], [2875, 2750], [3625, 2500]] },
     { "id": "chemin_ferme", "kind": "chemin", "width_m": 5,
@@ -94,7 +94,7 @@
     { "id": "ferme", "name": "Ferme", "zone": "abri", "pos": [1500, 2200], "radius_m": 60, "kind": "batiment",
       "model": "ferme", "yaw_deg": 0 },
     { "id": "pont_effondre", "name": "Pont effondré", "zone": "abri", "pos": [1975, 1975], "radius_m": 20,
-      "kind": "pont" },
+      "kind": "pont", "model": "pont_effondre", "yaw_deg": 90, "deck_m": 4 },
     { "id": "village", "name": "Village — 1er cocon", "zone": "abri", "pos": [2325, 2325], "radius_m": 70,
       "kind": "village" },
     { "id": "station_service", "name": "Station-service", "zone": "abri", "pos": [2650, 2758],
@@ -136,7 +136,7 @@
   ],
 
   "cocoons": [
-    [2150, 625], [2250, 750], [2525, 725], [1600, 1550], [2475, 1250], [2325, 2338],
+    [2150, 625], [2250, 750], [2525, 725], [1600, 1550], [2475, 1250], [2253.6, 2381.1],
     [3250, 1925], [3200, 1975], [3300, 2025]
   ],
 

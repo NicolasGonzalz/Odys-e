@@ -6,6 +6,7 @@
     "  cluster    : 0 = réparti uniformément, 1 = en bosquets avec des clairières",
     "  max_slope  : pente maximale en degrés (défaut 30)",
     "  min_height / max_height : altitude autorisée en mètres (défaut : hors de l'eau, sans limite)",
+    "  near_water_m : seulement à moins de cette distance d'une rive (rivière, lac, étang)",
     "Les chemins, la rivière et l'emprise des lieux restent toujours dégagés."
   ],
 
@@ -21,7 +22,8 @@
     { "element": "tronc_couche", "per_ha": 0.5, "cluster": 0.6 },
     { "element": "muret", "per_ha": 0.6, "cluster": 0.75 },
     { "element": "cloture", "per_ha": 0.4, "cluster": 0.8 },
-    { "element": "bidons", "per_ha": 0.12, "cluster": 0.5 }
+    { "element": "bidons", "per_ha": 0.12, "cluster": 0.5 },
+    { "element": "roseaux", "per_ha": 900, "cluster": 0.6, "near_water_m": 20, "min_height": -0.5, "max_height": 0.9 }
   ],
   "bois_lisiere": [
     { "element": "chene", "per_ha": 35, "cluster": 0.65 },
