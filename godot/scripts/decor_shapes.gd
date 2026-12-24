@@ -1,6 +1,6 @@
 class_name DecorShapes
 ## Les formes provisoires d'un élément du décor sans modèle Blender (« parts » de elements.json) :
-## cubes, cylindres, cônes et sphères à peu de faces, couleur unie à facettes.
+## cubes, cylindres, cônes et sphères à peu de faces, couleur unie, éclairage doux.
 
 const FLAT := preload("res://shaders/flat.gdshader")
 
@@ -21,7 +21,7 @@ static func _primitive(shape: String) -> PrimitiveMesh:
 	match shape:
 		"cylinder", "cone":
 			var cylinder := CylinderMesh.new()
-			cylinder.radial_segments = 7
+			cylinder.radial_segments = 14
 			cylinder.rings = 1
 			cylinder.height = 1.0
 			cylinder.bottom_radius = 0.5
@@ -29,8 +29,8 @@ static func _primitive(shape: String) -> PrimitiveMesh:
 			return cylinder
 		"sphere":
 			var sphere := SphereMesh.new()
-			sphere.radial_segments = 8
-			sphere.rings = 4
+			sphere.radial_segments = 14
+			sphere.rings = 7
 			sphere.radius = 0.5
 			sphere.height = 1.0
 			return sphere
@@ -52,4 +52,5 @@ static func _material(color: Array, emission: float) -> ShaderMaterial:
 	material.shader = FLAT
 	material.set_shader_parameter("albedo", Color(color[0], color[1], color[2]))
 	material.set_shader_parameter("emission", emission)
+	material.set_shader_parameter("faceted", false)
 	return material

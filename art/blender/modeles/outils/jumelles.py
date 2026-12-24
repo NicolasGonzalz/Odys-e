@@ -11,6 +11,8 @@ from lowpoly.organic import tube
 from lowpoly.shading import two_tone
 from lowpoly.shapes import box, cylinder
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (-0.6, -1.0, 0.7)   # on voit les oculaires et le dessus
 

@@ -25,7 +25,7 @@ OUTPUT = HERE / "output"
 from dry_run import build  # noqa: E402
 from export_decor import add_labeled  # noqa: E402
 from odyssee_world import blockout, blockout_plan  # noqa: E402
-from odyssee_world.decor_colliders import decor_colliders  # noqa: E402
+from odyssee_world.decor_colliders import decor_colliders, decor_loot  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
 from odyssee_world.terrain import Terrain  # noqa: E402
 
@@ -96,7 +96,7 @@ def holes_section(quads):
 
 
 def collision_boxes(plan):
-    """(centre, demi-tailles, cap, forme) en unités de la simulation, pour chaque bloc solide."""
+    """(centre, demi-tailles, cap, forme, habillé par le décor ?) en unités de la simulation, pour chaque bloc solide."""
     boxes = []
     for group in plan.groups:
         for box in group.boxes:
@@ -104,17 +104,21 @@ def collision_boxes(plan):
                 continue
             center, yaw = blockout_plan.world_box(group, box)
             half = [max(1, units(size / 2)) for size in box.size]
-            boxes.append(([units(v) for v in center], half, yaw_units(yaw), SHAPES[box.shape], 0))
+            boxes.append(([units(v) for v in center], half, yaw_units(yaw), SHAPES[box.shape], int(box.dressed)))
     return boxes
 
 
-def decor_boxes(ground):
-    """Les volumes du décor solide (même plan et même graine que decor.bin), marqués « décor »."""
+def decor_plan():
+    """Le décor (même plan et même graine que decor.bin) et le catalogue de ses éléments."""
     _layout, _terrain, _catalog, plan = build()
     add_labeled(plan)
-    elements = json.loads((HERE / "elements.json").read_text(encoding="utf-8"))
+    return plan.instances, json.loads((HERE / "elements.json").read_text(encoding="utf-8"))
+
+
+def decor_boxes(instances, elements, ground):
+    """Les volumes du décor solide, marqués « décor »."""
     return [([units(v) for v in center], [max(1, units(v / 2)) for v in size], yaw_units(yaw), SHAPES[shape], 1)
-            for center, size, yaw, shape in decor_colliders(plan.instances, elements, ground)]
+            for center, size, yaw, shape in decor_colliders(instances, elements, ground)]
 
 
 def boxes_section(boxes):
@@ -181,16 +185,30 @@ def world_file(sections):
     return header + directory + b"".join(payload for _, payload in sections)
 
 
+def exact_ground(raw):
+    """Hauteur du relief au point de grille le plus proche, bornée au bord du monde (l'appui d'un gros
+    rocher peut déborder)."""
+    last_row, last_col = raw.shape[0] - 1, raw.shape[1] - 1
+
+    def ground(x, y):
+        row, col = min(last_row, max(0, int(round(y)))), min(last_col, max(0, int(round(x))))
+        return (float(raw[row, col]) - 32768) / 64
+
+    return ground
+
+
 def main():
     layout = Layout.load(HERE / "world_layout.json")
     meta = json.loads((OUTPUT / "terrain_meta.json").read_text(encoding="utf-8"))
     plan = blockout_plan.blockout_plan(layout, Terrain(OUTPUT), meta)
     raw = np.asarray(Image.open(OUTPUT / meta["heightmap"]["file"])).astype(np.uint16)
-    exact = lambda x, y: (float(raw[int(round(y)), int(round(x))]) - 32768) / 64  # noqa: E731
+    exact = exact_ground(raw)
 
     quads = hole_quads(plan.holes, raw.shape)
-    boxes = collision_boxes(plan) + decor_boxes(exact)
+    instances, elements = decor_plan()
+    boxes = collision_boxes(plan) + decor_boxes(instances, elements, exact)
     found = markers(layout, plan, meta, exact)
+    found += [(KIND_LOOT, *spot) for spot in decor_loot(instances, elements, exact)]
     data = world_file([(b"TERR", terrain_section(raw)), (b"HOLE", holes_section(quads)),
                        (b"BOXS", boxes_section(boxes)), (b"MARK", markers_section(found))])
     (OUTPUT / "odyssee.world").write_bytes(data)

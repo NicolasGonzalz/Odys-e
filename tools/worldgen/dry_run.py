@@ -49,7 +49,7 @@ def check(plan, layout, terrain):
             if element != "roseaux" and element != "ronce" and terrain.height(p.x, p.y) < 0.3:
                 problems.append(f"{element} dans l'eau en ({p.x:.0f}, {p.y:.0f})")
             on_road_allowed = ("ronce", "voiture_rouillee")  # posés sur le tracé
-            if element not in on_road_allowed and layout.distance_to_paths(p.x, p.y) < 0.5:
+            if element not in on_road_allowed and layout.near_path(p.x, p.y, 0.5):
                 problems.append(f"{element} sur un chemin en ({p.x:.0f}, {p.y:.0f})")
             if layout.zone_at(p.x, p.y) is None:
                 problems.append(f"{element} hors du monde en ({p.x:.0f}, {p.y:.0f})")

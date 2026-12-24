@@ -45,7 +45,14 @@ def blockout_plan(layout, terrain, meta):
     stasis, stasis_hole, spawn = _stasis(layout, terrain, meta["stasis_floor_m"])
     caves, cave_holes = _caves(layout, terrain, meta["cave_floors_m"])
     place = next(p for p in layout.places if p["id"] == SPAWN_PLACE)
-    return Plan([stasis] + caves, cave_holes + [stasis_hole], spawn, place["yaw_deg"])
+    return Plan([stasis] + caves, cave_holes + [stasis_hole] + _place_holes(layout), spawn, place["yaw_deg"])
+
+
+def _place_holes(layout):
+    """Trous des lieux souterrains (« holes » : est, sud, longueur, largeur). Une case est percée dès qu'un de
+    ses points est dedans : le rectangle s'arrête donc 1 m avant le bord voulu."""
+    return [Hole((x, y), length, width, 0.0)
+            for place in layout.places for x, y, length, width in place.get("holes", [])]
 
 
 def world_box(group, box):

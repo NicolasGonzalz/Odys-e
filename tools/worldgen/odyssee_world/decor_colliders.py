@@ -23,6 +23,26 @@ def decor_colliders(instances, elements, ground):
     return found
 
 
+def decor_loot(instances, elements, ground):
+    """[(position (m), cap (°), identifiant)] des meubles à fouiller (champ « loot » de elements.json)."""
+    found = []
+    for name in sorted(name for name in instances if elements[name].get("loot")):
+        for index, placement in enumerate(instances[name], start=1):
+            base = _base_height(placement, elements[name], ground)
+            for spot in elements[name]["loot"]:
+                x, y = _to_world(spot["at"][0], spot["at"][1], placement)
+                found.append(((x, y, base + spot["at"][2]), placement.yaw_deg - spot["yaw"],
+                              f"{name}_{index:02d}/{spot['what']}"))
+    return found
+
+
+def _to_world(model_x, model_y, placement):
+    """Du repère du modèle Blender (y vers l'arrière) au plan (y vers le sud)."""
+    yaw = math.radians(placement.yaw_deg)
+    x, y = model_x * placement.scale[0], -model_y * placement.scale[1]
+    return placement.x + x * math.cos(yaw) - y * math.sin(yaw), placement.y + x * math.sin(yaw) + y * math.cos(yaw)
+
+
 def _base_height(placement, spec, ground):
     """Pied du modèle : le sol le plus bas sous son appui, moins son enfoncement."""
     lowest = ground(placement.x, placement.y)
@@ -39,10 +59,8 @@ def _volume(collider, placement, base):
     ox, oy, oz = collider["offset"]
     # Les volumes sont décrits dans le repère du modèle Blender (y vers l'arrière) ; une fois
     # importé, son +y tombe vers le nord de la carte, -y de la simulation (y vers le sud).
-    ox, oy, oz = ox * sx, -oy * sy, oz * sz
-    yaw = math.radians(placement.yaw_deg)
-    x = placement.x + ox * math.cos(yaw) - oy * math.sin(yaw)
-    y = placement.y + ox * math.sin(yaw) + oy * math.cos(yaw)
+    x, y = _to_world(ox, oy, placement)
+    oz *= sz
     width, depth, height = collider["size"][0] * sx, collider["size"][1] * sy, collider["size"][2] * sz
     bottom, top = base + oz - height / 2 - BURIED_M, base + oz + height / 2
     return (x, y, (bottom + top) / 2), (width, depth, top - bottom), placement.yaw_deg, collider["shape"]

@@ -1,13 +1,18 @@
 """Assemble le plan complet du monde : végétation, ville, ronces, lieux, marqueurs, apparition."""
 import math
 import random
+from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 
-from .city import generate_buildings
+from .city import generate_buildings, outside_buildings
 from .placement import LabeledActor, Placement, WorldPlan
 from .roadside import scatter_roadsides
-from .scatter import scatter_barrier, scatter_region
+from .scatter import scatter_barrier, scatter_rule
+from .square import dress_square, squares
+from .streets import dress_streets
 
 SEED = 2026
+WORKERS = 6  # processus de calcul : assez pour aller vite sans saturer le PC
 
 # Gabarit provisoire de chaque type de lieu : (largeur, profondeur, hauteur) en mètres,
 # exprimé en multiples du rayon du lieu pour la largeur et la profondeur.
@@ -21,17 +26,19 @@ STRUCTURES = {
 
 def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     plan = WorldPlan()
-    for region_id, region_rules in rules.items():
-        for placement in scatter_region(region_id, region_rules, layout, terrain, catalog, seed):
-            plan.add(placement)
-    for placement in scatter_roadsides(layout, terrain, catalog, roadside or {}, seed):
+    buildings = generate_buildings(layout, terrain, seed)
+    scattered = [*_scatter_all(rules, layout, terrain, catalog, seed), *dress_streets(layout, terrain, seed)]
+    for placement in [*buildings, *outside_buildings(scattered, buildings)]:
         plan.add(placement)
-    for placement in generate_buildings(layout, terrain, seed):
+    for placement in scatter_roadsides(layout, terrain, catalog, roadside or {}, seed):
         plan.add(placement)
     for place in layout.places:
         if place["kind"] in ("village", "batiment") and place["id"] != "centre_stase":
             for placement in _clutter(place, layout, terrain, seed):
                 plan.add(placement)
+    for place in squares(layout):
+        for placement in dress_square(place, terrain):
+            plan.add(placement)
     for barrier in layout.data["barriers"]:
         for placement in scatter_barrier(barrier, layout, terrain, catalog, seed):
             plan.add(placement)
@@ -42,16 +49,33 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     return plan
 
 
+def _scatter_all(rules, layout, terrain, catalog, seed):
+    """Toutes les règles de toutes les zones, en parallèle ; l'ordre reste celui du fichier."""
+    jobs = [(region_id, rule) for region_id, region_rules in rules.items() for rule in region_rules]
+    with ProcessPoolExecutor(WORKERS) as pool:
+        for placements in pool.map(scatter_rule, *zip(*jobs), repeat(layout), repeat(terrain),
+                                   repeat(catalog), repeat(seed)):
+            yield from placements
+
+
 # --- Lieux ------------------------------------------------------------------------------------
 
 def _places(layout, terrain):
     labeled = []
     for place in layout.places:
-        for index, placement in enumerate(_structure(place, terrain)):
+        for index, placement in enumerate([*_structure(place, terrain), *_entrance(place, terrain)]):
             suffix = f" ({index + 1})" if index else ""
             labeled.append(LabeledActor(f"Lieu — {place['name']}{suffix}", "Odyssee/Lieux",
                                         placement, ["lieu", place["id"]]))
     return labeled
+
+
+def _entrance(place, terrain):
+    """La façade modélisée d'un lieu souterrain (« entrance »), devant lui."""
+    if "entrance" not in place:
+        return []
+    x, y = place["entrance"]["pos"]
+    return [Placement(place["entrance"]["model"], x, y, terrain.height(x, y), place.get("yaw_deg", 0.0))]
 
 
 def _structure(place, terrain):

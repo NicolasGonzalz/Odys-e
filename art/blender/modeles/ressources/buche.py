@@ -18,6 +18,8 @@ from lowpoly.shapes import roughen
 from lowpoly.tool_parts import TOOL_COLORS
 from lowpoly.wood import end_grain, grain_lines, grain_strokes, streaked, surface_point
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (-0.8, -1.0, 0.6)    # trois quarts avant, bout scié visible comme sur le concept
 ICON_VIEW = VIEW

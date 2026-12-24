@@ -2,6 +2,17 @@ class_name Models
 ## Les modèles 3D du jeu (art/exports, recopiés dans res://assets par scripts/godot_assets.py),
 ## avec une forme simple de secours quand un modèle manque.
 
+## Modèles aux formes naturelles : bombés en plus d'être lissés.
+const ROUNDED := ["vegetation/arbre_mort", "vegetation/cocon", "vegetation/souche",
+	"vegetation/tronc_couche", "vegetation/rocher_mousse", "vegetation/rocher_neige",
+	"ressources/pierre", "ressources/filon", "ressources/minerai", "ressources/buche"]
+const ROUNDED_SHARP_ANGLE := 100.0
+
+## Constructions de plus de WEATHERED_M : murs salis en dégradés (weathered.gdshader).
+const WEATHERED_FOLDER := "ruines/"
+const WEATHERED_M := 6.0
+const WEATHERED := preload("res://shaders/weathered.gdshader")
+
 static var _cache := {}
 
 
@@ -9,9 +20,39 @@ static var _cache := {}
 static func instantiate(path: String) -> Node3D:
 	if not _cache.has(path):
 		var file := "res://assets/%s.fbx" % path
-		_cache[path] = load(file) if ResourceLoader.exists(file) else null
+		_cache[path] = _load_smoothed(file, path) if ResourceLoader.exists(file) else null
 	var scene: PackedScene = _cache[path]
 	return scene.instantiate() if scene else null
+
+
+## Charge un modèle et adoucit ses maillages, une seule fois par modèle (voir MeshSmoother).
+static func _load_smoothed(file: String, path: String) -> PackedScene:
+	var model: Node = load(file).instantiate()
+	var rounded := ROUNDED.has(path)
+	var sharp_angle := ROUNDED_SHARP_ANGLE if rounded else MeshSmoother.SHARP_ANGLE_DEG
+	for view: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if view.mesh and LeafLods.has_leaves(view.mesh):
+			view.mesh = LeafLods.build(view.mesh) # déjà éclairé en douceur par Blender
+		elif view.mesh:
+			view.mesh = MeshSmoother.smooth(view.mesh, sharp_angle, rounded)
+		if path.begins_with(WEATHERED_FOLDER) and view.mesh and view.mesh.get_aabb().get_longest_axis_size() * view.scale.x > WEATHERED_M:
+			_weather(view.mesh)
+	var scene := PackedScene.new()
+	scene.pack(model)
+	model.free()
+	return scene
+
+
+## Remplace les matériaux du maillage, sauf les feuilles, par leur version usée.
+static func _weather(mesh: Mesh) -> void:
+	for surface in mesh.get_surface_count():
+		var plain := mesh.surface_get_material(surface) as BaseMaterial3D
+		if plain == null or plain.albedo_texture == null or plain.emission_enabled or plain.resource_name.ends_with(LeafLods.SUFFIX):
+			continue
+		var worn := ShaderMaterial.new()
+		worn.shader = WEATHERED
+		worn.set_shader_parameter("palette", plain.albedo_texture)
+		mesh.surface_set_material(surface, worn)
 
 
 ## Les maillages du modèle `chemin` et leur placement dans le modèle : [[Mesh, Transform3D]…].

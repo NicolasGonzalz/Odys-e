@@ -1,15 +1,14 @@
 """Sapin enneigé : le sapin de la montagne, aiguilles plus froides, neige sur le dessus de chaque
 étage (voir lowpoly/tree.py).
 
-Hauteur ~7,5 m.
+Hauteur ~8 m.
 """
-from lowpoly.materials import flat_material
 from lowpoly.tree import ConiferShape, conifer
 
-SHAPE = ConiferShape(tiers=[(2.1, 2.4, 1.0), (1.7, 2.1, 2.3), (1.3, 1.9, 3.5), (0.9, 1.7, 4.6),
-                            (0.55, 1.6, 5.8)],
-                     needles_light=(0.20, 0.34, 0.28), needles_dark=(0.09, 0.19, 0.16))
+OUTLINE = False
+SHAPE = ConiferShape(height=8.0, radius=2.1, base=1.0, tiers=10, needles_light=(0.22, 0.38, 0.31),
+                     needles_dark=(0.05, 0.13, 0.12))
 
 
 def build():
-    return conifer(SHAPE, seed=5, snow=flat_material("neige", (0.90, 0.94, 0.97)))
+    return conifer(SHAPE, seed=5, snow=(0.90, 0.94, 0.97))

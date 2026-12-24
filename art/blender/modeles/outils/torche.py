@@ -9,6 +9,8 @@ from lowpoly.fire import AMBER, ORANGE, flame
 from lowpoly.materials import flat_material
 from lowpoly.tool_parts import cloth_band, haft, lashing
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.3, -1.0, 0.2)
 PREVIEW_ROTATION_DEG = (0, 15, 0)

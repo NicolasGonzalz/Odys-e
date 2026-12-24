@@ -13,6 +13,8 @@ import bpy
 from lowpoly.materials import flat_material
 from lowpoly.shading import shade_variants
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.25, -0.75, 1.3)
 

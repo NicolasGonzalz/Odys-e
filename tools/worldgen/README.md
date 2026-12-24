@@ -12,6 +12,7 @@ le client Godot (format : `docs/WORLD_FORMAT.md`).
 | `export_decor.py` | Écrit le **décor du client** `output/decor.bin` (végétation, rochers, immeubles, maisons ; affichage seulement) |
 | `elements.json` | Catalogue des éléments : forme provisoire **ou modèle Blender** |
 | `scatter_rules.json` | Végétation et détails par zone : éléments, densités, bosquets, altitudes, pentes |
+| `colormap.py` | Couleurs du sol, dont les rues de la ville (même quadrillage que `odyssee_world/streets.py`) |
 | `odyssee_world/` | Le code commun, une notion par fichier (plan, blockout, dispersion, ville, relief) |
 | `dry_run.py` | Calcule la dispersion du décor et la vérifie, avec un aperçu |
 | `preview.py` | Dessine l'aperçu `output/preview.png` (zones, eau, relief, lieux) |
@@ -72,6 +73,14 @@ dans une zone) et dessine `output/scatter_preview.png`.
 > générateur : relancer `generate_terrain.py` aujourd'hui donne une carte un peu différente, donc un
 > nouveau fichier monde à redéployer sur le serveur. Pour ne changer que les couleurs, appeler
 > `colormap.write_colormap` sur la heightmap versionnée.
+
+## Ville (`odyssee_world/city.py`, `odyssee_world/streets.py`)
+
+Quadrillage de 70 m calé sur la route du pont. Chaque îlot reçoit deux rangées d'immeubles face aux
+rues, une cour au milieu ; 13 % des îlots sont des parcs. Les rues portent voitures, lampadaires,
+arbres et gravats. Les **boutiques** (`SHOPS`) se visitent : leur champ `loot` dans `elements.json`
+place les meubles à fouiller, exportés comme marqueurs de butin dans le fichier monde (le serveur en
+fait des ressources, `server/src/resources/CaveLoot.cpp`). Elles ne sont posées que sur un sol presque plat.
 
 ## Vérifications faites
 

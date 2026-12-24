@@ -1,37 +1,39 @@
-"""Buisson low-poly : touffes arrondies serrées au ras du sol, plus sombres dessous, quelques baies.
+"""Buisson : touffes de feuilles serrées au ras du sol, plus sombres dessous, quelques baies.
 
 Hauteur ~1,3 m, largeur ~2,4 m.
 """
+import math
 import random
 
-from lowpoly.materials import flat_material
-from lowpoly.shading import two_tone
-from lowpoly.shapes import blob, roughen
+from mathutils import Vector
 
-CLUMPS = [  # (rayon, position, aplatissement vertical)
-    (0.85, (0.0, 0.0, 0.55), 0.8),
-    (0.65, (0.75, 0.35, 0.4), 0.75),
-    (0.6, (-0.65, 0.45, 0.38), 0.75),
-    (0.6, (0.15, -0.7, 0.36), 0.75),
-    (0.5, (-0.45, -0.45, 0.3), 0.7),
-    (0.45, (0.3, 0.3, 1.0), 0.8),
+from lowpoly.foliage import clump, shades
+from lowpoly.materials import flat_material
+from lowpoly.shapes import blob
+
+OUTLINE = False
+CLUMPS = [  # (rayon, position)
+    (0.80, (0.0, 0.0, 0.55)),
+    (0.62, (0.75, 0.35, 0.40)),
+    (0.58, (-0.65, 0.45, 0.38)),
+    (0.58, (0.15, -0.7, 0.36)),
+    (0.48, (-0.5, -0.45, 0.30)),
+    (0.42, (0.25, 0.25, 1.02)),
 ]
-LIGHT, DARK = (0.38, 0.55, 0.20), (0.15, 0.31, 0.13)
+LIGHT, DARK = (0.46, 0.63, 0.23), (0.09, 0.22, 0.09)
 
 
 def build():
     rng = random.Random(4)
+    greens = shades("buisson", DARK, LIGHT)
+    berry = flat_material("baie", (0.62, 0.10, 0.16))
     parts = []
-    for i, (radius, at, flat) in enumerate(CLUMPS):
-        clump = roughen(blob(f"touffe_{i}", radius, flat_material("feuillage"), subdivisions=2,
-                             scale=(1, 1, flat), location=at, rotation_deg=(0, 0, rng.uniform(0, 360))),
-                        radius * 0.2, seed=i)
-        parts.append(two_tone(clump, LIGHT, DARK, "buisson", dark_side=(0.3, -0.2, -1.0),
-                              threshold=0.0, spread=0.09, seed=i))
-    berry = flat_material("baie", (0.55, 0.10, 0.16))
-    for i in range(7):
-        r, (x, y, z), _ = CLUMPS[i % len(CLUMPS)]
-        parts.append(blob(f"baie_{i}", 0.06, berry, location=(x + rng.uniform(-r, r) * 0.7,
-                                                              y + rng.uniform(-r, r) * 0.7,
-                                                              z + r * 0.55)))
+    for i, (radius, at) in enumerate(CLUMPS):
+        parts += clump(f"touffe_{i}", at, (radius, radius, radius * 0.75), greens, rng, leaf=0.32,
+                       density=18.0, height_light=at[2])
+    for i in range(12):
+        radius, at = CLUMPS[i % len(CLUMPS)]
+        a = rng.uniform(0, 2 * math.pi)
+        out = Vector((math.cos(a), math.sin(a), rng.uniform(0.2, 0.9))).normalized()
+        parts.append(blob(f"baie_{i}", 0.05, berry, location=tuple(Vector(at) + out * radius * 1.02)))
     return parts

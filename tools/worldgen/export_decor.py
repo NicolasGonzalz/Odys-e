@@ -11,7 +11,7 @@ Format (little-endian) :
 L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "tracks": [{"points", "width_m"}...] (voies ferrées,
 que le client construit d'un seul tenant en suivant le sol), "caves": [{"id", "pos", "floor_m", "yaw_deg",
 "tunnel", "chamber", "wall_m", "bunker"}...] (habillage des grottes et des bunkers), "lights": [{"pos", "color", "radius_m"}...] et "stasis": {"pos", "floor_m", "yaw_deg", "floor", "room",
-"corridor", "capsules"} (centre de stase), "elements": [{"name", "mesh", "variants", "cull_m", "emissive", "sink_m", "footprint_m", "collision", "parts"}...]} (parts : voir elements.json).
+"corridor", "capsules"} (centre de stase), "metros": [{"pos", "floor_m"}...] (stations inondées : quai), "elements": [{"name", "mesh", "variants", "cull_m", "emissive", "sink_m", "footprint_m", "lod_bias", "collision", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
     python3 tools/worldgen/export_decor.py
@@ -22,6 +22,7 @@ from pathlib import Path
 
 from dry_run import build
 from odyssee_world import blockout, blockout_plan
+from odyssee_world.square import squares
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "output" / "decor.bin"
@@ -29,7 +30,7 @@ VERSION = 1
 # Éléments nommés du plan qu'on dessine aussi (les « batiment » sont l'emprise entière d'un lieu,
 # les marqueurs de boss et d'artefacts servaient de repères dans l'éditeur).
 SHOWN_LABELED = {"maison", "cocon", "arbre_geant", "station_service", "ferme", "puits", "charrette",
-                 "maison_effondree", "pont_effondre"}
+                 "maison_effondree", "pont_effondre", "metro", "entree_bunker"}
 
 
 def header(plan, layout_obj, terrain):
@@ -40,12 +41,18 @@ def header(plan, layout_obj, terrain):
         spec = raw[name]
         elements.append({"name": name, "mesh": spec.get("mesh", ""), "variants": spec.get("variants", []), "cull_m": spec.get("cull_m", 0),
                          "emissive": spec.get("emissive", 0), "sink_m": spec.get("sink_m", 0),
-                         "footprint_m": spec.get("footprint_m", 0), "collision": spec.get("collision", False),
+                         "footprint_m": spec.get("footprint_m", 0), "lod_bias": spec.get("lod_bias", 1), "collision": spec.get("collision", False),
                          "parts": spec.get("parts", [])})
     layout = json.loads((HERE / "world_layout.json").read_text(encoding="utf-8"))
     return {"elements": elements, "lakes": lakes(layout), "tracks": tracks(layout),
             "caves": caves(layout), "lights": stasis_lights(layout_obj, terrain),
-            "stasis": stasis(layout_obj, terrain)}
+            "stasis": stasis(layout_obj, terrain), "metros": metros(layout_obj, terrain)}
+
+
+def metros(layout, terrain):
+    """Les stations inondées : centre, hauteur du quai (le client y met l'eau et la lumière)."""
+    return [{"pos": place["pos"], "floor_m": terrain.height(*place["pos"]) - place["street_m"]}
+            for place in squares(layout)]
 
 
 def stasis(layout, terrain):

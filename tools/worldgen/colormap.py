@@ -10,13 +10,15 @@ import numpy as np
 from PIL import Image
 
 from generate_terrain import disk_mask, lerp, polygon_mask, polyline_mask
+from odyssee_world import streets
+from odyssee_world.square import HALF_M
 
 STEP_M = 1
 
 ZONE_COLORS = {  # sRGB, palette douce et peu saturée
     "plaine": (118, 140, 84),
     "collines": (96, 124, 72),
-    "ville": (128, 128, 112),
+    "ville": (100, 120, 82),      # cours et parcs : la ville est retournée à l'herbe
     "marais": (98, 106, 82),
     "montagne": (128, 124, 112),
     "foret_coeur": (64, 98, 72),
@@ -37,6 +39,12 @@ PLACE_STRENGTH = 0.8      # terre battue : assez pour que l'herbe du client n'y 
 PLACE_CORE = 0.22         # part du rayon d'un lieu en terre battue continue (la place)
 PLACE_PATCH_M = 9         # taille des plaques de terre autour, entre lesquelles l'herbe repousse
 PLACE_SEED = 405
+
+
+ASPHALT, SIDEWALK = (104, 99, 88), (146, 140, 122)
+STREET_MOSS = (92, 116, 70)  # l'herbe et la mousse crèvent l'asphalte par plaques
+STREET_MOSS_CELL_M = 7
+STREET_SEED = 406
 
 
 def _color(rgb):
@@ -144,6 +152,24 @@ def _path_layers(layout, shape, colors):
     return colors
 
 
+def _street_layers(layout, shape, colors):
+    """Rues de la ville : trottoirs, chaussée, puis plaques de mousse et d'herbe."""
+    city = polygon_mask(shape, layout["zones"]["ville"]["polygon"], 20)
+    ys, xs = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float32)
+    half = streets.BLOCK_M / 2
+    axis = np.minimum(*(np.abs((at - offset + half) % streets.BLOCK_M - half)
+                        for at, offset in zip((xs, ys), streets.OFFSET)))  # distance à l'axe de la rue
+    moss = _smooth_noise(shape, STREET_MOSS_CELL_M, np.random.default_rng(STREET_SEED))
+    for width, rgb in ((streets.STREET_M, SIDEWALK), (streets.ROAD_M, ASPHALT)):
+        colors = _paint(colors, city * np.clip(width / 2 - axis + 0.5, 0, 1), rgb)
+    street = np.clip(streets.STREET_M / 2 - axis + 0.5, 0, 1)
+    for place in (p for p in layout["places"] if p.get("model") == "metro"):  # place pavée
+        x, y = place["pos"]
+        paved = (np.maximum(np.abs(xs - x), np.abs(ys - y)) <= HALF_M).astype(np.float32)
+        colors, street = _paint(colors, paved, SIDEWALK), np.maximum(street, paved)
+    return _paint(colors, city * street * np.clip((moss - 0.60) / 0.06, 0, 1), STREET_MOSS)
+
+
 def _bridge_layers(layout, height, colors):
     """Sous un pont, la route n'est plus peinte au sol : la berge et le lit de la rivière."""
     for bridge in (p for p in layout["places"] if p["kind"] == "pont"):
@@ -158,6 +184,7 @@ def write_colormap(layout, height, path):
     shape = height.shape
     colors = _zone_layer(layout, shape)
     colors = _meadow_layer(layout, shape, colors)
+    colors = _street_layers(layout, shape, colors)
     colors = _water_layers(layout, shape, height, colors)
     colors = _path_layers(layout, shape, colors)
     colors = _bridge_layers(layout, height, colors)

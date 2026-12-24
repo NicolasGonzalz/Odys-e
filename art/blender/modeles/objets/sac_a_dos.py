@@ -14,6 +14,8 @@ from lowpoly.shading import two_tone
 from lowpoly.shapes import bevel, box, cylinder, roughen
 from lowpoly.tool_parts import material
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (-0.6, -1.0, 0.35)
 

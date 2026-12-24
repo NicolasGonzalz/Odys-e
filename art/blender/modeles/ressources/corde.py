@@ -9,6 +9,8 @@ from lowpoly.organic import tube
 from lowpoly.shading import two_tone
 from lowpoly.tool_parts import material
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.3, -1.0, 0.8)
 

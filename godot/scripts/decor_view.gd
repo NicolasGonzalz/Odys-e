@@ -1,10 +1,14 @@
 extends Node3D
 ## Le décor dispersé sur la carte (arbres, herbes, rochers, immeubles…), lu dans decor.bin.
 ## Seulement de l'affichage : rien ici ne bloque le joueur (les collisions sont celles du fichier
-## monde). Dessiné par carrés de CELL mètres, un MultiMesh par élément et par carré, masqué au-delà
+## monde). Dessiné par carrés (voir FAR_CELL), un MultiMesh par élément et par carré, masqué au-delà
 ## de sa distance d'affichage.
 
-const CELL := 256.0
+## Taille des carrés (m). Godot choisit le niveau de détail et mesure la distance d'affichage par
+## carré entier : trop grands, tous les arbres autour du joueur sont dessinés en plein détail et les
+## fleurs proches disparaissent quand le centre du carré est loin.
+const FAR_CELL := 96.0
+const NEAR_CELL := 48.0 # éléments masqués avant NO_SHADOW_BELOW
 const FAR := 1500.0 # distance d'affichage des éléments sans limite (cull_m = 0)
 const NO_SHADOW_BELOW := 150.0 # les petits éléments (herbe, fleurs) ne projettent pas d'ombre
 
@@ -22,6 +26,7 @@ func _process(_delta: float) -> void:
 	add_child(TrackView.build(decor.get("tracks", [])))
 	add_child(CaveView.build(decor.get("caves", [])))
 	add_child(StasisView.build(decor.get("stasis", {})))
+	add_child(MetroView.build(decor.get("metros", [])))
 	var blockout := get_node_or_null("../Blockout")
 	if blockout:
 		blockout.dress_caves(decor.get("caves", []))
@@ -41,11 +46,14 @@ func _add_element(element: Dictionary) -> void:
 		return
 	var looks := _looks(element)
 	var cull: float = element.cull_m if element.cull_m > 0 else FAR
-	var cells := _transforms_by_cell(element.instances, element.get("sink_m", 0.0),
+	var cell_size := NEAR_CELL if cull < NO_SHADOW_BELOW else FAR_CELL
+	var cells := _transforms_by_cell(element.instances, cell_size, element.get("sink_m", 0.0),
 		element.get("footprint_m", 0.0), not element.get("collision", false))
 	for cell: Vector2i in cells:
 		for look: Array in looks:
-			add_child(_cell_view(look[0], look[1], cells[cell], cull))
+			var view := _cell_view(look[0], look[1], cells[cell], cull, cell_size)
+			view.lod_bias = element.get("lod_bias", 1.0) # grand lieu où l'on entre : gardé en plein détail
+			add_child(view)
 
 
 ## Les instances n° k, k + n, k + 2n… (7 valeurs chacune, voir DecorFile).
@@ -67,7 +75,7 @@ func _looks(element: Dictionary) -> Array:
 ## Carré (Vector2i) -> [Transform3D…] des instances, ancrées dans le sol.
 ## `plant` : élément traversable (herbe, fleurs, fougères…), qu'on ne pose pas sous un volume du
 ## décor (pas d'herbe qui traverse le toit d'une voiture ou le plancher d'une maison).
-func _transforms_by_cell(values: PackedFloat32Array, sink: float, footprint: float,
+func _transforms_by_cell(values: PackedFloat32Array, cell_size: float, sink: float, footprint: float,
 		plant: bool) -> Dictionary:
 	var cells := {}
 	for i in range(0, values.size(), 7):
@@ -77,7 +85,7 @@ func _transforms_by_cell(values: PackedFloat32Array, sink: float, footprint: flo
 		at.y -= sink
 		var basis := Basis(Vector3.UP, -deg_to_rad(values[i + 3]))
 		basis = basis * Basis.from_scale(Vector3(values[i + 4], values[i + 6], values[i + 5]))
-		var cell := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
+		var cell := Vector2i(floori(at.x / cell_size), floori(at.z / cell_size))
 		if not cells.has(cell):
 			cells[cell] = []
 		cells[cell].append(Transform3D(basis, at))
@@ -99,7 +107,8 @@ func _ground_at(x: float, y: float, z: float) -> float:
 	return ground if ground > z - 3.0 else z
 
 
-func _cell_view(mesh: Mesh, inside: Transform3D, transforms: Array, cull: float) -> MultiMeshInstance3D:
+func _cell_view(mesh: Mesh, inside: Transform3D, transforms: Array, cull: float,
+		cell_size: float) -> MultiMeshInstance3D:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
@@ -108,7 +117,7 @@ func _cell_view(mesh: Mesh, inside: Transform3D, transforms: Array, cull: float)
 		multimesh.set_instance_transform(i, transforms[i] * inside)
 	var view := MultiMeshInstance3D.new()
 	view.multimesh = multimesh
-	view.visibility_range_end = cull
+	view.visibility_range_end = cull + cell_size * 0.7 # mesuré au centre du carré : on ajoute sa demi-diagonale
 	if cull < NO_SHADOW_BELOW:
 		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return view

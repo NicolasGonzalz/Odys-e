@@ -6,6 +6,8 @@ Tas de 3, environ 5 cm.
 """
 from lowpoly.cartridge import CASE_RADIUS, heap, revolver_round
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.35, -1.0, 0.8)
 OUTLINE_THICKNESS = 0.0008   # objet minuscule : contour fin, sinon la balle disparaît dans son trait

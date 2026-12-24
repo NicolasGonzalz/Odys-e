@@ -10,6 +10,8 @@ from lowpoly.rock import on_surface, rock
 from lowpoly.shading import blotches, two_tone
 from lowpoly.shapes import blob, cylinder
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.4, -1.0, 0.75)
 

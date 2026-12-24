@@ -12,6 +12,8 @@ from lowpoly.shading import two_tone
 from lowpoly.shapes import roughen
 from lowpoly.wood import grain_strokes
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.3, -1.0, 1.0)
 

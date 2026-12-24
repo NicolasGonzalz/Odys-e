@@ -28,6 +28,7 @@ class Box:
     emissive: float = 0.0
     collision: bool = True
     yaw: float = 0.0  # rotation propre du bloc (degrés), en plus de celle du lieu
+    dressed: bool = False  # un modèle du décor l'enveloppe : il arrête le joueur mais ne se dessine pas
 
 
 @dataclass
@@ -56,11 +57,13 @@ WING_STEPS, WING_STEP_M = 4, 4.0  # marches des murs en aile (leur hauteur suit 
 def stasis_center(relief):
     """Blocs, lumières et point d'apparition. `relief(a, b)` : hauteur du terrain au-dessus du sol
     du bunker (pour poser l'antenne et les aérations sur la butte, et boucher le trou)."""
-    boxes = (_room() + _corridor() + capsules() + _facade() + _wings(relief) + _door()
-             + _esplanade() + _hilltop(relief) + _stasis_plugs(relief))
+    outside = _facade() + _wings(relief) + _door() + _esplanade() + _hilltop(relief) + _stasis_plugs(relief)
+    for box in outside:  # modèle : art/blender/modeles/ruines/entree_bunker.py
+        box.dressed = True
+    boxes = _room() + _corridor() + capsules() + outside
     lights = [Light("Lumière — salle des capsules", (0, 0, FLOOR + 3.5), (0.6, 0.8, 1.0), 14),
               Light("Lumière — couloir", (_corridor_mid(), 0, FLOOR + 2.6), (1.0, 0.85, 0.6), 14),
-              Light("Lumière — lampe de la sortie", (MOUTH + 1.5, 0, FLOOR + 4.0),
+              Light("Lumière — lampe de la sortie", (MOUTH + 2.1, 0, FLOOR + 4.2),
                     (1.0, 0.6, 0.3), 12)]
     player = (-2.0, 0.0, FLOOR)  # les pieds (le serveur fait apparaître les joueurs là)
     return boxes, lights, player
@@ -161,7 +164,7 @@ def _door():
     """Porte blindée : un battant entrouvert devant la façade, l'autre arraché, à plat au sol."""
     door = CORRIDOR_W / 2
     return [
-        Box("Porte blindée — battant ouvert", (MOUTH + 1.25, door + 0.7, FLOOR + 1.55),
+        Box("Porte blindée — battant ouvert", (MOUTH + 1.25, door + 1.65, FLOOR + 1.55),
             (0.4, 3.0, 3.1), STEEL),
         Box("Porte blindée — battant arraché", (MOUTH + 6.0, -3.0, FLOOR + 0.2), (3.1, 2.4, 0.4),
             STEEL, yaw=28.0),
@@ -178,7 +181,7 @@ def _esplanade():
         width = 2 * (NOTCH + (start + 0.5 - MOUTH) * FLARE)  # dans le fond de l'entaille
         boxes.append(Box(f"Esplanade — dalle {index + 1}", (start + 2.0, 0, FLOOR - 0.25 + dz),
                          (4.0, width, 0.5), CONCRETE, yaw=tilt))
-    for index, (x, y) in enumerate(((MOUTH + 8.0, 6.5), (MOUTH + 8.8, 7.4), (MOUTH + 7.6, 7.8))):
+    for index, (x, y) in enumerate(((MOUTH + 12.0, -9.0), (MOUTH + 12.9, -9.7), (MOUTH + 11.8, -10.1))):
         boxes.append(Box(f"Fût {index + 1}", (x, y, FLOOR + 0.5), (0.7, 0.7, 1.0), RUST,
                          shape="cylinder"))
     boxes.append(Box("Caisse", (MOUTH + 9.5, -8.0, FLOOR + 0.6), (1.2, 1.2, 1.2), WOOD, yaw=12.0))

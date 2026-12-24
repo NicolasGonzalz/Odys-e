@@ -31,6 +31,15 @@ def distance_to_polyline(px, py, points):
     return min(distance_to_segment(px, py, a, b) for a, b in zip(points, points[1:]))
 
 
+def near_polyline(px, py, points, reach):
+    """Vrai si le point est à moins de `reach` de la ligne. Écarte d'abord les segments dont la boîte
+    est trop loin : bien plus rapide que la distance exacte quand on teste des milliers de points."""
+    return any(min(a[0], b[0]) - reach < px < max(a[0], b[0]) + reach
+               and min(a[1], b[1]) - reach < py < max(a[1], b[1]) + reach
+               and distance_to_segment(px, py, a, b) < reach
+               for a, b in zip(points, points[1:]))
+
+
 def bounds(polygon):
     xs = [p[0] for p in polygon]
     ys = [p[1] for p in polygon]
@@ -75,6 +84,13 @@ class Layout:
     def distance_to_paths(self, x, y):
         """Distance au bord du chemin le plus proche (négative = sur le chemin)."""
         return min(distance_to_polyline(x, y, p["points"]) - p["width_m"] / 2 for p in self.paths)
+
+    def near_path(self, x, y, margin_m):
+        """Vrai si le point est sur un chemin ou à moins de `margin_m` de son bord."""
+        return any(near_polyline(x, y, p["points"], p["width_m"] / 2 + margin_m) for p in self.paths)
+
+    def near_river(self, x, y, margin_m):
+        return near_polyline(x, y, self.river["path"], self.river["width_m"] / 2 + margin_m)
 
     def distance_to_rails(self, x, y):
         """Distance au bord de la voie ferrée la plus proche (le ballast déborde d'environ 1 m)."""

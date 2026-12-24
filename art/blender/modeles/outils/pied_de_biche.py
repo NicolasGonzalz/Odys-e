@@ -14,6 +14,8 @@ from lowpoly.shading import blotches, two_tone
 from lowpoly.shapes import wedge
 from lowpoly.tool_parts import grip, material
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.2, -1.0, 0.2)
 PREVIEW_ROTATION_DEG = (0, 22, 0)   # incliné comme en main sur le concept
