@@ -67,7 +67,7 @@ Array OdysseeCatalog::get_resource_types() const {
     Array shown;
     if (_resources) {
         for (const data::ResourceDef& type : _resources->types()) {
-            shown.push_back(describeResourceType(type));
+            shown.push_back(describeResourceType(type, items()));
         }
     }
     return shown;

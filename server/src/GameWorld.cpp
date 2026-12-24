@@ -4,6 +4,7 @@
 
 #include "ItemUse.hpp"
 #include "resources/CaveLoot.hpp"
+#include "resources/HarvestReach.hpp"
 
 #include "odyssee/core/Log.hpp"
 #include "odyssee/net/Quantize.hpp"
@@ -136,6 +137,8 @@ void GameWorld::step() {
     _registry.each<PlayerControl, Motion, Explorer>(
         [this](ecs::Entity, const PlayerControl& control, const Motion& motion,
                Explorer& explorer) { explore(control, motion, explorer); });
+
+    announceLooks();
 }
 
 void GameWorld::useHeldItem(PlayerControl& control, Vitals& vitals, Inventory& inventory) {
@@ -167,10 +170,23 @@ void GameWorld::harvestWith(const PlayerControl& control, const Motion& motion,
         return;
     }
     harvester.cooldownTicks = strike->cooldownTicks;
+    announceStrike(strike->node, control, motion);
     // Le gain va dans l'inventaire (T045) ; plein, le reste est perdu.
     const std::uint16_t lost = giveItem(control.id, strike->harvest.item, strike->harvest.count);
     kLog.debug("joueur {} : +{} objet n°{} (ressource {}, {} perdus)", control.id,
                strike->harvest.count, strike->harvest.item.value, strike->node, lost);
+}
+
+void GameWorld::announceStrike(net::EntityId resource, const PlayerControl& striker,
+                               const Motion& where) {
+    constexpr std::int64_t kRadius = ResourceField::kSnapshotRadius;
+    for (net::PlayerId id = 0; id < kMaxPlayers; ++id) {
+        const Motion* witness = _players[id] ? _registry.get<Motion>(*_players[id]) : nullptr;
+        if (witness && horizontalDistanceSquared(witness->state.position, where.state.position) <=
+                           kRadius * kRadius) {
+            _outbox[id].push_back(net::ResourceStruck{resource, striker.id});
+        }
+    }
 }
 
 void GameWorld::killStarved() {
@@ -438,6 +454,7 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     }
     greetStory(player.id); // T049 : son survivant, puis le journal
     greetMap(player.id);   // T074 : la carte commune et ses souvenirs
+    greetLooks(player.id); // à quoi ressemblent ceux qui sont déjà là
 }
 
 void GameWorld::despawn(net::PlayerId player) {
@@ -447,6 +464,7 @@ void GameWorld::despawn(net::PlayerId player) {
         }
         _registry.destroy(*_players[player]);
         _players[player].reset();
+        _looks[player].reset();
     }
 }
 

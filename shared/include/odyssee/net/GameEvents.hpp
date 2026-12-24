@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -150,6 +151,29 @@ struct MapChunks {
     friend bool operator==(const MapChunks&, const MapChunks&) = default;
 };
 
+/// Serveur → client : un joueur vient de frapper cette ressource (arbre, rocher, armoire…). Envoyé à
+/// ceux qui la voient, pour l'animation ; le gain, lui, passe par InventoryContents.
+struct ResourceStruck {
+    std::uint16_t resource = 0; ///< numéro d'entité (GameMessages.hpp, kFirstResourceEntity)
+    std::uint8_t player = 0;    ///< qui a frappé
+
+    friend bool operator==(const ResourceStruck&, const ResourceStruck&) = default;
+};
+
+/// PlayerLook::held quand le joueur a les mains vides (0 est un vrai objet).
+inline constexpr std::uint16_t kEmptyHands = 0xFFFF;
+
+/// Serveur → client : à quoi ressemble un autre joueur : son survivant (kNoSurvivor : aucun), l'objet
+/// qu'il tient (kEmptyHands : aucun) et son pseudo. Envoyé à son arrivée puis à chaque changement.
+struct PlayerLook {
+    std::uint8_t player = 0;
+    std::uint8_t survivor = kNoSurvivor;
+    std::uint16_t held = kEmptyHands;
+    std::string name;
+
+    friend bool operator==(const PlayerLook&, const PlayerLook&) = default;
+};
+
 enum class GameEventType : std::uint8_t {
     InventoryContents = 1,
     MoveItem = 2,
@@ -161,10 +185,13 @@ enum class GameEventType : std::uint8_t {
     JournalEntry = 8,
     ClueLocked = 9,
     MapChunks = 10,
+    ResourceStruck = 11,
+    PlayerLook = 12,
 };
 
 using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftStatus, PlayerDied,
-                               ChooseSurvivor, SurvivorStatus, JournalEntry, ClueLocked, MapChunks>;
+                               ChooseSurvivor, SurvivorStatus, JournalEntry, ClueLocked, MapChunks,
+                               ResourceStruck, PlayerLook>;
 
 [[nodiscard]] std::vector<std::byte> encodeGameEvent(const GameEvent& message);
 

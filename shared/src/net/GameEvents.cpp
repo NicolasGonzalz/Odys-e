@@ -2,6 +2,8 @@
 
 #include "odyssee/net/ByteBuffer.hpp"
 
+#include <utility>
+
 namespace odyssee::net {
 
 namespace {
@@ -51,6 +53,18 @@ void writeBody(ByteWriter& w, const JournalEntry& m) {
 void writeBody(ByteWriter& w, const ClueLocked& m) {
     w.writeU16(m.clue);
     w.writeU8(m.owner);
+}
+
+void writeBody(ByteWriter& w, const ResourceStruck& m) {
+    w.writeU16(m.resource);
+    w.writeU8(m.player);
+}
+
+void writeBody(ByteWriter& w, const PlayerLook& m) {
+    w.writeU8(m.player);
+    w.writeU8(m.survivor);
+    w.writeU16(m.held);
+    w.writeString(m.name);
 }
 
 void writeBody(ByteWriter& w, const MapChunks& m) {
@@ -156,6 +170,26 @@ std::optional<GameEvent> readClueLocked(ByteReader& r) {
     return ClueLocked{*clue, *owner};
 }
 
+std::optional<GameEvent> readResourceStruck(ByteReader& r) {
+    const auto resource = r.readU16();
+    const auto player = r.readU8();
+    if (!resource || !player || *player >= kMaxPlayers) {
+        return std::nullopt;
+    }
+    return ResourceStruck{*resource, *player};
+}
+
+std::optional<GameEvent> readPlayerLook(ByteReader& r) {
+    const auto player = r.readU8();
+    const auto survivor = r.readU8();
+    const auto held = r.readU16();
+    auto name = r.readString(kMaxPlayerNameLength);
+    if (!player || !survivor || !held || !name || *player >= kMaxPlayers) {
+        return std::nullopt;
+    }
+    return PlayerLook{*player, *survivor, *held, std::move(*name)};
+}
+
 std::optional<GameEvent> readMapChunks(ByteReader& r) {
     const auto layer = r.readU8();
     const auto reset = r.readU8();
@@ -199,6 +233,10 @@ std::optional<GameEvent> readBody(GameEventType type, ByteReader& r) {
         return readClueLocked(r);
     case GameEventType::MapChunks:
         return readMapChunks(r);
+    case GameEventType::ResourceStruck:
+        return readResourceStruck(r);
+    case GameEventType::PlayerLook:
+        return readPlayerLook(r);
     }
     return std::nullopt;
 }

@@ -6,6 +6,7 @@
 #include "odyssee/data/ResourceCatalog.hpp"
 #include "odyssee/net/Quantize.hpp"
 
+#include <algorithm>
 #include <doctest/doctest.h>
 
 #include <filesystem>
@@ -177,6 +178,48 @@ TEST_CASE("Monde : un joueur qui se reconnecte sous le même nom retrouve tout")
     CHECK(world.motionOf(2)->position == before.position);
     CHECK(world.inventoryOf(2)->slots == inventory);
     CHECK(world.vitalsOf(2) == Vitals{60'000, 50'000, 40'000});
+}
+
+TEST_CASE("Monde : un coup sur une ressource est annoncé à ceux qui la voient") {
+    GameWorld world = freshWorld();
+    world.syncPlayers(std::vector<ConnectedPlayer>{{0, 1, "Mara"}, {1, 2, "Ilian"}});
+    (void)world.takeEvents(0);
+    (void)world.takeEvents(1);
+    stepHolding(world, 0, 1, static_cast<std::uint16_t>(net::InputButton::Primary));
+    const net::GameEvent struck{net::ResourceStruck{net::kFirstResourceEntity, 0}};
+    for (const net::PlayerId witness : {net::PlayerId{0}, net::PlayerId{1}}) {
+        const auto events = world.takeEvents(witness);
+        CHECK(std::count(events.begin(), events.end(), struck) == 1);
+    }
+}
+
+TEST_CASE("Monde : l'apparence d'un joueur est annoncée aux autres, une fois par changement") {
+    const auto looks = [](const std::vector<net::GameEvent>& events) {
+        std::vector<net::PlayerLook> found;
+        for (const net::GameEvent& event : events) {
+            if (const auto* look = std::get_if<net::PlayerLook>(&event)) {
+                found.push_back(*look);
+            }
+        }
+        return found;
+    };
+    GameWorld world = freshWorld();
+    world.syncPlayers(std::vector<ConnectedPlayer>{{0, 1, "Mara"}});
+    world.step();
+    CHECK(looks(world.takeEvents(0)).empty()); // personne d'autre à voir
+
+    world.syncPlayers(std::vector<ConnectedPlayer>{{0, 1, "Mara"}, {1, 2, "Ilian"}});
+    world.step();
+    const net::PlayerLook bare{0, net::kNoSurvivor, net::kEmptyHands, "Mara"};
+    CHECK(looks(world.takeEvents(1)) == std::vector<net::PlayerLook>{bare});
+    CHECK(looks(world.takeEvents(0)).size() == 1); // elle voit arriver Ilian
+
+    CHECK(world.giveItem(0, kStone, 1) == 0); // dans la première case, celle qu'elle tient
+    world.step();
+    world.step();
+    const auto changed = looks(world.takeEvents(1));
+    REQUIRE(changed.size() == 1);
+    CHECK(changed[0].held == kStone.value);
 }
 
 TEST_CASE("Monde : sauvegardé puis repris dans un monde neuf (joueurs, ressources, sacs)") {

@@ -15,6 +15,7 @@
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
+#include <array>
 #include <cstdint>
 #include <optional>
 
@@ -57,6 +58,9 @@ class OdysseeSession : public ::godot::RefCounted {
     [[nodiscard]] ::godot::Array get_understood_steps() const;
     [[nodiscard]] ::godot::PackedStringArray get_memories() const;
 
+    /// Un autre joueur : {name, survivor (rang, -1), item (clé, vide), item_model}. Vide si inconnu.
+    [[nodiscard]] ::godot::Dictionary get_player_look(int player) const;
+
     /// Carrés de carte (Vector2i, kMapChunkMeters de côté) : la carte commune, ou ses souvenirs.
     [[nodiscard]] ::godot::Array get_map_chunks(bool shared) const;
     [[nodiscard]] static int get_map_chunk_meters();
@@ -69,6 +73,8 @@ class OdysseeSession : public ::godot::RefCounted {
     void operator()(const net::JournalEntry& entry);
     void operator()(const net::ClueLocked& locked);
     void operator()(const net::MapChunks& chunks);
+    void operator()(const net::ResourceStruck& struck);
+    void operator()(const net::PlayerLook& look);
     template <typename ClientRequest> void operator()(const ClientRequest& /*sent, not received*/) {}
 
   protected:
@@ -83,6 +89,7 @@ class OdysseeSession : public ::godot::RefCounted {
     std::uint32_t _session = 0;
     std::optional<net::InventoryContents> _inventory;
     std::optional<net::SurvivorStatus> _survivors;
+    std::array<std::optional<net::PlayerLook>, kMaxPlayers> _looks;
     Journal _journal;
     ExploredMap _map;
     bool _greeting = false; ///< premier lot après la connexion : le journal déjà écrit

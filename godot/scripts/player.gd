@@ -9,9 +9,15 @@ const MAX_PITCH := deg_to_rad(89.0)
 
 ## Essais automatiques : avance tout droit sans clavier (`-- --walk`).
 var auto_walk := false
+## Frappe sans arrêt (`-- --strike`).
+var auto_strike := false
+## Boutons tenus (`-- --sprint`, `--crouch`, `--jump`).
+var auto_buttons := 0
 
 var _heading := 0.0
 var _pitch := 0.0
+var _shake := 0.0
+var _held := HeldItem.new()
 
 @onready var _camera: Camera3D = $Camera
 
@@ -19,6 +25,8 @@ var _pitch := 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Game.motion.spawned.connect(_face)
+	Game.shake.connect(_feel)
+	_camera.add_child(_held)
 
 
 ## Démarre hors ligne à ce point (en ligne, le serveur choisit et `spawned` suit).
@@ -52,9 +60,13 @@ func _process(delta: float) -> void:
 		move = Vector2.ZERO
 	if auto_walk:
 		move = Vector2(0.0, 1.0)
-	Game.motion.set_input(move, _heading, _pitch, _buttons(), Game.held_slot)
+	var buttons := _buttons()
+	Game.motion.set_input(move, _heading, _pitch, buttons, Game.held_slot)
+	var before := position
 	Game.motion.update(delta)
 	_show(delta)
+	var speed := Vector2(position.x - before.x, position.z - before.z).length() / maxf(delta, 0.001)
+	_held.animate(delta, buttons & OdysseeMotion.BUTTON_PRIMARY != 0, minf(speed, 8.0))
 
 
 func _show(delta: float) -> void:
@@ -63,9 +75,19 @@ func _show(delta: float) -> void:
 	_camera.rotation.x = _pitch
 	var eye := CROUCHED_EYE_HEIGHT if Game.motion.is_crouched() else EYE_HEIGHT
 	_camera.position.y = lerpf(_camera.position.y, eye, minf(1.0, delta * 12.0))
+	_shake = move_toward(_shake, 0.0, delta * 1.6)
+	_camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.05
+	_camera.v_offset = randf_range(-1.0, 1.0) * _shake * 0.05
+
+
+## Un choc à proximité secoue la vue, de moins en moins jusqu'à 25 m.
+func _feel(at: Vector3, strength: float) -> void:
+	_shake = maxf(_shake, strength * clampf(1.0 - at.distance_to(position) / 25.0, 0.0, 1.0))
 
 
 func _buttons() -> int:
+	if auto_strike or auto_buttons != 0:
+		return auto_buttons | (OdysseeMotion.BUTTON_PRIMARY if auto_strike else 0)
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return 0 # pas de geste derrière un menu
 	var buttons := 0

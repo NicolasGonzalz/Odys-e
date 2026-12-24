@@ -12,6 +12,7 @@ from lowpoly.materials import flat_material
 from lowpoly.tree import TreeShape, leafy_tree
 
 OUTLINE = False  # le contour noir doublerait chaque feuille
+CENTERED = False  # le pivot reste au pied du tronc, là où est la collision
 SHAPE = TreeShape(height=9.2, trunk_radius=0.17, crown_base=2.9, crown_radius=2.3, branches=9,
                   clump_radius=(0.70, 1.0), clump_flat=0.85, leaf=0.46, density=8.5, lean=0.0,
                   bark=(0.86, 0.85, 0.80), leaves_light=(0.66, 0.76, 0.28), leaves_dark=(0.26, 0.42, 0.14))

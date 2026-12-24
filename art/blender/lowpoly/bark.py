@@ -10,7 +10,7 @@ from .materials import flat_material
 
 def bark_materials(name, color, moss=(0.24, 0.34, 0.12)):
     """Creux, écorce, crête éclairée, mousse."""
-    tones = [tuple(c * k for c in color) for k in (0.62, 1.0, 1.28)] + [moss]
+    tones = [tuple(c * k for c in color) for k in (0.86, 1.0, 1.10)]  # écarts doux : pas de carrés + [moss]
     return [flat_material(f"{name}_{i}", tone) for i, tone in enumerate(tones)]
 
 

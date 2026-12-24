@@ -97,6 +97,13 @@ def soften(obj, sharp_deg):
     return obj
 
 
+def smooth_by_angle(obj, sharp_deg):
+    """Adoucit les plis légers sans arrondir la forme : seules les arêtes plus vives que `sharp_deg` se voient."""
+    obj.data.shade_smooth()
+    obj.data.set_sharp_from_angle(angle=math.radians(sharp_deg))
+    return obj
+
+
 def dimensions(obj):
     """Taille (x, y, z) en mètres, arrondie au centimètre (pour le rapport)."""
     return tuple(round(v, 2) for v in obj.dimensions)

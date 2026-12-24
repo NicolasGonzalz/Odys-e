@@ -5,6 +5,8 @@ extends Node
 
 ## Message court à montrer en haut de l'écran.
 signal notice(text: String)
+## Un choc quelque part (arbre qui tombe) : les caméras proches tremblent. `strength` : 1 = fort.
+signal shake(at: Vector3, strength: float)
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"

@@ -187,6 +187,12 @@ class GameWorld {
     void useHeldItem(PlayerControl& control, Vitals& vitals, Inventory& inventory);
     void craftFor(const PlayerControl& control, Crafting& crafting, Inventory& inventory);
     void harvestWith(const PlayerControl& control, const Motion& motion, Harvester& harvester);
+    /// Prévient les joueurs qui voient cette ressource qu'elle vient d'être frappée.
+    void announceStrike(net::EntityId resource, const PlayerControl& striker, const Motion& where);
+    /// Dit aux autres joueurs qui a changé d'apparence (survivant, objet tenu).
+    void announceLooks();
+    void greetLooks(net::PlayerId player);
+    [[nodiscard]] net::PlayerLook lookOf(const PlayerControl& control) const;
     void killStarved();
     void explore(const PlayerControl& control, const Motion& motion, Explorer& explorer);
     void reportMap(const PlayerControl& control, Explorer& explorer);
@@ -228,6 +234,8 @@ class GameWorld {
     data::Catalog _catalog;
     /// Événements en attente d'envoi, par joueur (voir takeEvents).
     std::array<std::vector<net::GameEvent>, kMaxPlayers> _outbox;
+    /// L'apparence de chaque joueur, telle que les autres la connaissent.
+    std::array<std::optional<net::PlayerLook>, kMaxPlayers> _looks;
     ecs::Registry _registry;
     /// L'entité de chaque joueur connecté, par numéro de joueur.
     std::array<std::optional<ecs::Entity>, kMaxPlayers> _players;

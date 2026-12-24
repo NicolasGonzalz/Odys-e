@@ -15,6 +15,7 @@ struct ShownEntity {
     net::EntityId id = 0;
     std::array<double, 3> position{}; ///< 1/256 m (comme les snapshots), x est, y sud, z haut
     double yawDegrees = 0.0;
+    std::uint8_t flags = 0; ///< sim::PlayerFlag : au sol, accroupi…
 };
 
 /// Interpolation des entités distantes (T033) : les autres joueurs bougent sans saccades malgré

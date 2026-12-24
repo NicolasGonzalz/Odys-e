@@ -14,7 +14,8 @@ namespace odyssee::godot {
 [[nodiscard]] ::godot::Dictionary describeItem(const data::ItemDef& item);
 
 /// {index, key, name, shape}.
-[[nodiscard]] ::godot::Dictionary describeResourceType(const data::ResourceDef& type);
+[[nodiscard]] ::godot::Dictionary describeResourceType(const data::ResourceDef& type,
+                                                        const data::Catalog* items);
 
 /// {index, key, name, station, ingredients, seconds, category, output, inputs}. `output` et
 /// chaque entrée de `inputs` : {key, name, icon, count}.

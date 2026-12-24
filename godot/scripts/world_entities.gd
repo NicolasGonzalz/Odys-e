@@ -18,12 +18,14 @@ const MODELS := {
 var _views := {} # id d'entité -> Node3D
 var _looks := {} # id d'entité -> [kind, flags] affichés
 var _shown_version := -1
-var _resource_shapes: Array[String] = []
+var _resource_types: Array[Dictionary] = []
+var _striker_from := {} # id d'entité -> d'où est venu le dernier coup
 
 
 func _ready() -> void:
 	for type: Dictionary in Game.catalog.get_resource_types():
-		_resource_shapes.append(type.shape)
+		_resource_types.append(type)
+	Game.session.resource_struck.connect(_on_struck)
 
 
 func _process(_delta: float) -> void:
@@ -42,14 +44,61 @@ func _process(_delta: float) -> void:
 
 func _show(entity: Dictionary) -> void:
 	var look := [entity.kind, entity.flags]
-	if _looks.get(entity.id) != look:
-		_remove(entity.id)
+	var before: Array = _looks.get(entity.id, [])
+	if before != look:
+		var old: Node3D = _views.get(entity.id)
 		_views[entity.id] = _build(entity)
 		_looks[entity.id] = look
 		add_child(_views[entity.id])
+		if old:
+			_change(entity, old, before)
 	var view: Node3D = _views[entity.id]
 	view.position = entity.position
 	view.rotation.y = entity.heading
+
+
+## Une entité déjà visible change : la ressource épuisée joue sa fin, celle qui repousse grandit.
+func _change(entity: Dictionary, old: Node3D, before: Array) -> void:
+	if entity.kind != Kind.RESOURCE or before[0] != Kind.RESOURCE:
+		old.queue_free()
+	elif entity.flags & RESOURCE_DEPLETED:
+		ResourceFx.finish(old, _shape_of(entity.flags), _striker_from.get(entity.id, old.position + Vector3.BACK))
+	else:
+		old.queue_free()
+		_views[entity.id].position = entity.position
+		ResourceFx.grow(_views[entity.id])
+
+
+func _on_struck(id: int, player: int) -> void:
+	var view: Node3D = _views.get(id)
+	if view == null or _looks[id][0] != Kind.RESOURCE:
+		return
+	var type := _type_of(_looks[id][1])
+	var hand := _hand_of(player)
+	_striker_from[id] = hand.call()
+	if not type.is_empty():
+		ResourceFx.strike(view, type.shape, hand.call())
+		ResourceFx.fly_to(self, type.item_model, view.position + Vector3.UP * 0.6, hand)
+
+
+## Où est la main de ce joueur, à tout moment (il bouge pendant que l'objet vole).
+func _hand_of(player: int) -> Callable:
+	if player == Game.connection.get_player_id():
+		return func() -> Vector3: return Game.motion.get_feet_position() + Vector3.UP * 1.1
+	return func() -> Vector3:
+		for other: Dictionary in Game.connection.get_remote_players():
+			if other.id == player:
+				return other.position + Vector3.UP * 1.1
+		return Vector3.ZERO
+
+
+func _type_of(flags: int) -> Dictionary:
+	var type := flags & RESOURCE_TYPE_MASK
+	return _resource_types[type] if type < _resource_types.size() else {}
+
+
+func _shape_of(flags: int) -> String:
+	return _type_of(flags).get("shape", "")
 
 
 func _remove(id: int) -> void:
@@ -57,23 +106,15 @@ func _remove(id: int) -> void:
 		_views[id].queue_free()
 		_views.erase(id)
 		_looks.erase(id)
+		_striker_from.erase(id)
 
 
 func _build(entity: Dictionary) -> Node3D:
 	if entity.kind == Kind.RESOURCE:
-		return _build_resource(entity.flags)
+		return ResourceLooks.build(_shape_of(entity.flags), entity.flags & RESOURCE_DEPLETED != 0)
 	var view := Models.instantiate(MODELS.get(entity.kind, ""))
 	if view == null:
 		view = Models.shape("box", Vector3(0.5, 0.5, 0.5), Color8(200, 122, 255))
 	if entity.kind == Kind.CLUE and entity.flags & CLUE_READ:
 		view.scale = Vector3.ONE * 0.8 # déjà dans le journal
-	return view
-
-
-func _build_resource(flags: int) -> Node3D:
-	var type := flags & RESOURCE_TYPE_MASK
-	var shape := _resource_shapes[type] if type < _resource_shapes.size() else ""
-	var view := ResourceLooks.build(shape)
-	if flags & RESOURCE_DEPLETED:
-		view.scale = Vector3.ONE * ResourceLooks.DEPLETED_SCALE
 	return view

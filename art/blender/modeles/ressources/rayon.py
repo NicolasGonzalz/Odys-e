@@ -10,6 +10,10 @@ COLORS = [(0.72, 0.24, 0.17), (0.84, 0.66, 0.24), (0.32, 0.48, 0.36), (0.78, 0.7
 
 
 def build():
+    return frame() + _goods()
+
+
+def frame():
     steel, board = flat_material("montant", (0.36, 0.38, 0.40)), flat_material("tablette", (0.72, 0.70, 0.64))
     parts = [box("dos", (0.03, WIDTH, HEIGHT), flat_material("dos", (0.50, 0.50, 0.47)), location=(-DEPTH / 2, 0, HEIGHT / 2))]
     for x in (-DEPTH / 2, DEPTH / 2):
@@ -19,7 +23,7 @@ def build():
         fallen = i == 2
         parts.append(box(f"tablette_{i}", (DEPTH, WIDTH, 0.035), board, location=(0, 0, 0.16 + i * 0.5),
                          rotation_deg=(9 if fallen else 0, 0, 0)))
-    return parts + _goods()
+    return parts
 
 
 def _goods():

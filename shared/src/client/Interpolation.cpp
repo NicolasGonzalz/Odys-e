@@ -108,7 +108,7 @@ void Interpolation::forgetOldFrames() {
 }
 
 ShownEntity Interpolation::blend(const net::EntityState& a, const net::EntityState* b, double t) {
-    ShownEntity shown{a.id, {}, net::dequantizeYaw(a.yaw)};
+    ShownEntity shown{a.id, {}, net::dequantizeYaw(a.yaw), a.flags};
     for (std::size_t i = 0; i < 3; ++i) {
         const double from = a.position[i];
         shown.position[i] = b ? from + (static_cast<double>(b->position[i]) - from) * t : from;

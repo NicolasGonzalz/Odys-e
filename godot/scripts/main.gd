@@ -23,10 +23,14 @@ func _ready() -> void:
 	if options.has("no-hud"):
 		$Hud.visible = false
 	_player.auto_walk = options.has("walk")
+	_player.auto_strike = options.has("strike")
+	for button: Array in [["sprint", OdysseeMotion.BUTTON_SPRINT], ["crouch", OdysseeMotion.BUTTON_CROUCH], ["jump", OdysseeMotion.BUTTON_JUMP]]:
+		_player.auto_buttons |= button[1] if options.has(button[0]) else 0
 	if options.has("bracelet"):
 		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))
 	if options.has("screenshot"):
 		var capture := preload("res://scripts/screenshot.gd").new()
 		capture.path = options.screenshot
+		capture.every_seconds = float(options.get("every", "0"))
 		capture.wait_seconds = float(options.get("wait", "4"))
 		add_child(capture)

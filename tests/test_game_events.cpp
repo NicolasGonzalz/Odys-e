@@ -79,6 +79,26 @@ TEST_CASE("GameEvents : survivants et journal (T049)") {
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChooseSurvivor{kNoSurvivor})));
 }
 
+TEST_CASE("GameEvents : ressource frappée") {
+    const GameEvent event{ResourceStruck{4100, 3}};
+    const auto decoded = decodeGameEvent(encodeGameEvent(event));
+    REQUIRE(decoded);
+    CHECK(*decoded == event);
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ResourceStruck{4100, odyssee::kMaxPlayers}))); // joueur inconnu
+    auto bytes = encodeGameEvent(event);
+    bytes.pop_back(); // tronqué
+    CHECK_FALSE(decodeGameEvent(bytes));
+}
+
+TEST_CASE("GameEvents : apparence d'un joueur") {
+    const GameEvent event{PlayerLook{2, 1, 11, "Mara"}};
+    const auto decoded = decodeGameEvent(encodeGameEvent(event));
+    REQUIRE(decoded);
+    CHECK(*decoded == event);
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{odyssee::kMaxPlayers, 1, 0, "x"})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{0, 1, 0, std::string(200, 'x')}))); // pseudo trop long
+}
+
 TEST_CASE("GameEvents : carte (T074)") {
     const MapChunks chunks{MapLayer::Pending, true, {{-3, 7}, {120, -40}}};
     const auto decoded = decodeGameEvent(encodeGameEvent(chunks));

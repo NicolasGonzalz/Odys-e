@@ -15,7 +15,7 @@ namespace odyssee {
 /// 10 : mort et sac au sol (entité Bag, événement PlayerDied, T052).
 /// 11 : survivants, indices et journal (entité Clue, événements de T049).
 /// 12 : carte commune et souvenirs d'exploration (événement MapChunks, entité Station, T074).
-inline constexpr std::uint16_t kProtocolVersion = 12;
+inline constexpr std::uint16_t kProtocolVersion = 13;
 
 /// Fréquence de simulation du serveur (ticks par seconde).
 inline constexpr std::uint32_t kTickRate = 20;

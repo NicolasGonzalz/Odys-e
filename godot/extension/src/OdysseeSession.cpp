@@ -46,6 +46,7 @@ void OdysseeSession::poll() {
 void OdysseeSession::forgetSession() {
     _inventory.reset();
     _survivors.reset();
+    _looks.fill(std::nullopt);
     _journal.clear();
     _map.clear();
     emit_signal("inventory_changed");
@@ -85,6 +86,30 @@ void OdysseeSession::operator()(const net::ClueLocked& locked) {
 void OdysseeSession::operator()(const net::MapChunks& chunks) {
     _map.apply(chunks);
     emit_signal("map_changed");
+}
+
+void OdysseeSession::operator()(const net::ResourceStruck& struck) {
+    emit_signal("resource_struck", static_cast<int>(struck.resource), static_cast<int>(struck.player));
+}
+
+void OdysseeSession::operator()(const net::PlayerLook& look) {
+    _looks[look.player] = look; // look.player < kMaxPlayers : vérifié au décodage
+    emit_signal("player_look_changed", static_cast<int>(look.player));
+}
+
+Dictionary OdysseeSession::get_player_look(int player) const {
+    Dictionary shown;
+    if (player < 0 || player >= static_cast<int>(kMaxPlayers) || !_looks[static_cast<std::size_t>(player)]) {
+        return shown;
+    }
+    const net::PlayerLook& look = *_looks[static_cast<std::size_t>(player)];
+    const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
+    const data::ItemDef* item = items && look.held != net::kEmptyHands ? items->item(data::ItemId{look.held}) : nullptr;
+    shown["name"] = toGodot(look.name);
+    shown["survivor"] = look.survivor == net::kNoSurvivor ? -1 : static_cast<int>(look.survivor);
+    shown["item"] = item ? toGodot(item->key) : String();
+    shown["item_model"] = item ? toGodot(item->model) : String();
+    return shown;
 }
 
 String OdysseeSession::recipeKey(std::uint16_t recipe) const {
@@ -206,6 +231,7 @@ int OdysseeSession::get_map_chunk_meters() {
 }
 
 void OdysseeSession::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("get_player_look", "player"), &OdysseeSession::get_player_look);
     ClassDB::bind_method(D_METHOD("setup", "connection", "catalog"), &OdysseeSession::setup);
     ClassDB::bind_method(D_METHOD("poll"), &OdysseeSession::poll);
     ClassDB::bind_method(D_METHOD("get_inventory"), &OdysseeSession::get_inventory);
@@ -240,6 +266,8 @@ void OdysseeSession::_bind_methods() {
     ADD_SIGNAL(MethodInfo("clue_read", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::BOOL, "fresh")));
     ADD_SIGNAL(MethodInfo("clue_locked", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::INT, "owner")));
     ADD_SIGNAL(MethodInfo("map_changed"));
+    ADD_SIGNAL(MethodInfo("player_look_changed", PropertyInfo(Variant::INT, "player")));
+    ADD_SIGNAL(MethodInfo("resource_struck", PropertyInfo(Variant::INT, "entity"), PropertyInfo(Variant::INT, "player")));
 }
 
 } // namespace odyssee::godot

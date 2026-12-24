@@ -13,6 +13,7 @@ from lowpoly.shapes import blob
 from lowpoly.tree import TreeShape, leafy_tree
 
 OUTLINE = False
+CENTERED = False  # le pivot reste au pied du tronc, là où est la collision
 SHAPE = TreeShape(height=4.5, trunk_radius=0.17, crown_base=1.35, crown_radius=2.4,
                   branches=5, clump_radius=(0.75, 1.0), leaf=0.40, density=11.0, lean=0.35,
                   bark=(0.30, 0.22, 0.16), leaves_light=(0.60, 0.72, 0.32), leaves_dark=(0.16, 0.31, 0.13))

@@ -57,12 +57,16 @@ Dictionary describeItem(const data::ItemDef& item) {
     return shown;
 }
 
-Dictionary describeResourceType(const data::ResourceDef& type) {
+Dictionary describeResourceType(const data::ResourceDef& type, const data::Catalog* items) {
+    const data::ItemDef* item = items ? items->item(type.yield.item) : nullptr;
     Dictionary shown;
     shown["index"] = static_cast<int>(type.id.value);
     shown["key"] = toGodot(type.key);
     shown["name"] = toGodot(type.name);
     shown["shape"] = toGodot(data::resourceShapeName(type.shape));
+    shown["item_model"] = item ? toGodot(item->model) : String();
+    shown["hits"] = static_cast<int>(type.hits);
+    shown["hit_seconds"] = static_cast<float>(type.hitTicks) / static_cast<float>(kTickRate);
     return shown;
 }
 

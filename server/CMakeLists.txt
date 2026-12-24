@@ -11,6 +11,7 @@ add_library(odyssee_server_core STATIC
     src/GameStep.cpp
     src/GameWorld.cpp
     src/GameWorldSave.cpp
+    src/GameWorldLooks.cpp
     src/GameWorldStory.cpp
     src/GameWorldMap.cpp
     src/StoryLoading.cpp

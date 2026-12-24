@@ -5,6 +5,7 @@
 
 #include "odyssee/core/Config.hpp"
 #include "odyssee/net/ControlMessages.hpp"
+#include "odyssee/sim/Movement.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -206,6 +207,8 @@ Array OdysseeConnection::get_remote_players() const {
         shown["id"] = static_cast<int>(entity.id);
         shown["position"] = units::toGodot(entity.position);
         shown["heading"] = units::headingToGodot(entity.yawDegrees);
+        shown["grounded"] = (entity.flags & sim::PlayerFlag::kGrounded) != 0;
+        shown["crouched"] = (entity.flags & sim::PlayerFlag::kCrouched) != 0;
         players.push_back(shown);
     }
     return players;
