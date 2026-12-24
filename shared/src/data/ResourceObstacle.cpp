@@ -21,6 +21,9 @@ Size sizeOf(ResourceShape shape) {
         return {154, 230};
     case ResourceShape::Crate:
         return {128, 192};
+    case ResourceShape::Cabinet:
+    case ResourceShape::Shelf:
+        return {115, 512}; // 45 cm ; 2 m
     case ResourceShape::Bush:
     case ResourceShape::Pebble:
     case ResourceShape::Log:

@@ -14,8 +14,8 @@ namespace {
 static_assert(kMaxBlocks <= std::numeric_limits<std::uint16_t>::max(),
               "chaque objet doit tenir dans un ItemId sur 16 bits");
 
-constexpr std::array<std::string_view, 6> kAllowedKeys{"name",  "stack", "category",
-                                                       "model", "eat",   "drink"};
+constexpr std::array<std::string_view, 7> kAllowedKeys{"name",  "stack", "category",
+                                                       "model", "eat",   "drink", "heal"};
 constexpr std::array<std::string_view, 3> kRequiredKeys{"name", "stack", "category"};
 
 /// Lit un bloc dont les clés sont déjà vérifiées. Erreur, ou nullopt si `item` est rempli.
@@ -73,9 +73,10 @@ class ItemBlockReader {
         return std::nullopt;
     }
 
-    /// `eat` et `drink` : de 0 à 100, réservés aux consommables.
+    /// `eat`, `drink` et `heal` : de 0 à 100, réservés aux consommables.
     std::optional<DataError> readNourishment(ItemDef& item) const {
-        for (const auto& [key, target] : {std::pair{"eat", &item.eat}, std::pair{"drink", &item.drink}}) {
+        for (const auto& [key, target] : {std::pair{"eat", &item.eat}, std::pair{"drink", &item.drink},
+                                          std::pair{"heal", &item.heal}}) {
             const DataField* field = findField(_block, key);
             if (field == nullptr) {
                 continue;

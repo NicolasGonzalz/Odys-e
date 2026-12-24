@@ -33,11 +33,12 @@ std::optional<data::ItemId> heldToolOf(const Inventory& inventory, std::size_t s
 bool useItem(Inventory& inventory, std::size_t slot, Vitals& vitals, const data::Catalog& catalog) {
     const data::ItemDef* item = itemIn(inventory, slot, catalog);
     if (item == nullptr || item->category != data::ItemCategory::Consumable ||
-        (item->eat == 0 && item->drink == 0)) {
+        (item->eat == 0 && item->drink == 0 && item->heal == 0)) {
         return false;
     }
     vitals.hunger = refill(vitals.hunger, item->eat);
     vitals.thirst = refill(vitals.thirst, item->drink);
+    vitals.health = refill(vitals.health, item->heal);
     net::InventorySlot& cell = inventory.slots[slot]; // celui de la case tenue, pas un autre
     cell.count = static_cast<std::uint16_t>(cell.count - 1);
     cell.item = cell.count == 0 ? std::uint16_t{0} : cell.item;

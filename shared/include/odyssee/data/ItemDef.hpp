@@ -42,6 +42,7 @@ struct ItemDef {
     /// Consommable : ce qu'il rend de faim et de soif, en points de % (0 à 100 ; T047).
     std::uint8_t eat = 0;
     std::uint8_t drink = 0;
+    std::uint8_t heal = 0; ///< consommable : vie rendue, en points de % (0 à 100)
 };
 
 } // namespace odyssee::data

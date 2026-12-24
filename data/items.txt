@@ -7,6 +7,7 @@
 #   model    : modèle 3D dans art/exports, sans extension (facultatif)
 #   eat      : consommable seulement : faim rendue, en points de % (0 à 100, facultatif)
 #   drink    : consommable seulement : soif rendue, en points de % (0 à 100, facultatif)
+#   heal     : consommable seulement : vie rendue, en points de % (0 à 100, facultatif)
 #
 # L'identifiant ne doit plus changer une fois utilisé (sauvegardes, recettes, client Godot).
 # Valeurs provisoires, à équilibrer en jeu.
@@ -315,3 +316,24 @@ stack = 10
 category = consumable
 model = ressources/viande_gibier
 eat = 20
+
+# --- Trouvé dans les boutiques de la ville ----------------------------------------------------
+# Ajouté en fin de fichier : le rang d'un objet est son numéro sur le réseau.
+
+[item bandage]
+name = Bandage
+stack = 10
+category = consumable
+heal = 30
+
+[item canned_food]
+name = Boîte de conserve
+stack = 10
+category = consumable
+eat = 35
+
+[item water_bottle]
+name = Bouteille d'eau
+stack = 10
+category = consumable
+drink = 40

@@ -17,9 +17,16 @@ constexpr LootRule kRules[] = {
     {"caisse_vivres", "supply_crate"},
     {"caisse_tech", "tech_crate"},
     {"filon", "ore_vein"},
+    {"armoire_pharmacie", "pharmacy_cabinet"},
+    {"rayon_epicerie", "grocery_shelf"},
+    {"frigo", "grocery_fridge"},
+    {"rayon_outils", "hardware_shelf"},
+    {"rayon_piles", "battery_shelf"},
+    {"casier_munitions", "ammo_locker"},
+    {"casier_armes", "gun_locker"},
 };
 
-/// Type de ressource que désigne la fin de l'identifiant du marqueur (caisse, filon), ou rien.
+/// Type de ressource que désigne la fin de l'identifiant du marqueur (caisse, filon, meuble de boutique), ou rien.
 std::optional<std::string_view> lootKey(std::string_view id) {
     const std::size_t slash = id.rfind('/');
     const std::string_view what = slash == std::string_view::npos ? id : id.substr(slash + 1);

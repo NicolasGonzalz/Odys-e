@@ -443,7 +443,7 @@ TEST_CASE("Monde : la hache tenue (case active) récolte deux fois plus vite (T0
 }
 
 TEST_CASE(
-    "Loot des grottes et des bunkers : caisses de vivres ou de matériel, filons, rien d'autre") {
+    "Loot des grottes, bunkers et boutiques : caisses, filons, meubles, rien d'autre") {
     const data::CatalogResult items =
         data::Catalog::fromDirectory(std::string(ODYSSEE_SOURCE_DIR) + "/data");
     REQUIRE(items.catalog.has_value());
@@ -459,10 +459,14 @@ TEST_CASE(
         {MarkerKind::Cave, {0, 0, 0}, 0, "grotte_01"},
         {MarkerKind::Loot, {7, 8, 9}, 0, "grotte_02/caisse_tech_1"},
         {MarkerKind::Loot, {0, 0, 0}, 0, "grotte_02/inconnu"},
+        {MarkerKind::Loot, {9, 9, 9}, 0, "pharmacie_01/armoire_pharmacie_1"},
+        {MarkerKind::Loot, {9, 9, 9}, 0, "commissariat_02/casier_armes_3"},
     };
     const auto placed = caveLoot(markers, *types.catalog);
 
-    REQUIRE(placed.size() == 3);
+    REQUIRE(placed.size() == 5);
+    CHECK(placed[3].type == types.catalog->find("pharmacy_cabinet")->id);
+    CHECK(placed[4].type == types.catalog->find("gun_locker")->id);
     CHECK(placed[0].type == types.catalog->find("supply_crate")->id);
     CHECK(placed[0].position == std::array<std::int32_t, 3>{1, 2, 3});
     CHECK(placed[1].type == types.catalog->find("ore_vein")->id);

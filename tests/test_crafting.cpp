@@ -165,3 +165,20 @@ TEST_CASE("GameWorld : fabriquer à la main, et manger avec E (une fois par appu
     CHECK(server::countItem(inventory, kAxe) == 1);
     CHECK(server::countItem(inventory, kBerries) == 2);
 }
+
+TEST_CASE("Objets : un bandage rend de la vie, et rien d'autre") {
+    const data::CatalogResult loaded =
+        data::Catalog::fromDirectory(std::string(ODYSSEE_SOURCE_DIR) + "/data");
+    REQUIRE(loaded.catalog.has_value());
+    const auto bandage = loaded.catalog->findItem("bandage");
+    REQUIRE(bandage.has_value());
+    Inventory inventory;
+    (void)server::addItem(inventory, *bandage, 1, *loaded.catalog);
+    Vitals vitals{20'000, 50'000, 50'000};
+
+    CHECK(server::useItem(inventory, 0, vitals, *loaded.catalog));
+    CHECK(vitals.health == 50'000);
+    CHECK(vitals.hunger == 50'000);
+    CHECK(vitals.thirst == 50'000);
+    CHECK(inventory.slots[0].count == 0);
+}

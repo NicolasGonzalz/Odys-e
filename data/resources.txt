@@ -2,7 +2,8 @@
 #
 # Un bloc par type : [resource identifiant], puis ses lignes « clé = valeur ».
 #   name      : nom affiché (français)
-#   shape     : forme provisoire tant qu'il n'y a pas de modèle : tree, rock, bush ou vein
+#   shape     : forme provisoire tant qu'il n'y a pas de modèle : tree, rock, bush, vein, pebble, log, crate,
+#               cabinet ou shelf
 #   item      : objet gagné à chaque coup, « identifiant quantité » (objet de items.txt)
 #   hits      : coups avant épuisement (1 à 1000)
 #   hit_ticks : ticks entre deux coups avec l'outil (20 ticks = 1 s ; à la main : 2 fois plus)
@@ -107,4 +108,72 @@ hits = 2
 hit_ticks = 15
 tool = crowbar
 regrow = 48000
+abundance = 0
+
+# --- Boutiques de la ville : meubles à fouiller, posés aux marqueurs de la carte. -----------------
+# L'enseigne dit ce qu'on y trouve. Ajoutés en fin de fichier (rang réseau).
+
+[resource pharmacy_cabinet]
+name = Armoire à pharmacie
+shape = cabinet
+item = bandage 1
+hits = 3
+hit_ticks = 15
+regrow = 36000
+abundance = 0
+
+[resource grocery_shelf]
+name = Rayon d'épicerie
+shape = shelf
+item = canned_food 1
+hits = 3
+hit_ticks = 10
+regrow = 36000
+abundance = 0
+
+[resource grocery_fridge]
+name = Frigo
+shape = cabinet
+item = water_bottle 1
+hits = 3
+hit_ticks = 10
+regrow = 36000
+abundance = 0
+
+[resource hardware_shelf]
+name = Rayon de quincaillerie
+shape = shelf
+item = ingot 2
+hits = 3
+hit_ticks = 15
+regrow = 36000
+abundance = 0
+
+[resource battery_shelf]
+name = Rayon de piles
+shape = shelf
+item = battery 1
+hits = 3
+hit_ticks = 10
+regrow = 36000
+abundance = 0
+
+[resource ammo_locker]
+name = Casier à munitions
+shape = cabinet
+item = pistol_ammo 6
+hits = 2
+hit_ticks = 20
+tool = crowbar
+regrow = 36000
+abundance = 0
+
+[resource gun_locker]
+name = Casier d'armes
+shape = cabinet
+item = shotgun_ammo 4
+hits = 2
+hit_ticks = 25
+tool = crowbar
+regrow = 36000
 abundance = 0

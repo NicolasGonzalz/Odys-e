@@ -100,6 +100,16 @@ TEST_CASE("Ressources : le vrai data/resources.txt se charge") {
         CHECK(crate->abundance == 0);
         CHECK_FALSE(isGroundPickup(crate->shape));
     }
+    for (const std::string_view key :
+         {"pharmacy_cabinet", "grocery_shelf", "grocery_fridge", "hardware_shelf", "battery_shelf",
+          "ammo_locker", "gun_locker"}) {
+        const ResourceDef* furniture = types.find(key);
+        REQUIRE(furniture != nullptr);
+        CHECK(furniture->abundance == 0);
+        CHECK(furniture->handAllowed);
+    }
+    CHECK(parseResourceShape("cabinet") == ResourceShape::Cabinet);
+    CHECK(resourceShapeName(ResourceShape::Shelf) == "shelf");
     CHECK(parseResourceShape("crate") == ResourceShape::Crate);
     CHECK(resourceShapeName(ResourceShape::Crate) == "crate");
 }

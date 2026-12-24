@@ -33,6 +33,8 @@ enum class ResourceShape : std::uint8_t {
     Pebble, ///< caillou posé au sol : se ramasse d'un clic, disparaît puis revient
     Log,    ///< bûche couchée au sol : idem
     Crate,  ///< caisse de survivant (loot des grottes) : s'ouvre à la main
+    Cabinet, ///< armoire, frigo ou casier d'une boutique de la ville : se fouille
+    Shelf,   ///< rayon de magasin : se fouille
 };
 
 /// Vrai pour ce qui se ramasse au sol (caillou, bûche) : invisible une fois pris.
@@ -40,8 +42,8 @@ enum class ResourceShape : std::uint8_t {
     return shape == ResourceShape::Pebble || shape == ResourceShape::Log;
 }
 
-/// « tree », « rock », « bush », « vein », « pebble », « log », « crate » → forme (nullopt si
-/// inconnue).
+/// « tree », « rock », « bush », « vein », « pebble », « log », « crate », « cabinet », « shelf » →
+/// forme (nullopt si inconnue).
 [[nodiscard]] std::optional<ResourceShape> parseResourceShape(std::string_view text);
 [[nodiscard]] std::string_view resourceShapeName(ResourceShape shape);
 
