@@ -1,4 +1,4 @@
-"""Le même pan d'enceinte, sans passerelle (voir mur_enceinte.py)."""
+"""Le même pan d'enceinte, avec la petite porte blindée à la place de la passerelle (voir mur_enceinte.py)."""
 import importlib.util
 from pathlib import Path
 

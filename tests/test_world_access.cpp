@@ -54,6 +54,13 @@ class Walker {
                              net::quantizePosition(heightAboveGround);
     }
 
+    /// Sous la montagne : la hauteur (m) est donnée, le relief est au-dessus.
+    static Walker inside(Point start, float floorM) {
+        Walker walker(start);
+        walker._state.position[2] = net::quantizePosition(floorM + 0.05F);
+        return walker;
+    }
+
     [[nodiscard]] bool walkTo(Point goal) {
         float best = distanceTo(goal);
         for (int tick = 0; tick < kMaxTicksPerPoint; ++tick) {
@@ -237,4 +244,36 @@ TEST_CASE("Accès : la crête du barrage par ses deux escaliers, et le poste de 
     Walker walker(placed(station, 0, 24));
     checkRoute(walker, {placed(station, 0, 12), placed(station, 0, 7), placed(station, 0, 24)});
     CHECK(walker.detours() == 0);
+}
+
+TEST_CASE("Accès : le quai du grand bunker, du palier de la Grande Porte jusque dans le wagon") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    const Point quay{588, 506}; // tools/worldgen/odyssee_world/grand_bunker.py, SITES ; +x vers la porte
+    Walker walker = Walker::inside(placed(quay, 90, 47), 180);
+    checkRoute(walker, {placed(quay, 90, 28), placed(quay, 90, 9), placed(quay, 90, -3), placed(quay, 90, -8.6F)});
+    CHECK(walker.z() == doctest::Approx(164).epsilon(0.002));
+    checkRoute(walker, {placed(quay, 90, -3), placed(quay, 90, 10), placed(quay, 90, 47)});
+    CHECK(walker.z() == doctest::Approx(180).epsilon(0.002)); // et on remonte
+}
+
+TEST_CASE("Accès : le coeur du grand bunker, ses trois ailes, la salle de contrôle et le tunnel") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    constexpr float kFloorM = 40, kDeckM = 47;
+    const auto at = [](float x, float north) { return Point{1215 + x, 520 - north}; };
+    Walker walker = Walker::inside(at(-52.6F, 0), kFloorM);
+    checkRoute(walker, {at(-45, 0), at(-25, 0)});                                                         // du wagon au hall
+    checkRoute(walker, {at(-15, 8), at(-15, 20), at(-25, 23), at(-15, 24), at(-15, 8)});                  // les casernes
+    checkRoute(walker, {at(0, 8), at(17, 8), at(17, 20), at(13.8F, 21), at(13.8F, 33), at(17, 20), at(17, 8)}); // le tableau électrique
+    checkRoute(walker, {at(0, 8), at(0, -8), at(0, -23), at(-16, -23), at(0, -23), at(0, -34), at(0, -8)}); // la stase
+    CHECK(walker.z() == doctest::Approx(kFloorM).epsilon(0.01));
+
+    checkRoute(walker, {at(-28, -7), at(-29, -12.6F), at(-24, -11.8F), at(-11, -11.6F), at(28.5F, -11.6F), at(28.5F, 0), at(37, 0)});
+    CHECK(walker.z() == doctest::Approx(kDeckM).epsilon(0.01)); // au pied du levier
+    checkRoute(walker, {at(41, 7.4F), at(51.5F, 7.4F), at(51.5F, 19)});
+    checkRoute(walker, {at(60, 14), at(81.5F, 11), at(95, 11), at(112, 11)});
+    CHECK(walker.z() == doctest::Approx(kFloorM).epsilon(0.01));
 }

@@ -148,6 +148,22 @@ Décidé par Nicolas le 25 décembre 2026, à construire :
 - les **bêtes de la zone 5 se répandent** : le loup de Gaïa et les autres se promènent et apparaissent ensuite dans le monde entier ;
 - les indices et le lore de ce bunker viendront dans un second temps.
 
+Le parcours, dans l'ordre :
+
+1. la Sentinelle laisse la **Clé de Porte**, la porte ronde s'ouvre ;
+2. un escalier de 16 m descend au **quai d'embarquement** (file d'attente et valises abandonnées, tableau des départs) ;
+3. un **wagon fermé** mène au cœur de la montagne ;
+4. le **grand hall** (60 m de long, 20 m de haut) dessert trois ailes, dans l'ordre qu'on veut : casernes, générateurs, capsules de stase ;
+5. le courant revenu dans les trois ailes, la **salle de contrôle** s'ouvre : une baie sur la Porte 07, éteinte, et le levier ;
+6. le levier fait tomber la muraille ; un **tunnel** pris par les racines sort en zone 5.
+
+Ni boss, ni drones, ni faune pour l'instant. **Fait** : les salles, leurs collisions et leur lumière. **À faire** : la clé, l'ouverture
+de la porte, le trajet en wagon, le courant, le levier, et la sortie du tunnel (des racines la ferment).
+
+Le plan (salles, passages, meubles, lampes) est dans `tools/worldgen/odyssee_world/grand_bunker.py`, source unique : les modèles
+(`art/blender/lowpoly/grand_bunker/`), les collisions (`python3 -m odyssee_world.grand_bunker`) et les lampes
+(`godot/scripts/grand_bunker_view.gd`) en découlent.
+
 À régler avec lui :
 
 - aujourd'hui la muraille de ronces **ne ferme rien** : on passe entre les ronces, et on la contourne par la montagne à l'ouest.

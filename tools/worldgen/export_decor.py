@@ -11,7 +11,7 @@ Format (little-endian) :
 L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "tracks": [{"points", "width_m"}...] (voies ferrées,
 que le client construit d'un seul tenant en suivant le sol), "caves": [{"id", "pos", "floor_m", "yaw_deg",
 "tunnel", "chamber", "wall_m", "bunker"}...] (habillage des grottes et des bunkers), "lights": [{"pos", "color", "radius_m"}...] et "stasis": {"pos", "floor_m", "yaw_deg", "floor", "room",
-"corridor", "capsules"} (centre de stase), "metros": [{"pos", "floor_m"}...] (stations inondées : quai), "zones": [{"id", "name", "polygon"}...], "cellars" (caves), "storms" (blizzards), "floods" (eau des rues et des marais, voir odyssee_world/flood.py), "clouds": [[x, y, rayon]...] (nuages chimiques), "elements": [{"name", "mesh", "variants", "cull_m", "emissive", "sink_m", "footprint_m", "lod_bias", "collision", "parts"}...]} (parts : voir elements.json).
+"corridor", "capsules"} (centre de stase), "metros": [{"pos", "floor_m"}...] (stations inondées : quai), "zones": [{"id", "name", "polygon"}...], "cellars" (caves), "storms" (blizzards), "floods" (eau des rues et des marais, voir odyssee_world/flood.py), "clouds": [[x, y, rayon]...] (nuages chimiques), "bunkers" (grand bunker : salles et lampes, voir odyssee_world/grand_bunker.py), "elements": [{"name", "mesh", "variants", "cull_m", "emissive", "sink_m", "footprint_m", "lod_bias", "collision", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
     python3 tools/worldgen/export_decor.py
@@ -21,7 +21,7 @@ import struct
 from pathlib import Path
 
 from dry_run import build
-from odyssee_world import blockout, blockout_plan
+from odyssee_world import blockout, blockout_plan, grand_bunker
 from odyssee_world.flood import floods
 from odyssee_world.toxic import toxic_clouds
 from odyssee_world.square import squares
@@ -51,7 +51,7 @@ def header(plan, layout_obj, terrain):
             "caves": caves(layout, terrain), "lights": stasis_lights(layout_obj, terrain),
             "stasis": stasis(layout_obj, terrain), "metros": metros(layout_obj, terrain), "zones": zones(layout), "names": place_names(layout),
             "cellars": cellars(layout_obj, terrain), "storms": storms(layout),
-            "floods": floods(layout_obj, terrain), "clouds": toxic_clouds(layout_obj)}
+            "floods": floods(layout_obj, terrain), "clouds": toxic_clouds(layout_obj), "bunkers": grand_bunker.header()}
 
 
 def zones(layout):

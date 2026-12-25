@@ -33,11 +33,18 @@ const MOODS := {
 		"far": 520.0, "shadows": 100.0,
 	},
 	"portes": { # tempête de neige, brume d'altitude (référence : zone-4-site-des-portes-lieux.jpeg)
-		"sky_top": Color(0.36, 0.44, 0.58), "sky_horizon": Color(0.66, 0.73, 0.83), "sun": Color(0.90, 0.94, 1.0), "sun_energy": 0.95,
-		"ambient": Color(0.56, 0.64, 0.80), "ambient_energy": 0.85, "ambient_sky": 0.25,
-		"fog": Color(0.60, 0.68, 0.80), "fog_density": 0.0052, "fog_sky": 0.7,
+		"sky_top": Color(0.47, 0.55, 0.67), "sky_horizon": Color(0.74, 0.80, 0.87), "sun": Color(1.0, 0.97, 0.92), "sun_energy": 1.3,
+		"ambient": Color(0.66, 0.71, 0.80), "ambient_energy": 0.95, "ambient_sky": 0.25,
+		"fog": Color(0.68, 0.75, 0.84), "fog_density": 0.0044, "fog_sky": 0.7,
 		"mist": Color(0.80, 0.87, 1.0), "mist_density": 0.006, "shafts": 0.8, "saturation": 1.1, "contrast": 1.06, "glow": 0.35,
 		"far": 700.0, "shadows": 120.0,
+	},
+	"grand_bunker": { # sous la montagne : ni ciel, ni heure ; un air noir où les lampes font des halos
+		"sky_top": Color(0.10, 0.12, 0.17), "sky_horizon": Color(0.10, 0.12, 0.17), "sun": Color(0.0, 0.0, 0.0), "sun_energy": 0.0,
+		"ambient": Color(0.42, 0.46, 0.56), "ambient_energy": 0.7, "ambient_sky": 0.0,
+		"fog": Color(0.12, 0.15, 0.20), "fog_density": 0.0055, "fog_sky": 1.0,
+		"mist": Color(0.62, 0.72, 0.85), "mist_density": 0.010, "shafts": 0.0, "saturation": 1.15, "contrast": 1.08, "glow": 0.6,
+		"far": 260.0, "shadows": 60.0,
 	},
 }
 
@@ -48,6 +55,7 @@ var _wanted := CLEAR.duplicate()
 var _until_listen := 0.0
 var _started := false
 var _until_step := 0.0
+var _under := 0.0 # 1 dans le grand bunker, où l'heure et la météo n'entrent pas
 
 
 func _ready() -> void:
@@ -72,8 +80,18 @@ func _process(delta: float) -> void:
 	_started = true
 	for key: String in _now:
 		_now[key] = lerp(_now[key], _wanted[key], follow)
+	_under = lerpf(_under, 1.0 if _wanted == MOODS.grand_bunker else 0.0, follow)
 	_move_sun(delta)
-	_show(DayLight.apply(_now, Game.sky))
+	_show(_sheltered(DayLight.apply(_now, Game.sky)))
+
+
+## Sous la montagne, la lumière de l'heure s'efface devant celle du bunker.
+func _sheltered(lit: Dictionary) -> Dictionary:
+	if _under < 0.01:
+		return lit
+	for key: String in _now:
+		lit[key] = lerp(lit[key], _now[key], _under)
+	return lit
 
 
 ## Le soleil, puis la lune.
@@ -86,6 +104,8 @@ func _move_sun(delta: float) -> void:
 
 
 func _mood_at(feet: Vector3) -> Dictionary:
+	if GrandBunkerView.holds(feet):
+		return MOODS.grand_bunker
 	var shares := Zones.shares(feet, BLEND_M)
 	if shares.is_empty():
 		return CLEAR

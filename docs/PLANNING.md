@@ -39,7 +39,7 @@
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
 | M4 — Récolter, fabriquer, enquêter | 14 / 17 | 76 / 98 h | — |
-| M5 — Survivre & persister (MVP) | 31 / 36 | 216 / 262 h | T076 |
+| M5 — Survivre & persister (MVP) | 31 / 36 | 216 / 262 h | T076, T112 |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -278,7 +278,7 @@
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
-| ☐ | T112 | Nicolas | Grand bunker de la montagne | 14 | Un très grand bunker creusé dans la montagne, suite de la trame après la zone 4 ; on y active un mécanisme (docs/ZONES.md). Indices et lore ensuite. |
+| ◐ | T112 | Nicolas | Grand bunker de la montagne | 14 | Un très grand bunker creusé dans la montagne, suite de la trame après la zone 4 ; on y active un mécanisme (docs/ZONES.md). Indices et lore ensuite. |
 | ☐ | T113 | Nicolas | Muraille de la zone 5 | 10 | La muraille est infranchissable, montagne comprise, puis tombe quand le mécanisme du bunker est activé ; état sauvegardé ; les bêtes de la zone 5 apparaissent alors dans tout le monde. |
 | ☑ | T114 | Nicolas | Décor des Terres noyées | 8 | Barrage fissuré et station de dispersion où l’on monte et entre, voitures noyées, racines géantes à lianes, parabole, pneus, lames rouges, nuages de spores jaune-vert, plus de bitume fissuré hors des rues ; un joueur simulé atteint la crête et les deux postes. |
 | ☑ | T115 | Nicolas | Ciel et air : jour, nuit, météo, froid, gaz | 10 | Journée de 40 min, cinq météos, sommeil à plusieurs, température ressentie, manteau, toxine, masque et cartouches ; sauvegardés, testés (docs/GAMEPLAY.md § 8). |

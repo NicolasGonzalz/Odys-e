@@ -4,6 +4,7 @@ import random
 from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
 
+from . import grand_bunker
 from .arenas import dress_arenas
 from .city import generate_buildings, outside_buildings
 from .doorstep import off_doorsteps
@@ -51,7 +52,7 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     for place in layout.places:
         for placement in DRESSED[place["kind"]](place, terrain, seed) if place["kind"] in DRESSED else []:
             plan.add(placement)
-    for placement in [*dress_arenas(layout, terrain, seed), *dress_snow_site(terrain, seed), *dress_drowned_lands(terrain, seed)]:
+    for placement in [*dress_arenas(layout, terrain, seed), *dress_snow_site(terrain, seed), *dress_drowned_lands(terrain, seed), *grand_bunker.placements()]:
         plan.add(placement)
     for barrier in layout.data["barriers"]:
         for placement in scatter_barrier(barrier, layout, terrain, catalog, seed):

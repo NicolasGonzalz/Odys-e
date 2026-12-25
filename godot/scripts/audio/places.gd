@@ -4,6 +4,7 @@ class_name Places
 
 const CAVE_REACH_M := 45.0
 const METRO_REACH_M := 70.0
+const GRAND_BUNKER_REACH_M := 125.0
 const ROOF_M := 1.9 # rien à moins de cette hauteur ne compte comme un toit
 const SKY_M := 60.0
 const WATER_RINGS := [4.0, 10.0, 20.0, 34.0]
@@ -20,6 +21,8 @@ static func learn(decor: Dictionary) -> void:
 		_add_hollow(cave.pos, CAVE_REACH_M, "bunker" if cave.get("bunker", false) else "grotte")
 	for metro: Dictionary in decor.get("metros", []):
 		_add_hollow(metro.pos, METRO_REACH_M, "grotte")
+	for bunker: Dictionary in decor.get("bunkers", []):
+		_add_hollow(bunker.pos, GRAND_BUNKER_REACH_M, "bunker")
 	if decor.get("stasis", {}).has("pos"):
 		_add_hollow(decor.stasis.pos, CAVE_REACH_M, "bunker")
 	_ice.assign(decor.get("lakes", []).filter(func(lake: Dictionary) -> bool: return lake.get("frozen", false)))

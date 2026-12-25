@@ -1,10 +1,11 @@
 """La Grande Porte : une porte ronde blindée de 13 m dans un massif de béton, ses verrous, ses bandes de danger, deux
-projecteurs, la neige sur les rebords. Fermée. La face regarde +x. 30 m de large, 21 m de haut.
+projecteurs, la neige sur les rebords. Fermée. La face regarde +x. 30 m de large, 25 m de haut.
 
 Référence : art/concepts/ambiances/zone-4-site-des-portes-lieux.jpeg et zones-1-a-5-planche-a.jpeg.
 """
 import importlib.util
 import math
+import random
 from pathlib import Path
 
 from mathutils import Vector
@@ -16,7 +17,7 @@ from lowpoly.sign import lettering
 OUTLINE = False
 CENTERED = False
 VIEW = (1.0, 0.45, 0.3)
-WIDE, HIGH, THICK = 30.0, 19.0, 6.0
+WIDE, HIGH, THICK = 30.0, 21.0, 6.0
 RADIUS, AXLE = 6.5, 7.2
 FRONT = THICK / 2
 SIDES = 24
@@ -31,7 +32,7 @@ def build():
     colors |= {"door": flat_material("porte_acier", (0.38, 0.42, 0.47)), "door_dark": flat_material("porte_sombre", (0.24, 0.27, 0.32)),
                "yellow": flat_material("danger_jaune", (0.80, 0.56, 0.14)), "black": flat_material("danger_noir", (0.13, 0.13, 0.15)),
                "lamp": flat_material("projecteur", (0.80, 0.92, 1.0), emission=1.6), "red": flat_material("voyant_rouge", (1.0, 0.22, 0.12), emission=1.6)}
-    _mass(quads, colors)
+    _mass(quads, colors, wall, random.Random(3))
     _ring(quads, colors)
     _disc(quads, colors)
     _bolts(quads, colors)
@@ -40,7 +41,7 @@ def build():
             lettering("ODYSSÉE", 1.7, (0.80, 0.83, 0.87), (FRONT + 0.14, 0, 16.6))]
 
 
-def _mass(quads, colors):
+def _mass(quads, colors, wall, rng):
     """Le massif, plein autour du disque, épaulé par deux tours."""
     quads.box((-0.4, 0, HIGH / 2 - 0.5), AXES, (THICK - 0.8, WIDE, HIGH + 1), colors["wall"][1])
     for side in (-1, 1):
@@ -50,8 +51,9 @@ def _mass(quads, colors):
         quads.box((FRONT + 1.3, side * (WIDE / 2 - 2.2), 3.1), AXES, (1.7, 4.9, 0.3), colors["snow"])
         quads.box((FRONT + 1.05, side * (WIDE / 2 - 2.2), 15.0), AXES, (0.5, 1.9, 1.3), colors["door_dark"])
         quads.box((FRONT + 1.33, side * (WIDE / 2 - 2.2), 15.0), AXES, (0.1, 1.5, 0.9), colors["lamp"])
-        for k, (y, h) in enumerate(((0.9, 5.0), (-1.1, 3.2), (0.2, 6.5))):
-            quads.box((FRONT + 1.02, side * (WIDE / 2 - 2.2) + y, 13.0 - h / 2 - k), AXES, (0.04, 0.6, h), colors["rust"])
+        wall.rust_run(quads, colors, FRONT + 1.02, side * (WIDE / 2 - 2.2) + 0.7, HIGH + 2.5, 1.5, 6.0, rng)
+        wall.rust_run(quads, colors, FRONT + 1.02, side * (WIDE / 2 - 2.2) - 1.0, 12.5, 1.1, 4.5, rng)
+        wall.rust_run(quads, colors, FRONT - 0.78, side * 8.6, HIGH - 0.3, 1.3, 5.0, rng)
     quads.box((FRONT - 0.35, 0, 16.6), AXES, (0.95, 9.6, 2.3), colors["door_dark"])  # le bandeau qui porte « ODYSSÉE »
     quads.box((0, 0, HIGH + 0.2), AXES, (THICK + 0.6, WIDE - 8.8, 0.9), colors["wall"][0])
     quads.box((0, 0, HIGH + 0.8), AXES, (THICK + 0.3, WIDE - 8.8, 0.35), colors["snow"])

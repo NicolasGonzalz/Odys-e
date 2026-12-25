@@ -44,7 +44,10 @@ def _to_world(model_x, model_y, placement):
 
 
 def _base_height(placement, spec, ground):
-    """Pied du modèle : le sol le plus bas sous son appui, moins son enfoncement."""
+    """Pied du modèle : le sol le plus bas sous son appui, moins son enfoncement. Un élément « deep » (le grand
+    bunker) est sous la montagne : sa hauteur est celle du plan, pas celle du relief."""
+    if spec.get("deep"):
+        return placement.z - spec.get("sink_m", 0)
     lowest = ground(placement.x, placement.y)
     reach = spec.get("footprint_m", 0)
     if reach > 0:

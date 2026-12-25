@@ -38,6 +38,7 @@ func _process(_delta: float) -> void:
 	add_child(MarshAir.build(decor.get("clouds", [])))
 	add_child(MetroView.build(decor.get("metros", [])))
 	add_child(CellarView.build(decor.get("cellars", [])))
+	add_child(GrandBunkerView.build(decor.get("bunkers", [])))
 	add_child(SnowAir.build(decor.get("storms", [])))
 	var blockout := get_node_or_null("../Blockout")
 	if blockout:
