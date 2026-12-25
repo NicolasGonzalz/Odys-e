@@ -13,6 +13,13 @@ DOG = dict(marche=(0.86, 0.78, 0.60, 0.13), trot=(0.50, 0.92, 0.42, 0.20), cours
            trot_tete=14, galop=1.25, queue_course=26, haletant=12, flanc=0.23, plonge=4)
 SMALL = dict(bondit=True, se_dresse=True, broute=True, encolure=(46, 24, -14), guet=6, course_tete=10, plonge=2)
 
+# Une variante reprend le modèle et les mouvements d'une autre espèce, avec d'autres teintes (matière -> couleur linéaire).
+WHITE = (0.80, 0.83, 0.88)
+VARIANTES = {
+    "lapin_blanc": ("lapin", {"pelage": WHITE, "pelage_sombre": (0.60, 0.64, 0.70), "pelage_clair": (0.90, 0.92, 0.95)}),
+    "loup_blanc": ("loup", {"pelage": (0.62, 0.66, 0.72), "pelage_sombre": (0.36, 0.40, 0.47), "pelage_clair": (0.84, 0.86, 0.90)}),
+}
+
 ESPECES = {
     "cerf": ("CE", Quadrupede, {**DEER, "attaque": "bois", "tete_morte": 13}),
     "biche": ("BI", Quadrupede, {**DEER, "attaque": "ruade"}),

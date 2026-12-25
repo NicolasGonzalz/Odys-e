@@ -38,6 +38,7 @@ static func line_up(wanted: String, from: Vector3, heading: float) -> Array[Node
 
 func _ready() -> void:
 	add_child(_body)
+	_body.add_child(AnimalVoice.new(_body))
 	_go_home()
 
 

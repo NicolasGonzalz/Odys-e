@@ -87,6 +87,7 @@ enum class MarkerKind : std::uint8_t {
     Cave = 2,        ///< entrée de grotte
     Loot = 3, ///< loot posé par le serveur : « grotte_03/caisse », « grotte_03/filon_1 »…
     Boss = 4, ///< là où dort un boss (« sentinelle_portes »…), tourné comme lui
+    Herd = 5, ///< territoire d'un troupeau ; son nom est l'animal (data/creatures.txt)
 };
 
 /// Point d'intérêt pour le gameplay. Les marqueurs posés à la main (T038) s'y ajouteront.

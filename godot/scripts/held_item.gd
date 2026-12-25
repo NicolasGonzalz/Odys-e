@@ -39,6 +39,7 @@ var _mouth := 0.0 # secondes restantes du geste de manger ou de boire
 var _tipped := 0.0 # 0 : tenu normalement, 1 : porté à la bouche
 var _rig: WeaponRig # l'arme tenue, si elle a des pièces mobiles
 var _gesture := ReloadGesture.new()
+var _carving := CarveGesture.new()
 var _just_loaded := 0.0 # le geste est fini : pleine, même si le serveur ne l'a pas encore dit
 var _recoil := 0.0 # 1 au départ du coup, puis revient à 0
 
@@ -59,6 +60,7 @@ func _ready() -> void:
 		_models[item.key] = item.model
 	Game.session.resource_struck.connect(_on_struck)
 	Game.session.boss_hit.connect(func(_boss: int, player: int, _kind: int, _damage: int) -> void: _on_struck(0, player))
+	Game.session.animal_hit.connect(_on_animal_hit)
 	Game.session.weapon_fired.connect(_on_fired)
 	Game.session.weapon_reloading.connect(_on_reloading)
 
@@ -72,7 +74,8 @@ func animate(delta: float, striking: bool, speed: float, busy := false) -> void:
 	_since_strike += delta
 	_recoil = move_toward(_recoil, 0.0, delta * 4.0)
 	_work_weapon(delta)
-	_advance(delta, striking and not RANGED.has(_key))
+	_carving.advance(delta)
+	_advance(delta, striking and not RANGED.has(_key) and not _carving.is_playing())
 	var pose := _pose() if ToolGrip.has_handle(_key) else _reach_out()
 	if RANGED.has(_key):
 		pose = Vector2(14.0, -0.12) * _recoil
@@ -90,9 +93,16 @@ func animate(delta: float, striking: bool, speed: float, busy := false) -> void:
 	_tipped = move_toward(_tipped, 1.0 if _mouth > 0.2 else 0.0, delta * 5.0)
 	var to_mouth := Basis(Vector3.RIGHT, deg_to_rad(MOUTH_DEG))
 	_hand.basis = (_held_basis() * handling.basis).slerp(to_mouth, smoothstep(0.0, 1.0, _tipped))
+	if _carving.is_playing():
+		_hand.transform = _hand.transform.interpolate_with(_carving.right(), _carving.weight())
 	_arm.follow(_hand)
 	_follow_left()
 	visible = not (busy and _hand.position.distance_to(HIDDEN) < 0.05) # rien ne dépasse pendant l'ouvrage
+
+
+## À quel point il est penché sur la bête qu'il dépèce (0 à 1).
+func stoop() -> float:
+	return _carving.weight()
 
 
 func bring_to_mouth() -> void:
@@ -115,7 +125,10 @@ func _held_basis() -> Basis:
 ## La main gauche reste sur l'objet, où qu'aille la droite.
 func _follow_left() -> void:
 	var handling := _gesture.is_playing()
-	_left_arm.get_parent().visible = handling or _grip.left_hand != ""
+	_left_arm.get_parent().visible = handling or _grip.left_hand != "" or _carving.is_playing()
+	if _carving.is_playing():
+		_press_left()
+		return
 	if handling:
 		_gesture.dress(_left_arm, _left)
 	elif _grip.left_hand != "":
@@ -125,6 +138,13 @@ func _follow_left() -> void:
 	var mirror := Transform3D(MIRROR, Vector3.ZERO)
 	var rest := mirror * _hand.transform * mirror * _left_on_weapon()
 	_left.transform = _gesture.left(rest, _mirrored_point) if handling else rest
+	_left_arm.follow(_left)
+
+
+## La main gauche, à plat sur la bête ; elle entre et sort par le bas de la vue.
+func _press_left() -> void:
+	_left_arm.shape(GripPose.PALM, Transform3D.IDENTITY)
+	_left.transform = Transform3D(Basis.IDENTITY, HIDDEN).interpolate_with(_carving.left(), _carving.weight())
 	_left_arm.follow(_left)
 
 
@@ -204,6 +224,14 @@ func _on_reloading(player: int, item: String, seconds: float) -> void:
 		_gesture.start(ReloadMoves.OF[item], seconds)
 
 
+func _on_animal_hit(_animal: int, player: int, kind: int, _damage: int) -> void:
+	if kind != AnimalBody.CARVED:
+		_on_struck(0, player)
+	elif player == Game.connection.get_player_id():
+		_clock = -1.0
+		_carving.start()
+
+
 func _on_struck(_entity: int, player: int) -> void:
 	if player != Game.connection.get_player_id() or RANGED.has(_key):
 		return
@@ -218,6 +246,7 @@ func _show_item(key: String) -> void:
 		return
 	_key = key
 	_gesture.stop()
+	_carving.stop()
 	_just_loaded = 0.0
 	_hand.position = HIDDEN # le nouvel objet remonte dans la main
 	if _tool:

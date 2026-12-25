@@ -126,6 +126,26 @@ Chaque type reçoit un indice compact dans l'ordre du fichier (128 types au plus
 réseau, client et serveur doivent donc avoir le même fichier. Le serveur lit `data/` du dossier
 courant (ou `--data dossier`) ; sans `resources.txt`, le monde n'a pas de ressources.
 
+## Animaux (`creatures.txt`, T103)
+
+`[creature clé]`, 16 au plus. L'ordre du fichier est leur numéro sur le réseau : ajouter à la fin.
+
+| Champ | Contenu |
+|---|---|
+| `name`, `model` | nom affiché ; modèle dans `art/exports/faune/` (sans extension) |
+| `temper` | `timid`, `fierce`, `hunter` ou `bird` (voir [FAUNE.md](FAUNE.md)) |
+| `health` | PV |
+| `weak`, `resist` | `type %`, répétables : faiblesse, résistance ([COMBAT.md](COMBAT.md)) |
+| `group`, `roam` | taille du troupeau, de tant à tant ; rayon du territoire (m) |
+| `sight` | distance (m) où il remarque quelqu'un debout |
+| `pace` | marche, trot, course (m/s) ; oiseau : au sol, en planant, en vol |
+| `body` | rayon et hauteur de ce qu'on touche (m) |
+| `attack` | dégâts, portée (m), durée et instant du coup (s) ; absent : il n'attaque pas |
+| `flight` | oiseaux : hauteur (m), durée du décollage et de l'atterrissage (s) |
+| `carve`, `loot`, `skin` | coups pour le dépecer ; `objet quantité`, la moitié sans lame ; `objet quantité`, avec une lame seulement |
+
+Un test vérifie que les durées collent aux animations exportées.
+
 ## Histoire (`story.txt`, T049)
 
 Le récit lui-même est dans [HISTOIRE.md](HISTOIRE.md) ; ce fichier en est la version lue par le jeu. Quatre

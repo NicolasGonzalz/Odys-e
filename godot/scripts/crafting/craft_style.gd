@@ -9,6 +9,9 @@ const STYLES := {
 	"forge": {"period": 0.86, "tool": "hammer", "burst": "spark", "amount": 1.0, "sound": "pioche_minerai", "db": -2.0},
 }
 
+## Dépecer un animal, vu chez un autre joueur : penché, sans bruit (il vient de la bête).
+const CARVING := {"period": 0.35, "tool": "", "burst": "", "amount": 0.0, "sound": "", "db": 0.0, "low": true}
+
 ## Recharger une arme, vu chez un autre joueur : les mêmes mains devant soi, sans éclats.
 const RELOADS := {
 	"pistol": {"period": 0.70, "sound": "balles_glissent", "db": -2.0}, "shotgun": {"period": 0.62, "sound": "cartouche_poussee", "db": 0.0},

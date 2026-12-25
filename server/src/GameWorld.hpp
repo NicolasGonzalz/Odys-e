@@ -11,6 +11,7 @@
 #include "ecs/Registry.hpp"
 #include "exploration/Explorer.hpp"
 #include "exploration/WorldMap.hpp"
+#include "fauna/FaunaField.hpp"
 #include "persistence/WorldSave.hpp"
 #include "resources/ResourceField.hpp"
 #include "stations/StationField.hpp"
@@ -184,6 +185,12 @@ class GameWorld {
     void addBosses(std::span<const world::Marker> markers);
     [[nodiscard]] const std::vector<BossLair>& bosses() const { return _bosses; }
 
+    /// Territoires des animaux (marqueurs MarkerKind::Herd), peuplés par addAnimals (docs/FAUNE.md).
+    void setTerritories(std::vector<world::Marker> markers) { _territories = std::move(markers); }
+    /// Au démarrage, après setTerritories. Renvoie le nombre de territoires peuplés.
+    std::size_t addAnimals(data::CreatureCatalog kinds);
+    [[nodiscard]] const FaunaField& fauna() const { return _fauna; }
+
     /// Partie d'essai : les joueurs apparaissent en (x, y) mètres, armés et soignés (kTrialKit).
     void startTrialAt(double x, double y);
 
@@ -220,11 +227,18 @@ class GameWorld {
     // Boss (GameWorldBoss.cpp).
     void stepBosses();
     void stepLair(BossLair& lair, std::span<const Fighter> fighters);
-    [[nodiscard]] std::vector<Fighter> fightersAround(const Spot& center) const;
+    [[nodiscard]] std::vector<Fighter> fightersAround(const Spot& center, double radius) const;
     void receiveBlow(const Blow& blow, const Spot& attacker);
     void crowdOut(const Sentinel& boss, const Fighter& fighter);
     void tellHealth(BossLair& lair);
     void dropSpoils(const Sentinel& boss);
+    // Animaux (GameWorldFauna.cpp).
+    void stepAnimals();
+    void hitAnimals(const PlayerControl& control, const Motion& motion,
+                    const data::AttackDef& attack);
+    void carve(const PlayerControl& control, Animal& carcass, bool blade);
+    void stepCarving();
+    void giveSpoils(const Animal& carcass);
     // Coups des joueurs (GameWorldFight.cpp).
     void fightWith(const PlayerControl& control, const Motion& motion, WeaponArm& arm);
     bool isReloading(const PlayerControl& control, const Motion& motion, Magazines& magazines,
@@ -304,6 +318,8 @@ class GameWorld {
     std::array<std::optional<ecs::Entity>, kMaxPlayers> _players;
     ResourceField _resources; ///< arbres, rochers… (T044)
     std::vector<BossLair> _bosses; ///< boss et leur tanière (docs/BOSS.md)
+    std::vector<world::Marker> _territories;
+    FaunaField _fauna; ///< animaux (docs/FAUNE.md)
     bool _trial = false;           ///< partie d'essai (startTrialAt)
     DroppedBags _bags;        ///< sacs laissés à la mort (T052)
     std::optional<data::StoryCatalog>

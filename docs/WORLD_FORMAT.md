@@ -94,7 +94,7 @@ lampes) et les éléments traversables (herbe, buissons, fleurs) n'y sont pas.
 
 | Champ | Type |
 |---|---|
-| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot, 4 = boss |
+| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot, 4 = boss, 5 = territoire d'un troupeau (nommé d'après l'animal, `tools/worldgen/fauna.json`) |
 | position x, y, z | `i32` × 3 (au sol) |
 | cap | `u16` |
 | identifiant | chaîne (64 octets au plus), celui de `world_layout.json` |

@@ -119,6 +119,13 @@ void writeBody(ByteWriter& w, const PlayerCrafting& m) {
     w.writeU16(m.ticks);
 }
 
+void writeBody(ByteWriter& w, const AnimalHit& m) {
+    w.writeU16(m.animal);
+    w.writeU8(m.player);
+    w.writeU8(static_cast<std::uint8_t>(m.kind));
+    w.writeU16(m.damage);
+}
+
 void writeBody(ByteWriter& w, const WeaponReload& m) {
     w.writeU8(m.player);
     w.writeU16(m.item);
@@ -350,6 +357,19 @@ std::optional<GameEvent> readPlayerCrafting(ByteReader& r) {
     return PlayerCrafting{*player, *recipe, *ticks};
 }
 
+std::optional<GameEvent> readAnimalHit(ByteReader& r) {
+    const auto animal = r.readU16();
+    const auto player = r.readU8();
+    const auto kind = r.readU8();
+    const auto damage = r.readU16();
+    const bool known = kind && *kind >= static_cast<std::uint8_t>(AnimalHitKind::Wound) &&
+                       *kind <= static_cast<std::uint8_t>(AnimalHitKind::Carve);
+    if (!animal || !player || *player >= kMaxPlayers || !known || !damage) {
+        return std::nullopt;
+    }
+    return AnimalHit{*animal, *player, static_cast<AnimalHitKind>(*kind), *damage};
+}
+
 std::optional<GameEvent> readWeaponReload(ByteReader& r) {
     const auto player = r.readU8();
     const auto item = r.readU16();
@@ -427,6 +447,8 @@ std::optional<GameEvent> readBody(GameEventType type, ByteReader& r) {
         return readPlayerCrafting(r);
     case GameEventType::WeaponReload:
         return readWeaponReload(r);
+    case GameEventType::AnimalHit:
+        return readAnimalHit(r);
     }
     return std::nullopt;
 }

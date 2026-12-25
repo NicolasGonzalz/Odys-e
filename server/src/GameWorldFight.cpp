@@ -20,12 +20,13 @@ struct KitItem {
     std::uint16_t count;
 };
 /// De quoi essayer un combat : une arme de chaque sorte, des munitions, des soins.
-constexpr std::array<KitItem, 24> kTrialKit{{{"crowbar", 1},
+constexpr std::array<KitItem, 25> kTrialKit{{{"knife", 1},
                                             {"bow", 1},
                                             {"crossbow", 1},
                                             {"pistol", 1},
                                             {"shotgun", 1},
                                             {"spear", 1},
+                                            {"crowbar", 1},
                                             {"bandage", 10},
                                             {"arrow", 40},
                                             {"pistol_ammo", 50},
@@ -81,9 +82,13 @@ void GameWorld::fightWith(const PlayerControl& control, const Motion& motion, We
         spendRound(arm.magazines, *item);
         sendAround(toSpot(motion.state.position), kNoticeRadius,
                    net::WeaponFired{control.id, item->id.value});
+        if (attack.type == data::DamageType::Bullet) {
+            _fauna.hearShot(toSpot(motion.state.position), control.id);
+        }
     }
     arm.cooldownTicks = cooldownTicksOf(attack);
     hitBosses(control, motion, attack);
+    hitAnimals(control, motion, attack);
 }
 
 /// Recharge l'arme tenue s'il le faut, et le fait savoir autour. Vrai tant que les mains sont prises.

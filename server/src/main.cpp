@@ -1,6 +1,7 @@
 // Point d'entrée du serveur : lit les options, prépare le serveur, puis le lance.
 #include "CatalogLoading.hpp"
 #include "CommandLine.hpp"
+#include "CreatureLoading.hpp"
 #include "ResourceLoading.hpp"
 #include "Server.hpp"
 #include "StoryLoading.hpp"
@@ -59,6 +60,10 @@ int main(int argc, char** argv) {
     const auto& scatter =
         options->worldPath.empty() ? server::kProvisionalScatter : server::kMapScatter;
     if (!server::populateResources(*world, dataDir, scatter)) {
+        return EXIT_FAILURE;
+    }
+
+    if (!server::populateAnimals(*world, dataDir)) {
         return EXIT_FAILURE;
     }
 

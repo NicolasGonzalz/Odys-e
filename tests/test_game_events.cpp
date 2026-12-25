@@ -117,7 +117,8 @@ TEST_CASE("GameEvents : combat contre un boss") {
     const std::vector<GameEvent> events{BossStatus{10752, 420, 600}, BossStatus{10752, 0, 0},
                                         BossHit{10752, 3, BossHitKind::Weak, 30},
                                         PlayerHurt{50, 16384}, WeaponFired{1, 24},
-                                        WeaponReload{1, 24, 48}, WeaponReload{0, 24, 0}};
+                                        WeaponReload{1, 24, 48}, WeaponReload{0, 24, 0},
+                                        AnimalHit{11264, 2, AnimalHitKind::Kill, 40}};
     for (const GameEvent& event : events) {
         const auto decoded = decodeGameEvent(encodeGameEvent(event));
         REQUIRE(decoded);
@@ -130,6 +131,8 @@ TEST_CASE("GameEvents : combat contre un boss") {
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossHit{1, odyssee::kMaxPlayers, BossHitKind::Armor, 1})));
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponFired{odyssee::kMaxPlayers, 1})));
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponReload{odyssee::kMaxPlayers, 1, 1})));
+    CHECK_FALSE(decodeGameEvent(
+        encodeGameEvent(AnimalHit{11264, 0, static_cast<AnimalHitKind>(9), 1})));
 }
 
 TEST_CASE("GameEvents : postes et coffres") {

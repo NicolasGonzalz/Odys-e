@@ -13,12 +13,13 @@
 
 namespace odyssee::server {
 
-/// Un survivant vu par un boss : où il est et comment il se tient. Copié à chaque tick.
+/// Un survivant vu par un boss ou un animal : où il est et comment il se tient. Copié à chaque tick.
 struct Fighter {
     net::PlayerId id = 0;
     Spot feet;
     bool grounded = true;
     bool crouched = false;
+    bool sprinting = false;
 };
 
 /// Ce qu'un boss inflige à un joueur pendant un tick : des PV, et une poussée (m/s).

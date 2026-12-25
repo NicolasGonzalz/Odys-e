@@ -2,6 +2,7 @@
 #pragma once
 
 #include "odyssee/data/Catalog.hpp"
+#include "odyssee/data/CreatureDef.hpp"
 #include "odyssee/data/ResourceDef.hpp"
 #include "odyssee/data/StoryDef.hpp"
 
@@ -20,6 +21,9 @@ namespace odyssee::godot {
 /// {index, key, name, station, ingredients, seconds, category, output, inputs}. `output` et
 /// chaque entrée de `inputs` : {key, name, icon, count}.
 [[nodiscard]] ::godot::Dictionary describeRecipe(const data::Catalog& catalog, std::size_t index);
+
+/// {index, key, name, model}. `model` : nom de base dans art/exports/faune.
+[[nodiscard]] ::godot::Dictionary describeCreature(const data::CreatureDef& creature);
 
 /// {index, key, name, capsule, specialty, skill, awakening}.
 [[nodiscard]] ::godot::Dictionary describeSurvivor(const data::SurvivorDef& survivor);

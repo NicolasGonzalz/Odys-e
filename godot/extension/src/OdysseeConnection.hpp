@@ -53,6 +53,9 @@ class OdysseeConnection : public ::godot::RefCounted {
     [[nodiscard]] ::godot::Array get_remote_players() const;
     /// Boss à l'instant affiché : {id, position, heading, species, move}.
     [[nodiscard]] ::godot::Array get_bosses() const;
+    /// Animaux à l'instant affiché : {id, position, heading, species, move}. `species` : rang dans
+    /// get_creatures() ; `move` : nom du mouvement dans art/exports/faune/<animal>.json.
+    [[nodiscard]] ::godot::Array get_animals() const;
     /// Entités fixes du dernier snapshot : {id, kind, position, heading, flags}, et pour un
     /// poste, `station` : la clé de son objet.
     [[nodiscard]] ::godot::Array get_fixed_entities() const;

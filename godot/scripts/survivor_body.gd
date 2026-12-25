@@ -92,7 +92,8 @@ func _in_fist(held: Node3D) -> Node3D:
 func animate(delta: float, velocity: Vector3, crouched: bool, grounded: bool) -> void:
 	var ease_in := minf(1.0, delta * 9.0)
 	_velocity = _velocity.lerp(Vector3(velocity.x, 0.0, velocity.z), ease_in)
-	_crouch = lerpf(_crouch, 1.0 if crouched else 0.0, ease_in)
+	var low: bool = crouched or (is_crafting() and _craft.get("low", false))
+	_crouch = lerpf(_crouch, 1.0 if low else 0.0, ease_in)
 	if grounded and _air > 0.6:
 		_landing = 1.0
 	_air = lerpf(_air, 0.0 if grounded else 1.0, minf(1.0, delta * (14.0 if grounded else 10.0)))
@@ -191,7 +192,8 @@ func _work(delta: float) -> void:
 	if _craft_beat >= 1.0:
 		_craft_beat = fmod(_craft_beat, 1.0)
 		var at := global_transform * Vector3(0.0, 1.05 - CROUCH_M * _crouch, -0.42)
-		Sounds.play_at(get_parent(), _craft.sound, at, 25.0, _craft.db)
+		if _craft.sound != "":
+			Sounds.play_at(get_parent(), _craft.sound, at, 25.0, _craft.db)
 		if _craft.burst != "":
 			Burst.spawn(get_parent(), _craft.burst, at, Vector3.UP, 0.05, _craft.amount * 0.6)
 

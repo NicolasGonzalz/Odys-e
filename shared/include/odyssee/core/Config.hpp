@@ -19,7 +19,8 @@ namespace odyssee {
 /// 14 : boss (entité Boss, événements BossStatus, BossHit, PlayerHurt, WeaponFired).
 /// 15 : postes et coffres, fabrications des autres (événements 17 à 21).
 /// 16 : rechargement des armes (bouton Reload, événement WeaponReload).
-inline constexpr std::uint16_t kProtocolVersion = 16;
+/// 17 : animaux (entité Animal, événement AnimalHit).
+inline constexpr std::uint16_t kProtocolVersion = 17;
 
 /// Fréquence de simulation du serveur (ticks par seconde).
 inline constexpr std::uint32_t kTickRate = 20;

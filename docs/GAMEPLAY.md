@@ -37,7 +37,7 @@ leur contenu vient du serveur.
 | Eau bue dans ses mains | 10 de soif | 3 PV |
 | Gourde d'eau sale | 40 de soif | 12 PV |
 | **Gourde d'eau pure** | 60 de soif | rien |
-| Viande d'oiseau crue / grillée | 8 / 22 de faim | 5 PV / rien |
+| Petite viande (oiseau, lapin, écureuil) crue / grillée | 8 / 22 de faim | 5 PV / rien |
 | Viande de gibier crue / rôtie | 20 / 45 de faim | 8 PV / rien |
 
 - On sort de sa capsule avec une **gourde vide**. Elle se remplit à la rivière, aux lacs et aux marais (E, gourde en

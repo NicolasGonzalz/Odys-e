@@ -29,6 +29,11 @@ bool OdysseeCatalog::load(const String& dataDir) {
         return fail("ressources", resources.error);
     }
     _resources = std::move(resources.catalog);
+    auto creatures = data::CreatureCatalog::fromDirectory(dir, *_items);
+    if (!creatures.catalog) {
+        return fail("animaux", creatures.error);
+    }
+    _creatures = std::move(creatures.catalog);
     auto story = data::StoryCatalog::fromDirectory(dir);
     if (!story.catalog) {
         return fail("histoire", story.error);
@@ -68,6 +73,16 @@ Array OdysseeCatalog::get_resource_types() const {
     if (_resources) {
         for (const data::ResourceDef& type : _resources->types()) {
             shown.push_back(describeResourceType(type, items()));
+        }
+    }
+    return shown;
+}
+
+Array OdysseeCatalog::get_creatures() const {
+    Array shown;
+    if (_creatures) {
+        for (const data::CreatureDef& creature : _creatures->creatures()) {
+            shown.push_back(describeCreature(creature));
         }
     }
     return shown;
@@ -134,6 +149,7 @@ void OdysseeCatalog::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_items"), &OdysseeCatalog::get_items);
     ClassDB::bind_method(D_METHOD("get_item", "index"), &OdysseeCatalog::get_item);
     ClassDB::bind_method(D_METHOD("get_resource_types"), &OdysseeCatalog::get_resource_types);
+    ClassDB::bind_method(D_METHOD("get_creatures"), &OdysseeCatalog::get_creatures);
     ClassDB::bind_method(D_METHOD("get_recipes"), &OdysseeCatalog::get_recipes);
     ClassDB::bind_method(D_METHOD("get_survivors"), &OdysseeCatalog::get_survivors);
     ClassDB::bind_method(D_METHOD("get_intro", "survivor"), &OdysseeCatalog::get_intro);

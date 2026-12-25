@@ -26,13 +26,14 @@ from dry_run import build  # noqa: E402
 from export_decor import add_labeled  # noqa: E402
 from odyssee_world import blockout, blockout_plan  # noqa: E402
 from odyssee_world.decor_colliders import decor_colliders, decor_loot  # noqa: E402
+from odyssee_world.fauna import territories  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
 from odyssee_world.terrain import Terrain  # noqa: E402
 
 VERSION = 1
 UNITS_PER_METER = 256
 CHUNK_QUADS = 64
-KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT, KIND_BOSS = 0, 1, 2, 3, 4
+KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT, KIND_BOSS, KIND_HERD = 0, 1, 2, 3, 4, 5
 SHAPES = {"cube": 0, "cylinder": 1}
 
 
@@ -149,6 +150,12 @@ def boss_lairs(layout, terrain):
             for boss in layout.data["bosses"]]
 
 
+def herds(layout, terrain):
+    """Les territoires des animaux, nommés d'après l'espèce (le serveur les peuple, voir server/src/fauna/)."""
+    rules = json.loads((HERE / "fauna.json").read_text(encoding="utf-8"))
+    return [(KIND_HERD, spot, 0.0, species) for species, spot in territories(layout, rules, terrain)]
+
+
 def cave_loot(cave, floor, shapes):
     """Au fond de la salle, une caisse (au point de loot du blockout) ; contre chaque paroi
     latérale, au milieu de la salle, un filon (grotte) ou une caisse de matériel (bunker, derrière
@@ -215,6 +222,7 @@ def main():
     boxes = collision_boxes(plan) + decor_boxes(instances, elements, exact)
     found = markers(layout, plan, meta, exact)
     found += [(KIND_LOOT, *spot) for spot in decor_loot(instances, elements, exact)]
+    found += herds(layout, exact)
     data = world_file([(b"TERR", terrain_section(raw)), (b"HOLE", holes_section(quads)),
                        (b"BOXS", boxes_section(boxes)), (b"MARK", markers_section(found))])
     (OUTPUT / "odyssee.world").write_bytes(data)

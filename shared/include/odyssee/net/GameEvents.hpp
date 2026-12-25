@@ -285,6 +285,23 @@ struct WeaponReload {
     friend bool operator==(const WeaponReload&, const WeaponReload&) = default;
 };
 
+/// Ce qui arrive à un animal frappé.
+enum class AnimalHitKind : std::uint8_t {
+    Wound = 1, ///< blessé
+    Kill = 2,  ///< tué
+    Carve = 3, ///< mort, on le dépèce
+};
+
+/// Serveur → client : un joueur vient de toucher cet animal (éclats, son, geste).
+struct AnimalHit {
+    std::uint16_t animal = 0; ///< numéro d'entité (GameMessages.hpp, kFirstAnimalEntity)
+    std::uint8_t player = 0;
+    AnimalHitKind kind = AnimalHitKind::Wound;
+    std::uint16_t damage = 0;
+
+    friend bool operator==(const AnimalHit&, const AnimalHit&) = default;
+};
+
 enum class GameEventType : std::uint8_t {
     InventoryContents = 1,
     MoveItem = 2,
@@ -308,13 +325,14 @@ enum class GameEventType : std::uint8_t {
     StationNotice = 20,
     PlayerCrafting = 21,
     WeaponReload = 22,
+    AnimalHit = 23,
 };
 
 using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftStatus, PlayerDied,
                                ChooseSurvivor, SurvivorStatus, JournalEntry, ClueLocked, MapChunks,
                                ResourceStruck, PlayerLook, BossStatus, BossHit, PlayerHurt,
                                WeaponFired, UseStation, MoveChestItem, ChestContents,
-                               StationNotice, PlayerCrafting, WeaponReload>;
+                               StationNotice, PlayerCrafting, WeaponReload, AnimalHit>;
 
 [[nodiscard]] std::vector<std::byte> encodeGameEvent(const GameEvent& message);
 

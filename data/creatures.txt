@@ -1,0 +1,196 @@
+# Les animaux (docs/FAUNE.md). Où ils vivent : tools/worldgen/fauna.json, un territoire par troupeau.
+# Le rang d'un animal est son numéro sur le réseau (16 au plus) : ajouter à la fin.
+#
+#   model   : art/exports/faune/<model>.glb et .json
+#   temper  : timid (fuit), fierce (menace puis charge), hunter (chasse en meute), bird (s'envole)
+#   health  : PV (un survivant en a 100) ; resist = type % : résistance, « weak = type % » : faiblesse
+#   group   : combien ils sont, de tant à tant ; roam : rayon de leur territoire (m)
+#   sight   : à quelle distance ils remarquent quelqu'un debout (m) ; accroupi, bien moins
+#   pace    : marche, trot, course (m/s) ; un oiseau : au sol, en planant, en vol
+#   body    : rayon et hauteur de ce qu'on touche (m)
+#   attack  : dégâts, portée (m), durée et instant du coup (s)
+#   flight  : hauteur de vol (m), durée du décollage et de l'atterrissage (s)
+#   carve   : coups pour le dépecer ; loot : à la main la moitié ; skin : seulement avec une lame
+
+[creature deer]
+name = Cerf
+model = cerf
+temper = timid
+health = 70
+weak = slash 25
+group = 1 2
+roam = 45
+sight = 34
+pace = 1.13 3.14 10
+body = 0.6 1.6
+carve = 4
+loot = venison 5
+skin = hide 2
+
+[creature doe]
+name = Biche
+model = biche
+temper = timid
+health = 50
+weak = slash 25
+group = 2 4
+roam = 45
+sight = 32
+pace = 1 2.77 8.8
+body = 0.55 1.4
+carve = 3
+loot = venison 3
+skin = hide 1
+
+[creature boar]
+name = Sanglier
+model = sanglier
+temper = fierce
+health = 120
+weak = pierce 15
+resist = blunt 25
+group = 1 3
+roam = 35
+sight = 18
+pace = 0.84 2.72 7
+body = 0.6 1.1
+attack = 22 1.9 1.1 0.5
+carve = 4
+loot = venison 5
+skin = hide 1
+
+[creature wolf]
+name = Loup
+model = loup
+temper = hunter
+health = 80
+weak = slash 25
+group = 2 4
+roam = 60
+sight = 34
+pace = 0.98 2.84 8.9
+body = 0.5 1.1
+attack = 14 1.9 1.05 0.54
+carve = 3
+loot = venison 2
+skin = hide 2
+
+[creature white_wolf]
+name = Loup blanc
+model = loup_blanc
+temper = hunter
+health = 95
+weak = slash 25
+group = 2 4
+roam = 70
+sight = 38
+pace = 0.98 2.84 8.9
+body = 0.5 1.1
+attack = 17 1.9 1.05 0.54
+carve = 3
+loot = venison 2
+skin = hide 3
+
+[creature gaia_wolf]
+name = Loup de Gaïa
+model = loup_gaia
+temper = hunter
+health = 130
+weak = slash 25
+resist = pierce 20
+group = 1 3
+roam = 60
+sight = 36
+pace = 0.98 2.84 8.9
+body = 0.5 1.2
+attack = 22 1.9 1.05 0.54
+carve = 4
+loot = venison 2
+skin = fiber 6
+
+[creature dog]
+name = Chien errant
+model = chien
+temper = hunter
+health = 45
+weak = slash 25
+group = 3 5
+roam = 50
+sight = 26
+pace = 0.78 2.27 7.1
+body = 0.45 0.9
+attack = 9 1.7 1.05 0.54
+carve = 2
+loot = venison 1
+skin = hide 1
+
+[creature rabbit]
+name = Lapin
+model = lapin
+temper = timid
+health = 8
+group = 2 4
+roam = 22
+sight = 16
+pace = 0.54 1.54 5
+body = 0.3 0.4
+carve = 1
+loot = bird_meat 2
+skin = hide 1
+
+[creature white_rabbit]
+name = Lapin des neiges
+model = lapin_blanc
+temper = timid
+health = 8
+group = 1 3
+roam = 26
+sight = 18
+pace = 0.54 1.54 5
+body = 0.3 0.4
+carve = 1
+loot = bird_meat 2
+skin = hide 1
+
+[creature squirrel]
+name = Écureuil
+model = ecureuil
+temper = timid
+health = 5
+group = 1 2
+roam = 16
+sight = 13
+pace = 0.45 1.17 3.7
+body = 0.25 0.35
+carve = 1
+loot = bird_meat 1
+
+[creature crow]
+name = Corbeau
+model = corbeau
+temper = bird
+health = 10
+group = 2 5
+roam = 30
+sight = 15
+pace = 0.59 8.1 9
+body = 0.35 0.5
+flight = 11 0.98 0.94
+carve = 1
+loot = bird_meat 1
+loot = feather 3
+
+[creature eagle]
+name = Aigle
+model = aigle
+temper = bird
+health = 25
+group = 1 2
+roam = 60
+sight = 30
+pace = 1.08 10.8 12
+body = 0.5 0.8
+flight = 26 1.65 1.54
+carve = 1
+loot = bird_meat 3
+loot = feather 6

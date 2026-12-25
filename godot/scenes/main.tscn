@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/audio/body_sounds.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/audio/event_sounds.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/boss/bosses_view.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/animals/animals_view.gd" id="25"]
 [ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="20"]
 [ext_resource type="Script" path="res://scripts/ui/hurt_overlay.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/stations/station_hands.gd" id="22"]
@@ -84,6 +85,9 @@ script = ExtResource("4")
 
 [node name="Bosses" type="Node3D" parent="."]
 script = ExtResource("19")
+
+[node name="Animals" type="Node3D" parent="."]
+script = ExtResource("25")
 
 [node name="Player" parent="." instance=ExtResource("6")]
 

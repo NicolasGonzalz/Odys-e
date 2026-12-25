@@ -373,7 +373,7 @@ model = ressources/peau
 
 # Petite viande (oiseaux). Crue, elle nourrit peu et rend malade : à cuire au feu de camp.
 [item bird_meat]
-name = Viande d'oiseau
+name = Petite viande
 stack = 20
 category = consumable
 model = ressources/viande_oiseau

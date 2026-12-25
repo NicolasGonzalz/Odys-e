@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 		_prompt.hide_all() # la vue reste libre sur ses mains
 	else:
 		_prompt.show_station(Game.aimed_station, USES, _held_seconds / HOLD_SECONDS)
-		if Game.aimed_station.is_empty():
+		if Game.aimed_station.is_empty() and not _show_carcass():
 			_show_water(held)
 
 
@@ -62,6 +62,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		_use(Game.aimed_station)
 	get_viewport().set_input_as_handled()
+
+
+## Un animal mort à ses pieds.
+func _show_carcass() -> bool:
+	var name := Carcass.aimed_name(Game.motion.get_feet_position(), get_node("../Player").heading())
+	if get_node("../Player").is_carving():
+		_prompt.hide_all() # la vue reste libre sur ses mains
+	elif name != "":
+		_prompt.show_use(name, "Dépecer", "Clic gauche")
+	return name != ""
 
 
 ## Au bord de l'eau : ce que ferait E.

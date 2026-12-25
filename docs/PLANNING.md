@@ -6,7 +6,7 @@
 - **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 23 (25 avr. 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 482 h, 100 tâches
+- **Charge totale :** 490 h, 101 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -39,7 +39,7 @@
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
 | M4 — Récolter, fabriquer, enquêter | 12 / 17 | 67 / 98 h | — |
-| M5 — Survivre & persister (MVP) | 14 / 21 | 74 / 124 h | — |
+| M5 — Survivre & persister (MVP) | 15 / 22 | 82 / 132 h | — |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -236,7 +236,7 @@
 | ☐ | T078 | Nicolas | Carnet de survie | 4 | Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5). |
 | ☐ | T079 | Nicolas | Bracelet de stase : modèle et geste | 6 | Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi. |
 
-### Semaine 22 — du 12 avr. 2027 · M5 · Nicolas 74 h · Coéquipier 0 h
+### Semaine 22 — du 12 avr. 2027 · M5 · Nicolas 82 h · Coéquipier 0 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
@@ -253,6 +253,7 @@
 | ☑ | T100 | Nicolas | Prise en main des objets | 3 | Chaque objet est tenu comme il faut à la 1re personne : manche au poing, arme par la crosse et le fût, petit objet dans la paume ouverte, gros objet à deux mains ; les mains touchent ce qu'elles fabriquent. |
 | ☑ | T101 | Nicolas | Rechargement des armes | 4 | Chargeurs côté serveur (pistolet 6, fusil 5, arc et arbalète 1), touche R, compteur dans la barre d'outils ; gestes à la 1re personne avec pièces mobiles (barillet, pompe, corde, flèche), vus par les autres joueurs. |
 | ☑ | T102 | Nicolas | Animations des animaux | 5 | Dix espèces animées sans retoucher les modèles : repos, alerte, broute, trois allures sans pieds qui glissent, menace, attaque, touché, mort ; vol complet des oiseaux ; répétition en jeu avec `--faune`. |
+| ☑ | T103 | Nicolas | Animaux vivants | 8 | Douze animaux dans data/creatures.txt, chacun dans sa zone (lapin et loup blancs en montagne) ; ils fuient, menacent, chassent en meute ou s'envolent ; on les approche accroupi, on les tue, on les dépèce ; sons compris. |
 
 ### Semaine 23 — du 19 avr. 2027 · M5 · Nicolas 12 h · Coéquipier 0 h
 

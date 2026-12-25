@@ -3,6 +3,7 @@
 #pragma once
 
 #include "odyssee/data/Catalog.hpp"
+#include "odyssee/data/CreatureCatalog.hpp"
 #include "odyssee/data/ResourceCatalog.hpp"
 #include "odyssee/data/StoryCatalog.hpp"
 
@@ -20,7 +21,7 @@ class OdysseeCatalog : public ::godot::RefCounted {
     GDCLASS(OdysseeCatalog, ::godot::RefCounted)
 
   public:
-    /// Lit items.txt, recipes.txt, resources.txt et story.txt. Faux à la première erreur.
+    /// Lit items.txt, recipes.txt, resources.txt, creatures.txt et story.txt. Faux à la première erreur.
     bool load(const ::godot::String& dataDir);
     [[nodiscard]] ::godot::String get_error() const { return _error; }
 
@@ -28,6 +29,8 @@ class OdysseeCatalog : public ::godot::RefCounted {
     /// L'objet de ce rang (dictionnaire vide s'il n'existe pas).
     [[nodiscard]] ::godot::Dictionary get_item(int index) const;
     [[nodiscard]] ::godot::Array get_resource_types() const;
+    /// Les animaux, dans l'ordre de leur numéro sur le réseau.
+    [[nodiscard]] ::godot::Array get_creatures() const;
     [[nodiscard]] ::godot::Array get_recipes() const;
     [[nodiscard]] ::godot::Array get_survivors() const;
     /// Texte d'introduction pour ce survivant (un paragraphe par élément).
@@ -52,6 +55,7 @@ class OdysseeCatalog : public ::godot::RefCounted {
 
     std::optional<data::Catalog> _items;
     std::optional<data::ResourceCatalog> _resources;
+    std::optional<data::CreatureCatalog> _creatures;
     std::optional<data::StoryCatalog> _story;
     ::godot::String _error;
 };

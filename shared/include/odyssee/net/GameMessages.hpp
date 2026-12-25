@@ -71,7 +71,13 @@ enum class EntityKind : std::uint8_t {
     Clue = 4, ///< indice à lire (T049) : fixe, se lit en le visant (clic gauche)
     Station = 5, ///< poste posé (établi, coffre…) : fixe ; sa sorte dans les drapeaux
     Boss = 6,    ///< boss (docs/BOSS.md) : se déplace, s'interpole
+    Animal = 7,  ///< animal (docs/FAUNE.md) : se déplace, s'interpole
 };
+
+/// Une entité qui se déplace s'affiche interpolée ; les autres, telles que reçues.
+[[nodiscard]] constexpr bool isMoving(EntityKind kind) {
+    return kind == EntityKind::Player || kind == EntityKind::Boss || kind == EntityKind::Animal;
+}
 
 /// Numéros d'entité : 0 à kMaxPlayers - 1 pour les joueurs (numéro d'entité = numéro de joueur),
 /// les ressources à partir de kFirstResourceEntity (attribués à leur entrée dans le monde).
@@ -88,6 +94,14 @@ inline constexpr EntityId kFirstBossEntity = 10752;
 /// (5 bits), et son espèce (3 bits).
 inline constexpr std::uint8_t kBossMoveMask = 0x1F;
 inline constexpr std::uint8_t kBossSpeciesShift = 5;
+/// Les animaux à partir de kFirstAnimalEntity ; leurs numéros tournent sur kAnimalEntities valeurs, pour
+/// qu'un nouveau venu ne soit pas pris pour celui qui vient de partir.
+inline constexpr EntityId kFirstAnimalEntity = 11264;
+inline constexpr EntityId kAnimalEntities = 8192;
+/// Drapeaux d'une entité `Animal` : son mouvement (net::AnimalMove, 4 bits) et son espèce, rang dans
+/// data/creatures.txt (4 bits).
+inline constexpr std::uint8_t kAnimalMoveMask = 0x0F;
+inline constexpr std::uint8_t kAnimalSpeciesShift = 4;
 /// Drapeau d'une entité `Clue` : déjà dans le journal du joueur destinataire.
 inline constexpr std::uint8_t kClueRead = 0x01;
 

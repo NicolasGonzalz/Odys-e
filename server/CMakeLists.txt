@@ -2,6 +2,7 @@
 add_library(odyssee_server_core STATIC
     src/Server.cpp
     src/CatalogLoading.cpp
+    src/CreatureLoading.cpp
     src/ChallengeTokens.cpp
     src/ClientRegistry.cpp
     src/CommandLine.cpp
@@ -11,6 +12,7 @@ add_library(odyssee_server_core STATIC
     src/GameStep.cpp
     src/GameWorld.cpp
     src/GameWorldBoss.cpp
+    src/GameWorldFauna.cpp
     src/GameWorldFight.cpp
     src/GameWorldSave.cpp
     src/GameWorldLooks.cpp
@@ -31,10 +33,19 @@ add_library(odyssee_server_core STATIC
     src/boss/SentinelAttacks.cpp
     src/boss/SentinelBrain.cpp
     src/boss/Sight.cpp
+    src/boss/WeaponReach.cpp
     src/boss/WeaponStrike.cpp
     src/death/Death.cpp
     src/death/DroppedBags.cpp
     src/exploration/Explorer.cpp
+    src/fauna/AnimalMotion.cpp
+    src/fauna/AnimalSenses.cpp
+    src/fauna/AnimalStrike.cpp
+    src/fauna/BirdBrain.cpp
+    src/fauna/CalmBrain.cpp
+    src/fauna/FaunaField.cpp
+    src/fauna/FightBrain.cpp
+    src/fauna/TimidBrain.cpp
     src/exploration/WorldMap.cpp
     src/persistence/SaveStore.cpp
     src/persistence/Sqlite.cpp

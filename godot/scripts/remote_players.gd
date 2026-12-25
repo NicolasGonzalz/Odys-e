@@ -13,6 +13,7 @@ var _players := {} # id -> Node3D
 func _ready() -> void:
 	Game.session.resource_struck.connect(_on_struck)
 	Game.session.boss_hit.connect(func(_boss: int, player: int, _kind: int, _damage: int) -> void: _on_struck(0, player))
+	Game.session.animal_hit.connect(_on_animal_hit)
 	Game.session.player_look_changed.connect(_dress)
 	Game.session.player_crafting.connect(_on_crafting)
 	Game.session.weapon_reloading.connect(_on_reloading)
@@ -25,6 +26,16 @@ func _on_struck(_entity: int, player: int) -> void:
 	var body := _players[player].get_node_or_null("Body") as SurvivorBody
 	if body:
 		body.strike()
+
+
+## Il touche un animal, ou le dépèce, penché dessus.
+func _on_animal_hit(_animal: int, player: int, kind: int, _damage: int) -> void:
+	if kind != AnimalBody.CARVED:
+		_on_struck(0, player)
+		return
+	var body := _players[player].get_node_or_null("Body") as SurvivorBody if _players.has(player) else null
+	if body:
+		body.craft(CraftStyle.CARVING, CarveGesture.SECONDS)
 
 
 ## Il recharge.

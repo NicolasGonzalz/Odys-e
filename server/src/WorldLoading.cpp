@@ -16,6 +16,13 @@ namespace {
 
 constexpr log::Logger kLog{"server"};
 
+std::vector<world::Marker> markersOf(const world::WorldFile& world, world::MarkerKind kind) {
+    std::vector<world::Marker> found;
+    std::ranges::copy_if(world.markers, std::back_inserter(found),
+                         [kind](const world::Marker& marker) { return marker.kind == kind; });
+    return found;
+}
+
 } // namespace
 
 std::optional<GameWorld> loadGameWorld(const std::string& path) {
@@ -31,12 +38,9 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     }
 
     const std::uint64_t fingerprint = decoded.world->fingerprint;
-    std::vector<world::Marker> loot;
-    std::ranges::copy_if(decoded.world->markers, std::back_inserter(loot),
-                         [](const world::Marker& m) { return m.kind == world::MarkerKind::Loot; });
-    std::vector<world::Marker> bosses;
-    std::ranges::copy_if(decoded.world->markers, std::back_inserter(bosses),
-                         [](const world::Marker& m) { return m.kind == world::MarkerKind::Boss; });
+    auto loot = markersOf(*decoded.world, world::MarkerKind::Loot);
+    const auto bosses = markersOf(*decoded.world, world::MarkerKind::Boss);
+    auto herds = markersOf(*decoded.world, world::MarkerKind::Herd);
     auto terrain = std::make_unique<world::WorldTerrain>(std::move(*decoded.world));
     kLog.info(
         "carte « {} » chargée : {} volumes de collision, {} points de loot, apparition « {} »",
@@ -44,6 +48,7 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     GameWorld world(std::move(terrain), SpawnPoint{marker->position, marker->yaw}, fingerprint);
     world.setLootMarkers(std::move(loot));
     world.addBosses(bosses);
+    world.setTerritories(std::move(herds));
     return world;
 }
 

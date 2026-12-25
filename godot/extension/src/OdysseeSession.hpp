@@ -96,6 +96,7 @@ class OdysseeSession : public ::godot::RefCounted {
     void operator()(const net::PlayerLook& look);
     void operator()(const net::BossStatus& status);
     void operator()(const net::BossHit& hit);
+    void operator()(const net::AnimalHit& hit);
     void operator()(const net::PlayerHurt& hurt);
     void operator()(const net::WeaponFired& fired);
     void operator()(const net::ChestContents& contents);

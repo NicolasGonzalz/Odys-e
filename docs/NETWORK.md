@@ -95,7 +95,7 @@ jeton = SipHash-2-4(secret du serveur, IP | port | sel | période | pseudo)
 - Il n'y a plus de table de poignées de main à saturer : un flot de fausses demandes ne consomme pas de
   mémoire et ne bloque pas les vrais joueurs.
 
-### Événements fiables (T045, T047, T052, T049, T074, T096, T098, T101 ; protocole v16)
+### Événements fiables (T045, T047, T052, T049, T074, T096, T098, T101, T103 ; protocole v17)
 
 Le canal fiable ordonné transporte des **événements de jeu** (`net::GameEvent`, `GameEvents.hpp`) :
 un octet de type, puis le contenu ; un événement illisible est ignoré.
@@ -122,6 +122,7 @@ un octet de type, puis le contenu ; un événement illisible est ignoré.
 | `StationNotice` = 20 | serveur → client | `kind` (u8, `data::StationKind`), issue (u8 : 1 posé, 2 repris, 3 pas de place ici, 4 trop de postes, 5 coffre à vider, 6 sac plein, 7 point de repos fixé) |
 | `PlayerCrafting` = 21 | serveur → client | `player` (u8), `recipe` (u16), `ticks` (u16) : un autre joueur, à moins de 30 m, commence une fabrication (geste, bruit) |
 | `WeaponReload` = 22 | serveur → client | `player` (u8), `item` (u16), `ticks` (u16) : un joueur à moins de 30 m, ou soi-même, recharge son arme ; `ticks` à 0 : c'est fait. Changer d'objet l'interrompt sans message |
+| `AnimalHit` = 23 | serveur → client | `animal` (u16), `player` (u8), `kind` (u8 : 1 blessé, 2 tué, 3 dépecé), `damage` (u16) : un joueur a touché un animal ; à moins de 80 m |
 | `ClueLocked` = 9 | serveur → client | `clue` (u16), `owner` (u8) : indice personnel d'un survivant joué par un autre |
 | `PlayerDied` = 5 | serveur → client | `bag` (u16) : numéro d'entité du sac laissé sur place, 0 si rien à laisser. Le joueur est déjà revenu au point de repos |
 
@@ -229,6 +230,10 @@ Canal fiable : l'émetteur n'envoie que les messages à moins de 512 numéros du
   Une ressource qui sort du snapshot n'a pas disparu : elle est juste hors de portée (le client peut l'oublier).
 - **`self`** : vitesse `vx`, `vy`, `vz` (i16, 1/256 m par tick) et endurance (u16) du joueur destinataire. Avec sa
   propre entité, c'est son état de simulation complet : sa prédiction repart exactement de là (T029).
+- **Animaux** (protocole v17, T103) : numéros à partir de `kFirstAnimalEntity` = 11264, qui tournent sur 8192 pour qu'un
+  mort et son remplaçant ne se confondent pas. Ils bougent et s'interpolent comme les joueurs. `flags` : mouvement
+  (4 bits de poids faible, `net::AnimalMove`) et espèce (4 bits, rang dans `data/creatures.txt`). Au plus 22, les plus
+  proches, à moins de 125 m.
 - **`vitals`** (protocole v5, T051) : vie, faim et soif du joueur destinataire, en % (u8, 0 à 100 ; plus
   est invalide). Calculées par le serveur seul : le client les affiche, sans les prédire.
 - `lastProcessedInput` : dernier tick d'input **de ce joueur** appliqué par le serveur (0 tant qu'aucun),

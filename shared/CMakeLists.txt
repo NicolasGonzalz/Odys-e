@@ -11,6 +11,8 @@ add_library(odyssee_shared STATIC
     src/data/AttackDef.cpp
     src/data/AttackReader.cpp
     src/data/Catalog.cpp
+    src/data/CreatureCatalog.cpp
+    src/data/CreatureReader.cpp
     src/data/DataText.cpp
     src/data/DataValues.cpp
     src/data/ItemDef.cpp

@@ -110,6 +110,11 @@ void OdysseeSession::operator()(const net::BossHit& hit) {
                 static_cast<int>(hit.kind), static_cast<int>(hit.damage));
 }
 
+void OdysseeSession::operator()(const net::AnimalHit& hit) {
+    emit_signal("animal_hit", static_cast<int>(hit.animal), static_cast<int>(hit.player),
+                static_cast<int>(hit.kind), static_cast<int>(hit.damage));
+}
+
 void OdysseeSession::operator()(const net::PlayerHurt& hurt) {
     emit_signal("player_hurt", static_cast<int>(hurt.damage), units::headingToGodot(hurt.from));
 }
@@ -347,6 +352,8 @@ void OdysseeSession::_bind_methods() {
     ADD_SIGNAL(MethodInfo("boss_status", PropertyInfo(Variant::INT, "boss"), PropertyInfo(Variant::INT, "health"),
                           PropertyInfo(Variant::INT, "max_health")));
     ADD_SIGNAL(MethodInfo("boss_hit", PropertyInfo(Variant::INT, "boss"), PropertyInfo(Variant::INT, "player"),
+                          PropertyInfo(Variant::INT, "kind"), PropertyInfo(Variant::INT, "damage")));
+    ADD_SIGNAL(MethodInfo("animal_hit", PropertyInfo(Variant::INT, "animal"), PropertyInfo(Variant::INT, "player"),
                           PropertyInfo(Variant::INT, "kind"), PropertyInfo(Variant::INT, "damage")));
     ADD_SIGNAL(MethodInfo("player_hurt", PropertyInfo(Variant::INT, "damage"), PropertyInfo(Variant::FLOAT, "from")));
     ADD_SIGNAL(MethodInfo("weapon_fired", PropertyInfo(Variant::INT, "player"), PropertyInfo(Variant::STRING, "item")));

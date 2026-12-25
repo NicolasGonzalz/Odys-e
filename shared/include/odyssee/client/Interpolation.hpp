@@ -16,11 +16,11 @@ struct ShownEntity {
     net::EntityKind kind = net::EntityKind::Player;
     std::array<double, 3> position{}; ///< 1/256 m (comme les snapshots), x est, y sud, z haut
     double yawDegrees = 0.0;
-    std::uint8_t flags = 0; ///< joueur : sim::PlayerFlag ; boss : mouvement et espèce
+    std::uint8_t flags = 0; ///< joueur : sim::PlayerFlag ; boss, animal : mouvement et espèce
 };
 
 /// Interpolation des entités distantes (T033) : les autres joueurs bougent sans saccades malgré
-/// la latence, la gigue et les pertes. Seuls les joueurs et les boss sont gardés : les ressources (fixes) se
+/// la latence, la gigue et les pertes. Seules les entités qui bougent sont gardées (net::isMoving) : les ressources se
 /// lisent directement dans le dernier snapshot.
 ///
 /// On n'affiche pas le dernier snapshot reçu, mais un instant **un peu dans le passé**

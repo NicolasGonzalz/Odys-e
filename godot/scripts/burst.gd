@@ -16,6 +16,7 @@ const KINDS := {
 	"drops": {"colors": [Color(0.75, 0.90, 0.98), Color(0.45, 0.70, 0.85)], "size": Vector3(0.012, 0.012, 0.012), "count": 16, "speed": 1.5, "gravity": 7.0, "life": 0.6},
 	"snow": {"colors": [Color(0.90, 0.94, 1.0, 0.75), Color(0.80, 0.86, 0.95, 0.45)], "size": Vector3(0.45, 0.45, 0.45), "count": 22, "speed": 4.6, "gravity": 4.5, "life": 1.2},
 	"steam": {"colors": [Color(0.95, 0.96, 0.98, 0.42), Color(0.85, 0.87, 0.90, 0.25)], "size": Vector3(0.70, 0.70, 0.70), "count": 40, "speed": 6.5, "gravity": -2.0, "life": 1.7},
+	"fur": {"colors": [Color(0.46, 0.38, 0.29), Color(0.66, 0.58, 0.47)], "size": Vector3(0.006, 0.006, 0.045), "count": 14, "speed": 1.7, "gravity": 4.0, "life": 0.7},
 	"metal": {"colors": [Color(0.75, 0.76, 0.74), Color(0.95, 0.75, 0.40)], "size": Vector3(0.02, 0.02, 0.05), "count": 10, "speed": 3.0, "gravity": 9.8, "life": 0.5},
 }
 

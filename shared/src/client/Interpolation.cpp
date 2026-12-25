@@ -20,13 +20,12 @@ const net::EntityState* find(const std::vector<net::EntityState>& entities, net:
     return it == entities.end() ? nullptr : &*it;
 }
 
-/// Les entités qui bougent (joueurs, boss) : les ressources, fixes, s'affichent telles que reçues dans
+/// Les entités qui bougent (joueurs, boss, animaux) : les ressources, fixes, s'affichent telles que reçues dans
 /// le dernier snapshot, sans retard ni interpolation.
 std::vector<net::EntityState> movingEntities(const std::vector<net::EntityState>& entities) {
     std::vector<net::EntityState> moving;
     std::copy_if(entities.begin(), entities.end(), std::back_inserter(moving),
-                 [](const net::EntityState& e) { return e.kind == net::EntityKind::Player ||
-                                                      e.kind == net::EntityKind::Boss; });
+                 [](const net::EntityState& e) { return net::isMoving(e.kind); });
     return moving;
 }
 

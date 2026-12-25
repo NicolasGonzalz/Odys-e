@@ -99,6 +99,15 @@ Dictionary describeRecipe(const data::Catalog& catalog, std::size_t index) {
     return shown;
 }
 
+Dictionary describeCreature(const data::CreatureDef& creature) {
+    Dictionary shown;
+    shown["index"] = static_cast<int>(creature.rank);
+    shown["key"] = toGodot(creature.key);
+    shown["name"] = toGodot(creature.name);
+    shown["model"] = toGodot(creature.model);
+    return shown;
+}
+
 Dictionary describeSurvivor(const data::SurvivorDef& survivor) {
     Dictionary shown;
     shown["index"] = static_cast<int>(survivor.id.value);

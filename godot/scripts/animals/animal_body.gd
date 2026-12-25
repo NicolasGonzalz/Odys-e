@@ -3,6 +3,9 @@ extends Node3D
 ## Un animal animé (art/blender/faune/) : son corps, l'allure qui va avec sa vitesse, son assise sur la
 ## pente, et les ailes d'un oiseau, pliées ou ouvertes. C'est le serveur qui décide de ce qu'il fait.
 
+## net::AnimalHitKind : ce qui arrive à un animal frappé.
+const KILLED := 2
+const CARVED := 3
 const GAITS: Array[String] = ["marche", "trot", "course"]
 ## Une allure s'étire ou se presse jusque-là ; au-delà, on passe à la suivante.
 const STRETCH := 1.45
@@ -14,6 +17,7 @@ var moves: SheetMoves
 var _model: Node3D
 var _wings := {} # « pliees » / « ouvertes » -> MeshInstance3D
 var _half_length := 0.5
+var _tall := 1.0
 
 
 func _init(of_species: String) -> void:
@@ -29,6 +33,7 @@ func _ready() -> void:
 			_wings[String(view.name).trim_prefix("ailes_")] = view
 		else:
 			_half_length = view.get_aabb().size.x * 0.3
+			_tall = view.get_aabb().end.y
 	moves = SheetMoves.new("faune/" + species, _model.find_children("*", "AnimationPlayer", true, false)[0])
 	play("repos")
 
@@ -49,6 +54,11 @@ func travel(speed: float) -> void:
 
 func flies() -> bool:
 	return moves.has("vol")
+
+
+## Là où portent les coups ; couché, au ras du sol.
+func chest_height() -> float:
+	return _tall * (0.15 if moves.current == "mort" else 0.6)
 
 
 func _process(delta: float) -> void:

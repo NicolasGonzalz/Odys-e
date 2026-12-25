@@ -17,14 +17,14 @@ import bpy  # noqa: E402
 
 from clip import FPS  # noqa: E402
 from courbes import write_action  # noqa: E402
-from especes import ESPECES  # noqa: E402
+from especes import ESPECES, VARIANTES  # noqa: E402
 from oiseau import AILES, Oiseau  # noqa: E402
 from squelette import Bird, Quadruped  # noqa: E402
 
 GLOW = "faune_lueur"
 
 
-def load(name, prefix):
+def load(name, prefix, tints):
     """Le squelette et ses maillages : « corps », et pour un oiseau « ailes_pliees » et « ailes_ouvertes »."""
     bpy.ops.wm.open_mainfile(filepath=str(HERE.parent / "sources" / "faune" / f"{name}.blend"))
     rig = bpy.data.objects[prefix + "_squelette"]
@@ -33,6 +33,8 @@ def load(name, prefix):
         kind = next((wings for wings in ("ailes_pliees", "ailes_ouvertes") if wings in obj.name), "corps")
         groups.setdefault(kind, []).append(obj)
     colors = {m.name: _color_of(m) for m in bpy.data.materials if m.node_tree}
+    for tint, color in tints.items():
+        colors[f"{prefix}_{tint}"] = (color, 0.0)
     for kind, parts in groups.items():
         paint(join(parts, kind), colors)
     rig.name = "squelette"
@@ -124,8 +126,9 @@ def export(name, clips):
 
 def prepare(name):
     """Le squelette d'une espèce, animé ; et ses mouvements."""
-    prefix, family, spec = ESPECES[name]
-    rig = load(name, prefix)
+    model, tints = VARIANTES.get(name, (name, {}))
+    prefix, family, spec = ESPECES[model]
+    rig = load(model, prefix, tints)
     body = (Bird if family is Oiseau else Quadruped)(rig)
     clips = family(spec, body).clips()
     animate(rig, clips, body)
@@ -133,7 +136,7 @@ def prepare(name):
 
 
 def main():
-    names = sys.argv[sys.argv.index("--") + 1:] or list(ESPECES)
+    names = sys.argv[sys.argv.index("--") + 1:] or [*ESPECES, *VARIANTES]
     for name in names:
         rig, clips = prepare(name)
         export(name, clips)

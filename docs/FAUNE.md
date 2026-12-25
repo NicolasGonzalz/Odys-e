@@ -1,11 +1,48 @@
-# Faune : mouvements
+# Faune
 
-Dix animaux animés : cerf, biche, sanglier, loup, loup de Gaïa, chien, lapin, écureuil, corbeau, aigle.
+Dix animaux animés : cerf, biche, sanglier, loup, loup de Gaïa, chien, lapin, écureuil, corbeau, aigle. Deux seulement
+ont une variante de pelage, pour la montagne : le lapin des neiges et le loup blanc.
 Les modèles (`art/blender/sources/faune/*.blend`) ne bougent pas ; les mouvements sont calculés par
 `art/blender/faune/`, qui écrit `art/exports/faune/<espèce>.glb` et `.json` (durée, boucle, vitesse au sol, instants
 des pas, coups et cris). En cas d'écart avec cette page, c'est le script qui a raison.
 
-État : **ils sont animés, pas encore vivants**. Restent l'IA côté serveur, la viande et les peaux, les sons.
+État : **vivants** (T103). Le serveur décide de tout (`server/src/fauna/`), le client montre. Restent : l'équilibrage en
+jouant, et l'apaisement des créatures de Gaïa.
+
+## Qui vit où
+
+Chaque troupeau a un territoire, tiré une fois pour toutes par `tools/worldgen/fauna.json` et rangé dans la carte.
+
+| Zone | Animaux |
+|---|---|
+| Plaine de l'abri | cerf, biche, lapin, écureuil, corbeau ; sanglier à plus de 220 m du centre de stase |
+| Bois de la lisière | loup, cerf, sanglier, écureuil |
+| Ville | chiens errants, corbeau, lapin, écureuil |
+| Forêt de la centrale | loup de Gaïa, sanglier, biche, corbeau |
+| Montagne des Portes | lapin des neiges et loup blanc (au-dessus de 40 m), aigle, cerf |
+| Forêt du Cœur | loup de Gaïa, biche, cerf, écureuil, aigle |
+
+Un troupeau s'éveille quand un joueur passe à moins de 165 m et se rendort à plus de 200 m. Un animal tué est remplacé
+après 8 minutes, hors de vue. Rien n'est sauvegardé.
+
+## Comportements
+
+| Caractère | Qui | Ce qu'il fait |
+|---|---|---|
+| Craintif | cerf, biche, lapin, écureuil | lève la tête, puis fuit ; les petits zigzaguent |
+| Territorial | sanglier | menace, puis charge si on insiste ou si on le blesse ; finit par lâcher |
+| Chasseur | loups, chiens | hurlent (pas les chiens), approchent en meute, mordent, reculent, recommencent ; blessés à moins de 25 %, ils fuient |
+| Oiseau | corbeau, aigle | s'envole, plane, revient se poser quand on est parti |
+
+- **Approcher** : accroupi, on est remarqué 2,5 fois moins loin ; de dos, deux fois moins ; en courant, un tiers de plus.
+- **Bruit** : un coup de feu fait fuir les craintifs à 75 m et attire les chasseurs à 55 m. L'arc et l'arbalète sont muets.
+
+## Chasser
+
+Une carcasse reste 4 minutes. On la dépèce en la frappant (1 à 4 entailles de 0,7 s selon la
+taille) : on se penche, une main tient la bête, l'autre taille ; les autres joueurs voient le geste. Avec une lame (couteau, haches) :
+toute la viande et les peaux ; avec autre chose : la moitié de la viande, pas de peau. PV, dégâts, vitesses et butin de
+chaque animal sont dans `data/creatures.txt` ([DATA_FORMAT.md](DATA_FORMAT.md)).
 
 ## Quadrupèdes
 
@@ -49,7 +86,12 @@ nice blender -b -t 4 --python art/blender/faune/build.py -- loup cerf           
 scripts/godot_assets.py && godot --headless --path godot --import                  # le donner à Godot
 ```
 
-- `art/blender/faune/` : `especes.py` (la fiche de chaque espèce : c'est là qu'on règle), `quadrupede.py` et `oiseau.py`
+- `art/blender/faune/` : `especes.py` (la fiche de chaque espèce : c'est là qu'on règle ; `VARIANTES` pour les pelages), `quadrupede.py` et `oiseau.py`
   (les mouvements), `allures.py` (les foulées), `squelette.py` (les pattes calculées).
 - `art/blender/mouvements/` : clés et courbes, partagées avec les boss.
-- `godot/scripts/animals/` : `animal_body.gd` (corps, allure, pente, ailes), `animal_demo.gd` (répétition).
+- `godot/scripts/animals/` : `animal_body.gd` (corps, allure, pente, ailes), `animals_view.gd` (ceux du serveur),
+  `animal_voice.gd` (sons), `carcass.gd` (invite de dépeçage), `animal_demo.gd` (répétition).
+- `art/audio/recettes/betes.py` : les voix, toutes fabriquées par calcul.
+
+Pour voir une rencontre sans jouer : `godot --path godot -- --solo --trial 488,2205 --aim --strike` (la meute de la lisière ;
+`--aim` regarde l'animal le plus proche).

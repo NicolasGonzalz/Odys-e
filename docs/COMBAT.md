@@ -1,6 +1,6 @@
 # Combat : vie, dégâts et types de dégâts
 
-> Base de tout le combat (T081). Premier usage : la Sentinelle ([BOSS.md](BOSS.md)). La faune et l'armure viendront ensuite.
+> Base de tout le combat (T081). Premier usage : la Sentinelle ([BOSS.md](BOSS.md)). Ensuite la faune ([FAUNE.md](FAUNE.md)). L'armure viendra plus tard.
 > Valeurs provisoires, à équilibrer en jouant ; elles vivent dans `data/items.txt`, pas dans le code.
 
 ## 1. La vie : tout part de 100 PV
@@ -61,7 +61,6 @@ Chaque créature aura une résistance par type, en % (négative = faiblesse). D�
 
 ## 4. Reste à faire
 
-- Créatures (`data/creatures.txt`) : PV, dégâts, résistances par type, comportement, butin.
-- Coups des joueurs contre les créatures (fait contre les boss : portée, délai, ligne de tir, munitions).
+- Équilibrer les animaux (`data/creatures.txt`, T103) en jouant : PV, dégâts, résistances.
 - Armure (objets « equipment », % de réduction).
 - Armes à ajouter : une arme contondante à distance (fronde ?) et une lourde au corps à corps (masse ?).

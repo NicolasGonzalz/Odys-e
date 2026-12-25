@@ -11,7 +11,7 @@ const MAX_PITCH := deg_to_rad(89.0)
 var auto_walk := false
 ## Frappe sans arrêt (`-- --strike`).
 var auto_strike := false
-## Regarde toujours le boss le plus proche (`-- --aim`).
+## Regarde toujours le boss ou l'animal le plus proche (`-- --aim`).
 var auto_aim := false
 ## Boutons tenus (`-- --sprint`, `--crouch`, `--jump`).
 var auto_buttons := 0
@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 	if auto_walk:
 		move = Vector2(0.0, 1.0)
 	if auto_aim:
-		_aim_at_boss()
+		_aim_at_nearest()
 	var buttons := _buttons()
 	Game.motion.set_input(move, _heading, _pitch, buttons, Game.held_slot)
 	var before := position
@@ -88,17 +88,30 @@ func _process(delta: float) -> void:
 	_held.animate(delta, striking, minf(speed, 8.0), Game.crafting and not striking)
 
 
-func _aim_at_boss() -> void:
+func is_carving() -> bool:
+	return _held.stoop() > 0.0
+
+
+func _aim_at_nearest() -> void:
+	var nearest := Vector3.INF
 	for boss: Dictionary in Game.connection.get_bosses():
-		var toward: Vector3 = boss.position + Vector3.UP * 3.5 - position - Vector3.UP * EYE_HEIGHT
+		nearest = _nearer(nearest, boss.position + Vector3.UP * 3.5)
+	for animal: Dictionary in Game.connection.get_animals():
+		nearest = _nearer(nearest, animal.position + Vector3.UP * 0.5)
+	if nearest != Vector3.INF:
+		var toward := nearest - position - Vector3.UP * EYE_HEIGHT
 		look(atan2(-toward.x, -toward.z), atan2(toward.y, Vector2(toward.x, toward.z).length()))
+
+
+func _nearer(a: Vector3, b: Vector3) -> Vector3:
+	return a if a.distance_squared_to(position) <= b.distance_squared_to(position) else b
 
 
 func _show(delta: float) -> void:
 	position = Game.motion.get_feet_position()
 	rotation.y = _heading
 	_camera.rotation.x = _pitch
-	var eye := CROUCHED_EYE_HEIGHT if Game.motion.is_crouched() else EYE_HEIGHT
+	var eye := CROUCHED_EYE_HEIGHT if Game.motion.is_crouched() else lerpf(EYE_HEIGHT, CROUCHED_EYE_HEIGHT, _held.stoop())
 	_camera.position.y = lerpf(_camera.position.y, eye, minf(1.0, delta * 12.0))
 	_shake = move_toward(_shake, 0.0, delta * 1.6)
 	_camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.05

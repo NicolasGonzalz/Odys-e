@@ -100,8 +100,9 @@ void GameWorld::step() {
         vitals = stepVitals(vitals, motion.state.has(sim::kSprinting));
     });
 
-    // Systèmes « combat » (docs/COMBAT.md) : les boss agissent, puis les joueurs frappent.
+    // Systèmes « combat » (docs/COMBAT.md) : les boss et les animaux agissent, puis les joueurs frappent.
     stepBosses();
+    stepAnimals();
     _registry.each<PlayerControl, Motion, WeaponArm>(
         [this](ecs::Entity, const PlayerControl& control, const Motion& motion, WeaponArm& arm) {
             fightWith(control, motion, arm);
@@ -357,6 +358,7 @@ net::Snapshot GameWorld::snapshotFor(net::PlayerId player, net::Tick serverTick)
         for (const BossLair& lair : _bosses) {
             appendBoss(lair, own->state.position, snapshot.entities);
         }
+        _fauna.appendNearby(own->state.position, snapshot.entities, kMaxSnapshotEntities);
         // Puis les sacs proches (T052), les indices (T049), et les ressources proches (T044) dans
         // la place qui reste.
         _bags.appendNearby(_registry, own->state.position, snapshot.entities, kMaxSnapshotEntities);

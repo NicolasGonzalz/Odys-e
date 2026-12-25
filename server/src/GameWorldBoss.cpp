@@ -63,7 +63,7 @@ void GameWorld::addBosses(std::span<const world::Marker> markers) {
 
 void GameWorld::stepBosses() {
     for (BossLair& lair : _bosses) {
-        stepLair(lair, fightersAround(lair.boss.home));
+        stepLair(lair, fightersAround(lair.boss.home, kFightRadius));
         tellHealth(lair);
     }
 }
@@ -85,7 +85,7 @@ void GameWorld::stepLair(BossLair& lair, std::span<const Fighter> fighters) {
     }
 }
 
-std::vector<Fighter> GameWorld::fightersAround(const Spot& center) const {
+std::vector<Fighter> GameWorld::fightersAround(const Spot& center, double radius) const {
     std::vector<Fighter> fighters;
     for (net::PlayerId id = 0; id < kMaxPlayers; ++id) {
         const Motion* motion = motionComponentOf(id);
@@ -93,9 +93,9 @@ std::vector<Fighter> GameWorld::fightersAround(const Spot& center) const {
             continue;
         }
         const Spot feet = toSpot(motion->state.position);
-        if (flatDistance(center, feet) < kFightRadius) {
+        if (flatDistance(center, feet) < radius) {
             fighters.push_back({id, feet, motion->state.has(sim::kGrounded),
-                                motion->state.has(sim::kCrouched)});
+                                motion->state.has(sim::kCrouched), motion->state.has(sim::kSprinting)});
         }
     }
     return fighters;

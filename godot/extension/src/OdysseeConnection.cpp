@@ -1,10 +1,12 @@
 #include "OdysseeConnection.hpp"
 
 #include "ServerAddress.hpp"
+#include "TextConvert.hpp"
 #include "Units.hpp"
 
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/StationKind.hpp"
+#include "odyssee/net/AnimalMove.hpp"
 #include "odyssee/net/ControlMessages.hpp"
 #include "odyssee/sim/Movement.hpp"
 
@@ -242,13 +244,34 @@ Array OdysseeConnection::get_bosses() const {
     return bosses;
 }
 
+Array OdysseeConnection::get_animals() const {
+    Array animals;
+    if (!_link) {
+        return animals;
+    }
+    for (const client::ShownEntity& entity : _remote.sample()) {
+        if (entity.kind != net::EntityKind::Animal) {
+            continue;
+        }
+        const auto move = static_cast<net::AnimalMove>(entity.flags & net::kAnimalMoveMask);
+        Dictionary shown;
+        shown["id"] = static_cast<int>(entity.id);
+        shown["position"] = units::toGodot(entity.position);
+        shown["heading"] = units::headingToGodot(entity.yawDegrees);
+        shown["species"] = entity.flags >> net::kAnimalSpeciesShift;
+        shown["move"] = toGodot(net::nameOf(move));
+        animals.push_back(shown);
+    }
+    return animals;
+}
+
 Array OdysseeConnection::get_fixed_entities() const {
     Array entities;
     if (!_latest) {
         return entities;
     }
     for (const net::EntityState& entity : _latest->entities) {
-        if (entity.kind != net::EntityKind::Player && entity.kind != net::EntityKind::Boss) {
+        if (!net::isMoving(entity.kind)) {
             entities.push_back(describeEntity(entity));
         }
     }
@@ -284,6 +307,7 @@ void OdysseeConnection::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_snapshot_version"), &OdysseeConnection::get_snapshot_version);
     ClassDB::bind_method(D_METHOD("get_remote_players"), &OdysseeConnection::get_remote_players);
     ClassDB::bind_method(D_METHOD("get_bosses"), &OdysseeConnection::get_bosses);
+    ClassDB::bind_method(D_METHOD("get_animals"), &OdysseeConnection::get_animals);
     ClassDB::bind_method(D_METHOD("get_fixed_entities"), &OdysseeConnection::get_fixed_entities);
 
     BIND_ENUM_CONSTANT(OFFLINE);
