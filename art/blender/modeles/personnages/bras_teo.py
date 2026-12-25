@@ -3,7 +3,7 @@ from lowpoly.forearm import forearm
 from lowpoly.survivor_arms import SLEEVES
 
 CENTERED = False
-OUTLINE_THICKNESS = 0.0018
+OUTLINE_THICKNESS = 0.0009
 VIEW = (-0.9, 0.5, 0.7)
 
 

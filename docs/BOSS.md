@@ -4,7 +4,16 @@ Mouvements, durées et instants des coups. Les valeurs viennent de `art/blender/
 dans `art/exports/boss/<boss>.json` : en cas d'écart, c'est le script qui a raison.
 
 État : **la Sentinelle se combat**. Le serveur la fait vivre (`server/src/boss/`) : réveil, déplacements, choix des
-attaques, dégâts, mort. Le client ne fait que montrer. Les autres boss ne sont pas encore animés.
+attaques, dégâts, mort. Le client ne fait que montrer. La Mère des
+marais et le Décontamineur (zone 3) et le fourgon U-12 (zone 2) sont **à leur place mais ne se battent pas encore** :
+le serveur les pose (`WaitingBoss`), on ne les traverse pas, rien ne les blesse. Le Cœur originel, la Tisseuse et le
+Foreur ne sont que modélisés.
+
+| Boss | Où | État |
+|---|---|---|
+| Fourgon U-12 (`gardien_recrutement`) | place du centre de recrutement (2025, 1300) | à l'arrêt ; roues et tourelle séparées, prêtes à tourner |
+| Le Décontamineur (`decontamineur`), mini-boss | entre deux serres, à l'ouest (3338, 1426) : il garde l'entrée de la clairière | respire |
+| La Mère des marais (`mere_des_marais`) | clairière des grandes serres (3412, 1452) | respire, ses poches enflent |
 
 ## La Sentinelle des Portes (zone 4)
 
@@ -46,7 +55,9 @@ Autres : `eteinte` (avant le combat), `reveil` (6 s), `repos`, `marche` (2,2 m/s
 godot --path godot -- --solo --trial 588,634                                 # le vrai combat, armé, sans sauvegarde
 godot --path godot -- --offline --at 2318,2338 --look 0,8 --boss            # tout, à la suite
 godot --path godot -- --offline --at 2318,2338 --look 0,8 --boss rafale     # un seul mouvement
-nice blender -b -t 8 --python art/blender/boss/build.py -- sentinelle       # refaire l'export
+nice blender -b -t 8 --python art/blender/boss/build.py -- sentinelle       # refaire l'export (ou mere_des_marais, decontamineur)
+nice blender -b -t 8 --python art/blender/boss/fourgon.py                   # le fourgon, en pièces, sans squelette
+godot --path godot -- --solo --trial 3394,1442 --look -122,15                # devant la Mère des marais
 scripts/godot_assets.py && godot --headless --path godot --import
 ```
 

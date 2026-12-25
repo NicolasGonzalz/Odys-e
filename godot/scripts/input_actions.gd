@@ -18,6 +18,7 @@ const KEYS := {
 	"hotbar_4": [KEY_4],
 	"hotbar_5": [KEY_5],
 	"bracelet": [KEY_TAB],
+	"debug_line": [KEY_F3],
 }
 
 ## docs/BRACELET.md § 6 : I sac, C fabrication, J histoire, M carte.

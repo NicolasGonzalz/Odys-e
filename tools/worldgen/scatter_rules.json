@@ -56,10 +56,18 @@
     { "element": "bidons", "per_ha": 0.6, "cluster": 0.4 }
   ],
   "centrale": [
-    { "element": "arbre_mort", "per_ha": 5, "cluster": 0.5 },
+    { "element": "arbre_marais", "per_ha": 15, "cluster": 0.55 },
+    { "element": "arbre_mort", "per_ha": 4, "cluster": 0.5 },
+    { "element": "souche_geante", "per_ha": 0.5, "cluster": 0.4 },
+    { "element": "plante_lumineuse", "per_ha": 6, "cluster": 0.7 },
+    { "element": "lys_lumineux", "per_ha": 14, "cluster": 0.7 },
+    { "element": "fougere", "per_ha": 26, "cluster": 0.5 },
+    { "element": "buisson", "per_ha": 8, "cluster": 0.5 },
+    { "element": "futs_toxiques", "per_ha": 0.5, "cluster": 0.5 },
+    { "element": "gros_tuyau", "per_ha": 0.25, "cluster": 0.4 },
     { "element": "roseaux", "per_ha": 70, "cluster": 0.3, "min_height": 0.1, "max_height": 2.5 },
-    { "element": "plante_carnivore", "per_ha": 0.6, "cluster": 0.5 },
-    { "element": "champignon_lumineux", "per_ha": 2, "cluster": 0.7 },
+    { "element": "plante_carnivore", "per_ha": 1.6, "cluster": 0.5 },
+    { "element": "champignon_lumineux", "per_ha": 9, "cluster": 0.7 },
     { "element": "futs", "per_ha": 1.2, "cluster": 0.6 },
     { "element": "herbe_haute", "per_ha": 30, "cluster": 0.4 }
   ],

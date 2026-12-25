@@ -33,6 +33,7 @@ add_library(odyssee_server_core STATIC
     src/boss/SentinelAttacks.cpp
     src/boss/SentinelBrain.cpp
     src/boss/Sight.cpp
+    src/boss/WaitingBoss.cpp
     src/boss/WeaponReach.cpp
     src/boss/WeaponStrike.cpp
     src/death/Death.cpp

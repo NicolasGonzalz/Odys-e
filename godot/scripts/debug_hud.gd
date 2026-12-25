@@ -1,8 +1,23 @@
 extends Label
-## Ligne d'état provisoire : connexion, ping, pertes, position, images par seconde.
+## Ligne d'état, cachée par défaut (F3) : connexion, ping, pertes, position, images par seconde.
+
+
+func _ready() -> void:
+	visible = false
+	grow_horizontal = GROW_DIRECTION_BOTH
+	set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, 8)
+	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_theme_font_size_override("font_size", 14)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_line"):
+		visible = not visible
 
 
 func _process(_delta: float) -> void:
+	if not visible:
+		return
 	var connection := Game.connection
 	var feet := Game.motion.get_feet_position()
 	var lines := [

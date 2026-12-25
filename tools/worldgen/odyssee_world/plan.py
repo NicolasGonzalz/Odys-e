@@ -5,10 +5,12 @@ from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
 
 from .city import generate_buildings, outside_buildings
+from .greenhouses import dress_greenhouses
 from .placement import LabeledActor, Placement, WorldPlan
 from .roadside import scatter_roadsides
 from .scatter import scatter_barrier, scatter_rule
 from .square import dress_square, squares
+from .stilt_village import dress_stilt_village
 from .streets import dress_streets
 
 SEED = 2026
@@ -22,6 +24,9 @@ STRUCTURES = {
     "barrage": (1.8, 0.25, 14),
     "pont": (1.2, 0.4, 1.5),
 }
+
+# Lieux dressés à la main, d'après leur sorte.
+DRESSED = {"serres": dress_greenhouses, "pilotis": dress_stilt_village}
 
 
 def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
@@ -38,6 +43,9 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
                 plan.add(placement)
     for place in squares(layout):
         for placement in dress_square(place, terrain):
+            plan.add(placement)
+    for place in layout.places:
+        for placement in DRESSED[place["kind"]](place, terrain, seed) if place["kind"] in DRESSED else []:
             plan.add(placement)
     for barrier in layout.data["barriers"]:
         for placement in scatter_barrier(barrier, layout, terrain, catalog, seed):
@@ -92,8 +100,6 @@ def _structure(place, terrain):
     if kind not in STRUCTURES:
         return []  # simple repère (ex. col du plateau) : pas de construction
     width, depth, height = STRUCTURES[kind]
-    if place["id"] == "centrale_gaia":
-        height = 28  # la centrale domine les marais
     return [Placement("batiment", x, y, terrain.height(x, y), 0.0,
                       (width * radius * 2, depth * radius * 2, height))]
 

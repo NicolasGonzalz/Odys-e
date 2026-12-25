@@ -64,17 +64,20 @@ func _draw() -> void:
 	if Game.menu_open:
 		return
 	var center := size / 2.0
-	draw_circle(center, 3.0, Color(1, 1, 1, 0.8))
-	draw_arc(center, 6.0, 0.0, TAU, 24, Color(0, 0, 0, 0.35), 1.5)
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		draw_line(center + way * 5.0, center + way * 15.0, Color(0, 0, 0, 0.45), 4.0)
+		draw_line(center + way * 6.0, center + way * 14.0, UiStyle.PAPER, 2.0)
+	draw_circle(center, 1.2, UiStyle.PAPER)
 
 
 func _build_gauges() -> void:
 	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, 24)
+	column.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, 30)
 	column.grow_vertical = GROW_DIRECTION_BEGIN
-	column.add_theme_constant_override("separation", 6)
-	for spec: Array in [["health", "sante", Color8(235, 85, 85)], ["hunger", "faim", Color8(235, 165, 75)],
-			["thirst", "soif", Color8(85, 170, 240)], ["stamina", "endurance", Color8(205, 235, 110)]]:
+	column.add_theme_constant_override("separation", 7)
+	column.add_child(UiStyle.label("SIGNES VITAUX", 16, UiStyle.PAPER))
+	for spec: Array in [["health", "sante", Color8(196, 62, 52)], ["stamina", "endurance", Color8(204, 186, 84)],
+			["hunger", "faim", Color8(190, 116, 58)], ["thirst", "soif", Color8(74, 134, 160)]]:
 		_gauges[spec[0]] = Gauge.new(spec[1], spec[2])
 		column.add_child(_gauges[spec[0]])
 	add_child(column)
@@ -90,6 +93,7 @@ func _build_hotbar() -> void:
 		var slot := ItemSlot.new()
 		slot.index = i
 		slot.show_number = true
+		slot.custom_minimum_size = Vector2.ONE * ItemSlot.HUD_SIZE
 		slot.mouse_filter = MOUSE_FILTER_IGNORE
 		_hotbar.append(slot)
 		row.add_child(slot)

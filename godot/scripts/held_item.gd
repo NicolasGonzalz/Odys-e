@@ -35,6 +35,7 @@ var _clock := -1.0 # avancement du coup, < 0 : au repos
 var _period := DEFAULT_PERIOD
 var _since_strike := 10.0
 var _bob := 0.0
+var _pace := 0.0 # vitesse au sol, m/s
 var _mouth := 0.0 # secondes restantes du geste de manger ou de boire
 var _tipped := 0.0 # 0 : tenu normalement, 1 : porté à la bouche
 var _rig: WeaponRig # l'arme tenue, si elle a des pièces mobiles
@@ -83,6 +84,7 @@ func animate(delta: float, striking: bool, speed: float, busy := false) -> void:
 	_angle = lerpf(_angle, pose.x, follow)
 	_reach = lerpf(_reach, pose.y, follow)
 	_bob += delta * speed * 2.2
+	_pace = speed
 	var sway := Vector3(cos(_bob) * 0.008, -absf(sin(_bob)) * 0.012, 0.0) * minf(speed / 4.0, 1.5)
 	var place := HIDDEN if busy or (_tool == null and _clock < 0.0) else _grip.at # mains vides : le bras ne sort que pour agir
 	if _mouth > 0.0:
@@ -125,7 +127,7 @@ func _held_basis() -> Basis:
 ## La main gauche reste sur l'objet, où qu'aille la droite.
 func _follow_left() -> void:
 	var handling := _gesture.is_playing()
-	_left_arm.get_parent().visible = handling or _grip.left_hand != "" or _carving.is_playing()
+	_left_arm.get_parent().visible = handling or _grip.left_hand != "" or _carving.is_playing() or _tool != null
 	if _carving.is_playing():
 		_press_left()
 		return
@@ -134,10 +136,20 @@ func _follow_left() -> void:
 	elif _grip.left_hand != "":
 		_left_arm.shape(_grip.left_hand, Transform3D.IDENTITY)
 	else:
+		_rest_left()
 		return
 	var mirror := Transform3D(MIRROR, Vector3.ZERO)
 	var rest := mirror * _hand.transform * mirror * _left_on_weapon()
 	_left.transform = _gesture.left(rest, _mirrored_point) if handling else rest
+	_left_arm.follow(_left)
+
+
+## La main gauche libre se balance avec le pas, à contretemps de la droite.
+func _rest_left() -> void:
+	_left_arm.shape(GripPose.FREE, Transform3D.IDENTITY)
+	var sway := Vector3(cos(_bob) * 0.008, absf(sin(_bob)) * 0.010, sin(_bob * 0.5) * 0.012) * minf(_pace / 4.0, 1.5)
+	var drop := minf(0.0, _hand.position.y - _grip.at.y) # elle se range avec la droite
+	_left.transform = Transform3D(Basis.from_euler(GripPose.FREE_TURN * (PI / 180.0)), GripPose.FREE_AT + sway + Vector3(0.0, drop, 0.0))
 	_left_arm.follow(_left)
 
 

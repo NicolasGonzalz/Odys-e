@@ -3,7 +3,7 @@ from lowpoly.hand import fist
 from lowpoly.survivor_arms import HANDS
 
 CENTERED = False
-OUTLINE_THICKNESS = 0.0018
+OUTLINE_THICKNESS = 0.0009
 VIEW = (-0.75, -1.0, 0.9)
 
 

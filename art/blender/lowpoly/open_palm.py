@@ -4,9 +4,8 @@ manche y repose, à l'origine.
 Repère : +y vers le bout des doigts, +x côté pouce, +z vers l'objet ; le poignet est derrière (WRIST).
 Même peau et même gant que le poing (hand.py).
 """
-from .hand import DIM, GLOVE, LIT, SHADE, SKIN, _tint
+from .hand import DIM, GLOVE, LIT, SHADE, SKIN, hand_materials, plane_tones
 from .limb import Slice, limb
-from .materials import flat_material
 
 WRIST = (0.0, -0.095, -0.030)
 
@@ -15,10 +14,9 @@ FINGERS = ((-0.0385, 0.0112, 0.84), (-0.0130, 0.0126, 0.97), (0.0125, 0.0130, 1.
 
 
 def open_palm(look):
-    materials = [flat_material("peau", look.skin), flat_material("gant", look.glove),
-                 flat_material("gant_creux", _tint(look.glove, 0.62)), flat_material("peau_claire", _tint(look.skin, 1.12)),
-                 flat_material("peau_ombre", (look.skin[0] * 0.80, look.skin[1] * 0.70, look.skin[2] * 0.70))]
-    return [_palm(materials), _mound(materials), _thumb(look, materials)] + [_finger(i, look, materials) for i in range(4)]
+    materials = hand_materials(look)
+    parts = [_palm(materials), _mound(materials), _thumb(look, materials)] + [_finger(i, look, materials) for i in range(4)]
+    return plane_tones(parts, look) if look.bare else parts
 
 
 def _palm(materials):

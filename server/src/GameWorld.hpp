@@ -7,6 +7,7 @@
 #include "PlayerComponents.hpp"
 #include "Vitals.hpp"
 #include "boss/BossLair.hpp"
+#include "boss/WaitingBoss.hpp"
 #include "death/DroppedBags.hpp"
 #include "ecs/Registry.hpp"
 #include "exploration/Explorer.hpp"
@@ -229,7 +230,9 @@ class GameWorld {
     void stepLair(BossLair& lair, std::span<const Fighter> fighters);
     [[nodiscard]] std::vector<Fighter> fightersAround(const Spot& center, double radius) const;
     void receiveBlow(const Blow& blow, const Spot& attacker);
-    void crowdOut(const Sentinel& boss, const Fighter& fighter);
+    void placeWaitingBoss(const world::Marker& marker);
+    void stepWaitingBosses();
+    void crowdOut(const Spot& center, double yaw, double room, const Fighter& fighter);
     void tellHealth(BossLair& lair);
     void dropSpoils(const Sentinel& boss);
     // Animaux (GameWorldFauna.cpp).
@@ -318,6 +321,7 @@ class GameWorld {
     std::array<std::optional<ecs::Entity>, kMaxPlayers> _players;
     ResourceField _resources; ///< arbres, rochers… (T044)
     std::vector<BossLair> _bosses; ///< boss et leur tanière (docs/BOSS.md)
+    std::vector<WaitingBoss> _waitingBosses; ///< à leur place, sans combat pour l'instant
     std::vector<world::Marker> _territories;
     FaunaField _fauna; ///< animaux (docs/FAUNE.md)
     bool _trial = false;           ///< partie d'essai (startTrialAt)

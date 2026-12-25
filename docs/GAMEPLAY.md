@@ -23,7 +23,9 @@ leur contenu vient du serveur.
 
 ### Besoins vitaux (T051)
 
-- **Vie, faim, soif** : simulées par le serveur à chaque tick, montrées en % dans le HUD.
+- **Vie, faim, soif** : simulées par le serveur à chaque tick, montrées par des barres dans le HUD (« Signes vitaux »).
+- **HUD** (référence : `art/concepts/ambiances/zone-2-ville-engloutie.jpg`) : le nom de la zone s'affiche 5 s quand on y entre,
+  puis seulement bracelet ouvert (Tab) ; le but du moment reste en haut à droite (provisoire, sans suivi). F3 : ligne d'état.
 - La faim se vide en ~21 min et la soif en ~14 min de jeu ; **courir** les creuse deux fois plus vite.
 - Faim ou soif à zéro : la vie baisse (~3 min pour tout perdre, deux fois plus vite si les deux sont vides).
 - Faim et soif au-dessus de 60 % : la vie remonte lentement (~5 min pour la remplir).

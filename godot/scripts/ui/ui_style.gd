@@ -9,6 +9,13 @@ const GLASS := Color(0.03, 0.22, 0.25, 0.9)
 const GLASS_EDGE := Color(0.55, 0.95, 0.98, 0.9)
 const SLOT := Color(0.02, 0.16, 0.19, 0.7)
 const SLOT_EDGE := Color(0.55, 0.95, 0.98, 0.35)
+
+## Le HUD posé sur le paysage : papier clair sur ombre, comme sur l'image de référence de la ville.
+const BOLD := preload("res://fonts/NotoSans-CondensedBold.ttf")
+const PLAIN := preload("res://fonts/NotoSans-CondensedMedium.ttf")
+const PAPER := Color8(243, 242, 232)
+const SHADE := Color(0.10, 0.11, 0.10, 0.62)
+const GOAL := Color8(236, 190, 64)
 const WARNING := Color8(255, 196, 120)
 
 ## Couleur de chaque survivant (personnalisable plus tard).

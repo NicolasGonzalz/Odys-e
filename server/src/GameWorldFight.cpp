@@ -21,12 +21,12 @@ struct KitItem {
 };
 /// De quoi essayer un combat : une arme de chaque sorte, des munitions, des soins.
 constexpr std::array<KitItem, 25> kTrialKit{{{"knife", 1},
+                                            {"crowbar", 1},
                                             {"bow", 1},
                                             {"crossbow", 1},
                                             {"pistol", 1},
                                             {"shotgun", 1},
                                             {"spear", 1},
-                                            {"crowbar", 1},
                                             {"bandage", 10},
                                             {"arrow", 40},
                                             {"pistol_ammo", 50},

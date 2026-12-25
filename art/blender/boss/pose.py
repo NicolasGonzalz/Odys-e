@@ -87,6 +87,20 @@ class Body:
         return rest + moved + flat - turn @ pivot, turn
 
 
+class RootedBody:
+    """Un corps sans jambes à calculer : chaque os tourne comme on le lui dit, et peut enfler (« os.taille »)."""
+
+    def __init__(self, rig):
+        self.rest = {b.name: b.matrix_local.to_quaternion() for b in rig.data.bones}
+
+    def solve(self, values):
+        solved = {bone: {"rotation_quaternion": rest.inverted() @ _turn(values, bone) @ rest} for bone, rest in self.rest.items()}
+        for name in values:
+            if name.endswith(".taille"):
+                solved[name.removesuffix(".taille")]["scale"] = Vector([values[name]] * 3)
+        return solved
+
+
 def _turn(values, bone):
     turn = Quaternion()
     for name in ("yaw", "pitch", "roll"):

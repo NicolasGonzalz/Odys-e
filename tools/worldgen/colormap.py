@@ -39,6 +39,7 @@ PLACE_STRENGTH = 0.8      # terre battue : assez pour que l'herbe du client n'y 
 PLACE_CORE = 0.22         # part du rayon d'un lieu en terre battue continue (la place)
 PLACE_PATCH_M = 9         # taille des plaques de terre autour, entre lesquelles l'herbe repousse
 PLACE_SEED = 405
+OVERGROWN = ("serres", "pilotis")  # lieux que le marais a repris : pas de terre battue
 
 
 ASPHALT, SIDEWALK = (104, 99, 88), (146, 140, 122)
@@ -121,7 +122,7 @@ def _place_masks(layout, shape):
     """Sol de chaque lieu : une place de terre battue au centre, puis des plaques de terre de plus
     en plus rares vers le bord, et de l'herbe entre elles (pas un disque uni)."""
     patches = _smooth_noise(shape, PLACE_PATCH_M, np.random.default_rng(PLACE_SEED))
-    for place in layout["places"]:
+    for place in (p for p in layout["places"] if p["kind"] not in OVERGROWN):
         ground = place.get("ground", place)  # sol nu du lieu (centre de stase : l'esplanade seule)
         (x, y), radius = ground["pos"], ground["radius_m"]
         rows, cols = _window(shape, x, y, radius)

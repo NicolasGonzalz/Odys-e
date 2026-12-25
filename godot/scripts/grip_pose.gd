@@ -7,6 +7,7 @@ class_name GripPose
 
 const FIST := "main"
 const PALM := "paume"
+const FREE := "libre"
 
 ## Armes à crosse, en taille réelle, canon devant. `grip` : la prise sur le modèle (canon vers +X).
 const GUNS := {
@@ -27,7 +28,11 @@ const BIG_TURNS := {"binoculars": [90.0, 10.0], "map": [0.0, 46.0]}
 const SHEETS := {"journal": 0.24, "gps": 0.20}
 const IN_PALM_M := 0.17 # le reste tient dans une paume
 
-const HANDLE_AT := Vector3(0.30, -0.30, -0.52)
+## La main gauche libre, quand l'outil n'en prend qu'une : à demi ouverte, dos vers le haut (vue en miroir).
+const FREE_AT := Vector3(0.20, -0.235, -0.44)
+const FREE_TURN := Vector3(26.0, 20.0, 12.0)
+
+const HANDLE_AT := Vector3(0.28, -0.265, -0.46)
 const PALM_AT := Vector3(0.21, -0.245, -0.47)
 const SHEET_AT := Vector3(0.13, -0.24, -0.43)
 const BIG_AT := Vector3(0.0, -0.36, -0.60)

@@ -3,7 +3,7 @@ from lowpoly.open_palm import open_palm
 from lowpoly.survivor_arms import HANDS
 
 CENTERED = False
-OUTLINE_THICKNESS = 0.0018
+OUTLINE_THICKNESS = 0.0009
 VIEW = (-0.35, -1.0, 1.1)
 
 

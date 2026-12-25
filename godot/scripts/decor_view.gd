@@ -21,12 +21,16 @@ func _process(_delta: float) -> void:
 	_built = true
 	var decor := DecorFile.read(GamePaths.decor_file())
 	Places.learn(decor)
+	Zones.learn(decor)
 	for element: Dictionary in decor.get("elements", []):
 		_add_element(element)
 	add_child(WaterView.build(Game.world.get_size(), decor.get("lakes", [])))
 	add_child(TrackView.build(decor.get("tracks", [])))
 	add_child(CaveView.build(decor.get("caves", [])))
 	add_child(StasisView.build(decor.get("stasis", {})))
+	for flood: Dictionary in decor.get("floods", []):
+		add_child(FloodView.build(flood))
+	add_child(MarshAir.build(decor.get("clouds", [])))
 	add_child(MetroView.build(decor.get("metros", [])))
 	var blockout := get_node_or_null("../Blockout")
 	if blockout:

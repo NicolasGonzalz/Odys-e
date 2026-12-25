@@ -18,6 +18,12 @@ STREET_ITEMS = [("voiture_rouillee", 0.22, (0.5, 2.6), True), ("lampadaire_casse
                 ("debris", 0.20, (1.0, 5.5), False), ("bidons", 0.05, (4.4, 5.6), False),
                 ("buisson", 0.22, (4.6, 6.0), False)]
 
+# Les platanes géants : assez serrés pour que leurs couronnes se touchent au-dessus de la rue.
+CANOPY_STEP_M = 15
+CANOPY_CHANCE = 0.52
+CANOPY_SIDE_M = (5.5, 6.1)
+CANOPY_ROOM_M = 2.4      # rien d'autre si près d'un tronc
+
 
 def block_at(x, y):
     """Numéro (colonne, ligne) du pâté de maisons qui contient ce point."""
@@ -37,8 +43,31 @@ def dress_streets(layout, terrain, seed, zone_id="ville"):
     for bx in range(left, right + 2):
         for by in range(top, bottom + 2):
             for vertical in (True, False):
-                placements += _dress_segment(bx, by, vertical, layout, terrain, seed, zone_id)
+                street = (bx, by, vertical, layout, terrain, seed, zone_id)
+                trees = _canopy(*street)
+                placements += trees + [item for item in _dress_segment(*street) if _clear_of(trees, item)]
     return placements
+
+
+def _canopy(bx, by, vertical, layout, terrain, seed, zone_id):
+    """Les platanes du tronçon, d'un trottoir à l'autre."""
+    corner_x, corner_y = block_corner(bx, by)
+    rng = seeded_random(seed, "canopee", bx, by, vertical)
+    side, placements = rng.choice((-1, 1)), []
+    for along in range(CLEAR_CROSSING_M + 2, BLOCK_M - CLEAR_CROSSING_M, CANOPY_STEP_M):
+        side = -side
+        if rng.random() > CANOPY_CHANCE:
+            continue
+        t, off = along + rng.uniform(0, 5), side * rng.uniform(*CANOPY_SIDE_M)
+        x, y = (corner_x + off, corner_y + t) if vertical else (corner_x + t, corner_y + off)
+        if _open_street(x, y, layout, terrain, zone_id):
+            size = rng.uniform(0.85, 1.15)
+            placements.append(Placement("platane_geant", x, y, terrain.height(x, y), rng.uniform(0, 360), (size, size, size)))
+    return placements
+
+
+def _clear_of(trees, item):
+    return all((item.x - tree.x) ** 2 + (item.y - tree.y) ** 2 > CANOPY_ROOM_M ** 2 for tree in trees)
 
 
 def _dress_segment(bx, by, vertical, layout, terrain, seed, zone_id):

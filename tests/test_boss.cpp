@@ -2,6 +2,7 @@
 #include "GameWorld.hpp"
 #include "boss/SentinelAttacks.hpp"
 #include "boss/SentinelBrain.hpp"
+#include "boss/WaitingBoss.hpp"
 #include "boss/WeaponStrike.hpp"
 
 #include "odyssee/sim/ObstacleTerrain.hpp"
@@ -291,4 +292,21 @@ TEST_CASE("Boss : au pistolet, elle finit par tomber et laisse un sac") {
     }
     CHECK(world.bags().size() == 1);
     CHECK(seesBoss(world)); // sa carcasse reste un moment
+}
+
+TEST_CASE("Boss en attente : seuls ceux qui ont un corps sans combat sont posés, et vus de près") {
+    CHECK_FALSE(waitingBossOf("sentinelle_portes").has_value()); // elle se combat déjà
+    CHECK_FALSE(waitingBossOf("coeur_originel").has_value());    // pas encore de corps
+
+    auto boss = waitingBossOf("decontamineur");
+    REQUIRE(boss.has_value());
+    boss->at = {100.0, 100.0, 0.0};
+
+    std::vector<net::EntityState> entities;
+    appendWaitingBoss(*boss, toUnits({120.0, 100.0, 0.0}), entities);
+    REQUIRE(entities.size() == 1);
+    CHECK((entities[0].flags >> net::kBossSpeciesShift) == 2);
+
+    appendWaitingBoss(*boss, toUnits({900.0, 100.0, 0.0}), entities);
+    CHECK(entities.size() == 1);
 }

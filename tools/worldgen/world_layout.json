@@ -22,7 +22,7 @@
                   [2050, 1925], [1500, 1850], [1250, 1600], [1000, 1625], [1175, 1400], [1250, 825]]
     },
     "centrale": {
-      "name": "Zone 3 — La Centrale noyée",
+      "name": "Zone 3 — Les Terres noyées",
       "terrain": "marais",
       "polygon": [[2800, 900], [3700, 888], [4032, 850], [4032, 2625], [3625, 2500], [3250, 2650],
                   [2875, 2300], [2750, 2075], [2725, 1750], [2825, 1250]]
@@ -105,12 +105,12 @@
       "holes": [[1615, 1719, 4.2, 2.2], [1565, 1719, 4.2, 2.2]] },
     { "id": "centre_recrutement", "name": "Centre de recrutement", "zone": "ville", "pos": [2025, 1300],
       "radius_m": 60, "kind": "batiment" },
-    { "id": "centrale_gaia", "name": "Centrale chimique Gaïa", "zone": "centrale", "pos": [3412, 1450],
-      "radius_m": 120, "kind": "batiment" },
+    { "id": "centrale_gaia", "name": "Grandes serres de Gaïa", "zone": "centrale", "pos": [3412, 1450],
+      "radius_m": 120, "kind": "serres" },
     { "id": "barrage_fissure", "name": "Barrage fissuré", "zone": "centrale", "pos": [2925, 2080],
       "radius_m": 40, "kind": "barrage" },
     { "id": "villages_pilotis", "name": "Villages sur pilotis", "zone": "centrale", "pos": [3500, 2325],
-      "radius_m": 80, "kind": "village" },
+      "radius_m": 80, "kind": "pilotis" },
     { "id": "grande_porte", "name": "La Grande Porte", "zone": "portes", "pos": [588, 600],
       "radius_m": 120, "kind": "batiment", "height_m": 180 },
     { "id": "col_du_plateau", "name": "Col du plateau", "zone": "portes", "pos": [975, 875],
@@ -126,7 +126,10 @@
 
   "bosses": [
     { "id": "gardien_recrutement", "name": "Le Gardien du recrutement", "zone": "ville", "pos": [2025, 1300] },
-    { "id": "mere_des_marais", "name": "La Mère des marais", "zone": "centrale", "pos": [3412, 1462] },
+    { "id": "mere_des_marais", "name": "La Mère des marais", "zone": "centrale", "pos": [3412, 1452],
+      "yaw_deg": 198 },
+    { "id": "decontamineur", "name": "Le Décontamineur", "zone": "centrale", "pos": [3338, 1426],
+      "yaw_deg": 198 },
     { "id": "sentinelle_portes", "name": "La Sentinelle des Portes", "zone": "portes", "pos": [588, 610],
       "yaw_deg": 90 },
     { "id": "coeur_originel", "name": "Le Cœur originel", "zone": "coeur", "pos": [2375, 655] }

@@ -33,7 +33,7 @@ class BuildingShape:
     ruin: float = 2.0        # étages perdus au coin éventré (0 : entier)
     window: tuple = (1.35, 1.9)
     ivy: float = 0.5         # part des façades couverte
-    ivy_leaf: float = 0.50
+    ivy_leaf: float = 0.36
     escape: bool = False     # escalier de secours sur la façade +y
     balconies: bool = False
     interior: bool = False   # rez-de-chaussée ouvert, qu'on visite (boutiques)
@@ -338,14 +338,14 @@ def _ivy(b, side, index, count):
     leaf, length = b.shape.ivy_leaf, side[3]
     top = b.level(b.whole + 1)
     cards = []
-    for _ in range(int(length * top * b.shape.ivy * 5.0 / leaf)):
+    for _ in range(int(length * top * b.shape.ivy * 9.0 / leaf)):
         u, v = b.rng.uniform(0, length), b.rng.uniform(0, top)
         at = side[0] + side[1] * u
         if v > b.level(b.whole) and b.standing(at) < b.whole + 0.9:
             continue
         streak = noise.noise(Vector((u * 0.28, v * 0.05, index * 9 + b.shape.seed)))
         edge = abs(2 * v / top - 1)
-        if streak + 0.45 * edge - 0.45 + 0.55 * b.shape.ivy < b.rng.uniform(0, 0.16):
+        if streak + 0.45 * edge - 0.38 + 0.62 * b.shape.ivy < b.rng.uniform(0, 0.16):
             continue
         if b.shape.interior and index == 0 and v < GROUND_M + 1.6:
             continue  # la vitrine et l'enseigne restent lisibles
@@ -360,7 +360,7 @@ def _ivy_leaf(b, side, u, v, size, light, count):
     length = size * b.rng.uniform(0.7, 1.3)
     normal = (out + UP * 0.45 + side[1] * b.rng.uniform(-0.25, 0.25)).normalized()
     return {"base": base, "tip": base + fall.normalized() * length, "width": length * b.rng.uniform(0.38, 0.5),
-            "normal": normal, "shade": shade_at(light + b.rng.uniform(-0.2, 0.2), count)}
+            "normal": normal, "widest": 0.30, "shade": shade_at(light + b.rng.uniform(-0.2, 0.2), count)}
 
 
 def _roof_bushes(b, greens):

@@ -97,7 +97,7 @@ def leaf_cards(name, cards, materials):
     for card in cards:
         along = card["tip"] - card["base"]
         side = along.cross(card["normal"]).normalized() * card["width"]
-        widest = card["base"].lerp(card["tip"], 0.42) - card["normal"] * card["width"] * 0.25
+        widest = card["base"].lerp(card["tip"], card.get("widest", 0.42)) - card["normal"] * card["width"] * 0.25
         base, left, tip, right = [bm.verts.new(p) for p in
                                   (card["base"], widest + side, card["tip"], widest - side)]
         for face in (bm.faces.new((base, right, tip)), bm.faces.new((base, tip, left))):

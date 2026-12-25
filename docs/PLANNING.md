@@ -6,7 +6,7 @@
 - **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 23 (25 avr. 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 490 h, 101 tâches
+- **Charge totale :** 512 h, 104 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -39,7 +39,7 @@
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
 | M4 — Récolter, fabriquer, enquêter | 12 / 17 | 67 / 98 h | — |
-| M5 — Survivre & persister (MVP) | 15 / 22 | 82 / 132 h | — |
+| M5 — Survivre & persister (MVP) | 18 / 25 | 104 / 154 h | — |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -255,8 +255,11 @@
 | ☑ | T102 | Nicolas | Animations des animaux | 5 | Dix espèces animées sans retoucher les modèles : repos, alerte, broute, trois allures sans pieds qui glissent, menace, attaque, touché, mort ; vol complet des oiseaux ; répétition en jeu avec `--faune`. |
 | ☑ | T103 | Nicolas | Animaux vivants | 8 | Douze animaux dans data/creatures.txt, chacun dans sa zone (lapin et loup blancs en montagne) ; ils fuient, menacent, chassent en meute ou s'envolent ; on les approche accroupi, on les tue, on les dépèce ; sons compris. |
 
-### Semaine 23 — du 19 avr. 2027 · M5 · Nicolas 12 h · Coéquipier 0 h
+### Semaine 23 — du 19 avr. 2027 · M5 · Nicolas 34 h · Coéquipier 0 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
 | ☐ | T057 | Nicolas | Playtest, corrections et sortie du MVP | 12 | Session de jeu avec des amis sur le homelab, bugs bloquants corrigés, post MVP. |
+| ☑ | T104 | Nicolas | Ville d'après l'image de référence | 8 | Rues inondées à reflets, platanes géants, lierre dense, brume et rayons par zone, HUD refait (nom de la zone, but, signes vitaux, viseur), mains nues, pied de biche ; comparé à zone-2-ville-engloutie.jpg. |
+| ☑ | T105 | Nicolas | Terres noyées : décor et ambiance | 8 | Cinq grandes serres, village sur pilotis, marais et nénuphars, flore lumineuse, brume violette, nuages chimiques et spores (affichage) ; collisions exportées. |
+| ☑ | T106 | Nicolas | Boss des zones 2 et 3 à leur place | 6 | Mère des marais, Décontamineur et fourgon exportés en couleurs simples, posés par le serveur et visibles en jeu ; pas encore de combat. |

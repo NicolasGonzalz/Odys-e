@@ -3,11 +3,14 @@ extends Node3D
 ## le mouvement annoncé ; étincelles et sons des coups qu'ils reçoivent.
 
 const DEATH := "mort"
+## Ceux qui ne se battent pas encore, par espèce (server/src/boss/WaitingBoss.cpp) ; 0 est la Sentinelle.
+const IDLE := {1: "mere_des_marais", 2: "decontamineur", 3: "fourgon"}
 ## BossHitKind -> [son, portée (m), volume (dB)].
 const HIT_SOUNDS := {1: ["pioche_minerai", 60.0, 0.0], 2: ["robot_choc", 90.0, -4.0], 3: ["robot_bouclier", 70.0, -10.0]}
 const WEAK := 2
 
 var _bodies := {} # id -> SentinelBody
+var _idle := {} # id -> IdleBody
 
 
 func _ready() -> void:
@@ -19,11 +22,28 @@ func _process(_delta: float) -> void:
 	var seen := {}
 	for boss: Dictionary in Game.connection.get_bosses():
 		seen[boss.id] = true
-		_follow(boss)
-	for id: int in _bodies.keys():
+		if IDLE.has(boss.species):
+			_stand(boss)
+		else:
+			_follow(boss)
+	_forget(_bodies, seen)
+	_forget(_idle, seen)
+
+
+## Trop loin, ou sa carcasse a disparu.
+func _forget(bodies: Dictionary, seen: Dictionary) -> void:
+	for id: int in bodies.keys():
 		if not seen.has(id):
-			_bodies[id].queue_free() # trop loin, ou sa carcasse a disparu
-			_bodies.erase(id)
+			bodies[id].queue_free()
+			bodies.erase(id)
+
+
+func _stand(boss: Dictionary) -> void:
+	if not _idle.has(boss.id):
+		_idle[boss.id] = IdleBody.new(IDLE[boss.species])
+		add_child(_idle[boss.id])
+	_idle[boss.id].position = boss.position
+	_idle[boss.id].rotation.y = boss.heading
 
 
 func _follow(boss: Dictionary) -> void:

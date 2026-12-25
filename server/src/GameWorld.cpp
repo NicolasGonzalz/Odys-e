@@ -358,6 +358,9 @@ net::Snapshot GameWorld::snapshotFor(net::PlayerId player, net::Tick serverTick)
         for (const BossLair& lair : _bosses) {
             appendBoss(lair, own->state.position, snapshot.entities);
         }
+        for (const WaitingBoss& boss : _waitingBosses) {
+            appendWaitingBoss(boss, own->state.position, snapshot.entities);
+        }
         _fauna.appendNearby(own->state.position, snapshot.entities, kMaxSnapshotEntities);
         // Puis les sacs proches (T052), les indices (T049), et les ressources proches (T044) dans
         // la place qui reste.

@@ -18,6 +18,10 @@ Game="*res://scripts/game.gd"
 window/size/viewport_width=1600
 window/size/viewport_height=900
 
+[gui]
+
+theme/custom_font="res://fonts/NotoSans-CondensedMedium.ttf"
+
 [rendering]
 
 renderer/rendering_method="forward_plus"

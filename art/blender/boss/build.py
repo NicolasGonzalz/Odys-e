@@ -19,8 +19,8 @@ import bpy  # noqa: E402
 
 from clip import FPS  # noqa: E402
 from courbes import write_action  # noqa: E402
-from couleurs import paint, simple_materials  # noqa: E402
 from pose import Body  # noqa: E402
+from couleurs import SNOW, paint, simple_materials  # noqa: E402
 
 
 def load(boss):
@@ -78,12 +78,12 @@ def _freeze(obj, modifier):
         obj.modifiers.remove(modifier)
 
 
-def animate(rig, clips):
+def animate(rig, clips, make_body):
     """Une action par mouvement."""
     bpy.context.scene.render.fps = FPS
     for bone in rig.pose.bones:
         bone.rotation_mode = "QUATERNION"
-    body = Body(rig)
+    body = make_body(rig)
     animation = rig.animation_data_create()
     for clip in clips:
         animation.action, slot = write_action(rig, clip, body)
@@ -106,8 +106,8 @@ def main():
     model, rig = load(boss)
     print(f"modèle réuni : {time.monotonic() - started:.0f} s, {len(model.data.polygons)} faces", flush=True)
     simple_materials(boss.COLORS)
-    paint(model, boss.COLORS, max(v.co.z for v in model.data.vertices))
-    animate(rig, boss.CLIPS)
+    paint(model, boss.COLORS, max(v.co.z for v in model.data.vertices), getattr(boss, "TOP", (SNOW, 0.75)))
+    animate(rig, boss.CLIPS, getattr(boss, "BODY", Body))
     print(f"mouvements : {time.monotonic() - started:.0f} s", flush=True)
     export(boss, name)
     print(f"{name} : {len(model.data.polygons)} faces, {len(rig.data.bones)} os, {len(boss.CLIPS)} mouvements")

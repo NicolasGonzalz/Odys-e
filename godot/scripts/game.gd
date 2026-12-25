@@ -12,6 +12,7 @@ const MENU_SCENE := "res://scenes/menu.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"
 ## On fabrique à un poste à moins de cette distance (StationField::kReach).
 const STATION_REACH_M := 3.0
+const SOLO_TRIES := 3 # connexions retentées au serveur du solo
 ## Couleurs du relief, réduites si besoin pour tenir en mémoire. La carte fait 4 × 3 km : à 4096 px,
 ## elle garde son mètre par pixel (~50 Mo avec les mipmaps), et les bords des chemins restent nets.
 const COLORMAP_WIDTH := 4096
@@ -37,6 +38,8 @@ var crafting := false
 var menu_open := false
 
 var _local_server: LocalServer
+var _solo_name := ""
+var _solo_tries := 0
 
 
 func _ready() -> void:
@@ -59,6 +62,7 @@ func _process(delta: float) -> void:
 	session.poll()
 	if _local_server:
 		_local_server.drain()
+		_retry_solo()
 
 
 func _exit_tree() -> void:
@@ -95,7 +99,18 @@ func play_solo(player_name: String, trial := "") -> bool:
 	if not _local_server.start(trial):
 		_local_server = null
 		return false
+	_solo_name = player_name
+	_solo_tries = SOLO_TRIES
 	return join_game(_local_server.address(), player_name, "")
+
+
+## Au premier lancement, préparer la partie peut figer le jeu plus longtemps que le serveur local n'attend.
+func _retry_solo() -> void:
+	if connection.get_state() == OdysseeConnection.CONNECTED:
+		_solo_tries = 0 # une vraie coupure, plus tard, reste une coupure
+	elif connection.get_state() == OdysseeConnection.FAILED and _solo_tries > 0 and _local_server.is_running():
+		_solo_tries -= 1
+		connection.connect_to_server(_local_server.address(), _solo_name, "")
 
 
 func join_game(address: String, player_name: String, invite: String) -> bool:

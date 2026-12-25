@@ -53,11 +53,33 @@ void appendBoss(const BossLair& lair, const std::array<std::int32_t, 3>& around,
 void GameWorld::addBosses(std::span<const world::Marker> markers) {
     for (const world::Marker& marker : markers) {
         if (marker.id != kSentinelMarker) {
+            placeWaitingBoss(marker);
             continue;
         }
-        const auto id = static_cast<net::EntityId>(net::kFirstBossEntity + _bosses.size());
+        const auto id = static_cast<net::EntityId>(net::kFirstBossEntity + _bosses.size() +
+                                                      _waitingBosses.size());
         const double yaw = net::dequantizeYaw(marker.yaw) * kDegree;
         _bosses.push_back({sleepingSentinel(toSpot(marker.position), yaw, id), {}});
+    }
+}
+
+void GameWorld::placeWaitingBoss(const world::Marker& marker) {
+    auto boss = waitingBossOf(marker.id);
+    if (!boss) {
+        return;
+    }
+    boss->id = static_cast<net::EntityId>(net::kFirstBossEntity + _bosses.size() +
+                                          _waitingBosses.size());
+    boss->at = toSpot(marker.position);
+    boss->yaw = net::dequantizeYaw(marker.yaw) * kDegree;
+    _waitingBosses.push_back(*boss);
+}
+
+void GameWorld::stepWaitingBosses() {
+    for (const WaitingBoss& boss : _waitingBosses) {
+        for (const Fighter& fighter : fightersAround(boss.at, boss.room)) {
+            crowdOut(boss.at, boss.yaw, boss.room, fighter);
+        }
     }
 }
 
@@ -66,6 +88,7 @@ void GameWorld::stepBosses() {
         stepLair(lair, fightersAround(lair.boss.home, kFightRadius));
         tellHealth(lair);
     }
+    stepWaitingBosses();
 }
 
 void GameWorld::stepLair(BossLair& lair, std::span<const Fighter> fighters) {
@@ -75,7 +98,7 @@ void GameWorld::stepLair(BossLair& lair, std::span<const Fighter> fighters) {
         receiveBlow(blow, boss.at);
     }
     for (const Fighter& fighter : fighters) {
-        crowdOut(boss, fighter);
+        crowdOut(boss.at, boss.yaw, kElbowRoom, fighter);
     }
     if (boss.move == SentinelMove::Death && boss.ticks == lengthOf(SentinelMove::Death)) {
         dropSpoils(boss);
@@ -118,15 +141,16 @@ void GameWorld::receiveBlow(const Blow& blow, const Spot& attacker) {
         net::PlayerHurt{damage, toYawUnits(headingTo(toSpot(state.position), attacker))});
 }
 
-void GameWorld::crowdOut(const Sentinel& boss, const Fighter& fighter) {
+void GameWorld::crowdOut(const Spot& center, double yaw, double room,
+                         const Fighter& fighter) {
     sim::PlayerState& state = _registry.get<Motion>(*_players[fighter.id])->state;
     const Spot feet = toSpot(state.position);
-    const double distance = flatDistance(boss.at, feet);
-    if (distance >= kElbowRoom || std::abs(feet.z - boss.at.z) > 8.0) {
+    const double distance = flatDistance(center, feet);
+    if (distance >= room || std::abs(feet.z - center.z) > 8.0) {
         return;
     }
-    const double away = distance > 0.01 ? headingTo(boss.at, feet) : boss.yaw;
-    Spot out = moved(boss.at, away, kElbowRoom);
+    const double away = distance > 0.01 ? headingTo(center, feet) : yaw;
+    Spot out = moved(center, away, room);
     out.z = feet.z;
     const auto to = toUnits(out);
     if (!_movement.isSolid(to[0], to[1], to[2] + 64, to[2] + 460)) {

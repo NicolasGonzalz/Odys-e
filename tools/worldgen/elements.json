@@ -24,6 +24,7 @@
     { "shape": "cylinder", "color": [0.36, 0.24, 0.13], "size": [0.9, 0.9, 5], "offset": [0, 0, 2.5] },
     { "shape": "sphere", "color": [0.33, 0.52, 0.19], "size": [6.5, 6.5, 5], "offset": [0, 0, 7] } ] },
 
+  "platane_geant": {"mesh": "vegetation/platane_geant", "sink_m": 0.3, "footprint_m": 0.9, "collision": true, "cull_m": 0, "scale": [0.85, 1.15], "colliders": [{"shape": "cylinder", "size": [1.3, 1.3, 8], "offset": [0.0, 0.0, 4.0]}], "parts": [{"shape": "cylinder", "color": [0.33, 0.27, 0.21], "size": [1.3, 1.3, 9], "offset": [0, 0, 4.5]}, {"shape": "sphere", "color": [0.28, 0.46, 0.20], "size": [16, 16, 9], "offset": [0, 0, 12]}]},
   "sapin": { "mesh": "vegetation/sapin", "sink_m": 0.2, "footprint_m": 0.3, "collision": true, "cull_m": 0, "scale": [0.8, 1.4], "colliders": [
     {"shape": "cylinder", "size": [0.5, 0.5, 5], "offset": [0.0, 0.0, 2.5]} ],
     "parts": [
@@ -71,7 +72,7 @@
   "roseaux": { "mesh": "vegetation/roseaux", "sink_m": 0.1, "footprint_m": 0, "collision": false, "cull_m": 150, "scale": [0.7, 1.3], "parts": [
     { "shape": "cylinder", "color": [0.45, 0.48, 0.22], "size": [0.2, 0.2, 2], "offset": [0, 0, 1] } ] },
 
-  "champignon_lumineux": { "mesh": "", "sink_m": 0.05, "footprint_m": 0, "collision": false, "cull_m": 200, "scale": [0.6, 1.6],
+  "champignon_lumineux": { "mesh": "vegetation/champignon_lumineux", "sink_m": 0.05, "footprint_m": 0, "collision": false, "cull_m": 200, "scale": [0.6, 1.6],
     "emissive": 4, "parts": [
     { "shape": "cylinder", "color": [0.80, 0.80, 0.75], "size": [0.15, 0.15, 0.5], "offset": [0, 0, 0.25] },
     { "shape": "sphere", "color": [0.55, 0.25, 0.95], "size": [0.6, 0.6, 0.3], "offset": [0, 0, 0.55] } ] },
@@ -90,7 +91,33 @@
     "parts": [
     { "shape": "sphere", "color": [0.80, 0.83, 0.87], "size": [4, 3.5, 2.5], "offset": [0, 0, 0.6] } ] },
 
-  "plante_carnivore": { "mesh": "", "sink_m": 0.1, "footprint_m": 0.3, "collision": true, "cull_m": 0, "scale": [0.8, 1.3], "colliders": [
+  "plante_lumineuse": {"mesh": "vegetation/plante_lumineuse", "sink_m": 0.03, "footprint_m": 0, "collision": false, "cull_m": 220, "scale": [0.8, 1.5], "parts": [{"shape": "sphere", "color": [0.7, 1, 0.4], "size": [0.3, 0.3, 0.4], "offset": [0, 0, 0.8]}]},
+
+  "lys_lumineux": {"mesh": "vegetation/lys_lumineux", "sink_m": 0.03, "footprint_m": 0, "collision": false, "cull_m": 160, "scale": [0.8, 1.5], "parts": [{"shape": "sphere", "color": [0.47, 0.28, 0.58], "size": [0.8, 0.8, 0.4], "offset": [0, 0, 0.3]}]},
+
+  "arbre_marais": {"mesh": "vegetation/arbre_marais", "sink_m": 0.3, "footprint_m": 0.9, "collision": true, "cull_m": 0, "scale": [0.7, 1.2], "colliders": [{"shape": "cylinder", "size": [1.4, 1.4, 7], "offset": [0, 0, 3.5]}], "parts": [{"shape": "cylinder", "color": [0.42, 0.25, 0.22], "size": [1.3, 1.3, 8], "offset": [0, 0, 4]}, {"shape": "sphere", "color": [0.12, 0.26, 0.2], "size": [13, 13, 7], "offset": [0, 0, 10]}]},
+
+  "souche_geante": {"mesh": "vegetation/souche_geante", "sink_m": 0.45, "footprint_m": 1.2, "collision": true, "cull_m": 0, "scale": [0.8, 1.3], "colliders": [{"shape": "cylinder", "size": [3.0, 3.0, 2.6], "offset": [0, 0, 1.75]}], "parts": [{"shape": "cylinder", "color": [0.42, 0.31, 0.22], "size": [3, 3, 3], "offset": [0, 0, 1.5]}]},
+
+  "serre_gaia": {"mesh": "ruines/serre_gaia", "sink_m": 1.0, "footprint_m": 6, "lod_bias": 4, "collision": true, "cull_m": 0, "scale": [1, 1], "colliders": [{"shape": "cube", "size": [34.5, 0.5, 3.4], "offset": [0, -8.0, 2.7]}, {"shape": "cube", "size": [34.5, 0.5, 3.4], "offset": [0, 8.0, 2.7]}, {"shape": "cube", "size": [0.5, 6.0, 3.4], "offset": [-17.0, -5.0, 2.7]}, {"shape": "cube", "size": [0.5, 6.0, 3.4], "offset": [-17.0, 5.0, 2.7]}, {"shape": "cube", "size": [0.5, 6.0, 3.4], "offset": [17.0, -5.0, 2.7]}, {"shape": "cube", "size": [0.5, 6.0, 3.4], "offset": [17.0, 5.0, 2.7]}], "parts": [{"shape": "cube", "color": [0.3, 0.4, 0.42], "size": [34, 16, 6], "offset": [0, 0, 3]}]},
+
+  "cuve_chimique": {"mesh": "ruines/cuve_chimique", "sink_m": 0.1, "footprint_m": 1, "collision": true, "cull_m": 0, "scale": [0.9, 1.2], "colliders": [{"shape": "cube", "size": [5.2, 2.0, 2.7], "offset": [0, 0, 1.35]}], "parts": [{"shape": "cylinder", "color": [0.55, 0.57, 0.56], "size": [2, 2, 3], "offset": [0, 0, 1.5]}]},
+
+  "futs_toxiques": {"mesh": "ruines/futs_toxiques", "sink_m": 0.05, "footprint_m": 0.6, "collision": true, "cull_m": 300, "scale": [0.9, 1.1], "colliders": [{"shape": "cube", "size": [1.7, 1.3, 1.3], "offset": [0.15, 0.2, 0.65]}], "parts": [{"shape": "cylinder", "color": [0.5, 0.28, 0.18], "size": [1.2, 1.2, 0.9], "offset": [0, 0, 0.45]}]},
+
+  "gros_tuyau": {"mesh": "ruines/gros_tuyau", "sink_m": 0.55, "footprint_m": 1, "collision": true, "cull_m": 0, "scale": [1, 1], "colliders": [{"shape": "cube", "size": [4.5, 0.3, 2.0], "offset": [0, -1.15, 1.55]}, {"shape": "cube", "size": [4.5, 0.3, 2.0], "offset": [0, 1.15, 1.55]}, {"shape": "cube", "size": [4.5, 2.2, 0.3], "offset": [0, 0, 2.6]}], "parts": [{"shape": "cylinder", "color": [0.52, 0.53, 0.55], "size": [2.4, 2.4, 2], "offset": [0, 0, 1]}]},
+
+  "panneau_danger": {"mesh": "ruines/panneau_danger", "sink_m": 0.3, "footprint_m": 0.2, "collision": true, "cull_m": 250, "scale": [1, 1], "colliders": [{"shape": "cylinder", "size": [0.2, 0.2, 2], "offset": [0, 0, 1.3]}], "parts": [{"shape": "cylinder", "color": [0.8, 0.62, 0.22], "size": [0.1, 0.1, 2], "offset": [0, 0, 1]}]},
+
+  "lanterne_poteau": {"mesh": "ruines/lanterne_poteau", "sink_m": 0.4, "footprint_m": 0, "collision": true, "cull_m": 400, "scale": [1, 1], "colliders": [{"shape": "cylinder", "size": [0.25, 0.25, 2.7], "offset": [0, 0, 1.75]}], "parts": [{"shape": "cylinder", "color": [0.38, 0.29, 0.25], "size": [0.2, 0.2, 2.7], "offset": [0, 0, 1.35]}]},
+
+  "barque": {"mesh": "ruines/barque", "sink_m": 0.05, "footprint_m": 0.5, "collision": true, "cull_m": 300, "scale": [1, 1], "colliders": [{"shape": "cube", "size": [3.6, 1.2, 0.5], "offset": [0, 0, 0.25]}], "parts": [{"shape": "cube", "color": [0.4, 0.29, 0.23], "size": [4, 1.3, 0.5], "offset": [0, 0, 0.25]}]},
+
+  "ponton": {"mesh": "ruines/ponton", "sink_m": 1.2, "footprint_m": 0, "collision": true, "cull_m": 400, "scale": [1, 1], "colliders": [{"shape": "cube", "size": [6.0, 1.8, 0.75], "offset": [0, 0, 1.575]}], "parts": [{"shape": "cube", "color": [0.45, 0.36, 0.31], "size": [6, 1.7, 0.1], "offset": [0, 0, 0.7]}]},
+
+  "maison_pilotis": {"mesh": "ruines/maison_pilotis", "sink_m": 1.5, "footprint_m": 2, "collision": true, "cull_m": 0, "scale": [1, 1], "colliders": [{"shape": "cube", "size": [6.6, 5.0, 0.2], "offset": [0.8, 0, 3.0]}, {"shape": "cube", "size": [0.12, 5, 2.4], "offset": [-2.5, 0, 4.3]}, {"shape": "cube", "size": [5, 0.12, 2.4], "offset": [0, -2.5, 4.3]}, {"shape": "cube", "size": [5, 0.12, 2.4], "offset": [0, 2.5, 4.3]}, {"shape": "cube", "size": [0.12, 1.95, 2.4], "offset": [2.5, -1.53, 4.3]}, {"shape": "cube", "size": [0.12, 1.95, 2.4], "offset": [2.5, 1.53, 4.3]}, {"shape": "cube", "size": [1.6, 0.12, 1.0], "offset": [3.3, -2.4, 3.6]}, {"shape": "cube", "size": [1.6, 0.12, 1.0], "offset": [3.3, 2.4, 3.6]}, {"shape": "cube", "size": [0.12, 1.5, 1.0], "offset": [3.95, -1.6, 3.6]}, {"shape": "cube", "size": [0.12, 1.5, 1.0], "offset": [3.95, 1.6, 3.6]}, {"shape": "cube", "size": [0.34, 1.6, 1.333], "offset": [4.27, 0, 2.167]}, {"shape": "cube", "size": [0.34, 1.6, 1.067], "offset": [4.61, 0, 2.033]}, {"shape": "cube", "size": [0.34, 1.6, 0.8], "offset": [4.95, 0, 1.9]}, {"shape": "cube", "size": [0.34, 1.6, 0.533], "offset": [5.29, 0, 1.767]}, {"shape": "cube", "size": [0.34, 1.6, 0.267], "offset": [5.63, 0, 1.633]}], "parts": [{"shape": "cube", "color": [0.45, 0.36, 0.31], "size": [5, 5, 3], "offset": [0, 0, 3]}]},
+
+  "plante_carnivore": { "mesh": "vegetation/plante_carnivore", "sink_m": 0.1, "footprint_m": 0.3, "collision": true, "cull_m": 0, "scale": [0.8, 1.3], "colliders": [
     {"shape": "cylinder", "size": [0.6, 0.6, 2.2], "offset": [0.0, 0.0, 1.1]} ],
     "parts": [
     { "shape": "cylinder", "color": [0.25, 0.45, 0.18], "size": [0.3, 0.3, 2.2], "offset": [0, 0, 1.1] },

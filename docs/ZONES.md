@@ -91,8 +91,9 @@ les avenues, métro inondé, lumière verte filtrée par la canopée. Les enseig
 
 ![Les Terres noyées](../art/concepts/ambiances/zone-3-terres-noyees.jpg)
 
-> ⚠️ La fiche des biomes appelle cette zone **« La Centrale noyée »** (usine chimique de Gaïa, brouillard
-> toxique en 3 niveaux). Nom et détails à harmoniser avec le texte ci-dessous.
+> Nom retenu en jeu : **Les Terres noyées** (la fiche des biomes disait « La Centrale noyée »). Ambiance : brume
+> violette, d'après « Les Villages sur pilotis » (`art/concepts/ambiances/zones-1-3-5-lieux.jpeg`). Les nuages chimiques
+> violets sont affichés, mais n'empoisonnent pas encore : à faire côté serveur.
 
 
 **Ambiance :** une plaine fluviale inondée. Le fleuve a changé de lit, les routes sont sous l'eau, les marais

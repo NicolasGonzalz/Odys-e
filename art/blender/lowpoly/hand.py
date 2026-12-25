@@ -2,9 +2,12 @@
 
 Repère : +y devant, +x le dos de la main, z le long du manche ; le poignet est derrière (WRIST).
 Les doigts font le tour par devant et reviennent côté paume, le pouce se referme par-dessus.
-Références : art/concepts/personnages/ (mitaines de Teo, Ilian et Nadia, gant de travail de Mara).
+Références : art/concepts/ambiances/zone-2-ville-engloutie.jpg (mains nues) et art/concepts/personnages/
+(gant de travail de Mara ; les mitaines des autres ne se voient que sur leur corps).
 """
 from dataclasses import dataclass
+
+from mathutils import Vector
 
 from .limb import Slice, limb
 from .materials import flat_material
@@ -23,16 +26,41 @@ class HandLook:
     fingerless: bool = True
     back: str = "hole"     # sur le dos : hole (trou), patch (pièce cousue), plate (coque)
     accent: tuple = (0.45, 0.42, 0.36)
+    bare: bool = False     # main nue : ni gant, ni ourlet
 
 
 def fist(look):
-    materials = [flat_material("peau", look.skin), flat_material("gant", look.glove),
-                 flat_material("gant_creux", _tint(look.glove, 0.62)), flat_material("peau_claire", _tint(look.skin, 1.12)),
-                 flat_material("peau_ombre", (look.skin[0] * 0.80, look.skin[1] * 0.70, look.skin[2] * 0.70))]
-    parts = [_palm(materials), _heel(materials), _thumb(look, materials), _back(look)]
+    materials = hand_materials(look)
+    parts = [_palm(materials), _heel(materials), _thumb(look, materials)] + ([] if look.bare else [_back(look)])
     parts += [_finger(i, look, materials) for i in range(4)]
     if look.fingerless:
         parts.append(_thumb_nail(look))
+    return plane_tones(parts, look) if look.bare else parts
+
+
+def hand_materials(look):
+    glove = look.skin if look.bare else look.glove
+    return [flat_material("peau", look.skin), flat_material("gant", glove),
+            flat_material("gant_creux", _tint(glove, 0.90 if look.bare else 0.62)), flat_material("peau_claire", _tint(look.skin, 1.12)),
+            flat_material("peau_ombre", (look.skin[0] * 0.80, look.skin[1] * 0.70, look.skin[2] * 0.70))]
+
+
+## Peau nue, taillée par plans : chaque face prend un ton selon qu'elle regarde le ciel ou le sol.
+PLANES = ((0.74, 0.64, 0.64), (0.88, 0.81, 0.80), (1.0, 0.98, 0.97), (1.10, 1.11, 1.10))
+SKY = Vector((-0.30, -0.15, 0.94))
+
+
+def plane_tones(parts, look):
+    tones = [flat_material(f"peau_plan_{i}", tuple(min(1.0, c * k) for c, k in zip(look.skin, plane))) for i, plane in enumerate(PLANES)]
+    for part in parts:
+        if part.name.startswith("ongle"):
+            continue
+        part.data.materials.clear()
+        for tone in tones:
+            part.data.materials.append(tone)
+        for face in part.data.polygons:
+            facing = face.normal.dot(SKY)
+            face.material_index = 0 if facing < -0.45 else 1 if facing < 0.10 else 2 if facing < 0.72 else 3
     return parts
 
 

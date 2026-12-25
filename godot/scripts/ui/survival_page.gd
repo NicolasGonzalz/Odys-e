@@ -6,8 +6,8 @@ var _gauges := {}
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 10)
-	for spec: Array in [["health", "Vie", Color8(230, 90, 90)], ["hunger", "Faim", Color8(230, 170, 80)],
-			["thirst", "Soif", Color8(90, 170, 230)], ["stamina", "Endurance", Color8(200, 230, 120)]]:
+	for spec: Array in [["health", "sante", Color8(230, 90, 90)], ["hunger", "faim", Color8(230, 170, 80)],
+			["thirst", "soif", Color8(90, 170, 230)], ["stamina", "endurance", Color8(200, 230, 120)]]:
 		var gauge := Gauge.new(spec[1], spec[2])
 		gauge.custom_minimum_size = Vector2(420, 26)
 		_gauges[spec[0]] = gauge

@@ -19,7 +19,9 @@ func _ready() -> void:
 	_player.place_at(spawn.position, spawn.heading)
 	if options.has("look"): # « --look 45,-20 » : cap et inclinaison de la caméra, en degrés
 		var look: PackedFloat64Array = options.look.split_floats(",")
-		_player.look(deg_to_rad(look[0]), deg_to_rad(look[1]))
+		var turn := func(_spawn_heading := 0.0) -> void: _player.look(deg_to_rad(look[0]), deg_to_rad(look[1]))
+		turn.call()
+		Game.motion.spawned.connect(turn) # en ligne, le serveur nous tourne à l'apparition
 	if options.has("no-hud"):
 		$Hud.visible = false
 	_player.auto_walk = options.has("walk")

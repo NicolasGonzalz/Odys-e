@@ -7,6 +7,7 @@ const LOOKS := ["teo", "mara", "ilian", "nadia"]
 ## Main -> du bas du modèle au point de prise, et le poignet depuis ce point.
 const HANDS := {
 	"main": {"lift": 0.051, "wrist": Vector3(0.024, -0.003, 0.092)},
+	"libre": {"lift": 0.0640, "wrist": Vector3(0.0, 0.0, 0.095)},
 	"paume": {"lift": 0.0565, "wrist": Vector3(0.0, -0.030, 0.095)},
 }
 const FOREARM_LIFT_M := {"teo": 0.0806, "mara": 0.0892, "ilian": 0.0912, "nadia": 0.0803}

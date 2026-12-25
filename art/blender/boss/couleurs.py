@@ -6,8 +6,8 @@ RUST = Vector((0.23, 0.105, 0.05))
 SNOW = Vector((0.80, 0.85, 0.92))
 
 
-def paint(obj, colors, height):
-    """Rouille par larges taches, bas du corps sali, givre sur ce qui regarde le ciel."""
+def paint(obj, colors, height, top=(SNOW, 0.75)):
+    """Rouille par larges taches, bas du corps sali, et ce qui se pose sur ce qui regarde le ciel : (couleur, force)."""
     mesh = obj.data
     names = [slot.material.name for slot in obj.material_slots]
     points = [(v.co.copy(), v.normal.copy()) for v in mesh.vertices]
@@ -18,12 +18,12 @@ def paint(obj, colors, height):
         for corner in face.loop_indices:
             key = (corners[corner], face.material_index)
             if key not in known:
-                known[key] = (*_worn(Vector(base), wear, *points[key[0]], height), 1.0)
+                known[key] = (*_worn(Vector(base), wear, *points[key[0]], height, top), 1.0)
             values[4 * corner:4 * corner + 4] = known[key]
     mesh.color_attributes.new("Couleur", "FLOAT_COLOR", "CORNER").data.foreach_set("color", values)
 
 
-def _worn(color, wear, at, normal, height):
+def _worn(color, wear, at, normal, height, top):
     if wear <= 0:
         return color
     patches = noise.noise(at * 0.9) * 0.5 + noise.noise(at * 2.3) * 0.25
@@ -31,8 +31,8 @@ def _worn(color, wear, at, normal, height):
     rust = max(0.0, min(1.0, (noise.noise(at * 1.4 + Vector((7, 3, 1))) - 0.18) * 3.0))
     color = color.lerp(RUST, 0.55 * rust * wear)
     color = color * (0.72 + 0.28 * min(1.0, at.z / (0.35 * height)))
-    frost = max(0.0, normal.z - 0.72) / 0.28 * min(1.0, max(0.0, at.z / height - 0.35) * 2.5)
-    return color.lerp(SNOW, 0.75 * frost)
+    settled = max(0.0, normal.z - 0.72) / 0.28 * min(1.0, max(0.0, at.z / height - 0.35) * 2.5)
+    return color.lerp(Vector(top[0]), top[1] * settled)
 
 
 def simple_materials(colors):

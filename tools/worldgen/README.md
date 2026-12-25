@@ -74,6 +74,12 @@ dans une zone) et dessine `output/scatter_preview.png`.
 > nouveau fichier monde à redéployer sur le serveur. Pour ne changer que les couleurs, appeler
 > `colormap.write_colormap` sur la heightmap versionnée.
 
+## Eau dormante, serres et marais
+
+- `odyssee_world/flood.py` : nappe d'eau des rues de la ville et des Terres noyées (affichage seulement, on y marche).
+- `odyssee_world/greenhouses.py`, `odyssee_world/stilt_village.py` : les serres de Gaïa et le village sur pilotis, placés à la main.
+- `odyssee_world/toxic.py` : places des nuages chimiques violets (affichage pour l'instant).
+
 ## Ville (`odyssee_world/city.py`, `odyssee_world/streets.py`)
 
 Quadrillage de 70 m calé sur la route du pont. Chaque îlot reçoit deux rangées d'immeubles face aux
