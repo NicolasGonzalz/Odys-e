@@ -21,6 +21,7 @@ add_library(odyssee_server_core STATIC
     src/InputQueue.cpp
     src/Inventory.cpp
     src/ItemUse.cpp
+    src/Magazines.cpp
     src/IpRateLimiter.cpp
     src/ShutdownSignals.cpp
     src/SipHash.cpp

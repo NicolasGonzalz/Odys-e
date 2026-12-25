@@ -49,6 +49,7 @@ add_library(odyssee_shared STATIC
     src/sim/ObstacleTerrain.cpp
     src/sim/ProvisionalGround.cpp
     src/sim/Replication.cpp
+    src/sim/Water.cpp
     src/world/BoxGrid.cpp
     src/world/CollisionShape.cpp
     src/world/HeightField.cpp

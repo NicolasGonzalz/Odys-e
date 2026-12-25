@@ -30,7 +30,7 @@ func _ready() -> void:
 	Game.held_slot = int(options.get("slot", "0"))
 	if options.has("bracelet"):
 		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))
-	if options.has("camp") or options.has("hold") or options.has("open") or options.has("craft"):
+	if options.has("camp") or options.has("hold") or options.has("open") or options.has("craft") or options.has("use"):
 		_rehearse_stations(options)
 	if options.has("boss"):
 		_rehearse_boss.call_deferred(options.boss)
@@ -55,6 +55,7 @@ func _rehearse_stations(options: Dictionary) -> void:
 	rehearsal.hold = options.get("hold", "")
 	rehearsal.open = options.get("open", "")
 	rehearsal.craft = options.get("craft", "")
+	rehearsal.uses = int(options.get("use", "0"))
 	add_child(rehearsal)
 
 

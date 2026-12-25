@@ -38,16 +38,17 @@ net::CraftOutcome startCraft(Crafting& crafting, Inventory& inventory, std::uint
     return net::CraftOutcome::Started;
 }
 
-std::optional<std::uint16_t> stepCraft(Crafting& crafting, Inventory& inventory,
+std::optional<CraftDone> stepCraft(Crafting& crafting, Inventory& inventory,
                                        const data::Catalog& catalog) {
     if (crafting.ticksLeft == 0 || --crafting.ticksLeft > 0) {
         return std::nullopt;
     }
+    CraftDone done{crafting.recipe, {{}, 0}};
     if (crafting.recipe < catalog.recipes().size()) {
         const data::ItemStack& output = catalog.recipes()[crafting.recipe].output;
-        (void)addItem(inventory, output.item, output.count, catalog);
+        done.spare = {output.item, addItem(inventory, output.item, output.count, catalog)};
     }
-    return crafting.recipe;
+    return done;
 }
 
 } // namespace odyssee::server

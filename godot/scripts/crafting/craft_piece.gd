@@ -6,12 +6,14 @@ extends Node3D
 const SIZE_M := 0.32
 const INGREDIENT_M := 0.13
 const GATHER_UNTIL := 0.55 # part de la fabrication où les ingrédients arrivent
+const COOKED_AT := 0.6 # part de la cuisson où l'aliment change d'aspect
 const HOT := Color(1.0, 0.36, 0.06)
 
 var _output := Node3D.new()
 var _ingredients: Array[Node3D] = []
 var _heat: StandardMaterial3D
 var _grown := 0.0
+var _raw: Node3D # sur le feu : l'aliment cru, avant de devenir l'objet cuit
 var _progress := 0.0
 var _jolt := 0.0
 
@@ -19,6 +21,10 @@ var _jolt := 0.0
 func _init(recipe: Dictionary) -> void:
 	add_child(_output)
 	_output.add_child(_sized(recipe.output.get("key", ""), SIZE_M))
+	if recipe.station == "campfire":
+		_raw = _sized(recipe.inputs[0].get("key", ""), SIZE_M)
+		add_child(_raw)
+		return
 	for input: Dictionary in recipe.inputs:
 		for i in mini(input.count, 2):
 			var piece := _sized(input.get("key", ""), INGREDIENT_M)
@@ -38,6 +44,10 @@ func strike() -> void:
 ## `progress` : avancement de la fabrication, de 0 à 1.
 func advance(delta: float, progress: float) -> void:
 	_progress = progress
+	if _raw:
+		_raw.visible = progress < COOKED_AT
+		_output.visible = not _raw.visible
+		return
 	_jolt = move_toward(_jolt, 0.0, delta * 5.0)
 	var size := lerpf(0.25, 1.0, smoothstep(0.0, 0.9, _grown if progress < 1.0 else 1.0))
 	var goal := Vector3(1.0 + 0.10 * _jolt, 1.0 - 0.16 * _jolt, 1.0 + 0.10 * _jolt) * size

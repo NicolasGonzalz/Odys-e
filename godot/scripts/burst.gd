@@ -12,6 +12,8 @@ const KINDS := {
 	"dust": {"colors": [Color(0.62, 0.59, 0.53, 0.45), Color(0.72, 0.70, 0.65, 0.3)], "size": Vector3(0.30, 0.30, 0.30), "count": 26, "speed": 2.4, "gravity": -0.3, "life": 1.3},
 	"ground_dust": {"colors": [Color(0.70, 0.63, 0.50, 1.0), Color(0.82, 0.76, 0.64, 0.75)], "size": Vector3(0.38, 0.38, 0.38), "count": 12, "speed": 1.9, "gravity": -0.35, "life": 1.3},
 	"spark": {"colors": [Color(1.0, 0.85, 0.45), Color(1.0, 0.45, 0.10)], "size": Vector3(0.008, 0.008, 0.035), "count": 26, "speed": 3.2, "gravity": 8.0, "life": 0.45},
+	"wisp": {"colors": [Color(0.95, 0.96, 0.98, 0.30), Color(0.85, 0.87, 0.90, 0.14)], "size": Vector3(0.05, 0.05, 0.05), "count": 7, "speed": 0.35, "gravity": -0.35, "life": 1.0},
+	"drops": {"colors": [Color(0.75, 0.90, 0.98), Color(0.45, 0.70, 0.85)], "size": Vector3(0.012, 0.012, 0.012), "count": 16, "speed": 1.5, "gravity": 7.0, "life": 0.6},
 	"snow": {"colors": [Color(0.90, 0.94, 1.0, 0.75), Color(0.80, 0.86, 0.95, 0.45)], "size": Vector3(0.45, 0.45, 0.45), "count": 22, "speed": 4.6, "gravity": 4.5, "life": 1.2},
 	"steam": {"colors": [Color(0.95, 0.96, 0.98, 0.42), Color(0.85, 0.87, 0.90, 0.25)], "size": Vector3(0.70, 0.70, 0.70), "count": 40, "speed": 6.5, "gravity": -2.0, "life": 1.7},
 	"metal": {"colors": [Color(0.75, 0.76, 0.74), Color(0.95, 0.75, 0.40)], "size": Vector3(0.02, 0.02, 0.05), "count": 10, "speed": 3.0, "gravity": 9.8, "life": 0.5},
@@ -53,7 +55,7 @@ static func _shard(kind: String, size: Vector3) -> Mesh:
 	material.vertex_color_is_srgb = true
 	material.roughness = 1.0
 	var mesh: PrimitiveMesh
-	if kind in ["dust", "ground_dust", "snow", "steam"]:
+	if kind in ["dust", "ground_dust", "snow", "steam", "wisp"]:
 		var puff := QuadMesh.new()
 		puff.size = Vector2(size.x, size.x) * 1.7
 		mesh = puff

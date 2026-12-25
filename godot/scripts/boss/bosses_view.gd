@@ -63,7 +63,7 @@ func _on_fired(player: int, item: String) -> void:
 	if gun:
 		var right := toward.cross(Vector3.UP).normalized()
 		BossFx.small_shot(self, from + toward * 0.9 + right * 0.28 + Vector3.DOWN * 0.08, toward)
-	Sounds.play_at(self, "robot_tir" if gun else "souffle_outil", from + toward, 120.0 if gun else 25.0)
+	Sounds.play_at(self, "robot_tir" if gun else "corde_lachee", from + toward, 120.0 if gun else 40.0)
 
 
 func _eyes_of(player: int) -> Vector3:

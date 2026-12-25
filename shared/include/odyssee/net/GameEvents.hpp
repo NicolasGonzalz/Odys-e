@@ -275,6 +275,16 @@ struct PlayerCrafting {
     friend bool operator==(const PlayerCrafting&, const PlayerCrafting&) = default;
 };
 
+/// Serveur → client : un joueur, tout près ou soi-même, recharge l'arme qu'il tient. Changer d'objet
+/// l'interrompt, sans autre message.
+struct WeaponReload {
+    std::uint8_t player = 0;
+    std::uint16_t item = 0;
+    std::uint16_t ticks = 0; ///< durée ; 0 : c'est fait, l'arme est pleine
+
+    friend bool operator==(const WeaponReload&, const WeaponReload&) = default;
+};
+
 enum class GameEventType : std::uint8_t {
     InventoryContents = 1,
     MoveItem = 2,
@@ -297,13 +307,14 @@ enum class GameEventType : std::uint8_t {
     ChestContents = 19,
     StationNotice = 20,
     PlayerCrafting = 21,
+    WeaponReload = 22,
 };
 
 using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftStatus, PlayerDied,
                                ChooseSurvivor, SurvivorStatus, JournalEntry, ClueLocked, MapChunks,
                                ResourceStruck, PlayerLook, BossStatus, BossHit, PlayerHurt,
                                WeaponFired, UseStation, MoveChestItem, ChestContents,
-                               StationNotice, PlayerCrafting>;
+                               StationNotice, PlayerCrafting, WeaponReload>;
 
 [[nodiscard]] std::vector<std::byte> encodeGameEvent(const GameEvent& message);
 

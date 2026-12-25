@@ -62,6 +62,8 @@ std::optional<StationKind> stationKindFor(Station station) {
         return StationKind::Workbench;
     case Station::Forge:
         return StationKind::Forge;
+    case Station::Campfire:
+        return StationKind::Campfire;
     }
     return std::nullopt;
 }

@@ -15,6 +15,7 @@
 #   cooldown    : délai entre deux coups, en secondes (ex. 0.8)
 #   pellets     : projectiles par tir (fusil à pompe ; 1 par défaut)
 #   ammo        : munition consommée à chaque tir (identifiant d'un objet « ammo »)
+#   magazine    : tirs avant de recharger (1 à 50) ; reload : durée du rechargement, en secondes
 #
 # L'identifiant ne doit plus changer une fois utilisé (sauvegardes, recettes, client Godot).
 # Valeurs provisoires, à équilibrer en jeu.
@@ -197,8 +198,10 @@ model = armes/arc
 damage = 22
 damage_type = pierce
 reach = 40
-cooldown = 1.25
+cooldown = 0.25
 ammo = arrow
+magazine = 1
+reload = 1
 
 [item crossbow]
 name = Arbalète
@@ -208,8 +211,10 @@ model = armes/arbalete
 damage = 40
 damage_type = pierce
 reach = 50
-cooldown = 2.5
+cooldown = 0.3
 ammo = arrow
+magazine = 1
+reload = 2.2
 
 [item pistol]
 name = Pistolet
@@ -221,6 +226,8 @@ damage_type = bullet
 reach = 60
 cooldown = 0.5
 ammo = pistol_ammo
+magazine = 6
+reload = 2.4
 
 [item shotgun]
 name = Fusil à pompe
@@ -233,6 +240,8 @@ reach = 15
 cooldown = 1.25
 pellets = 8
 ammo = shotgun_ammo
+magazine = 5
+reload = 3
 
 [item arrow]
 name = Flèche
@@ -324,10 +333,11 @@ category = equipment
 model = objets/journal
 
 [item canteen]
-name = Gourde
+name = Gourde vide
 stack = 1
 category = equipment
 model = objets/gourde
+fill = canteen_dirty
 
 [item battery]
 name = Pile
@@ -361,13 +371,14 @@ stack = 10
 category = resource
 model = ressources/peau
 
-# Petite viande (oiseaux). Mangée crue pour l'instant ; cuisson au feu de camp à prévoir.
+# Petite viande (oiseaux). Crue, elle nourrit peu et rend malade : à cuire au feu de camp.
 [item bird_meat]
 name = Viande d'oiseau
 stack = 20
 category = consumable
 model = ressources/viande_oiseau
 eat = 8
+hurt = 5
 
 # Grosse viande (cerfs et grands animaux).
 [item venison]
@@ -376,6 +387,7 @@ stack = 10
 category = consumable
 model = ressources/viande_gibier
 eat = 20
+hurt = 8
 
 # --- Trouvé dans les boutiques de la ville ----------------------------------------------------
 # Ajouté en fin de fichier : le rang d'un objet est son numéro sur le réseau.
@@ -397,3 +409,37 @@ name = Bouteille d'eau
 stack = 10
 category = consumable
 drink = 40
+
+# --- Eau et cuisson (T099) : la gourde se remplit à l'eau sale, le feu de camp purifie et cuit --
+# Ajouté en fin de fichier : le rang d'un objet est son numéro sur le réseau.
+
+[item canteen_dirty]
+name = Gourde d'eau sale
+stack = 1
+category = equipment
+model = objets/gourde_sale
+drink = 40
+hurt = 12
+leaves = canteen
+
+[item canteen_clean]
+name = Gourde d'eau pure
+stack = 1
+category = equipment
+model = objets/gourde_pure
+drink = 60
+leaves = canteen
+
+[item cooked_bird]
+name = Volaille grillée
+stack = 20
+category = consumable
+model = ressources/viande_oiseau_cuite
+eat = 22
+
+[item cooked_venison]
+name = Gibier rôti
+stack = 10
+category = consumable
+model = ressources/viande_gibier_cuite
+eat = 45

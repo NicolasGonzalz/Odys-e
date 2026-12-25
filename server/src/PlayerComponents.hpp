@@ -2,6 +2,7 @@
 
 #include "ConnectedPlayer.hpp"
 #include "InputQueue.hpp"
+#include "Magazines.hpp"
 
 #include "odyssee/data/StoryDef.hpp"
 #include "odyssee/net/ControlMessages.hpp"
@@ -40,9 +41,10 @@ struct PlayerControl {
     std::uint16_t pressedThisTick = 0;
 };
 
-/// Le bras armé d'un joueur (docs/COMBAT.md) : ticks avant de pouvoir refrapper.
+/// Le bras armé d'un joueur (docs/COMBAT.md) : ticks avant de pouvoir refrapper, et ses chargeurs.
 struct WeaponArm {
     std::uint32_t cooldownTicks = 0;
+    Magazines magazines;
 };
 
 /// Le geste en cours d'un joueur sur un poste (clic droit) : le reprendre demande de tenir le bouton.

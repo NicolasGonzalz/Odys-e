@@ -45,6 +45,20 @@ Chaque créature aura une résistance par type, en % (négative = faiblesse). D�
 - Les dégâts sont portés par l'arme ; la munition est seulement consommée à chaque tir.
 - Dans `items.txt`, la cadence s'écrit en délai entre deux coups (`cooldown = 0.8`, en secondes).
 
+**Recharger.** Une arme à distance a un chargeur (`magazine`, en tirs) et une durée de rechargement (`reload`) :
+
+| Arme | Tirs | Rechargement | Geste |
+|---|---|---|---|
+| Arc | 1 | 1 s | on encoche la flèche suivante |
+| Arbalète | 1 | 2,2 s | on tire la corde jusqu'à la noix, puis on pose la flèche |
+| Pistolet (revolver) | 6 | 2,4 s | le barillet bascule, se vide, on y glisse les balles |
+| Fusil à pompe | 5 | 3 s | on pousse les cartouches dans le magasin, puis un coup de pompe |
+
+- L'arme se recharge seule quand elle est vide ; **R** recharge avant. On ne tire pas pendant ce temps.
+- Changer d'objet interrompt le rechargement : il est à refaire en entier.
+- Les munitions restent dans le sac jusqu'au tir : rien ne se perd en rangeant une arme à moitié vide.
+- Le serveur décide (`Magazines.hpp`) ; le client cale le geste sur la durée annoncée (`WeaponReload`).
+
 ## 4. Reste à faire
 
 - Créatures (`data/creatures.txt`) : PV, dégâts, résistances par type, comportement, butin.

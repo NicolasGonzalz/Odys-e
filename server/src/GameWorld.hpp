@@ -79,6 +79,9 @@ class GameWorld {
     void useCatalog(data::Catalog catalog) { _catalog = std::move(catalog); }
     [[nodiscard]] const data::Catalog& catalog() const { return _catalog; }
 
+    /// Ce que reçoit un joueur à sa toute première arrivée (clés d'objets). Au démarrage.
+    void setStartingItems(std::vector<std::string> keys) { _startingItems = std::move(keys); }
+
     /// Demande fiable d'un joueur (déplacer un objet de l'inventaire…), vérifiée par le serveur.
     void receiveRequest(net::PlayerId player, const net::GameEvent& request);
 
@@ -200,7 +203,11 @@ class GameWorld {
     void catchUp(PlayerControl& control, Motion& motion) const;
     void apply(PlayerControl& control, Motion& motion, const net::InputCommand& command,
                net::Tick tick) const;
-    void useHeldItem(PlayerControl& control, Vitals& vitals, Inventory& inventory);
+    void useHeldItem(const PlayerControl& control, Vitals& vitals, Inventory& inventory);
+    /// Touche E sans objet utile en main, au bord de l'eau : remplir la gourde, ou boire.
+    void useWater(const PlayerControl& control, Vitals& vitals, Inventory& inventory);
+    /// Pose au sol ce qui n'a pas tenu dans les inventaires pendant ce tick.
+    void dropSpares();
     void craftFor(const PlayerControl& control, Crafting& crafting, Inventory& inventory);
     void harvestWith(const PlayerControl& control, const Motion& motion, Harvester& harvester);
     /// Prévient les joueurs qui voient cette ressource qu'elle vient d'être frappée.
@@ -220,6 +227,8 @@ class GameWorld {
     void dropSpoils(const Sentinel& boss);
     // Coups des joueurs (GameWorldFight.cpp).
     void fightWith(const PlayerControl& control, const Motion& motion, WeaponArm& arm);
+    bool isReloading(const PlayerControl& control, const Motion& motion, Magazines& magazines,
+                     const data::ItemDef* held);
     void hitBosses(const PlayerControl& control, const Motion& motion,
                    const data::AttackDef& attack);
     void sendAround(const Spot& center, double radius, const net::GameEvent& event);
@@ -283,6 +292,9 @@ class GameWorld {
     std::vector<world::Marker> _lootMarkers;
     std::uint64_t _worldFingerprint = 0;
     data::Catalog _catalog;
+    std::vector<std::string> _startingItems;
+    /// Ce qui n'a pas tenu dans un inventaire, par joueur (voir dropSpares).
+    std::vector<std::pair<net::PlayerId, data::ItemStack>> _spares;
     /// Événements en attente d'envoi, par joueur (voir takeEvents).
     std::array<std::vector<net::GameEvent>, kMaxPlayers> _outbox;
     /// L'apparence de chaque joueur, telle que les autres la connaissent.

@@ -95,7 +95,7 @@ jeton = SipHash-2-4(secret du serveur, IP | port | sel | période | pseudo)
 - Il n'y a plus de table de poignées de main à saturer : un flot de fausses demandes ne consomme pas de
   mémoire et ne bloque pas les vrais joueurs.
 
-### Événements fiables (T045, T047, T052, T049, T074, T096, T098 ; protocole v15)
+### Événements fiables (T045, T047, T052, T049, T074, T096, T098, T101 ; protocole v16)
 
 Le canal fiable ordonné transporte des **événements de jeu** (`net::GameEvent`, `GameEvents.hpp`) :
 un octet de type, puis le contenu ; un événement illisible est ignoré.
@@ -121,6 +121,7 @@ un octet de type, puis le contenu ; un événement illisible est ignoré.
 | `ChestContents` = 19 | serveur → client | `station` (u16), puis les cases du coffre (30 au plus) ; à l'ouverture, puis à chaque changement, pour tous ceux qui l'ont ouvert. `station` à 0 : refermé |
 | `StationNotice` = 20 | serveur → client | `kind` (u8, `data::StationKind`), issue (u8 : 1 posé, 2 repris, 3 pas de place ici, 4 trop de postes, 5 coffre à vider, 6 sac plein, 7 point de repos fixé) |
 | `PlayerCrafting` = 21 | serveur → client | `player` (u8), `recipe` (u16), `ticks` (u16) : un autre joueur, à moins de 30 m, commence une fabrication (geste, bruit) |
+| `WeaponReload` = 22 | serveur → client | `player` (u8), `item` (u16), `ticks` (u16) : un joueur à moins de 30 m, ou soi-même, recharge son arme ; `ticks` à 0 : c'est fait. Changer d'objet l'interrompt sans message |
 | `ClueLocked` = 9 | serveur → client | `clue` (u16), `owner` (u8) : indice personnel d'un survivant joué par un autre |
 | `PlayerDied` = 5 | serveur → client | `bag` (u16) : numéro d'entité du sac laissé sur place, 0 si rien à laisser. Le joueur est déjà revenu au point de repos |
 
@@ -204,7 +205,7 @@ Canal fiable : l'émetteur n'envoie que les messages à moins de 512 numéros du
 | `Snapshot` = 2 | serveur → client | `serverTick` (u32), `lastProcessedInput` (u32), `self` (8 octets), `vitals` (3 octets), `count` (u8, ≤ 60), puis `count` entités |
 
 - **Input** (8 octets) : `moveForward` (i8), `moveRight` (i8), `yaw` (u16), `pitch` (i16), `buttons` (u16).
-  Boutons : `Jump` 1, `Sprint` 2, `Crouch` 4, `Use` 8, `Primary` 16, `Secondary` 32 ; tout autre bit est refusé.
+  Boutons : `Jump` 1, `Sprint` 2, `Crouch` 4, `Use` 8, `Primary` 16, `Secondary` 32, `Reload` 64 ; tout autre bit est refusé.
 - **Entité** (18 octets) : `id` (u16), `kind` (u8, `Player` = 1, `Resource` = 2, `Bag` = 3, `Clue` = 4, `Station` = 5), `x`, `y`, `z` (i32), `yaw` (u16),
   `flags` (u8). Joueur : au sol 1, accroupi 2, court 4, épuisé 8. Toute autre sorte est refusée.
 - **Ressources** (protocole v7, T044) : arbres, rochers… Numéros d'entité à partir de `kFirstResourceEntity` = 4

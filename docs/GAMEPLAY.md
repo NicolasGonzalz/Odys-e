@@ -27,12 +27,28 @@ leur contenu vient du serveur.
 - La faim se vide en ~21 min et la soif en ~14 min de jeu ; **courir** les creuse deux fois plus vite.
 - Faim ou soif à zéro : la vie baisse (~3 min pour tout perdre, deux fois plus vite si les deux sont vides).
 - Faim et soif au-dessus de 60 % : la vie remonte lentement (~5 min pour la remplir).
-- Chiffres provisoires (`server/src/Vitals.hpp`, `VitalsTuning`). Manger et boire : avec l'inventaire
-  (T045) ; mort et réapparition : T052.
+- Chiffres provisoires (`server/src/Vitals.hpp`, `VitalsTuning`). Manger et boire : ci-dessous ;
+  mort et réapparition : T052.
+
+### Boire et manger (T099)
+
+| | Rend | Coûte |
+|---|---|---|
+| Eau bue dans ses mains | 10 de soif | 3 PV |
+| Gourde d'eau sale | 40 de soif | 12 PV |
+| **Gourde d'eau pure** | 60 de soif | rien |
+| Viande d'oiseau crue / grillée | 8 / 22 de faim | 5 PV / rien |
+| Viande de gibier crue / rôtie | 20 / 45 de faim | 8 PV / rien |
+
+- On sort de sa capsule avec une **gourde vide**. Elle se remplit à la rivière, aux lacs et aux marais (E, gourde en
+  main, face à l'eau) : c'est de l'**eau sale**. Un **feu de camp** la purifie en 10 s et cuit la viande.
+- Pleine ou vide, la gourde est un équipement : on la garde en mourant. On peut en forger d'autres.
+- L'eau sale et la viande crue rendent malade mais ne tuent pas : il reste toujours 1 PV.
+- Il y a de l'eau partout où le relief passe sous 0 m (`sim::isWaterAhead`, même calcul client et serveur).
 
 ## 2. Artisanat : à la main, à l'établi, à la forge
 
-Trois niveaux, chacun ouvre le suivant. Pour utiliser un poste, il faut être **à côté** (~3 m).
+Trois niveaux, chacun ouvre le suivant, et le **feu de camp** à part, pour l'eau et la viande. Pour utiliser un poste, il faut être **à côté** (~3 m).
 
 | Où | Ce qu'on y fait | Exemples |
 |---|---|---|
@@ -101,8 +117,9 @@ Trois niveaux, chacun ouvre le suivant. Pour utiliser un poste, il faut être **
 
 - **Touches 1 à 5** : la case tenue de la barre d'outils part dans chaque input. Un **outil** tenu (hache,
   pioche) récolte plus vite et davantage ; sinon, mains nues (filon impossible). Voir § Récolte.
-- **E** : mange ou boit le consommable tenu (`eat` / `drink` dans `data/items.txt`), une fois par appui.
-  Pour l'instant : les **baies** (buissons de baies). Une source d'eau reste à concevoir.
+- **E** : mange ou boit ce qu'on tient (`eat`, `drink`, `heal`, `hurt` dans `data/items.txt`), une fois par appui ;
+  sinon, face à l'eau, remplit la gourde ou boit dans ses mains.
+- **Sac plein** : ce qui ne tient pas (récolte, fabrication) tombe au sol dans un sac, au lieu d'être perdu.
 - **Artisanat** : le joueur demande une recette ; le serveur vérifie poste et ingrédients, les prend au
   début, et ajoute le résultat après `ticks`. Une fabrication à la fois. Le poste doit être
   à moins de 3 m au moment de commencer ; on peut s'éloigner ensuite.

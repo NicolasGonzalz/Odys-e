@@ -6,6 +6,7 @@
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/StationPlacement.hpp"
 #include "odyssee/net/Quantize.hpp"
+#include "odyssee/sim/Water.hpp"
 #include "odyssee/world/WorldTerrain.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
@@ -77,6 +78,10 @@ void OdysseeMotion::update(double delta) {
     shown["heading"] = units::headingToGodot(spot.station.yaw);
     shown["fits"] = spot.fits;
     return shown;
+}
+
+bool OdysseeMotion::is_water_ahead() {
+    return _world.is_valid() && sim::isWaterAhead(movementTerrain(), _state.position, _input.yaw);
 }
 
 void OdysseeMotion::teleport(const Vector3& feet) {
@@ -191,6 +196,7 @@ void OdysseeMotion::_bind_methods() {
                          &OdysseeMotion::set_input);
     ClassDB::bind_method(D_METHOD("update", "delta"), &OdysseeMotion::update);
     ClassDB::bind_method(D_METHOD("preview_station", "item_key"), &OdysseeMotion::preview_station);
+    ClassDB::bind_method(D_METHOD("is_water_ahead"), &OdysseeMotion::is_water_ahead);
     ClassDB::bind_method(D_METHOD("teleport", "feet"), &OdysseeMotion::teleport);
     ClassDB::bind_method(D_METHOD("get_feet_position"), &OdysseeMotion::get_feet_position);
     ClassDB::bind_method(D_METHOD("get_velocity"), &OdysseeMotion::get_velocity);
@@ -207,6 +213,7 @@ void OdysseeMotion::_bind_methods() {
     BIND_ENUM_CONSTANT(BUTTON_USE);
     BIND_ENUM_CONSTANT(BUTTON_PRIMARY);
     BIND_ENUM_CONSTANT(BUTTON_SECONDARY);
+    BIND_ENUM_CONSTANT(BUTTON_RELOAD);
 
     ADD_SIGNAL(
         ::godot::MethodInfo("spawned", ::godot::PropertyInfo(::godot::Variant::FLOAT, "heading")));

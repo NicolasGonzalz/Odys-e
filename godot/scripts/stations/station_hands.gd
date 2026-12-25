@@ -8,7 +8,7 @@ const POINT_BLANK_M := 0.4
 const HOLD_SECONDS := 1.0
 ## Postes dont on se sert : clé -> ce que dit l'invite.
 const USES := {
-	"workbench": "Fabriquer", "forge": "Forger", "chest": "Ouvrir", "metal_chest": "Ouvrir",
+	"workbench": "Fabriquer", "forge": "Forger", "campfire": "Cuire", "chest": "Ouvrir", "metal_chest": "Ouvrir",
 	"sleeping_bag": "Se reposer ici", "cartography_table": "Voir la carte",
 }
 const NOTICES := {
@@ -50,17 +50,30 @@ func _process(delta: float) -> void:
 		_prompt.hide_all() # la vue reste libre sur ses mains
 	else:
 		_prompt.show_station(Game.aimed_station, USES, _held_seconds / HOLD_SECONDS)
+		if Game.aimed_station.is_empty():
+			_show_water(held)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("use") and not Game.menu_open and not Game.aimed_station.is_empty():
+	if not event.is_action_pressed("use") or Game.menu_open:
+		return
+	if Game.aimed_station.is_empty():
+		Refreshment.take(get_node("../Player"))
+	else:
 		_use(Game.aimed_station)
-		get_viewport().set_input_as_handled()
+	get_viewport().set_input_as_handled()
+
+
+## Au bord de l'eau : ce que ferait E.
+func _show_water(held: String) -> void:
+	var offer := Refreshment.offer(held)
+	if offer != "":
+		_prompt.show_use("Eau", offer)
 
 
 func _use(station: Dictionary) -> void:
 	match station.station:
-		"workbench", "forge":
+		"workbench", "forge", "campfire":
 			_bracelet.open_crafting(station.station)
 		"cartography_table":
 			_bracelet.open_tab(_bracelet.MAP_TAB)

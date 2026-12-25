@@ -136,6 +136,13 @@ void OdysseeSession::operator()(const net::PlayerCrafting& craft) {
     emit_signal("player_crafting", static_cast<int>(craft.player), recipeKey(craft.recipe), seconds);
 }
 
+void OdysseeSession::operator()(const net::WeaponReload& reload) {
+    const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
+    const data::ItemDef* item = items ? items->item(data::ItemId{reload.item}) : nullptr;
+    const float seconds = static_cast<float>(reload.ticks) / static_cast<float>(kTickRate);
+    emit_signal("weapon_reloading", static_cast<int>(reload.player), item ? toGodot(item->key) : String(), seconds);
+}
+
 Dictionary OdysseeSession::get_player_look(int player) const {
     Dictionary shown;
     if (player < 0 || player >= static_cast<int>(kMaxPlayers) || !_looks[static_cast<std::size_t>(player)]) {
@@ -172,7 +179,7 @@ Array OdysseeSession::describeSlots(std::span<const net::InventorySlot> cells) c
     const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
     for (const net::InventorySlot& cell : cells) {
         const data::ItemDef* item = items && cell.count > 0 ? items->item(data::ItemId{cell.item}) : nullptr;
-        Dictionary shown = item ? describeItem(*item) : Dictionary();
+        Dictionary shown = item ? describeItem(*item, *items) : Dictionary();
         shown["count"] = static_cast<int>(cell.count);
         slots.push_back(shown);
     }
@@ -343,6 +350,8 @@ void OdysseeSession::_bind_methods() {
                           PropertyInfo(Variant::INT, "kind"), PropertyInfo(Variant::INT, "damage")));
     ADD_SIGNAL(MethodInfo("player_hurt", PropertyInfo(Variant::INT, "damage"), PropertyInfo(Variant::FLOAT, "from")));
     ADD_SIGNAL(MethodInfo("weapon_fired", PropertyInfo(Variant::INT, "player"), PropertyInfo(Variant::STRING, "item")));
+    ADD_SIGNAL(MethodInfo("weapon_reloading", PropertyInfo(Variant::INT, "player"), PropertyInfo(Variant::STRING, "item"),
+                          PropertyInfo(Variant::FLOAT, "seconds")));
     ADD_SIGNAL(MethodInfo("player_look_changed", PropertyInfo(Variant::INT, "player")));
     ADD_SIGNAL(MethodInfo("resource_struck", PropertyInfo(Variant::INT, "entity"), PropertyInfo(Variant::INT, "player")));
 }

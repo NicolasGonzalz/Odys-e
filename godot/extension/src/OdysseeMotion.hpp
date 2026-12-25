@@ -36,6 +36,7 @@ class OdysseeMotion : public ::godot::RefCounted {
         BUTTON_USE = 1 << 3,
         BUTTON_PRIMARY = 1 << 4,
         BUTTON_SECONDARY = 1 << 5,
+        BUTTON_RELOAD = 1 << 6,
     };
 
     /// `catalog` donne la forme des ressources : la prédiction bute sur les mêmes troncs et
@@ -55,6 +56,9 @@ class OdysseeMotion : public ::godot::RefCounted {
     /// Où se poserait ce poste (clé d'objet) devant le joueur : {position, heading, fits}. Vide si
     /// ce n'est pas un poste.
     [[nodiscard]] ::godot::Dictionary preview_station(const ::godot::String& itemKey);
+
+    /// Vrai si le joueur peut puiser de l'eau devant lui (sim::isWaterAhead, comme le serveur).
+    [[nodiscard]] bool is_water_ahead();
 
     /// Place les pieds ici (hors ligne : point de départ).
     void teleport(const ::godot::Vector3& feet);

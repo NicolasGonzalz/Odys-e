@@ -1,6 +1,6 @@
 class_name InputActions
 ## Les touches du jeu. Déplacements en touches physiques (ZQSD sur un clavier AZERTY, WASD sur un
-## QWERTY, sans rien changer) ; raccourcis du bracelet d'après la lettre écrite sur la touche.
+## QWERTY, sans rien changer) ; raccourcis du bracelet et R (recharger) d'après la lettre écrite sur la touche.
 
 const KEYS := {
 	"move_forward": [KEY_W],
@@ -26,6 +26,7 @@ const LETTERS := {
 	"bracelet_craft": KEY_C,
 	"bracelet_story": KEY_J,
 	"bracelet_map": KEY_M,
+	"reload": KEY_R,
 }
 
 const MOUSE_BUTTONS := {

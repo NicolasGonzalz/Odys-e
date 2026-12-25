@@ -35,6 +35,15 @@ bool transfer(BagContents& bag, Inventory& inventory, const data::Catalog& catal
     return took;
 }
 
+/// Ajoute au sac comme à un inventaire (mêmes piles) ; renvoie ce qui n'y tient pas.
+std::uint16_t pour(BagContents& bag, data::ItemId item, std::uint16_t count,
+                   const data::Catalog& catalog) {
+    Inventory cells{bag.slots};
+    const std::uint16_t left = addItem(cells, item, count, catalog);
+    bag.slots = cells.slots;
+    return left;
+}
+
 } // namespace
 
 bool BagContents::empty() const {
@@ -55,6 +64,23 @@ std::optional<net::EntityId> DroppedBags::drop(ecs::Registry& registry,
     registry.add<NetworkEntity>(bag, NetworkEntity{*id});
     _bags.push_back(bag);
     return id;
+}
+
+void DroppedBags::leave(ecs::Registry& registry, const std::array<std::int32_t, 3>& feet,
+                        const data::ItemStack& spare, net::PlayerId owner,
+                        const data::Catalog& catalog) {
+    std::uint16_t left = spare.count;
+    for (const ecs::Entity bag : _bags) {
+        const Placement* placement = registry.get<Placement>(bag);
+        BagContents* contents = registry.get<BagContents>(bag);
+        if (left > 0 && placement && contents && withinReach(feet, placement->position)) {
+            left = pour(*contents, spare.item, left, catalog);
+        }
+    }
+    BagContents fresh{{}, owner};
+    if (left > 0 && pour(fresh, spare.item, left, catalog) != left) {
+        (void)drop(registry, feet, fresh);
+    }
 }
 
 bool DroppedBags::pickUp(ecs::Registry& registry, const std::array<std::int32_t, 3>& feet,

@@ -32,10 +32,15 @@ struct ItemDef {
     std::uint16_t maxStack = 1; ///< taille de pile maximale (≥ 1)
     ItemCategory category = ItemCategory::Resource;
     std::string model; ///< modèle 3D, relatif à art/exports, sans extension (vide si aucun)
-    /// Consommable : ce qu'il rend de faim et de soif, en points de % (0 à 100 ; T047).
+    /// Consommable ou équipement (gourde) : ce qu'il rend de faim et de soif, en points de %
+    /// (0 à 100 ; T047).
     std::uint8_t eat = 0;
     std::uint8_t drink = 0;
     std::uint8_t heal = 0; ///< consommable : vie rendue, en points de % (0 à 100)
+    std::uint8_t hurt = 0; ///< vie perdue (viande crue, eau sale), en points de % ; ne tue pas
+    /// Récipient (une pile = un objet) : ce qu'il devient une fois vidé, ou rempli à l'eau.
+    std::optional<ItemId> leaves;
+    std::optional<ItemId> fill;
     /// Outil ou arme qui frappe : son coup (docs/COMBAT.md). Absent : il frappe comme le poing.
     std::optional<AttackDef> attack;
 };

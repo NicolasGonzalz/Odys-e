@@ -93,7 +93,10 @@ TEST_CASE("Artisanat : les ingrédients sont pris au début, le résultat arrive
     for (int tick = 1; tick < 10; ++tick) {
         CHECK_FALSE(server::stepCraft(crafting, inventory, items));
     }
-    CHECK(server::stepCraft(crafting, inventory, items) == std::uint16_t{0}); // 10e tick : finie
+    const auto done = server::stepCraft(crafting, inventory, items); // 10e tick : finie
+    REQUIRE(done);
+    CHECK(done->recipe == 0);
+    CHECK(done->spare.count == 0);
     CHECK(server::countItem(inventory, kAxe) == 1);
     CHECK_FALSE(server::stepCraft(crafting, inventory, items)); // plus rien en cours
 }

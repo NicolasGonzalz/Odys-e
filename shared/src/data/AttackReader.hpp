@@ -14,8 +14,9 @@
 namespace odyssee::data {
 
 /// Clés du coup, à admettre dans un bloc d'objet.
-inline constexpr std::array<std::string_view, 6> kAttackKeys{"damage", "reach",   "cooldown",
-                                                            "damage_type", "pellets", "ammo"};
+inline constexpr std::array<std::string_view, 8> kAttackKeys{"damage", "reach",   "cooldown",
+                                                            "damage_type", "pellets", "ammo",
+                                                            "magazine", "reload"};
 
 /// Remplit `item.attack` si le bloc décrit un coup. La munition (`ammo`) est un autre objet,
 /// peut-être défini plus loin : sa ligne est rendue dans `ammo`, à résoudre une fois tout lu.

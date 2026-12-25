@@ -1,5 +1,6 @@
 #include "GameWorld.hpp"
 
+#include "odyssee/sim/Water.hpp"
 #include "odyssee/world/WorldTerrain.hpp"
 
 #include "ItemUse.hpp"
@@ -113,7 +114,7 @@ void GameWorld::step() {
 
     // Systèmes « objets » (T047) : manger ce qu'on tient (touche E), fabrications en cours.
     _registry.each<PlayerControl, Vitals, Inventory>(
-        [this](ecs::Entity, PlayerControl& control, Vitals& vitals, Inventory& inventory) {
+        [this](ecs::Entity, const PlayerControl& control, Vitals& vitals, Inventory& inventory) {
             useHeldItem(control, vitals, inventory);
         });
     _registry.each<PlayerControl, Crafting, Inventory>(
@@ -128,6 +129,7 @@ void GameWorld::step() {
     _registry.each<PlayerControl, Motion, Harvester>(
         [this](ecs::Entity, const PlayerControl& control, const Motion& motion,
                Harvester& harvester) { harvestWith(control, motion, harvester); });
+    dropSpares();
 
     // Système « lecture » (T049) : un clic gauche sur un indice le lit.
     _registry.each<PlayerControl, Motion>(
@@ -149,15 +151,33 @@ void GameWorld::refreshObstacles() {
     _movement.setObstacles(std::move(obstacles));
 }
 
-void GameWorld::useHeldItem(PlayerControl& control, Vitals& vitals, Inventory& inventory) {
-    if ((control.pressedThisTick & static_cast<std::uint16_t>(net::InputButton::Use)) != 0) {
-        (void)useItem(inventory, control.lastCommand.heldSlot, vitals, _catalog);
+void GameWorld::useHeldItem(const PlayerControl& control, Vitals& vitals, Inventory& inventory) {
+    if ((control.pressedThisTick & static_cast<std::uint16_t>(net::InputButton::Use)) != 0 &&
+        !useItem(inventory, control.lastCommand.heldSlot, vitals, _catalog)) {
+        useWater(control, vitals, inventory);
+    }
+}
+
+void GameWorld::useWater(const PlayerControl& control, Vitals& vitals, Inventory& inventory) {
+    const sim::PlayerState& state = motionComponentOf(control.id)->state;
+    if (sim::isWaterAhead(_movement, state.position, state.yaw) &&
+        !fillContainer(inventory, control.lastCommand.heldSlot, _catalog)) {
+        sipWater(vitals);
+    }
+}
+
+void GameWorld::dropSpares() {
+    for (const auto& [player, spare] : std::exchange(_spares, {})) {
+        if (const Motion* motion = motionComponentOf(player); motion && spare.count > 0) {
+            _bags.leave(_registry, motion->state.position, spare, player, _catalog);
+        }
     }
 }
 
 void GameWorld::craftFor(const PlayerControl& control, Crafting& crafting, Inventory& inventory) {
     if (const auto done = stepCraft(crafting, inventory, _catalog)) {
-        _outbox[control.id].push_back(net::CraftStatus{*done, net::CraftOutcome::Done, 0});
+        _outbox[control.id].push_back(net::CraftStatus{done->recipe, net::CraftOutcome::Done, 0});
+        _spares.emplace_back(control.id, done->spare);
     }
 }
 
@@ -179,15 +199,17 @@ void GameWorld::harvestWith(const PlayerControl& control, const Motion& motion,
     }
     harvester.cooldownTicks = strike->cooldownTicks;
     announceStrike(strike->node, control, motion);
-    // Le gain va dans l'inventaire (T045) ; plein, le reste est perdu. Les bonus d'abord : rares,
+    // Le gain va dans l'inventaire (T045) ; plein, le reste tombe au sol. Les bonus d'abord : rares,
     // ils passent avant le tout-venant.
     for (const Harvest& bonus : strike->bonuses) {
         const std::uint16_t missed = giveItem(control.id, bonus.item, bonus.count);
-        kLog.debug("joueur {} : trouvaille, {} objet n°{} (ressource {}, {} perdus)", control.id,
+        _spares.emplace_back(control.id, data::ItemStack{bonus.item, missed});
+        kLog.debug("joueur {} : trouvaille, {} objet n°{} (ressource {}, {} au sol)", control.id,
                    bonus.count, bonus.item.value, strike->node, missed);
     }
     const std::uint16_t lost = giveItem(control.id, strike->harvest.item, strike->harvest.count);
-    kLog.debug("joueur {} : +{} objet n°{} (ressource {}, {} perdus)", control.id,
+    _spares.emplace_back(control.id, data::ItemStack{strike->harvest.item, lost});
+    kLog.debug("joueur {} : +{} objet n°{} (ressource {}, {} au sol)", control.id,
                strike->harvest.count, strike->harvest.item.value, strike->node, lost);
 }
 
@@ -501,6 +523,12 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     if (const auto found = _absent.find(player.name); saved && found != _absent.end()) {
         restorePlayer(entity, found->second);
         _absent.erase(found);
+    } else if (!_trial) {
+        for (const std::string& key : _startingItems) {
+            if (const auto item = _catalog.findItem(key)) {
+                (void)giveItem(player.id, *item, 1);
+            }
+        }
     }
     greetStory(player.id); // T049 : son survivant, puis le journal
     greetMap(player.id);   // T074 : la carte commune et ses souvenirs

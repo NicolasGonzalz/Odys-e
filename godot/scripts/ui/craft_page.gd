@@ -2,8 +2,9 @@ extends HBoxContainer
 ## Onglet Fabrication : les recettes (data/recipes.txt), ce qu'il faut et ce qu'on a, la durée.
 ## Le serveur vérifie tout (ingrédients, poste à côté) et répond par craft_changed.
 
-const STATIONS := {"hand": "À la main", "workbench": "Établi", "forge": "Forge"}
-const NEEDS := {"workbench": "Il faut un établi à côté de vous", "forge": "Il faut une forge à côté de vous"}
+const STATIONS := {"hand": "À la main", "workbench": "Établi", "forge": "Forge", "campfire": "Feu de camp"}
+const NEEDS := {"workbench": "Il faut un établi à côté de vous", "forge": "Il faut une forge à côté de vous",
+	"campfire": "Il faut un feu de camp à côté de vous"}
 
 var _recipes: Array = []
 var _chosen := 0

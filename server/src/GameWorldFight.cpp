@@ -13,19 +13,23 @@ namespace odyssee::server {
 namespace {
 
 constexpr double kNoticeRadius = 120.0; ///< qui voit et entend un coup
+constexpr double kReloadRadius = 30.0;  ///< au-delà, on ne distingue plus le geste
 
 struct KitItem {
     std::string_view item;
     std::uint16_t count;
 };
 /// De quoi essayer un combat : une arme de chaque sorte, des munitions, des soins.
-constexpr std::array<KitItem, 17> kTrialKit{{{"crowbar", 1},
-                                            {"spear", 1},
+constexpr std::array<KitItem, 24> kTrialKit{{{"crowbar", 1},
+                                            {"bow", 1},
                                             {"crossbow", 1},
                                             {"pistol", 1},
+                                            {"shotgun", 1},
+                                            {"spear", 1},
                                             {"bandage", 10},
                                             {"arrow", 40},
-                                            {"pistol_ammo", 60},
+                                            {"pistol_ammo", 50},
+                                            {"shotgun_ammo", 30},
                                              // De quoi bâtir un camp et essayer l'artisanat.
                                              {"workbench", 1},
                                              {"forge", 1},
@@ -36,7 +40,12 @@ constexpr std::array<KitItem, 17> kTrialKit{{{"crowbar", 1},
                                              {"stone", 40},
                                              {"fiber", 60},
                                              {"ore", 30},
-                                             {"plank", 40}}};
+                                             {"plank", 40},
+                                             // De quoi boire et cuire.
+                                             {"canteen", 1},
+                                             {"canteen_dirty", 1},
+                                             {"venison", 3},
+                                             {"bird_meat", 3}}};
 
 std::uint32_t cooldownTicksOf(const data::AttackDef& attack) {
     return std::max<std::uint32_t>(1, (attack.cooldownMs * kTickRate + 500) / 1000);
@@ -56,21 +65,40 @@ void GameWorld::fightWith(const PlayerControl& control, const Motion& motion, We
         --arm.cooldownTicks;
     }
     Inventory* inventory = mutableInventoryOf(control.id);
-    if (arm.cooldownTicks > 0 || !inventory || !isHoldingPrimary(control)) {
+    if (arm.cooldownTicks > 0 || !inventory) {
         return;
     }
     const net::InventorySlot& held = inventory->slots[control.lastCommand.heldSlot];
     const data::ItemDef* item = held.count > 0 ? _catalog.item(data::ItemId{held.item}) : nullptr;
+    if (isReloading(control, motion, arm.magazines, item) || !isHoldingPrimary(control)) {
+        return;
+    }
     const data::AttackDef& attack = data::attackWith(item);
     if (attack.ammo) {
-        if (!removeItem(*inventory, *attack.ammo, 1)) {
+        if (isMagazineEmpty(arm.magazines, *item) || !removeItem(*inventory, *attack.ammo, 1)) {
             return; // plus de munitions
         }
+        spendRound(arm.magazines, *item);
         sendAround(toSpot(motion.state.position), kNoticeRadius,
                    net::WeaponFired{control.id, item->id.value});
     }
     arm.cooldownTicks = cooldownTicksOf(attack);
     hitBosses(control, motion, attack);
+}
+
+/// Recharge l'arme tenue s'il le faut, et le fait savoir autour. Vrai tant que les mains sont prises.
+bool GameWorld::isReloading(const PlayerControl& control, const Motion& motion,
+                            Magazines& magazines, const data::ItemDef* held) {
+    const bool asked = control.lastCommand.isPressed(net::InputButton::Reload);
+    const bool fed = held && held->attack && held->attack->ammo;
+    const std::uint32_t ammo = fed ? countItem(*inventoryOf(control.id), *held->attack->ammo) : 0;
+    const ReloadStep step = stepReload(magazines, held, asked, ammo);
+    if (step == ReloadStep::Started || step == ReloadStep::Done) {
+        const std::uint32_t ticks = step == ReloadStep::Started ? magazines.ticksLeft : 0;
+        sendAround(toSpot(motion.state.position), kReloadRadius,
+                   net::WeaponReload{control.id, held->id.value, static_cast<std::uint16_t>(ticks)});
+    }
+    return step == ReloadStep::Started || step == ReloadStep::Busy;
 }
 
 void GameWorld::hitBosses(const PlayerControl& control, const Motion& motion,

@@ -101,6 +101,7 @@ class OdysseeSession : public ::godot::RefCounted {
     void operator()(const net::ChestContents& contents);
     void operator()(const net::StationNotice& notice);
     void operator()(const net::PlayerCrafting& craft);
+    void operator()(const net::WeaponReload& reload);
     template <typename ClientRequest> void operator()(const ClientRequest& /*sent, not received*/) {}
 
   protected:

@@ -15,9 +15,10 @@ namespace {
 static_assert(kMaxBlocks <= std::numeric_limits<std::uint16_t>::max(),
               "chaque objet doit tenir dans un ItemId sur 16 bits");
 
-constexpr std::array<std::string_view, 13> kAllowedKeys{
-    "name", "stack", "category", "model", "eat", "drink", "heal", // puis le coup : kAttackKeys
-    "damage", "reach", "cooldown", "damage_type", "pellets", "ammo"};
+constexpr std::array<std::string_view, 18> kAllowedKeys{
+    "name", "stack", "category", "model", "eat", "drink", "heal", "hurt",
+    "leaves", "fill", // puis le coup : kAttackKeys
+    "damage", "reach", "cooldown", "damage_type", "pellets", "ammo", "magazine", "reload"};
 constexpr std::array<std::string_view, 3> kRequiredKeys{"name", "stack", "category"};
 
 /// Lit un bloc dont les clés sont déjà vérifiées. Erreur, ou nullopt si `item` est rempli.
@@ -78,10 +79,10 @@ class ItemBlockReader {
         return std::nullopt;
     }
 
-    /// `eat`, `drink` et `heal` : de 0 à 100, réservés aux consommables.
+    /// `eat`, `drink`, `heal` et `hurt` : de 0 à 100, pour les consommables et l'équipement.
     std::optional<DataError> readNourishment(ItemDef& item) const {
         for (const auto& [key, target] : {std::pair{"eat", &item.eat}, std::pair{"drink", &item.drink},
-                                          std::pair{"heal", &item.heal}}) {
+                                          std::pair{"heal", &item.heal}, std::pair{"hurt", &item.hurt}}) {
             const DataField* field = findField(_block, key);
             if (field == nullptr) {
                 continue;
@@ -91,8 +92,10 @@ class ItemBlockReader {
                 return fail(*field, std::string(key) + " " + quoted(field->value) +
                                         " invalide : entier de 0 à 100 attendu");
             }
-            if (item.category != ItemCategory::Consumable) {
-                return fail(*field, std::string(key) + " réservé aux objets « consumable »");
+            if (item.category != ItemCategory::Consumable &&
+                item.category != ItemCategory::Equipment) {
+                return fail(*field, std::string(key) +
+                                        " réservé aux objets « consumable » ou « equipment »");
             }
             *target = static_cast<std::uint8_t>(*value);
         }
@@ -160,6 +163,29 @@ std::optional<DataError> resolveAmmo(const std::vector<PendingAmmo>& pending, It
     return std::nullopt;
 }
 
+/// Un récipient (`leaves`, `fill`) devient un autre objet du fichier : une pile d'un seul.
+std::optional<DataError> resolveContainers(const std::vector<DataBlock>& blocks, ItemsRead& read,
+                                           std::string_view file) {
+    for (std::size_t i = 0; i < blocks.size(); ++i) {
+        ItemDef& item = read.items[i];
+        for (const auto& [key, target] :
+             {std::pair{"leaves", &item.leaves}, std::pair{"fill", &item.fill}}) {
+            const DataField* field = findField(blocks[i], key);
+            if (field == nullptr) {
+                continue;
+            }
+            const auto found = read.byKey.find(field->value);
+            if (found == read.byKey.end() || item.maxStack != 1) {
+                return makeError(file, field->line,
+                                 std::string(key) + " " + quoted(field->value) +
+                                     " : objet inconnu, ou pile de plus d'un exemplaire");
+            }
+            *target = found->second;
+        }
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 ItemsRead readItems(const std::vector<DataBlock>& blocks, std::string_view file) {
@@ -186,6 +212,9 @@ ItemsRead readItems(const std::vector<DataBlock>& blocks, std::string_view file)
         result.items.push_back(std::move(item));
     }
     result.error = resolveAmmo(pending, result, file);
+    if (!result.error) {
+        result.error = resolveContainers(blocks, result, file);
+    }
     return result;
 }
 

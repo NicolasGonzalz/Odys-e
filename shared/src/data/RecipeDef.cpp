@@ -8,7 +8,8 @@ namespace odyssee::data {
 namespace {
 
 /// Noms des postes dans les fichiers, dans l'ordre de l'énumération.
-constexpr std::array<std::string_view, 3> kStationNames{"hand", "workbench", "forge"};
+constexpr std::array<std::string_view, 4> kStationNames{"hand", "workbench", "forge",
+                                                         "campfire"};
 
 } // namespace
 

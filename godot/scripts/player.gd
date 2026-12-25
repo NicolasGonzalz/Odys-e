@@ -50,6 +50,11 @@ func heading() -> float:
 	return _heading
 
 
+## Porte à la bouche ce qu'il tient (ou sa main).
+func bring_to_mouth() -> void:
+	_held.bring_to_mouth()
+
+
 func _face(heading: float) -> void:
 	_heading = heading
 	_pitch = 0.0
@@ -123,4 +128,6 @@ func _buttons() -> int:
 		buttons |= OdysseeMotion.BUTTON_PRIMARY
 	if Input.is_action_pressed("secondary"):
 		buttons |= OdysseeMotion.BUTTON_SECONDARY
+	if Input.is_action_pressed("reload"):
+		buttons |= OdysseeMotion.BUTTON_RELOAD
 	return buttons

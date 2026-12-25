@@ -119,6 +119,12 @@ void writeBody(ByteWriter& w, const PlayerCrafting& m) {
     w.writeU16(m.ticks);
 }
 
+void writeBody(ByteWriter& w, const WeaponReload& m) {
+    w.writeU8(m.player);
+    w.writeU16(m.item);
+    w.writeU16(m.ticks);
+}
+
 void writeBody(ByteWriter& w, const MapChunks& m) {
     w.writeU8(static_cast<std::uint8_t>(m.layer));
     w.writeU8(m.reset ? 1 : 0);
@@ -344,6 +350,16 @@ std::optional<GameEvent> readPlayerCrafting(ByteReader& r) {
     return PlayerCrafting{*player, *recipe, *ticks};
 }
 
+std::optional<GameEvent> readWeaponReload(ByteReader& r) {
+    const auto player = r.readU8();
+    const auto item = r.readU16();
+    const auto ticks = r.readU16();
+    if (!player || *player >= kMaxPlayers || !item || !ticks) {
+        return std::nullopt;
+    }
+    return WeaponReload{*player, *item, *ticks};
+}
+
 std::optional<GameEvent> readMapChunks(ByteReader& r) {
     const auto layer = r.readU8();
     const auto reset = r.readU8();
@@ -409,6 +425,8 @@ std::optional<GameEvent> readBody(GameEventType type, ByteReader& r) {
         return readStationNotice(r);
     case GameEventType::PlayerCrafting:
         return readPlayerCrafting(r);
+    case GameEventType::WeaponReload:
+        return readWeaponReload(r);
     }
     return std::nullopt;
 }

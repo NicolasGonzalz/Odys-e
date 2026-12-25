@@ -6,7 +6,7 @@
 - **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 23 (25 avr. 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 466 h, 96 tâches
+- **Charge totale :** 477 h, 99 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -39,7 +39,7 @@
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
 | M4 — Récolter, fabriquer, enquêter | 12 / 17 | 67 / 98 h | — |
-| M5 — Survivre & persister (MVP) | 10 / 17 | 58 / 108 h | — |
+| M5 — Survivre & persister (MVP) | 13 / 20 | 69 / 119 h | — |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -236,7 +236,7 @@
 | ☐ | T078 | Nicolas | Carnet de survie | 4 | Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5). |
 | ☐ | T079 | Nicolas | Bracelet de stase : modèle et geste | 6 | Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi. |
 
-### Semaine 22 — du 12 avr. 2027 · M5 · Nicolas 58 h · Coéquipier 0 h
+### Semaine 22 — du 12 avr. 2027 · M5 · Nicolas 69 h · Coéquipier 0 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
@@ -249,6 +249,9 @@
 | ☑ | T096 | Nicolas | Postes posés dans le monde | 8 | Établi, forge, feu, coffres et sac de couchage se posent avec un aperçu, se reprennent, servent à tous et sont sauvegardés ; les recettes d'établi et de forge marchent ; coffres ouverts à côté du sac. |
 | ☑ | T097 | Nicolas | Équilibrage de la récolte et du butin | 3 | Quantités et durées par outil (main, pierre, métal), armes rares dans les rayons et armoires de la ville, tirées au sort par le serveur (docs/GAMEPLAY.md). |
 | ☑ | T098 | Nicolas | Animations de fabrication | 4 | Mains qui nouent ou martèlent selon le poste, ingrédients qui arrivent, objet qui prend forme, barre de progression ; geste visible par les autres joueurs ; nuage de poussière en posant un poste. |
+| ☑ | T099 | Nicolas | Boire et cuire | 4 | La gourde se remplit à la rivière (eau sale), le feu de camp purifie l'eau et cuit la viande ; cru ou sale rend malade ; ce qui ne tient pas dans le sac tombe au sol au lieu d'être perdu. |
+| ☑ | T100 | Nicolas | Prise en main des objets | 3 | Chaque objet est tenu comme il faut à la 1re personne : manche au poing, arme par la crosse et le fût, petit objet dans la paume ouverte, gros objet à deux mains ; les mains touchent ce qu'elles fabriquent. |
+| ☑ | T101 | Nicolas | Rechargement des armes | 4 | Chargeurs côté serveur (pistolet 6, fusil 5, arc et arbalète 1), touche R, compteur dans la barre d'outils ; gestes à la 1re personne avec pièces mobiles (barillet, pompe, corde, flèche), vus par les autres joueurs. |
 
 ### Semaine 23 — du 19 avr. 2027 · M5 · Nicolas 12 h · Coéquipier 0 h
 

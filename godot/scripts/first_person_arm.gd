@@ -1,17 +1,21 @@
 class_name FirstPersonArm
 extends Node3D
 ## Le bras droit du survivant incarné, vu à la 1re personne (art/blender/modeles/personnages/).
-## Le poing suit l'outil ; l'avant-bras relie le poignet à un coude hors champ.
+## La main (poing ou paume ouverte, voir GripPose) suit l'outil ; l'avant-bras relie le poignet à un coude hors champ.
 
 const LOOKS := ["teo", "mara", "ilian", "nadia"]
-const FIST_LIFT_M := 0.051 # du bas du modèle au point de prise
+## Main -> du bas du modèle au point de prise, et le poignet depuis ce point.
+const HANDS := {
+	"main": {"lift": 0.051, "wrist": Vector3(0.024, -0.003, 0.092)},
+	"paume": {"lift": 0.0565, "wrist": Vector3(0.0, -0.030, 0.095)},
+}
 const FOREARM_LIFT_M := {"teo": 0.0806, "mara": 0.0892, "ilian": 0.0912, "nadia": 0.0803}
-const WRIST := Vector3(0.024, -0.003, 0.092) # depuis le point de prise
 const GRIP_LEAN_DEG := 26.0 # le manche se couche vers l'avant dans le poing
 const ELBOW := Vector3(0.40, -0.56, 0.0) # par rapport à la caméra
 const ELBOW_FOLLOW := 0.45
 
 var _look := ""
+var _shape := "main"
 var _fist: Node3D
 var _forearm := Node3D.new()
 var _rest := Vector3.ZERO
@@ -26,10 +30,18 @@ func attach(hand: Node3D, rest: Vector3) -> void:
 	add_child(_forearm)
 
 
+## Change de main (HANDS) et sa place par rapport à l'outil.
+func shape(hand: String, place: Transform3D) -> void:
+	_fist.transform = place
+	if hand != _shape:
+		_shape = hand
+		_look = "" # à rhabiller
+
+
 ## Après avoir bougé la main.
 func follow(hand: Node3D) -> void:
 	_dress(_survivor_key())
-	var wrist := hand.transform * (_fist.transform * WRIST)
+	var wrist: Vector3 = hand.transform * (_fist.transform * HANDS[_shape].wrist)
 	var elbow := ELBOW + (hand.position - _rest) * ELBOW_FOLLOW
 	_forearm.position = wrist
 	_forearm.basis = Basis.looking_at(wrist - elbow, Vector3.UP)
@@ -46,7 +58,7 @@ func _dress(look: String) -> void:
 	if look == _look:
 		return
 	_look = look
-	_replace(_fist, "personnages/main_" + look, FIST_LIFT_M)
+	_replace(_fist, "personnages/%s_%s" % [_shape, look], HANDS[_shape].lift)
 	_replace(_forearm, "personnages/bras_" + look, FOREARM_LIFT_M[look])
 
 

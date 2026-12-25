@@ -41,6 +41,10 @@ func show_placing(name: String) -> void:
 	_show(name, [["Clic droit", "Poser"]], 0.0)
 
 
+func show_use(title: String, use: String) -> void:
+	_show(title, [["E", use]], 0.0)
+
+
 ## Le poste regardé ; `hold` : avancement de la reprise, de 0 à 1.
 func show_station(station: Dictionary, uses: Dictionary, hold: float) -> void:
 	if station.is_empty():

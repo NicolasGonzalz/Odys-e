@@ -6,7 +6,7 @@ const NOTICE_SECONDS := 4.0
 const CRAFT_TEXTS := {
 	OdysseeSession.CRAFT_DONE: "Fabriqué : %s",
 	OdysseeSession.CRAFT_BUSY: "Une fabrication est déjà en cours",
-	OdysseeSession.CRAFT_NEED_STATION: "Il faut un établi ou une forge à côté",
+	OdysseeSession.CRAFT_NEED_STATION: "Il faut le bon poste à côté",
 	OdysseeSession.CRAFT_MISSING_INGREDIENTS: "Il manque des ingrédients",
 	OdysseeSession.CRAFT_UNKNOWN_RECIPE: "Recette inconnue du serveur",
 }
@@ -26,6 +26,7 @@ func _ready() -> void:
 	_build_notice()
 	Game.notice.connect(_show_notice)
 	Game.session.inventory_changed.connect(_show_hotbar)
+	Game.magazines.changed.connect(_show_hotbar)
 	Game.session.craft_changed.connect(_on_craft)
 	Game.session.player_died.connect(_on_died)
 	_show_hotbar()
@@ -106,7 +107,17 @@ func _build_notice() -> void:
 func _show_hotbar() -> void:
 	var inventory := Game.session.get_inventory()
 	for slot in _hotbar:
-		slot.show_item(inventory[slot.index] if slot.index < inventory.size() else {})
+		var item: Dictionary = inventory[slot.index] if slot.index < inventory.size() else {}
+		slot.rounds = _rounds_of(item, inventory)
+		slot.show_item(item)
+
+
+## « 4/44 » : dans le chargeur, et en réserve ; vide si l'objet ne se recharge pas.
+func _rounds_of(item: Dictionary, inventory: Array) -> String:
+	var key: String = item.get("key", "") if item.get("count", 0) > 0 else ""
+	if not Game.magazines.has(key):
+		return ""
+	return "%d/%d" % [Game.magazines.loaded(key, inventory), Game.magazines.reserve(key, inventory)]
 
 
 func _show_notice(text: String) -> void:

@@ -53,6 +53,7 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
     world->useCatalog(std::move(*catalog));
+    world->setStartingItems({"canteen"}); // on sort de sa capsule avec sa gourde
 
     // Sans carte, une douzaine de ressources sur le sol plat, autour du point d'apparition.
     const auto& scatter =

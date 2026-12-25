@@ -26,10 +26,11 @@ enum class InputButton : std::uint16_t {
     Use = 1U << 3,       ///< interagir, récolter
     Primary = 1U << 4,   ///< action principale (frapper, utiliser l'outil)
     Secondary = 1U << 5, ///< action secondaire (viser, parer)
+    Reload = 1U << 6,    ///< recharger l'arme tenue
 };
 
 /// Tous les bits connus : un input avec un autre bit est refusé.
-inline constexpr std::uint16_t kKnownInputButtons = 0x003F;
+inline constexpr std::uint16_t kKnownInputButtons = 0x007F;
 
 /// Ce que le joueur demande pendant un tick, déjà quantifié (voir Quantize.hpp) : le client
 /// simule avec exactement ces valeurs, comme le serveur.

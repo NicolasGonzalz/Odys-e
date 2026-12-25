@@ -30,11 +30,13 @@ struct AttackDef {
     std::uint16_t cooldownMs = 0;  ///< délai entre deux coups, en millisecondes
     std::uint8_t pellets = 1;      ///< projectiles par tir (fusil à pompe : 8)
     std::optional<ItemId> ammo;    ///< munition consommée à chaque tir (aucune : mêlée)
+    std::uint8_t magazine = 0;     ///< tirs avant de recharger (0 : ne se recharge pas)
+    std::uint16_t reloadMs = 0;    ///< durée du rechargement, en millisecondes
 
     friend bool operator==(const AttackDef&, const AttackDef&) = default;
 };
 
 /// Main vide, ou objet qui ne sert pas à frapper (marteau, lampe, jumelles…) : le poing.
-inline constexpr AttackDef kBareHands{5, DamageType::Blunt, 150, 500, 1, std::nullopt};
+inline constexpr AttackDef kBareHands{5, DamageType::Blunt, 150, 500, 1, std::nullopt, 0, 0};
 
 } // namespace odyssee::data

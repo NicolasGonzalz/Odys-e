@@ -59,6 +59,8 @@ if(ODYSSEE_BUILD_SERVER)
         test_stations.cpp
         test_ecs.cpp
         test_vitals.cpp
+    test_water.cpp
+    test_magazines.cpp
         test_inventory.cpp
         test_crafting.cpp
         test_game_session.cpp

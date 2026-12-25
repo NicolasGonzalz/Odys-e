@@ -35,9 +35,12 @@ category = tool
 | `stack` | oui | taille de pile maximale, 1 à 9999 |
 | `category` | oui | `resource`, `tool`, `weapon`, `ammo`, `station`, `consumable`, `equipment` |
 | `model` | non | modèle 3D, relatif à `art/exports/`, sans extension : `outils/hache_pierre` |
-| `eat` | non | consommable seulement : faim rendue, en points de % (0 à 100) |
-| `drink` | non | consommable seulement : soif rendue, en points de % (0 à 100) |
-| `heal` | non | consommable seulement : vie rendue, en points de % (0 à 100) |
+| `eat` | non | consommable ou équipement : faim rendue, en points de % (0 à 100) |
+| `drink` | non | consommable ou équipement : soif rendue, en points de % (0 à 100) |
+| `heal` | non | consommable ou équipement : vie rendue, en points de % (0 à 100) |
+| `hurt` | non | consommable ou équipement : vie perdue (cru, sale), en points de % (0 à 100) ; ne tue pas |
+| `leaves` | non | récipient (`stack = 1`) : l'objet qui reste une fois consommé |
+| `fill` | non | récipient (`stack = 1`) : l'objet qu'il devient, rempli face à l'eau |
 
 Coup d'un outil ou d'une arme (`tool` ou `weapon` seulement ; voir [COMBAT.md](COMBAT.md)). Facultatif : sans
 coup, l'objet frappe comme le poing. Les quatre premières clés vont ensemble.
@@ -50,6 +53,8 @@ coup, l'objet frappe comme le poing. Les quatre premières clés vont ensemble.
 | `cooldown` | délai entre deux coups en secondes, 0.05 à 10 (`0.8`) |
 | `pellets` | projectiles par tir, 1 à 16 (1 par défaut ; fusil à pompe : 8) |
 | `ammo` | munition consommée à chaque tir : identifiant d'un objet `ammo` du fichier |
+| `magazine` | tirs avant de recharger, 1 à 50 ; demande `reload` et `ammo` (absent : jamais à recharger) |
+| `reload` | durée du rechargement, en secondes (0.05 à 10) |
 
 Chaque objet reçoit au chargement un indice compact (`ItemId`) dans l'ordre du fichier : c'est cet
 indice qui circule dans la simulation, jamais d'une partie à l'autre (utiliser l'identifiant texte
@@ -68,7 +73,7 @@ ticks = 100
 
 | Clé | Obligatoire | Valeur |
 |---|---|---|
-| `station` | oui | `hand` (partout), `workbench` (établi), `forge` |
+| `station` | oui | `hand` (partout), `workbench` (établi), `forge`, `campfire` (feu de camp) |
 | `input` | oui, 1 à 8 fois | ingrédient `identifiant quantité`, une ligne par objet différent |
 | `output` | oui | résultat `identifiant quantité` (au plus la pile max de l'objet) |
 | `ticks` | oui | durée de fabrication, 1 à 12000 (20 ticks = 1 s) |

@@ -49,7 +49,7 @@ Array OdysseeCatalog::get_items() const {
     Array shown;
     if (_items) {
         for (const data::ItemDef& item : _items->items()) {
-            shown.push_back(describeItem(item));
+            shown.push_back(describeItem(item, *_items));
         }
     }
     return shown;
@@ -60,7 +60,7 @@ Dictionary OdysseeCatalog::get_item(int index) const {
         return {};
     }
     const data::ItemDef* item = _items->item(data::ItemId{static_cast<std::uint16_t>(index)});
-    return item ? describeItem(*item) : Dictionary();
+    return item ? describeItem(*item, *_items) : Dictionary();
 }
 
 Array OdysseeCatalog::get_resource_types() const {

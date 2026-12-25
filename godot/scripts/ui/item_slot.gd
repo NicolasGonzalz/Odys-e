@@ -13,6 +13,7 @@ var selected := false:
 		selected = value
 		queue_redraw()
 var accent := UiStyle.ACCENT
+var rounds := "" # chargeur et réserve d'une arme (« 4/44 »)
 var show_number := false # numéro de la touche (barre d'outils)
 
 
@@ -48,6 +49,6 @@ func _draw() -> void:
 	else:
 		draw_string(get_theme_default_font(), Vector2(6, size.y / 2.0), item.get("name", "?"),
 			HORIZONTAL_ALIGNMENT_LEFT, size.x - 12.0, 11, UiStyle.TEXT)
-	if item.count > 1:
-		draw_string(get_theme_default_font(), Vector2(0, size.y - 6.0), str(item.count),
+	if item.count > 1 or rounds != "":
+		draw_string(get_theme_default_font(), Vector2(0, size.y - 6.0), rounds if rounds != "" else str(item.count),
 			HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6.0, 14, UiStyle.TEXT)

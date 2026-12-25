@@ -32,16 +32,16 @@ static func body(key: String) -> Node3D:
 
 ## Le modèle 3D de n'importe quel objet, ou une boîte s'il n'en a pas.
 static func model_of(key: String) -> Node3D:
-	var path: String = _item(key).get("model", "")
+	var path: String = item(key).get("model", "")
 	var model := Models.instantiate(path) if path != "" else null
 	return model if model else Models.shape("box", Vector3.ONE * 0.5, Color8(150, 146, 138))
 
 
 static func name_of(key: String) -> String:
-	return _item(key).get("name", key)
+	return item(key).get("name", key)
 
 
-static func _item(key: String) -> Dictionary:
+static func item(key: String) -> Dictionary:
 	for item: Dictionary in Game.catalog.get_items():
 		if item.key == key:
 			return item

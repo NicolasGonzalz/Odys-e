@@ -11,6 +11,7 @@ var player: Node3D
 var hold := ""
 var open := ""
 var craft := ""
+var uses := 0 # combien de fois presser E sur l'objet tenu ou l'eau
 var camp := "-" # « - » : rien à poser ; vide : tout le camp
 
 
@@ -27,6 +28,10 @@ func _ready() -> void:
 		await _take(hold)
 	if open != "":
 		await _use_nearby()
+	for i in uses:
+		Refreshment.take(player)
+		await _press(OdysseeMotion.BUTTON_USE)
+		await get_tree().create_timer(1.2).timeout
 	if craft != "":
 		Game.session.request_craft(craft)
 

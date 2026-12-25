@@ -51,6 +51,12 @@ func craft(style: Dictionary, seconds: float) -> void:
 	_craft_beat = 0.4
 
 
+## Il range l'arme qu'il rechargeait.
+func drop_reload(held: String) -> void:
+	if _craft.get("weapon", held) != held:
+		_craft_left = 0.0
+
+
 func is_crafting() -> bool:
 	return _craft_left > 0.0
 
@@ -186,7 +192,8 @@ func _work(delta: float) -> void:
 		_craft_beat = fmod(_craft_beat, 1.0)
 		var at := global_transform * Vector3(0.0, 1.05 - CROUCH_M * _crouch, -0.42)
 		Sounds.play_at(get_parent(), _craft.sound, at, 25.0, _craft.db)
-		Burst.spawn(get_parent(), _craft.burst, at, Vector3.UP, 0.05, _craft.amount * 0.6)
+		if _craft.burst != "":
+			Burst.spawn(get_parent(), _craft.burst, at, Vector3.UP, 0.05, _craft.amount * 0.6)
 
 
 ## Les deux avant-bras devant soi ; la main droite martèle, ou noue.

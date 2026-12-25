@@ -11,7 +11,7 @@ namespace odyssee::godot {
 
 /// {index, key, name, category, model, icon}. `icon` : nom de base du modèle (`hache_pierre`),
 /// celui de l'icône dans art/exports/icones.
-[[nodiscard]] ::godot::Dictionary describeItem(const data::ItemDef& item);
+[[nodiscard]] ::godot::Dictionary describeItem(const data::ItemDef& item, const data::Catalog& catalog);
 
 /// {index, key, name, shape}.
 [[nodiscard]] ::godot::Dictionary describeResourceType(const data::ResourceDef& type,

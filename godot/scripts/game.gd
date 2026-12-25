@@ -21,6 +21,8 @@ var catalog := OdysseeCatalog.new()
 var connection := OdysseeConnection.new()
 var motion := OdysseeMotion.new()
 var session := OdysseeSession.new()
+## Les chargeurs des armes du joueur.
+var magazines := Magazines.new()
 ## Carte de couleurs du relief (tools/worldgen) : le sol et l'onglet Carte.
 var colormap: Texture2D
 
@@ -48,6 +50,7 @@ func _ready() -> void:
 	connection.set_world(world)
 	motion.setup(world, connection, catalog)
 	session.setup(connection, catalog)
+	magazines.watch(session, connection, catalog)
 
 
 # L'autoload passe avant les scènes : elles voient le réseau de cette image.
@@ -98,6 +101,7 @@ func play_solo(player_name: String, trial := "") -> bool:
 func join_game(address: String, player_name: String, invite: String) -> bool:
 	if not connection.connect_to_server(address, player_name, invite):
 		return false
+	magazines.forget()
 	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 	return true
 

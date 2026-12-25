@@ -15,9 +15,10 @@ enum class Station : std::uint8_t {
     Hand,      ///< partout, sans poste
     Workbench, ///< établi
     Forge,
+    Campfire, ///< feu de camp : cuire, faire bouillir
 };
 
-/// « hand », « workbench », « forge » → poste (nullopt si inconnu).
+/// « hand », « workbench », « forge », « campfire » → poste (nullopt si inconnu).
 [[nodiscard]] std::optional<Station> parseStation(std::string_view text);
 [[nodiscard]] std::string_view stationName(Station station);
 

@@ -46,7 +46,7 @@ String ingredientsText(const data::Catalog& catalog, const data::RecipeDef& reci
 
 } // namespace
 
-Dictionary describeItem(const data::ItemDef& item) {
+Dictionary describeItem(const data::ItemDef& item, const data::Catalog& catalog) {
     Dictionary shown;
     shown["index"] = static_cast<int>(item.id.value);
     shown["key"] = toGodot(item.key);
@@ -55,6 +55,14 @@ Dictionary describeItem(const data::ItemDef& item) {
     shown["category"] = toGodot(data::itemCategoryName(item.category));
     shown["model"] = toGodot(item.model);
     shown["icon"] = iconOf(item);
+    shown["eat"] = static_cast<int>(item.eat);
+    shown["drink"] = static_cast<int>(item.drink);
+    shown["heal"] = static_cast<int>(item.heal);
+    shown["hurt"] = static_cast<int>(item.hurt);
+    shown["fillable"] = item.fill.has_value();
+    shown["magazine"] = item.attack ? static_cast<int>(item.attack->magazine) : 0;
+    const data::ItemDef* ammo = item.attack && item.attack->ammo ? catalog.item(*item.attack->ammo) : nullptr;
+    shown["ammo"] = ammo ? toGodot(ammo->key) : String();
     return shown;
 }
 

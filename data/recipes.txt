@@ -1,13 +1,13 @@
 # Recettes d'artisanat (format : docs/DATA_FORMAT.md, règles : docs/GAMEPLAY.md §2).
 #
 # Un bloc par recette : [recipe identifiant], puis :
-#   station : où la fabriquer : hand (partout), workbench (établi) ou forge
+#   station : où la fabriquer : hand (partout), workbench (établi), forge ou campfire (feu)
 #   input   : un ingrédient « identifiant quantité » ; une ligne par ingrédient
 #   output  : le résultat « identifiant quantité » (une seule ligne)
 #   ticks   : durée de fabrication, 20 ticks = 1 seconde
 #
 # Les identifiants d'objets viennent de items.txt. Pas fabricables (trouvés dans le monde) :
-# lampe, jumelles, GPS, armes à feu, munitions, carte, journal, gourde, piles, terminal.
+# lampe, jumelles, GPS, armes à feu, munitions, carte, journal, piles, terminal.
 # Quantités et durées provisoires, à équilibrer en jeu.
 
 # --- À la main : survivre la première nuit -----------------------------------
@@ -203,3 +203,31 @@ station = forge
 input = ingot 2
 output = gun_part 1
 ticks = 300
+
+# La gourde de départ se perd rarement (on la garde en mourant) : celle-ci sert à en avoir plusieurs.
+[recipe canteen]
+station = forge
+input = ingot 2
+input = cloth 1
+output = canteen 1
+ticks = 240
+
+# --- Feu de camp : purifier l'eau, cuire la viande ----------------------------
+
+[recipe canteen_clean]
+station = campfire
+input = canteen_dirty 1
+output = canteen_clean 1
+ticks = 200
+
+[recipe cooked_bird]
+station = campfire
+input = bird_meat 1
+output = cooked_bird 1
+ticks = 120
+
+[recipe cooked_venison]
+station = campfire
+input = venison 1
+output = cooked_venison 1
+ticks = 200

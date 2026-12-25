@@ -27,9 +27,14 @@ struct Crafting {
                                            std::uint16_t recipe, const data::Catalog& catalog,
                                            const std::function<bool(data::Station)>& isNear);
 
-/// Un tick de fabrication. Quand elle finit, le résultat est mis dans l'inventaire (ce qui n'y
-/// tient pas est perdu) et la recette terminée est renvoyée.
-[[nodiscard]] std::optional<std::uint16_t> stepCraft(Crafting& crafting, Inventory& inventory,
+/// Une fabrication qui vient de finir : sa recette, et ce qui n'a pas tenu dans l'inventaire.
+struct CraftDone {
+    std::uint16_t recipe = 0;
+    data::ItemStack spare{{}, 0};
+};
+
+/// Un tick de fabrication. Quand elle finit, le résultat est mis dans l'inventaire.
+[[nodiscard]] std::optional<CraftDone> stepCraft(Crafting& crafting, Inventory& inventory,
                                                      const data::Catalog& catalog);
 
 } // namespace odyssee::server

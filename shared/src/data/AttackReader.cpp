@@ -12,6 +12,7 @@ namespace {
 
 constexpr std::uint32_t kMaxDamage = 1000;
 constexpr std::uint32_t kMaxPellets = 16;
+constexpr std::uint32_t kMaxMagazine = 50;
 
 class AttackBlockReader {
   public:
@@ -36,6 +37,9 @@ class AttackBlockReader {
             return error;
         }
         if (auto error = readTiming(attack)) {
+            return error;
+        }
+        if (auto error = readMagazine(attack)) {
             return error;
         }
         item.attack = attack;
@@ -97,6 +101,33 @@ class AttackBlockReader {
         }
         attack.reachCm = static_cast<std::uint16_t>(*reachCm);
         attack.cooldownMs = static_cast<std::uint16_t>(*hundredths * 10);
+        return std::nullopt;
+    }
+
+    /// Chargeur (tirs) et durée du rechargement (s, 0.05 à 10) : les deux ou aucun, avec une munition.
+    std::optional<DataError> readMagazine(AttackDef& attack) const {
+        const DataField* magazine = findField(_block, "magazine");
+        const DataField* reload = findField(_block, "reload");
+        if (magazine == nullptr && reload == nullptr) {
+            return std::nullopt;
+        }
+        if (magazine == nullptr || reload == nullptr || findField(_block, "ammo") == nullptr) {
+            return fail((magazine ? magazine : reload)->line,
+                        "un chargeur demande magazine, reload et ammo");
+        }
+        const auto rounds = parseNumber(magazine->value, 1, kMaxMagazine);
+        if (!rounds) {
+            return fail(magazine->line, "chargeur " + quoted(magazine->value) +
+                                            " invalide : entier de 1 à " +
+                                            std::to_string(kMaxMagazine) + " attendu");
+        }
+        const auto hundredths = parseHundredths(reload->value, 5, 1'000);
+        if (!hundredths) {
+            return fail(reload->line, "rechargement " + quoted(reload->value) +
+                                          " invalide : secondes de 0.05 à 10 attendues (ex. 2.4)");
+        }
+        attack.magazine = static_cast<std::uint8_t>(*rounds);
+        attack.reloadMs = static_cast<std::uint16_t>(*hundredths * 10);
         return std::nullopt;
     }
 
