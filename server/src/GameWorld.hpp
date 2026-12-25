@@ -289,6 +289,8 @@ class GameWorld {
     void saveStory(WorldSave& save) const;
     void die(ecs::Entity entity);
     void pickUpBags();
+    /// La place d'un joueur autour du point d'apparition, posée sur le sol.
+    [[nodiscard]] std::array<std::int32_t, 3> spawnSpotOf(net::PlayerId player) const;
     void spawn(const ConnectedPlayer& player);
     void despawn(net::PlayerId player);
     [[nodiscard]] bool nameInUse(const std::string& name) const;

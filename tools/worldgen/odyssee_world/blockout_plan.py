@@ -49,10 +49,10 @@ def blockout_plan(layout, terrain, meta):
 
 
 def _place_holes(layout):
-    """Trous des lieux souterrains (« holes » : est, sud, longueur, largeur). Une case est percée dès qu'un de
+    """Trous des lieux souterrains (« holes » : est, sud, longueur, largeur, et le cap s'il n'est pas nul). Une case est percée dès qu'un de
     ses points est dedans : le rectangle s'arrête donc 1 m avant le bord voulu."""
-    return [Hole((x, y), length, width, 0.0)
-            for place in layout.places for x, y, length, width in place.get("holes", [])]
+    return [Hole((x, y), length, width, turn[0] if turn else 0.0)
+            for place in layout.places for x, y, length, width, *turn in place.get("holes", [])]
 
 
 def world_box(group, box):
@@ -63,7 +63,7 @@ def world_box(group, box):
 def _stasis(layout, terrain, floor):
     place = next(p for p in layout.places if p["id"] == SPAWN_PLACE)
     origin, yaw = (*place["pos"], floor), place["yaw_deg"]
-    boxes, lights, player = blockout.stasis_center(_relief_around(terrain, place, floor))
+    boxes, lights, player = blockout.stasis_center(relief_around(terrain, place, floor))
     group = Group("Centre de stase", "Odyssee/Blockout/Centre de stase", origin, yaw, boxes,
                   lights)
     along, half_width = blockout.stasis_hole()
@@ -77,7 +77,7 @@ def _caves(layout, terrain, floors):
         floor = floors[cave["id"]]
         label = f"Grotte {index:02d}"
         boxes, lights = blockout.cave(label, shapes, cave["type"],
-                                      _relief_around(terrain, cave, floor), cave.get("bunker", False))
+                                      relief_around(terrain, cave, floor), cave.get("bunker", False))
         groups.append(Group(label, f"Odyssee/Blockout/Grottes/{cave['id']}",
                             (*cave["pos"], floor), cave["yaw_deg"], boxes, lights))
         along, half_width = blockout.cave_hole(shapes, cave["type"],
@@ -99,7 +99,7 @@ def _hole_length(terrain, cave, floor, shapes):
     return float(tunnel[0])
 
 
-def _relief_around(terrain, spot, floor):
+def relief_around(terrain, spot, floor):
     """Hauteur du terrain au-dessus de `floor` autour d'une grotte ou d'un lieu, en coordonnées
     locales (a vers la sortie)."""
     def relief(a, b):

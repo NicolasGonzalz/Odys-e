@@ -15,8 +15,12 @@ CLEAR_CROSSING_M = 9     # rien au milieu des carrefours
 # (élément, chance par tirage, distance à l'axe de la rue, orienté dans le sens de la rue)
 STREET_ITEMS = [("voiture_rouillee", 0.22, (0.5, 2.6), True), ("lampadaire_casse", 0.26, (4.6, 5.0), True),
                 ("chene", 0.12, (4.4, 5.2), False), ("bouleau", 0.10, (3.6, 5.2), False),
-                ("debris", 0.20, (1.0, 5.5), False), ("bidons", 0.05, (4.4, 5.6), False),
+                ("debris", 0.20, (1.0, 5.5), False), ("caisses_renversees", 0.14, (4.6, 5.6), False), ("bidons", 0.05, (4.4, 5.6), False),
                 ("buisson", 0.22, (4.6, 6.0), False)]
+
+BUS_CHANCE = 0.13        # par tronçon : un bus abandonné, en travers d'une voie
+BUS_ROOM_M = 8.0
+LIGHTS_CHANCE = 0.45     # par carrefour : un feu à potence, à un coin de trottoir
 
 # Les platanes géants : assez serrés pour que leurs couronnes se touchent au-dessus de la rue.
 CANOPY_STEP_M = 15
@@ -42,10 +46,12 @@ def dress_streets(layout, terrain, seed, zone_id="ville"):
     placements = []
     for bx in range(left, right + 2):
         for by in range(top, bottom + 2):
+            placements += _traffic_light(bx, by, layout, terrain, seed, zone_id)
             for vertical in (True, False):
                 street = (bx, by, vertical, layout, terrain, seed, zone_id)
-                trees = _canopy(*street)
-                placements += trees + [item for item in _dress_segment(*street) if _clear_of(trees, item)]
+                buses, trees = _bus(*street), _canopy(*street)
+                items = [item for item in _dress_segment(*street) if _clear_of(trees, item)]
+                placements += buses + [item for item in trees + items if _clear_of(buses, item, BUS_ROOM_M)]
     return placements
 
 
@@ -66,8 +72,33 @@ def _canopy(bx, by, vertical, layout, terrain, seed, zone_id):
     return placements
 
 
-def _clear_of(trees, item):
-    return all((item.x - tree.x) ** 2 + (item.y - tree.y) ** 2 > CANOPY_ROOM_M ** 2 for tree in trees)
+def _clear_of(others, item, room=CANOPY_ROOM_M):
+    return all((item.x - other.x) ** 2 + (item.y - other.y) ** 2 > room ** 2 for other in others)
+
+
+def _bus(bx, by, vertical, layout, terrain, seed, zone_id):
+    """De loin en loin, un bus arrêté de biais : il coupe la vue et fait un repère dans la rue."""
+    corner_x, corner_y = block_corner(bx, by)
+    rng = seeded_random(seed, "bus", bx, by, vertical)
+    if rng.random() > BUS_CHANCE:
+        return []
+    t, off = rng.uniform(24, BLOCK_M - 24), rng.choice((-1, 1)) * rng.uniform(1.4, 2.2)
+    x, y = (corner_x + off, corner_y + t) if vertical else (corner_x + t, corner_y + off)
+    if not _open_street(x, y, layout, terrain, zone_id):
+        return []
+    yaw = (90 if vertical else 0) + rng.choice((0, 180)) + rng.uniform(-14, 14)
+    return [Placement("bus_abandonne", x, y, terrain.height(x, y), yaw)]
+
+
+def _traffic_light(bx, by, layout, terrain, seed, zone_id):
+    """Un feu au coin d'un carrefour, le bras au-dessus de la chaussée."""
+    corner_x, corner_y = block_corner(bx, by)
+    rng = seeded_random(seed, "feu", bx, by)
+    east, south = rng.choice((-1, 1)), rng.choice((-1, 1))
+    x, y = corner_x + east * (ROAD_M / 2 + 0.7), corner_y + south * (ROAD_M / 2 + 0.7)
+    if rng.random() > LIGHTS_CHANCE or not _open_street(x, y, layout, terrain, zone_id):
+        return []
+    return [Placement("feu_tricolore", x, y, terrain.height(x, y), (180 if east > 0 else 0) + rng.gauss(0, 6))]
 
 
 def _dress_segment(bx, by, vertical, layout, terrain, seed, zone_id):

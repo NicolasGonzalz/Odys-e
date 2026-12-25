@@ -86,6 +86,10 @@ décrit dans [WORLD_FORMAT.md](WORLD_FORMAT.md).
 
 **Objectif : 60 FPS sur un PC moyen**, avec des préréglages graphiques (bas / moyen / haut / ultra) pour les portables.
 
+**Images au loin** (`godot/scripts/impostor_studio.gd`) : au chargement, chaque grand modèle du décor (arbre, immeuble) est
+photographié sous 8 angles, couleurs et normales. Au-delà de 125 m, le jeu dessine cette image plate, tournée vers le
+joueur, à la place du modèle. Godot ne dessine déjà que ce qui est dans le champ de vision, par carrés de 96 m.
+
 | Technique | Rôle |
 |---|---|
 | Frustum culling | Ne pas dessiner ce qui est hors du champ de vision (automatique dans Godot) |

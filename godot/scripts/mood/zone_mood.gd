@@ -20,7 +20,7 @@ const MOODS := {
 		"sky_top": Color(0.40, 0.60, 0.62), "sky_horizon": Color(0.80, 0.89, 0.82), "sun": Color(1.0, 0.91, 0.72), "sun_energy": 2.5,
 		"ambient": Color(0.42, 0.50, 0.62), "ambient_energy": 1.25, "ambient_sky": 0.25,
 		"fog": Color(0.42, 0.59, 0.60), "fog_density": 0.0050, "fog_sky": 0.75,
-		"mist": Color(0.62, 0.86, 0.90), "mist_density": 0.015, "shafts": 3.2, "saturation": 1.2, "contrast": 1.06, "glow": 0.5,
+		"mist": Color(0.62, 0.86, 0.90), "mist_density": 0.011, "shafts": 1.3, "saturation": 1.2, "contrast": 1.06, "glow": 0.25,
 		"far": 620.0, "shadows": 110.0, # au-delà, la brume cache tout : inutile de le dessiner
 	},
 	"centrale": { # brume violette du soir (référence : zones-1-3-5-lieux.jpeg, les villages sur pilotis)
@@ -29,6 +29,13 @@ const MOODS := {
 		"fog": Color(0.43, 0.35, 0.55), "fog_density": 0.0075, "fog_sky": 0.55,
 		"mist": Color(0.74, 0.64, 0.86), "mist_density": 0.007, "shafts": 1.0, "saturation": 1.15, "contrast": 1.05, "glow": 0.6,
 		"far": 520.0, "shadows": 100.0,
+	},
+	"portes": { # tempête de neige, brume d'altitude (référence : zone-4-site-des-portes-lieux.jpeg)
+		"sky_top": Color(0.36, 0.44, 0.58), "sky_horizon": Color(0.66, 0.73, 0.83), "sun": Color(0.90, 0.94, 1.0), "sun_energy": 0.95,
+		"ambient": Color(0.56, 0.64, 0.80), "ambient_energy": 0.85, "ambient_sky": 0.25,
+		"fog": Color(0.60, 0.68, 0.80), "fog_density": 0.0052, "fog_sky": 0.7,
+		"mist": Color(0.80, 0.87, 1.0), "mist_density": 0.006, "shafts": 0.8, "saturation": 1.1, "contrast": 1.06, "glow": 0.35,
+		"far": 700.0, "shadows": 120.0,
 	},
 }
 
@@ -43,7 +50,7 @@ var _started := false
 func _ready() -> void:
 	_environment.volumetric_fog_length = 110.0
 	_environment.volumetric_fog_detail_spread = 1.6
-	_environment.volumetric_fog_anisotropy = 0.68
+	_environment.volumetric_fog_anisotropy = 0.5
 	_environment.volumetric_fog_ambient_inject = 0.05
 	_environment.glow_bloom = 0.04
 	_environment.glow_hdr_threshold = 0.95

@@ -88,13 +88,14 @@ class Body:
 
 
 class RootedBody:
-    """Un corps sans jambes à calculer : chaque os tourne comme on le lui dit, et peut enfler (« os.taille »)."""
+    """Un corps sans jambes à calculer : chaque os tourne comme on le lui dit, sur lui-même aussi (« os.tour »), et peut enfler
+    (« os.taille »)."""
 
     def __init__(self, rig):
         self.rest = {b.name: b.matrix_local.to_quaternion() for b in rig.data.bones}
 
     def solve(self, values):
-        solved = {bone: {"rotation_quaternion": rest.inverted() @ _turn(values, bone) @ rest} for bone, rest in self.rest.items()}
+        solved = {bone: {"rotation_quaternion": rest.inverted() @ _turn(values, bone) @ rest @ Quaternion((0, 1, 0), radians(values.get(bone + ".tour", 0)))} for bone, rest in self.rest.items()}
         for name in values:
             if name.endswith(".taille"):
                 solved[name.removesuffix(".taille")]["scale"] = Vector([values[name]] * 3)

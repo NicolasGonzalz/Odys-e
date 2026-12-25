@@ -111,19 +111,22 @@ void stopHorizontally(PlayerState& state) {
 }
 
 /// Vrai si le joueur ne peut pas aller en (x, y) en parcourant `distance` : un volume solide entre
-/// les genoux (au-dessus d'une petite marche) et la tête, au sol comme en l'air ; au sol, une
-/// pente de plus de 45° (montée plus grande que la distance, au-delà d'une petite marche).
+/// les genoux (au-dessus d'une petite marche) et la tête, ou aucun sol à portée de pieds (le relief
+/// passe au-dessus : y aller, ce serait entrer dans la colline et tomber sous la carte), au sol
+/// comme en l'air ; au sol, une pente de plus de 45° (montée plus grande que la distance, au-delà
+/// d'une petite marche).
 bool isBlocked(const PlayerState& state, std::int32_t x, std::int32_t y, std::int64_t distance,
                const Terrain& terrain, bool grounded, const MovementTuning& tuning) {
     const std::int32_t z = state.position[2];
     if (terrain.isSolid(x, y, reachUp(z, tuning.stepHeight), reachUp(z, tuning.height))) {
         return true;
     }
-    if (!grounded) {
-        return false;
+    const std::int64_t climb = distance + tuning.stepHeight;
+    const std::int32_t ground = terrain.groundBelow(x, y, reachUp(z, climb));
+    if (ground == kNoGround) {
+        return true;
     }
-    const std::int32_t ground = terrain.groundBelow(x, y, reachUp(z, distance + tuning.stepHeight));
-    return std::int64_t{ground} - z > distance + tuning.stepHeight;
+    return grounded && std::int64_t{ground} - z > climb;
 }
 
 /// Glisse le long d'un obstacle : garde le seul axe (x ou y) qui passe, le plus rapide d'abord,
@@ -179,16 +182,17 @@ void hitCeiling(PlayerState& state, const Terrain& terrain, std::int32_t before,
 }
 
 /// Déplacement vertical et contact avec le sol. En descente, un joueur qui était au sol y reste
-/// collé (pas de petits sauts à chaque tick sur une pente). Renvoie vrai s'il est au sol.
+/// collé (pas de petits sauts à chaque tick sur une pente). `distance` : ce qu'il vient de parcourir
+/// à l'horizontale, donc ce qu'il a pu monter (isBlocked). Renvoie vrai s'il est au sol.
 bool moveVertically(PlayerState& state, const Terrain& terrain, bool stickToGround,
-                    const MovementTuning& tuning) {
+                    std::int64_t distance, const MovementTuning& tuning) {
     const std::int32_t before = state.position[2];
     state.position[2] = advance(before, state.velocity[2]);
     hitCeiling(state, terrain, before, tuning);
     // Le sol cherché part d'au-dessus des pieds d'avant (d'une marche) : on ne traverse pas un
     // plancher en tombant vite, et on monte sur une marche franchie à l'horizontale.
     const std::int32_t ground = terrain.groundBelow(state.position[0], state.position[1],
-                                                    reachUp(before, tuning.stepHeight));
+                                                    reachUp(before, distance + tuning.stepHeight));
     const bool landed = state.position[2] <= ground;
     const bool snapped = stickToGround && state.velocity[2] <= 0 &&
                          std::int64_t{state.position[2]} - ground <= tuning.snapDown;
@@ -249,7 +253,8 @@ PlayerState step(const PlayerState& state, const net::InputCommand& input, const
     const bool jumped = tryJump(next, input, grounded, tuning);
     applyGravity(next, grounded && !jumped, tuning);
     moveHorizontally(next, terrain, grounded && !jumped, tuning);
-    const bool nowGrounded = moveVertically(next, terrain, grounded && !jumped, tuning);
+    const std::int64_t distance = length(next.velocity[0], next.velocity[1]);
+    const bool nowGrounded = moveVertically(next, terrain, grounded && !jumped, distance, tuning);
 
     if (!jumped) {
         updateStamina(next, sprinting && grounded, moving, tuning);

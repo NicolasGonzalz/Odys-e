@@ -34,6 +34,7 @@ SpawnPoint provisionalSpawn() {
 
 /// Les joueurs apparaissent côte à côte d'ouest en est, à 2 m d'écart (entre les capsules).
 constexpr std::int32_t kSpawnSpacing = 2 * 256;
+constexpr std::int32_t kSpawnClimb = 640; ///< 2,5 m : dénivelé accepté entre le point d'apparition et la place d'un joueur
 
 /// Vrai si le tick suivant peut être deviné : le joueur a déjà envoyé un input, et on n'a pas
 /// déjà trop deviné d'affilée (un client muet ne doit pas voir ses ticks avancer sans lui).
@@ -495,12 +496,24 @@ std::size_t GameWorld::playerCount() const {
         _players.begin(), _players.end(), [](const auto& entity) { return entity.has_value(); }));
 }
 
-void GameWorld::spawn(const ConnectedPlayer& player) {
+std::array<std::int32_t, 3> GameWorld::spawnSpotOf(net::PlayerId player) const {
     // Décalage de -1,5 à +1,5 fois l'écart : les quatre joueurs centrés sur le point.
-    const std::int32_t offset = (2 * std::int32_t{player.id} - 3) * kSpawnSpacing / 2;
+    const std::int32_t offset = (2 * std::int32_t{player} - 3) * kSpawnSpacing / 2;
+    std::array<std::int32_t, 3> spot = _spawn.position;
+    spot[0] += offset;
+
+    // Sur une pente, le sol n'y est pas à la même hauteur : jamais sous le relief.
+    const std::int32_t ground = _movement.groundBelow(spot[0], spot[1], spot[2] + kSpawnClimb);
+    if (ground == sim::kNoGround) {
+        return _spawn.position;
+    }
+    spot[2] = std::max(spot[2], ground);
+    return spot;
+}
+
+void GameWorld::spawn(const ConnectedPlayer& player) {
     sim::PlayerState state;
-    state.position = _spawn.position;
-    state.position[0] += offset;
+    state.position = spawnSpotOf(player.id);
     state.yaw = _spawn.yaw;
 
     const ecs::Entity entity = _registry.create();

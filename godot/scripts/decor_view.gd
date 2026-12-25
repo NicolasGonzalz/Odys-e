@@ -12,7 +12,11 @@ const NEAR_CELL := 48.0 # éléments masqués avant NO_SHADOW_BELOW
 const FAR := 1500.0 # distance d'affichage des éléments sans limite (cull_m = 0)
 const NO_SHADOW_BELOW := 150.0 # les petits éléments (herbe, fleurs) ne projettent pas d'ombre
 
+## Au-delà (m, mesuré au centre du carré), les grands modèles deviennent des images plates (ImpostorStudio).
+const IMPOSTOR_FROM := 125.0
+
 var _built := false
+var _to_shoot: Array[Dictionary] = [] # {looks, views (Array), cells, cull}
 
 
 func _process(_delta: float) -> void:
@@ -32,11 +36,15 @@ func _process(_delta: float) -> void:
 		add_child(FloodView.build(flood))
 	add_child(MarshAir.build(decor.get("clouds", [])))
 	add_child(MetroView.build(decor.get("metros", [])))
+	add_child(CellarView.build(decor.get("cellars", [])))
+	add_child(SnowAir.build(decor.get("storms", [])))
 	var blockout := get_node_or_null("../Blockout")
 	if blockout:
 		blockout.dress_caves(decor.get("caves", []))
 		blockout.dress_stasis(decor.get("stasis", {}))
 		blockout.add_lights(decor.get("lights", []))
+	if DisplayServer.get_name() != "headless":
+		_shoot_impostors()
 
 
 func _add_element(element: Dictionary) -> void:
@@ -54,11 +62,43 @@ func _add_element(element: Dictionary) -> void:
 	var cell_size := NEAR_CELL if cull < NO_SHADOW_BELOW else FAR_CELL
 	var cells := _transforms_by_cell(element.instances, cell_size, element.get("sink_m", 0.0),
 		element.get("footprint_m", 0.0), not element.get("collision", false))
+	var near := {} # carré -> ses vues en plein détail
 	for cell: Vector2i in cells:
+		near[cell] = []
 		for look: Array in looks:
 			var view := _cell_view(look[0], look[1], cells[cell], cull, cell_size)
 			view.lod_bias = element.get("lod_bias", 1.0) # grand lieu où l'on entre : gardé en plein détail
 			add_child(view)
+			near[cell].append(view)
+	if cull > IMPOSTOR_FROM * 2.0 and element.get("lod_bias", 1.0) <= 1.0 and element.get("emissive", 0) == 0 and ImpostorStudio.is_worth_it(looks):
+		_to_shoot.append({"looks": looks, "near": near, "cells": cells, "cull": cull})
+
+
+## Un modèle après l'autre ; tant que son image n'est pas prête, il reste dessiné en entier jusqu'au bout.
+func _shoot_impostors() -> void:
+	var studio := ImpostorStudio.new()
+	add_child(studio)
+	for job in _to_shoot:
+		var card := await studio.shoot(job.looks)
+		for cell: Vector2i in job.cells:
+			_swap_far(card, job.cells[cell], job.near[cell], job.cull)
+	_to_shoot.clear()
+	studio.queue_free()
+
+
+## Au loin, l'image prend la place du modèle : même boîte pour les deux, donc même distance mesurée, sans trou.
+func _swap_far(card: Mesh, transforms: Array, near: Array, cull: float) -> void:
+	var box: AABB = near[0].multimesh.get_aabb()
+	for view: MultiMeshInstance3D in near:
+		box = box.merge(view.multimesh.get_aabb())
+	var far := _cell_view(card, Transform3D.IDENTITY, transforms, cull, FAR_CELL)
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	far.visibility_range_begin = IMPOSTOR_FROM
+	far.custom_aabb = box.grow(1.0)
+	add_child(far)
+	for view: MultiMeshInstance3D in near:
+		view.custom_aabb = far.custom_aabb
+		view.visibility_range_end = IMPOSTOR_FROM
 
 
 ## Les instances n° k, k + n, k + 2n… (7 valeurs chacune, voir DecorFile).

@@ -28,6 +28,7 @@ add_executable(odyssee_tests
     test_fuzz_decoders.cpp
     test_world_file.cpp
     test_world_terrain.cpp
+    test_world_access.cpp
     test_input_history.cpp
     test_prediction.cpp
     test_interpolation.cpp

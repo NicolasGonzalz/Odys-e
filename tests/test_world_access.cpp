@@ -1,0 +1,203 @@
+// La vraie carte se parcourt à pied : un joueur simulé (mêmes pas que le serveur, murs et décor compris) suit les
+// chemins qui mènent aux arènes des boss (docs/BOSS.md). Un rocher ou une pente mal placés font échouer ce test.
+#include "odyssee/net/Quantize.hpp"
+#include "odyssee/sim/Movement.hpp"
+#include "odyssee/world/WorldFileLoader.hpp"
+#include "odyssee/world/WorldTerrain.hpp"
+
+#include <doctest/doctest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace odyssee;
+
+namespace {
+
+struct Point {
+    float x = 0, y = 0; ///< mètres, x vers l'est, y vers le sud
+};
+
+constexpr float kReachedM = 2.0F;
+constexpr int kCheckTicks = 20;         ///< toutes les secondes : a-t-il avancé ?
+constexpr int kMaxTicksPerPoint = 6000; ///< cinq minutes par étape
+constexpr float kRadToDeg = 57.29578F;
+
+/// Fichier en Git LFS : absent des machines (et de la CI) qui ne l'ont pas téléchargé.
+bool hasRealWorld() {
+    static const bool present = world::loadWorldFile(ODYSSEE_SOURCE_DIR "/tools/worldgen/output/odyssee.world").world.has_value();
+    if (!present) {
+        MESSAGE("carte réelle absente (git lfs pull) : test sauté");
+    }
+    return present;
+}
+
+const world::WorldTerrain& realTerrain() {
+    static const world::WorldTerrain terrain = [] {
+        auto loaded = world::loadWorldFile(ODYSSEE_SOURCE_DIR "/tools/worldgen/output/odyssee.world");
+        REQUIRE(loaded.world);
+        return world::WorldTerrain(std::move(*loaded.world));
+    }();
+    return terrain;
+}
+
+/// Marche vers un point comme un joueur : tout droit, et de côté un moment quand quelque chose l'arrête.
+class Walker {
+  public:
+    Walker(Point start, float heightAboveGround = 0.0F) {
+        _state.position = {net::quantizePosition(start.x), net::quantizePosition(start.y), 0};
+        _state.position[2] = realTerrain().groundHeight(_state.position[0], _state.position[1]) +
+                             net::quantizePosition(heightAboveGround);
+    }
+
+    [[nodiscard]] bool walkTo(Point goal) {
+        float best = distanceTo(goal);
+        for (int tick = 0; tick < kMaxTicksPerPoint; ++tick) {
+            if (distanceTo(goal) < kReachedM) {
+                return true;
+            }
+
+            stepTowards(goal);
+            if (tick % kCheckTicks == kCheckTicks - 1) {
+                chooseDetour(best - distanceTo(goal));
+                best = std::min(best, distanceTo(goal));
+            }
+        }
+        return false;
+    }
+
+    [[nodiscard]] float x() const { return net::dequantizePosition(_state.position[0]); }
+    [[nodiscard]] float y() const { return net::dequantizePosition(_state.position[1]); }
+    [[nodiscard]] float z() const { return net::dequantizePosition(_state.position[2]); }
+    [[nodiscard]] int detours() const { return _detours; }
+
+  private:
+    [[nodiscard]] float distanceTo(Point goal) const { return std::hypot(goal.x - x(), goal.y - y()); }
+
+    void stepTowards(Point goal) {
+        net::InputCommand input;
+        input.moveForward = 127;
+        const float side = _detourSeconds > 0 ? _side * 75.0F : 0.0F;
+        input.yaw = net::quantizeYaw(std::atan2(goal.y - y(), goal.x - x()) * kRadToDeg + side);
+        _state = sim::step(_state, input, realTerrain());
+    }
+
+    /// Arrêté : un détour, une fois à droite, une fois à gauche, de plus en plus long.
+    void chooseDetour(float gained) {
+        if (_detourSeconds > 0) {
+            --_detourSeconds;
+        } else if (gained < 0.5F) {
+            _length = _length % 8 + 1;
+            _detourSeconds = _length;
+            _side = -_side;
+            ++_detours;
+        } else {
+            _length = 0;
+        }
+    }
+
+    sim::PlayerState _state;
+    int _detourSeconds = 0, _length = 0, _detours = 0;
+    float _side = 1.0F;
+};
+
+void checkRoute(Walker& walker, const std::vector<Point>& route) {
+    for (const Point goal : route) {
+        const bool arrived = walker.walkTo(goal);
+        CHECK_MESSAGE(arrived, "bloqué en ", walker.x(), ", ", walker.y(), ", ", walker.z(), " vers ", goal.x, ", ", goal.y);
+        if (!arrived) {
+            return;
+        }
+    }
+    MESSAGE("arrivé à ", walker.z(), " m, ", walker.detours(), " détours");
+}
+
+/// Point d'un modèle posé en `origin`, tourné de `yaw` degrés.
+Point placed(Point origin, float yaw, float along, float across = 0.0F) {
+    const float c = std::cos(yaw / kRadToDeg), s = std::sin(yaw / kRadToDeg);
+    return {origin.x + along * c - across * s, origin.y + along * s + across * c};
+}
+
+} // namespace
+
+TEST_CASE("Accès : de la ville à la Sentinelle par le col enneigé, puis à la mine du Foreur") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    Walker walker({1300, 1388});
+    checkRoute(walker, {{1125, 1300}, {1050, 1050}, {825, 825}, {670, 730}, {588, 650}});
+    checkRoute(walker, {{670, 730}, {700, 600}, {690, 470}, {668, 340}, {650, 225}, {622, 212}});
+
+    const Point mine{610, 210};
+    checkRoute(walker, {placed(mine, 10, -10), placed(mine, 10, -24)});
+    checkRoute(walker, {placed(mine, 10, -10), {622, 212}}); // et il ressort
+}
+
+TEST_CASE("Accès : on entre dans le cercle de racines par la brèche") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    const Point clearing{3412, 1450};
+    Walker walker(placed(clearing, 198, 70));
+    checkRoute(walker, {placed(clearing, 198, 43), placed(clearing, 198, 30)});
+}
+
+TEST_CASE("Accès : on tombe dans la cave du Décontamineur et on remonte par l'escalier") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    const Point cellar{3351.1F, 1469.8F};
+    Walker walker(cellar, 1.0F);
+    checkRoute(walker, {placed(cellar, 162, -5)});
+    const float floor = walker.z();
+
+    checkRoute(walker, {placed(cellar, 162, 11), placed(cellar, 162, 27)});
+    CHECK(walker.z() > floor + 6.0F);
+}
+
+TEST_CASE("Accès : la place du fourgon s'ouvre sur ses trois rues") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    const Point square{2025, 1300};
+    for (const float gate : {0.0F, 90.0F, 180.0F}) {
+        CAPTURE(gate);
+        Walker walker(placed(square, gate, 60));
+        checkRoute(walker, {placed(square, gate, 44), placed(square, gate, 34)});
+    }
+}
+
+TEST_CASE("Accès : on entre dans chaque grotte et on en ressort") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    struct Cave {
+        Point at;
+        float yaw = 0;
+    };
+    // world_layout.json, « caves ».
+    const std::vector<Cave> caves = {
+        {{370, 1858}, 97}, // grotte_01
+        {{1058, 1650}, 108}, // grotte_02
+        {{1282, 1250}, 53}, // grotte_03
+        {{1362, 722}, -12}, // grotte_04
+        {{3570, 418}, 11}, // grotte_05
+        {{482, 1218}, 84}, // grotte_06
+        {{610, 210}, 10}, // grotte_07
+        {{306, 642}, 114}, // grotte_08
+        {{1430, 2430}, 20}, // butte_01
+        {{1550, 1470}, 90}, // butte_02
+        {{3390, 990}, 90}, // butte_03
+    };
+    for (const Cave& cave : caves) {
+        CAPTURE(cave.at.x);
+        CAPTURE(cave.at.y);
+        Walker walker(placed(cave.at, cave.yaw, 14));
+        checkRoute(walker, {placed(cave.at, cave.yaw, 5), placed(cave.at, cave.yaw, -6), placed(cave.at, cave.yaw, 14)});
+        CHECK(walker.detours() == 0); // rien n'arrête celui qui marche tout droit
+    }
+}

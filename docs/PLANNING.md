@@ -3,10 +3,10 @@
 > Fichier généré par `scripts/planning.py render` depuis `planning/tasks.tsv` et `planning/milestones.tsv`.
 > Pour modifier le planning : éditer les TSV, puis relancer le script.
 
-- **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 23 (25 avr. 2027)
+- **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 24 (2 mai 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 512 h, 104 tâches
+- **Charge totale :** 540 h, 107 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -39,7 +39,7 @@
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
 | M4 — Récolter, fabriquer, enquêter | 12 / 17 | 67 / 98 h | — |
-| M5 — Survivre & persister (MVP) | 18 / 25 | 104 / 154 h | — |
+| M5 — Survivre & persister (MVP) | 20 / 28 | 122 / 182 h | — |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -263,3 +263,11 @@
 | ☑ | T104 | Nicolas | Ville d'après l'image de référence | 8 | Rues inondées à reflets, platanes géants, lierre dense, brume et rayons par zone, HUD refait (nom de la zone, but, signes vitaux, viseur), mains nues, pied de biche ; comparé à zone-2-ville-engloutie.jpg. |
 | ☑ | T105 | Nicolas | Terres noyées : décor et ambiance | 8 | Cinq grandes serres, village sur pilotis, marais et nénuphars, flore lumineuse, brume violette, nuages chimiques et spores (affichage) ; collisions exportées. |
 | ☑ | T106 | Nicolas | Boss des zones 2 et 3 à leur place | 6 | Mère des marais, Décontamineur et fourgon exportés en couleurs simples, posés par le serveur et visibles en jeu ; pas encore de combat. |
+
+### Semaine 24 — du 26 avr. 2027 · M5 · Nicolas 28 h · Coéquipier 0 h
+
+| | ID | Qui | Tâche | h | Fini quand |
+|---|---|---|---|---|---|
+| ☑ | T107 | Nicolas | Arènes des boss et accès à la neige | 10 | Cinq arènes en place avec leur boss (racines, place, cave, mine de glace, Grande Porte), neige et blizzard en zone 4 ; un joueur simulé atteint chaque arène et entre dans chaque grotte ; on ne tombe plus à travers les pentes. |
+| ☐ | T108 | Nicolas | Fermeture des arènes | 10 | Chaque arène se ferme quand le combat commence, avec son animation et ses sons (ronces, éboulement, barrières, blizzard) ; elle se rouvre à la victoire ou si tous meurent. |
+| ☑ | T109 | Nicolas | Ville fluide et rues finies | 8 | Grands modèles remplacés au loin par des images plates (photographiées au chargement), soleil moins éblouissant, mares et flaques au lieu d’une nappe partout, bitume fissuré, bus, feux tricolores et caisses dans les rues. |

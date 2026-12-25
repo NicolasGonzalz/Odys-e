@@ -141,13 +141,23 @@ def markers(layout, plan, meta, terrain):
         floor = meta["cave_floors_m"][cave["id"]]
         found.append((KIND_CAVE, (*cave["pos"], floor), cave["yaw_deg"], cave["id"]))
         found += cave_loot(cave, floor, layout.data["cave_shapes"])
-    return found + boss_lairs(layout, terrain)
+    return found + boss_lairs(layout, terrain, meta)
 
 
-def boss_lairs(layout, terrain):
+def boss_lairs(layout, terrain, meta):
     """Là où dort chaque boss (le serveur l'y fait apparaître, voir server/src/boss/)."""
-    return [(KIND_BOSS, (*boss["pos"], terrain(*boss["pos"])), boss.get("yaw_deg", 0.0), boss["id"])
+    return [(KIND_BOSS, _lair(boss, layout, terrain, meta), boss.get("yaw_deg", 0.0), boss["id"])
             for boss in layout.data["bosses"]]
+
+
+def _lair(boss, layout, terrain, meta):
+    """Au sol, sous terre (« below_m » sous le relief), ou au milieu de la salle d'une grotte (« in_cave »)."""
+    if "in_cave" not in boss:
+        return (*boss["pos"], terrain(*boss["pos"]) - boss.get("below_m", 0.0))
+    cave = next(c for c in layout.data["caves"] if c["id"] == boss["in_cave"])
+    shape = layout.data["cave_shapes"][cave["type"]]
+    middle = (-shape["tunnel"][0] - shape["chamber"][0] / 2, 0, 0.05)
+    return blockout.place(middle, (*cave["pos"], meta["cave_floors_m"][cave["id"]]), cave["yaw_deg"])
 
 
 def herds(layout, terrain):

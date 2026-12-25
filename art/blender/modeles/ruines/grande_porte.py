@@ -1,0 +1,109 @@
+"""La Grande Porte : une porte ronde blindée de 13 m dans un massif de béton, ses verrous, ses bandes de danger, deux
+projecteurs, la neige sur les rebords. Fermée. La face regarde +x. 30 m de large, 21 m de haut.
+
+Référence : art/concepts/ambiances/zone-4-site-des-portes-lieux.jpeg et zones-1-a-5-planche-a.jpeg.
+"""
+import importlib.util
+import math
+from pathlib import Path
+
+from mathutils import Vector
+
+from lowpoly.materials import flat_material
+from lowpoly.quads import UP, Quads
+from lowpoly.sign import lettering
+
+OUTLINE = False
+CENTERED = False
+VIEW = (1.0, 0.45, 0.3)
+WIDE, HIGH, THICK = 30.0, 19.0, 6.0
+RADIUS, AXLE = 6.5, 7.2
+FRONT = THICK / 2
+SIDES = 24
+AXES = ((1, 0, 0), (0, 1, 0), UP)
+
+
+def build():
+    spec = importlib.util.spec_from_file_location("mur_enceinte", Path(__file__).with_name("mur_enceinte.py"))
+    wall = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wall)
+    colors, quads = wall.palette(), Quads()
+    colors |= {"door": flat_material("porte_acier", (0.38, 0.42, 0.47)), "door_dark": flat_material("porte_sombre", (0.24, 0.27, 0.32)),
+               "yellow": flat_material("danger_jaune", (0.80, 0.56, 0.14)), "black": flat_material("danger_noir", (0.13, 0.13, 0.15)),
+               "lamp": flat_material("projecteur", (0.80, 0.92, 1.0), emission=1.6), "red": flat_material("voyant_rouge", (1.0, 0.22, 0.12), emission=1.6)}
+    _mass(quads, colors)
+    _ring(quads, colors)
+    _disc(quads, colors)
+    _bolts(quads, colors)
+    _apron(quads, colors)
+    return [quads.build("porte"), lettering("P-07", 1.5, (0.86, 0.88, 0.90), (FRONT + 0.62, 0, AXLE - 3.9)),
+            lettering("ODYSSÉE", 1.7, (0.80, 0.83, 0.87), (FRONT + 0.12, 0, 16.6))]
+
+
+def _mass(quads, colors):
+    """Le massif, plein autour du disque, épaulé par deux tours."""
+    quads.box((-0.4, 0, HIGH / 2 - 0.5), AXES, (THICK - 0.8, WIDE, HIGH + 1), colors["wall"][1])
+    for side in (-1, 1):
+        quads.box((0.5, side * (WIDE / 2 - 2.2), HIGH / 2 + 0.8), AXES, (THICK + 1.0, 4.4, HIGH + 3.6), colors["wall"][2])
+        quads.box((0.5, side * (WIDE / 2 - 2.2), HIGH + 2.8), AXES, (THICK + 1.4, 4.8, 0.5), colors["snow"])
+        quads.box((FRONT + 1.3, side * (WIDE / 2 - 2.2), 1.2), AXES, (1.8, 5.0, 3.6), colors["wall"][0])
+        quads.box((FRONT + 1.3, side * (WIDE / 2 - 2.2), 3.1), AXES, (1.7, 4.9, 0.3), colors["snow"])
+        quads.box((FRONT + 1.05, side * (WIDE / 2 - 2.2), 15.0), AXES, (0.5, 1.9, 1.3), colors["door_dark"])
+        quads.box((FRONT + 1.33, side * (WIDE / 2 - 2.2), 15.0), AXES, (0.1, 1.5, 0.9), colors["lamp"])
+        for k, (y, h) in enumerate(((0.9, 5.0), (-1.1, 3.2), (0.2, 6.5))):
+            quads.box((FRONT + 1.02, side * (WIDE / 2 - 2.2) + y, 13.0 - h / 2 - k), AXES, (0.04, 0.6, h), colors["rust"])
+    quads.box((0, 0, HIGH + 0.2), AXES, (THICK + 0.6, WIDE - 8.8, 0.9), colors["wall"][0])
+    quads.box((0, 0, HIGH + 0.8), AXES, (THICK + 0.3, WIDE - 8.8, 0.35), colors["snow"])
+
+
+def _at(angle, radius, x):
+    return Vector((x, math.cos(angle) * radius, AXLE + math.sin(angle) * radius))
+
+
+def _band(quads, x, inner, outer, k, material):
+    a, b = 2 * math.pi * k / SIDES, 2 * math.pi * (k + 1) / SIDES
+    quads.face([_at(a, inner, x), _at(a, outer, x), _at(b, outer, x), _at(b, inner, x)], Vector((1, 0, 0)), material)
+
+
+def _rim(quads, back, front, radius, k, material):
+    a, b = 2 * math.pi * k / SIDES, 2 * math.pi * (k + 1) / SIDES
+    out = _at((a + b) / 2, 1, 0) - Vector((0, 0, AXLE))
+    quads.face([_at(a, radius, back), _at(b, radius, back), _at(b, radius, front), _at(a, radius, front)], out, material)
+
+
+def _ring(quads, colors):
+    """Le cadre rond, en relief, à bandes jaunes et noires."""
+    for k in range(SIDES):
+        _band(quads, FRONT + 0.75, RADIUS + 0.15, RADIUS + 1.25, k, colors["yellow" if k % 2 else "black"])
+        _rim(quads, FRONT - 0.9, FRONT + 0.75, RADIUS + 1.25, k, colors["door_dark"])
+
+
+def _disc(quads, colors):
+    """La porte : trois plateaux en gradins et le volant."""
+    for radius, x, name in ((RADIUS, FRONT + 0.30, "door_dark"), (5.4, FRONT + 0.55, "door"), (2.0, FRONT + 1.0, "door_dark"), (1.1, FRONT + 1.5, "steel")):
+        for k in range(SIDES):
+            _band(quads, x, 0, radius, k, colors[name])
+            _rim(quads, FRONT - 0.5, x, radius, k, colors[name])
+    for k in range(6):
+        angle = math.pi * k / 3
+        quads.beam(_at(angle, 0.8, FRONT + 1.35), _at(angle, 3.1, FRONT + 1.35), 0.32, colors["steel"])
+    for angle, h in ((0.6, 1.6), (2.4, 1.2), (3.6, 1.8), (5.4, 1.4)):
+        at = _at(angle, 4.0, FRONT + 0.57)
+        quads.box(at, AXES, (0.03, 0.9, h), colors["rust"])
+
+
+def _bolts(quads, colors):
+    """Huit pênes gros comme des poutres, et leurs voyants."""
+    for k in range(8):
+        angle = math.pi * (k + 0.5) / 4
+        out = (_at(angle, 1, 0) - Vector((0, 0, AXLE))).normalized()
+        across = Vector((1, 0, 0)).cross(out)
+        quads.box(_at(angle, 5.9, FRONT + 0.75), (Vector((1, 0, 0)), across, out), (0.7, 1.1, 2.6), colors["door"])
+        quads.box(_at(angle, 5.1, FRONT + 1.12), (Vector((1, 0, 0)), across, out), (0.1, 0.35, 0.35), colors["red"])
+
+
+def _apron(quads, colors):
+    """Le seuil, à demi enseveli."""
+    quads.box((FRONT + 2.2, 0, -0.3), AXES, (5.0, 13.0, 0.9), colors["wall"][0])
+    for a, b, h in ((-7.5, -3.5, 0.9), (-3.5, 0.5, 0.45), (0.5, 4.0, 0.7), (4.0, 7.5, 1.2)):
+        quads.face([(FRONT + 5.5, a, -0.3), (FRONT + 5.5, b, -0.3), (FRONT + 0.6, b, h), (FRONT + 0.6, a, h)], Vector((0.4, 0, 1)).normalized(), colors["snow"])

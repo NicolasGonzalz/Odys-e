@@ -17,6 +17,8 @@ CLEARING = [("cocon", 16, (24, 40), (0.9, 1.3)), ("champignon_lumineux", 26, (20
 INSIDE = [("plante_carnivore", 3, (0.8, 1.2)), ("champignon_lumineux", 6, (0.8, 1.8)), ("plante_lumineuse", 6, (0.9, 1.5)),
           ("fougere", 9, (1.0, 1.7)), ("lys_lumineux", 6, (0.9, 1.5)), ("buisson", 3, (0.8, 1.1)), ("cocon", 2, (0.9, 1.1))]
 AISLE_M = 2.2          # l'allée centrale reste libre
+COLLAPSED, FALLEN_M = 2, 6.0  # cette serre a perdu son plancher : la cave du Décontamineur est dessous
+STAIR_FROM_M, STAIR_TO_M, STAIR_HALF_M = 16, 34, 6  # l'escalier qui en remonte, dehors, dans l'axe de la serre
 
 
 def dress_greenhouses(place, terrain, seed):
@@ -26,8 +28,22 @@ def dress_greenhouses(place, terrain, seed):
         turn = math.radians(angle)
         gx, gy = x + math.cos(turn) * RING_M, y + math.sin(turn) * RING_M
         placements.append(_put("serre_gaia", gx, gy, terrain, angle, 1.0))
-        placements += _jungle(gx, gy, turn, terrain, seeded_random(seed, "serre", index))
-    return placements + _clearing(x, y, terrain, seeded_random(seed, "clairiere"))
+        jungle = _jungle(gx, gy, turn, terrain, seeded_random(seed, "serre", index))
+        placements += [plant for plant in jungle if index != COLLAPSED or abs(_local(plant, gx, gy, turn)[0]) > FALLEN_M]
+    clearing = _clearing(x, y, terrain, seeded_random(seed, "clairiere"))
+    return placements + [item for item in clearing if not _on_stair(item, x, y)]
+
+
+def _on_stair(item, x, y):
+    turn = math.radians(ANGLES[COLLAPSED])
+    along, across = _local(item, x + math.cos(turn) * RING_M, y + math.sin(turn) * RING_M, turn)
+    return STAIR_FROM_M < along < STAIR_TO_M and abs(across) < STAIR_HALF_M
+
+
+def _local(item, gx, gy, turn):
+    """(le long de la serre, en travers) depuis son centre."""
+    dx, dy = item.x - gx, item.y - gy
+    return dx * math.cos(turn) + dy * math.sin(turn), dy * math.cos(turn) - dx * math.sin(turn)
 
 
 def _jungle(gx, gy, turn, terrain, rng):

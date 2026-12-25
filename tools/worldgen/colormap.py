@@ -20,7 +20,7 @@ ZONE_COLORS = {  # sRGB, palette douce et peu saturée
     "collines": (96, 124, 72),
     "ville": (100, 120, 82),      # cours et parcs : la ville est retournée à l'herbe
     "marais": (98, 106, 82),
-    "montagne": (128, 124, 112),
+    "montagne": (208, 219, 234),  # neige (la roche nue sur les pentes vient du matériau)
     "foret_coeur": (64, 98, 72),
 }
 PATH_COLORS = {"route": (120, 112, 96), "chemin": (150, 124, 88), "rails": (104, 98, 92)}
@@ -39,10 +39,12 @@ PLACE_STRENGTH = 0.8      # terre battue : assez pour que l'herbe du client n'y 
 PLACE_CORE = 0.22         # part du rayon d'un lieu en terre battue continue (la place)
 PLACE_PATCH_M = 9         # taille des plaques de terre autour, entre lesquelles l'herbe repousse
 PLACE_SEED = 405
-OVERGROWN = ("serres", "pilotis")  # lieux que le marais a repris : pas de terre battue
+OVERGROWN = ("serres", "pilotis", "cave")  # lieux que le marais a repris : pas de terre battue
 
 
-ASPHALT, SIDEWALK = (104, 99, 88), (146, 140, 122)
+SNOW_COVER = 0.72
+SQUARE_M = 46  # rayon pavé de la place du fourgon (odyssee_world/arenas.py)
+ASPHALT, SIDEWALK = (88, 87, 84), (138, 135, 124)  # terrain.gdshader reconnaît l'asphalte à sa teinte et le fissure
 STREET_MOSS = (92, 116, 70)  # l'herbe et la mousse crèvent l'asphalte par plaques
 STREET_MOSS_CELL_M = 7
 STREET_SEED = 406
@@ -171,6 +173,30 @@ def _street_layers(layout, shape, colors):
     return _paint(colors, city * street * np.clip((moss - 0.60) / 0.06, 0, 1), STREET_MOSS)
 
 
+def _snow_layer(layout, shape, colors):
+    """La neige recouvre les chemins et la terre battue de la montagne : on ne fait que les deviner."""
+    weight = np.zeros(shape, dtype=np.float32)
+    for zone in layout["zones"].values():
+        if zone["terrain"] == "montagne":
+            weight = np.maximum(weight, polygon_mask(shape, zone["polygon"], 60))
+    return _paint(colors, weight * SNOW_COVER, ZONE_COLORS["montagne"])
+
+
+def _paved_layers(layout, shape, colors):
+    """La place du fourgon : une chaussée fendue où l'herbe reperce ; la dalle de béton de la serre effondrée."""
+    ys, xs = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float32)
+    places = {place["id"]: place for place in layout["places"]}
+    x, y = places["centre_recrutement"]["pos"]
+    square = np.clip(SQUARE_M - np.hypot(xs - x, ys - y), 0, 1)
+    moss = _smooth_noise(shape, STREET_MOSS_CELL_M, np.random.default_rng(STREET_SEED + 1))
+    colors = _paint(_paint(colors, square, ASPHALT), square * np.clip((moss - 0.80) / 0.06, 0, 1), STREET_MOSS)
+    cellar = places["cave_decontamination"]
+    turn, (cx, cy) = np.radians(cellar["yaw_deg"]), cellar["pos"]
+    along, across = (xs - cx) * np.cos(turn) + (ys - cy) * np.sin(turn), (ys - cy) * np.cos(turn) - (xs - cx) * np.sin(turn)
+    slab = ((np.abs(along) < 12) & (np.abs(across) < 7)) | ((along > 17) & (along < 29) & (np.abs(across) < 4.5))
+    return _paint(colors, slab.astype(np.float32), SIDEWALK)
+
+
 def _bridge_layers(layout, height, colors):
     """Sous un pont, la route n'est plus peinte au sol : la berge et le lit de la rivière."""
     for bridge in (p for p in layout["places"] if p["kind"] == "pont"):
@@ -188,6 +214,8 @@ def write_colormap(layout, height, path):
     colors = _street_layers(layout, shape, colors)
     colors = _water_layers(layout, shape, height, colors)
     colors = _path_layers(layout, shape, colors)
+    colors = _snow_layer(layout, shape, colors)
+    colors = _paved_layers(layout, shape, colors)
     colors = _bridge_layers(layout, height, colors)
     small = colors[::STEP_M, ::STEP_M]
     Image.fromarray(np.clip(small, 0, 255).astype(np.uint8)).save(path)

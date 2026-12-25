@@ -11,7 +11,7 @@ Format (little-endian) :
 L'en-tête : {"lakes": [{"center", "radius_m", "frozen"}...], "tracks": [{"points", "width_m"}...] (voies ferrées,
 que le client construit d'un seul tenant en suivant le sol), "caves": [{"id", "pos", "floor_m", "yaw_deg",
 "tunnel", "chamber", "wall_m", "bunker"}...] (habillage des grottes et des bunkers), "lights": [{"pos", "color", "radius_m"}...] et "stasis": {"pos", "floor_m", "yaw_deg", "floor", "room",
-"corridor", "capsules"} (centre de stase), "metros": [{"pos", "floor_m"}...] (stations inondées : quai), "zones": [{"id", "name", "polygon"}...], "floods" (eau des rues et des marais, voir odyssee_world/flood.py), "clouds": [[x, y, rayon]...] (nuages chimiques), "elements": [{"name", "mesh", "variants", "cull_m", "emissive", "sink_m", "footprint_m", "lod_bias", "collision", "parts"}...]} (parts : voir elements.json).
+"corridor", "capsules"} (centre de stase), "metros": [{"pos", "floor_m"}...] (stations inondées : quai), "zones": [{"id", "name", "polygon"}...], "cellars" (caves), "storms" (blizzards), "floods" (eau des rues et des marais, voir odyssee_world/flood.py), "clouds": [[x, y, rayon]...] (nuages chimiques), "elements": [{"name", "mesh", "variants", "cull_m", "emissive", "sink_m", "footprint_m", "lod_bias", "collision", "parts"}...]} (parts : voir elements.json).
 
 Usage (depuis la racine du dépôt, après generate_terrain.py) :
     python3 tools/worldgen/export_decor.py
@@ -29,10 +29,11 @@ from odyssee_world.square import squares
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "output" / "decor.bin"
 VERSION = 1
+STORM_M = 52  # un peu plus que l'arène (48 m, server/src/boss/)
 # Éléments nommés du plan qu'on dessine aussi (les « batiment » sont l'emprise entière d'un lieu,
 # les marqueurs de boss et d'artefacts servaient de repères dans l'éditeur).
 SHOWN_LABELED = {"maison", "cocon", "arbre_geant", "station_service", "ferme", "puits", "charrette",
-                 "maison_effondree", "pont_effondre", "metro", "entree_bunker"}
+                 "maison_effondree", "pont_effondre", "metro", "entree_bunker", "cave_decontamination"}
 
 
 def header(plan, layout_obj, terrain):
@@ -47,8 +48,9 @@ def header(plan, layout_obj, terrain):
                          "parts": spec.get("parts", [])})
     layout = json.loads((HERE / "world_layout.json").read_text(encoding="utf-8"))
     return {"elements": elements, "lakes": lakes(layout), "tracks": tracks(layout),
-            "caves": caves(layout), "lights": stasis_lights(layout_obj, terrain),
+            "caves": caves(layout, terrain), "lights": stasis_lights(layout_obj, terrain),
             "stasis": stasis(layout_obj, terrain), "metros": metros(layout_obj, terrain), "zones": zones(layout),
+            "cellars": cellars(layout_obj, terrain), "storms": storms(layout),
             "floods": floods(layout_obj, terrain), "clouds": toxic_clouds(layout_obj)}
 
 
@@ -62,6 +64,17 @@ def metros(layout, terrain):
     """Les stations inondées : centre, hauteur du quai (le client y met l'eau et la lumière)."""
     return [{"pos": place["pos"], "floor_m": terrain.height(*place["pos"]) - place["street_m"]}
             for place in squares(layout)]
+
+
+def cellars(layout, terrain):
+    """Les caves : centre, hauteur du sol, cap (le client y met la pénombre, les lampes et les vapeurs)."""
+    return [{"pos": place["pos"], "floor_m": terrain.height(*place["pos"]) - place["street_m"], "yaw_deg": place["yaw_deg"]}
+            for place in layout.places if place["kind"] == "cave"]
+
+
+def storms(layout):
+    """Le mur de blizzard autour de l'arène de la Sentinelle : centre et rayon."""
+    return [{"pos": boss["pos"], "radius_m": STORM_M} for boss in layout["bosses"] if boss["id"] == "sentinelle_portes"]
 
 
 def stasis(layout, terrain):
@@ -87,7 +100,7 @@ def stasis_lights(layout, terrain):
             for light in stasis.lights]
 
 
-def caves(layout):
+def caves(layout, terrain):
     """Les grottes, pour que le client habille leurs volumes de collision (parois de roche,
     voûte de pierre à l'entrée, lumières) : position de l'entrée, sol, cap, dimensions."""
     meta = json.loads((HERE / "output" / "terrain_meta.json").read_text(encoding="utf-8"))
@@ -95,7 +108,9 @@ def caves(layout):
     return [{"id": cave["id"], "pos": cave["pos"], "floor_m": meta["cave_floors_m"][cave["id"]],
              "yaw_deg": cave["yaw_deg"], "tunnel": shapes[cave["type"]]["tunnel"],
              "chamber": shapes[cave["type"]]["chamber"], "wall_m": shapes["wall_m"],
-             "bunker": cave.get("bunker", False)}
+             "bunker": cave.get("bunker", False), "corner_m": shapes[cave["type"]].get("corner_m", 0),
+             "pillars": shapes[cave["type"]].get("pillars", []), "ice": cave["type"] == "mine",
+             "steps": blockout.entrance_steps(blockout_plan.relief_around(terrain, cave, meta["cave_floors_m"][cave["id"]]))}
             for cave in layout.get("caves", [])]
 
 

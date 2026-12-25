@@ -232,3 +232,46 @@ TEST_CASE("Mouvement : aux bornes du monde, la position ne déborde pas") {
     CHECK(state.position[1] == -sim::kMaxCoordinate);
     CHECK(state.position[2] <= sim::kMaxCoordinate);
 }
+
+namespace {
+
+/// Une colline comme sur la carte : le relief n'est un sol que s'il est sous les pieds (WorldTerrain).
+class SteepHill final : public sim::Terrain {
+  public:
+    explicit SteepHill(std::int32_t risePerMeter) : _rise(risePerMeter) {}
+
+    [[nodiscard]] std::int32_t groundHeight(std::int32_t x, std::int32_t) const override {
+        return x <= 0 ? 0 : x * _rise / 256;
+    }
+    [[nodiscard]] std::int32_t groundBelow(std::int32_t x, std::int32_t y, std::int32_t z) const override {
+        const std::int32_t ground = groundHeight(x, y);
+        return ground <= z ? ground : sim::kNoGround;
+    }
+
+  private:
+    std::int32_t _rise;
+};
+
+} // namespace
+
+TEST_CASE("Mouvement : on n'entre jamais dans une colline, en marchant, en courant ou en sautant") {
+    for (const std::int32_t rise : {200, 256, 512, 2560}) { // 38°, 45°, 63°, une falaise
+        for (const std::uint16_t buttons : {std::uint16_t{0}, std::uint16_t{1}, std::uint16_t{2}, std::uint16_t{3}}) { // rien, saut, course, les deux
+            CAPTURE(rise);
+            CAPTURE(buttons);
+            const SteepHill hill(rise);
+            sim::PlayerState player;
+            player.position = {-512, 0, 0};
+            net::InputCommand input;
+            input.moveForward = 127; // cap 0 : vers +x, droit dans la pente
+            input.buttons = buttons;
+
+            bool above = true;
+            for (int tick = 0; tick < 200; ++tick) {
+                player = sim::step(player, input, hill);
+                above = above && player.position[2] >= hill.groundHeight(player.position[0], 0);
+            }
+            CHECK(above);
+        }
+    }
+}

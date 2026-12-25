@@ -15,10 +15,11 @@ struct Kind {
 };
 
 /// Les espèces suivent l'ordre de BODIES dans godot/scripts/boss/bosses_view.gd (0 : la Sentinelle).
-constexpr std::array<Kind, 3> kKinds{{
-    {"mere_des_marais", 1, 4.5},
+constexpr std::array<Kind, 4> kKinds{{
+    {"mere_des_marais", 1, 3.6},
     {"decontamineur", 2, 1.6},
     {"gardien_recrutement", 3, 3.2},
+    {"foreur", 4, 5.5},
 }};
 
 } // namespace

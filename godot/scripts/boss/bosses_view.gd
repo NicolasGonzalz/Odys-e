@@ -4,7 +4,7 @@ extends Node3D
 
 const DEATH := "mort"
 ## Ceux qui ne se battent pas encore, par espèce (server/src/boss/WaitingBoss.cpp) ; 0 est la Sentinelle.
-const IDLE := {1: "mere_des_marais", 2: "decontamineur", 3: "fourgon"}
+const IDLE := {1: "mere_des_marais", 2: "decontamineur", 3: "fourgon", 4: "foreur"}
 ## BossHitKind -> [son, portée (m), volume (dB)].
 const HIT_SOUNDS := {1: ["pioche_minerai", 60.0, 0.0], 2: ["robot_choc", 90.0, -4.0], 3: ["robot_bouclier", 70.0, -10.0]}
 const WEAK := 2

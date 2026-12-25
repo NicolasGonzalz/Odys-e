@@ -20,6 +20,7 @@ constexpr log::Logger kLog{"boss"};
 constexpr std::string_view kSentinelMarker = "sentinelle_portes";
 constexpr std::uint8_t kSentinelSpecies = 0; ///< bits kBossSpeciesShift des drapeaux réseau
 constexpr double kFightRadius = 90.0;        ///< autour de sa tanière : qui participe au combat
+constexpr double kSameFloor = 4.0;           ///< écart de hauteur au-delà duquel un boss en attente ne gêne pas
 constexpr double kElbowRoom = 3.2;           ///< on ne se tient pas entre ses jambes
 
 /// Ce qu'elle laisse, en attendant la Clé de Porte et un vrai butin (boucle de jeu à revoir).
@@ -78,7 +79,9 @@ void GameWorld::placeWaitingBoss(const world::Marker& marker) {
 void GameWorld::stepWaitingBosses() {
     for (const WaitingBoss& boss : _waitingBosses) {
         for (const Fighter& fighter : fightersAround(boss.at, boss.room)) {
-            crowdOut(boss.at, boss.yaw, boss.room, fighter);
+            if (std::abs(fighter.feet.z - boss.at.z) < kSameFloor) { // au-dessus de sa cave, on passe
+                crowdOut(boss.at, boss.yaw, boss.room, fighter);
+            }
         }
     }
 }
@@ -152,10 +155,14 @@ void GameWorld::crowdOut(const Spot& center, double yaw, double room,
     const double away = distance > 0.01 ? headingTo(center, feet) : yaw;
     Spot out = moved(center, away, room);
     out.z = feet.z;
-    const auto to = toUnits(out);
-    if (!_movement.isSolid(to[0], to[1], to[2] + 64, to[2] + 460)) {
-        state.position = to;
+    auto to = toUnits(out);
+    // Jamais dans un mur, ni sous le relief d'une pente.
+    const std::int32_t ground = _movement.groundBelow(to[0], to[1], to[2] + 256);
+    if (ground == sim::kNoGround || _movement.isSolid(to[0], to[1], to[2] + 64, to[2] + 460)) {
+        return;
     }
+    to[2] = std::max(to[2], ground);
+    state.position = to;
 }
 
 void GameWorld::tellHealth(BossLair& lair) {

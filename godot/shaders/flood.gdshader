@@ -81,14 +81,14 @@ void fragment() {
 	vec3 water = mix(below, deep, 1.0 - exp(-thickness * murk));
 
 	float grazing = 1.0 - clamp(dot(facing, VIEW), 0.0, 1.0);
-	float shine = 0.10 + 0.80 * pow(grazing, 3.0);
+	float shine = 0.08 + 0.52 * pow(grazing, 3.0);
 	vec3 color = mix(water, reflection(VERTEX, reflect(-VIEW, facing), PROJECTION_MATRIX, INV_PROJECTION_MATRIX), shine);
 
 	// Lentilles d'eau : des nappes au bord flou, en petites feuilles.
 	float patches = soft_noise(vec3(world.xz * 0.16, 3.0)) * 0.7 + soft_noise(vec3(world.xz * 0.6, 9.0)) * 0.3;
 	float leaves = soft_noise(vec3(world.xz * 17.0, 1.0));
 	float sharp = clamp(length(VERTEX) * 0.012, 0.02, 0.2); // net de près, fondu au loin
-	float weed = smoothstep(-sharp, sharp, patches - 0.66 + (leaves - 0.5) * 0.45);
+	float weed = smoothstep(-sharp, sharp, patches - 0.74 + (leaves - 0.5) * 0.45);
 	color = mix(color, mix(weed_dark, weed_light, soft_noise(vec3(world.xz * 23.0, 5.0)) * 0.8) * shade, weed * 0.92);
 
 	if (pads > 0.0) {

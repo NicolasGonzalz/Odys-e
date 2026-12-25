@@ -314,6 +314,30 @@ def _plugs(label, tunnel, half, relief):
     return boxes
 
 
+SILL_M, STEP_REACH_M, MAX_STEPS = 3.0, 0.35, 14
+STAIRS = [(0.4, 0.2), (0.3, 0.2), (0.2, 0.2), (0.2, 0.24)]  # (longueur, hauteur) des marches, de la plus douce à la plus raide
+
+
+def entrance_steps(relief):
+    """Marches entre le sol du tunnel (qui s'arrête à SILL_M) et le relief plus bas : [(début, longueur, hauteur)], en
+    mètres. Sans elles, le joueur bute sur le seuil : il ne monte que 25 cm sans sauter. Sur une pente forte, les marches
+    sont plus courtes, pour rejoindre le relief."""
+    for tread, rise in STAIRS:
+        steps, end, top = [], SILL_M, 0.05
+        while top - min(relief(end + STEP_REACH_M, b) for b in (-1.5, 0, 1.5)) > rise + 0.02 and len(steps) < MAX_STEPS:
+            top -= rise
+            steps.append((round(end, 2), tread, round(top, 2)))
+            end += tread
+        if len(steps) < MAX_STEPS:
+            break
+    return steps
+
+
+def _step_boxes(label, tunnel, relief):
+    return [Box(f"{label} — marche {k}", (start + length / 2, 0, top - 1), (length, tunnel[1] + 2, 2), ROCK)
+            for k, (start, length, top) in enumerate(entrance_steps(relief), 1)]
+
+
 def _highest(relief, a_from, a_to, half_width, step=0.5):
     samples = [relief(a_from + i * step, -half_width + j * step)
                for i in range(int((a_to - a_from) / step) + 1)
@@ -330,8 +354,11 @@ def cave(label, shapes, kind, relief, bunker=False):
     boxes, lights = cave_interior(label, tunnel, chamber, wall)
     if bunker:
         boxes.append(bunker_door(label, tunnel, wall))
+    boxes += _cut_corners(label, tunnel, chamber, wall, shapes[kind].get("corner_m", 0))
+    boxes += [Box(f"{label} — pilier", (x, y, chamber[2] / 2), (2 * radius, 2 * radius, chamber[2]), ROCK, shape="cylinder")
+              for x, y, radius in shapes[kind].get("pillars", [])]
     half = tunnel[1] / 2 + wall
-    boxes += _plugs(label, tunnel, half, relief)
+    boxes += _plugs(label, tunnel, half, relief) + _step_boxes(label, tunnel, relief)
     boxes += [
         Box(f"{label} — auvent", (0.8, 0, tunnel[2] + 1.0), (1.6, 2 * half + 3, 2.5), ROCK),
         Box(f"{label} — rocher gauche", (0.8, -half - 0.6, tunnel[2] / 2 + 0.5),
@@ -341,6 +368,16 @@ def cave(label, shapes, kind, relief, bunker=False):
         _beacon(label, tunnel),
     ]
     return boxes, lights
+
+
+def _cut_corners(label, tunnel, chamber, wall, cut):
+    """Des pans coupés aux quatre coins d'une grande salle : elle paraît ronde, et un boss ne s'y coince pas."""
+    if cut <= 0:
+        return []
+    middle, out = -tunnel[0] - chamber[0] / 2, wall / 2 * math.sqrt(0.5)
+    return [Box(f"{label} — pan coupé", (middle + a * (chamber[0] / 2 - cut / 2 + out), b * (chamber[1] / 2 - cut / 2 + out), chamber[2] / 2),
+                (wall, cut * math.sqrt(2) + wall, chamber[2]), ROCK, yaw=45 * a * b)
+            for a in (-1, 1) for b in (-1, 1)]
 
 
 def bunker_door(label, tunnel, wall):

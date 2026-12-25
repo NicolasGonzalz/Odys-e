@@ -4,7 +4,9 @@ import random
 from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
 
+from .arenas import dress_arenas
 from .city import generate_buildings, outside_buildings
+from .doorstep import off_doorsteps
 from .greenhouses import dress_greenhouses
 from .placement import LabeledActor, Placement, WorldPlan
 from .roadside import scatter_roadsides
@@ -33,12 +35,12 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     plan = WorldPlan()
     buildings = generate_buildings(layout, terrain, seed)
     scattered = [*_scatter_all(rules, layout, terrain, catalog, seed), *dress_streets(layout, terrain, seed)]
-    for placement in [*buildings, *outside_buildings(scattered, buildings)]:
+    for placement in [*buildings, *off_doorsteps(outside_buildings(scattered, buildings), layout)]:
         plan.add(placement)
-    for placement in scatter_roadsides(layout, terrain, catalog, roadside or {}, seed):
+    for placement in off_doorsteps(scatter_roadsides(layout, terrain, catalog, roadside or {}, seed), layout):
         plan.add(placement)
     for place in layout.places:
-        if place["kind"] in ("village", "batiment") and place["id"] != "centre_stase":
+        if place["kind"] in ("village", "batiment") and place["id"] not in BARE:
             for placement in _clutter(place, layout, terrain, seed):
                 plan.add(placement)
     for place in squares(layout):
@@ -47,6 +49,8 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     for place in layout.places:
         for placement in DRESSED[place["kind"]](place, terrain, seed) if place["kind"] in DRESSED else []:
             plan.add(placement)
+    for placement in dress_arenas(layout, terrain, seed):
+        plan.add(placement)
     for barrier in layout.data["barriers"]:
         for placement in scatter_barrier(barrier, layout, terrain, catalog, seed):
             plan.add(placement)
@@ -109,6 +113,7 @@ CLUTTER = [("bidons", 3, (0.3, 0.9)), ("cloture", 4, (0.75, 1.0)), ("voiture_rou
            ("lampadaire_casse", 2, (0.15, 0.5)), ("tronc_couche", 1, (0.6, 1.0))]
 
 
+BARE = ("centre_stase", "centre_recrutement")  # meublés ailleurs : pas de désordre au hasard
 MODEL_CLEAR_M = 16  # rayon laissé libre autour d'un lieu modélisé d'un seul tenant
 
 
@@ -160,7 +165,7 @@ def _village(x, y, radius, terrain, houses=7):
 def _markers(layout, terrain):
     data = layout.data
     labeled = []
-    for boss in data["bosses"]:
+    for boss in (b for b in data["bosses"] if "pos" in b):  # celui de la mine est sous terre
         labeled.append(_marker("marqueur_boss", boss["pos"], f"Boss — {boss['name']}",
                                "Odyssee/Boss", ["boss", boss["id"]], terrain))
     for artifact in data["artifacts"]:

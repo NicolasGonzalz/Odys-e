@@ -4,16 +4,29 @@ Mouvements, durées et instants des coups. Les valeurs viennent de `art/blender/
 dans `art/exports/boss/<boss>.json` : en cas d'écart, c'est le script qui a raison.
 
 État : **la Sentinelle se combat**. Le serveur la fait vivre (`server/src/boss/`) : réveil, déplacements, choix des
-attaques, dégâts, mort. Le client ne fait que montrer. La Mère des
-marais et le Décontamineur (zone 3) et le fourgon U-12 (zone 2) sont **à leur place mais ne se battent pas encore** :
-le serveur les pose (`WaitingBoss`), on ne les traverse pas, rien ne les blesse. Le Cœur originel, la Tisseuse et le
-Foreur ne sont que modélisés.
+attaques, dégâts, mort. Le client ne fait que montrer. Les autres boss des zones 2 à 4 sont **dans leur arène mais ne
+se battent pas encore** : le serveur les pose (`WaitingBoss`), on ne les traverse pas, rien ne les blesse. Le Cœur
+originel et la Tisseuse ne sont que modélisés.
 
-| Boss | Où | État |
+## Les arènes
+
+Chaque boss a la sienne, pour qu'on ne le traîne pas à travers la carte et qu'il ne se coince pas. Le décor est
+fait ; **la fermeture reste à faire**, avec les combats.
+
+| Boss | Arène | Comment elle se fermera |
 |---|---|---|
-| Fourgon U-12 (`gardien_recrutement`) | place du centre de recrutement (2025, 1300) | à l'arrêt ; roues et tourelle séparées, prêtes à tourner |
-| Le Décontamineur (`decontamineur`), mini-boss | entre deux serres, à l'ouest (3338, 1426) : il garde l'entrée de la clairière | respire |
-| La Mère des marais (`mere_des_marais`) | clairière des grandes serres (3412, 1452) | respire, ses poches enflent |
+| Fourgon U-12 (`gardien_recrutement`) | place du centre de recrutement (2025, 1300), close de barrières, une ouverture sur chaque rue | les barrières tombent en travers des trois rues |
+| La Mère des marais (`mere_des_marais`), 12,5 m | clairière des serres (3412, 1452), cercle de racines de 43 m, une brèche à l'ouest ; elle est enracinée | les racines et les ronces poussent dans la brèche |
+| Le Décontamineur (`decontamineur`), mini-boss | cave sous une serre au plancher pourri (3351, 1470) : on tombe chez lui | la sortie de l'escalier s'ouvre à sa mort |
+| La Sentinelle (`sentinelle_portes`) | plateau devant la Grande Porte (588, 610), murs pare-balles pour s'abriter, anneau de blizzard | le blizzard se referme |
+| Le Foreur (`foreur`), mini-boss | mine de glace (`grotte_07`, entrée en 610, 210) : tunnel, grande salle, quatre piliers de glace qui l'arrêtent | le tunnel s'éboule derrière les joueurs |
+
+Règles communes : on peut entrer pendant le combat, pas sortir ; si tout le monde meurt, l'arène se rouvre et le boss
+se répare. Chaque fermeture aura son animation et ses sons.
+
+Code : `tools/worldgen/odyssee_world/arenas.py` (racines, place, Grande Porte), `cave_shapes.mine` dans
+`world_layout.json`, `cellar_view.gd` et `mood/snow_air.gd` côté client. `tests/test_world_access.cpp` vérifie, avec un
+joueur simulé, qu'on atteint chaque arène à pied.
 
 ## La Sentinelle des Portes (zone 4)
 
@@ -55,9 +68,11 @@ Autres : `eteinte` (avant le combat), `reveil` (6 s), `repos`, `marche` (2,2 m/s
 godot --path godot -- --solo --trial 588,634                                 # le vrai combat, armé, sans sauvegarde
 godot --path godot -- --offline --at 2318,2338 --look 0,8 --boss            # tout, à la suite
 godot --path godot -- --offline --at 2318,2338 --look 0,8 --boss rafale     # un seul mouvement
-nice blender -b -t 8 --python art/blender/boss/build.py -- sentinelle       # refaire l'export (ou mere_des_marais, decontamineur)
+nice blender -b -t 8 --python art/blender/boss/build.py -- sentinelle       # refaire l'export (ou mere_des_marais, decontamineur, foreur)
 nice blender -b -t 8 --python art/blender/boss/fourgon.py                   # le fourgon, en pièces, sans squelette
-godot --path godot -- --solo --trial 3394,1442 --look -122,15                # devant la Mère des marais
+godot --path godot -- --solo --trial 3392,1444 --look -112,8                 # devant la Mère des marais
+godot --path godot -- --solo --trial 624,212 --look 100,3                    # devant la mine du Foreur
+godot --path godot -- --solo --trial 3350,1470 --look -108,3                 # on tombe dans la cave du Décontamineur
 scripts/godot_assets.py && godot --headless --path godot --import
 ```
 
@@ -67,6 +82,6 @@ scripts/godot_assets.py && godot --headless --path godot --import
 
 ## À prévoir
 
-- L'arène est un plateau nu : il faut de quoi se cacher de la rafale (à faire avec la zone 4).
+- Fermer les arènes, avec leurs effets d'apparition (ronces qui poussent, éboulement, barrières), et faire combattre les quatre autres boss.
 - Butin définitif : la Clé de Porte (docs/ZONES.md). Garder la victoire dans la sauvegarde.
 - Sons propres aux armes des survivants (le pistolet emprunte celui du robot).

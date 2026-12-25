@@ -18,6 +18,11 @@ const FLOOR_COLOR := Color(0.30, 0.25, 0.19)
 const STONE_COLOR := Color(0.58, 0.55, 0.50)
 const SHROOM_COLOR := Color(0.45, 0.95, 0.85)
 const LAMP_COLOR := Color(1.0, 0.72, 0.42)
+## La mine de glace (arène du Foreur, en-tête « ice »).
+const ICE_ROCK := Color(0.40, 0.52, 0.66)
+const ICE_FLOOR := Color(0.62, 0.74, 0.86)
+const ICE_LAMP := Color(0.45, 0.78, 1.0)
+const PROP_STEP_M := 4.0 # entre deux étais du tunnel
 
 
 ## `caves` : voir DecorFile (en-tête « caves »).
@@ -25,7 +30,9 @@ static func build(caves: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Caves"
 	for cave: Dictionary in caves:
-		root.add_child(BunkerView.build(cave) if cave.get("bunker", false) else _cave(cave))
+		var node := BunkerView.build(cave) if cave.get("bunker", false) else _cave(cave)
+		_add_steps(root, cave)
+		root.add_child(node)
 	return root
 
 
@@ -45,7 +52,10 @@ static func _cave(cave: Dictionary) -> Node3D:
 	node.add_child(_floor(cave))
 	node.add_child(_arch(cave, rng))
 	add_facade(node, cave, rng)
-	_add_life(node, cave, rng)
+	if cave.get("ice", false):
+		_add_mine(node, cave, rng)
+	else:
+		_add_life(node, cave, rng)
 	return node
 
 
@@ -64,12 +74,18 @@ static func _lining(cave: Dictionary, rng: RandomNumberGenerator) -> MeshInstanc
 	var back: float = -tunnel[0] - chamber[0] - 0.15
 	x = -tunnel[0] - cave.wall_m
 	while x > back:
-		rings.append(_ring(x, chamber[1] / 2.0, chamber[2], rng, false))
+		rings.append(_ring(x, _half_width(cave, x), chamber[2], rng, false))
 		x -= RING_STEP_M
-	rings.append(_ring(back, chamber[1] / 2.0, chamber[2], rng, false))
+	rings.append(_ring(back, _half_width(cave, back), chamber[2], rng, false))
 	var tool := _sweep(rings)
 	_cap(tool, rings[rings.size() - 1], Vector3(back - 0.8, chamber[2] * 0.45, 0))
-	return _view(tool, rock_material(ROCK_COLOR))
+	return _view(tool, _cave_material(cave, ROCK_COLOR, ICE_ROCK))
+
+
+## Demi-largeur de la salle en x : ses quatre coins sont coupés à 45° (« corner_m »).
+static func _half_width(cave: Dictionary, x: float) -> float:
+	var from_end := minf(-cave.tunnel[0] - x, x + cave.tunnel[0] + cave.chamber[0])
+	return cave.chamber[1] / 2.0 - maxf(0.0, cave.get("corner_m", 0) - maxf(from_end, 0.0))
 
 
 ## Un profil de paroi en x : murs droits (juste derrière les murs de collision) jusqu'à
@@ -121,7 +137,20 @@ static func _floor(cave: Dictionary) -> MeshInstance3D:
 	# triangles retirés autour).
 	_quad(tool, Vector2(3.2, -tunnel[0] - cave.wall_m), tunnel[1] / 2.0 + 1.2)
 	_quad(tool, Vector2(-tunnel[0] - 0.5, -tunnel[0] - chamber[0] - 1.0), chamber[1] / 2.0 + 0.7)
-	return _view(tool, rock_material(FLOOR_COLOR))
+	return _view(tool, _cave_material(cave, FLOOR_COLOR, ICE_FLOOR))
+
+
+## Les marches de pierre du seuil au relief (mêmes volumes que la collision, blockout.py entrance_steps).
+static func _add_steps(root: Node3D, cave: Dictionary) -> void:
+	var stone := flat_material(ICE_ROCK if cave.get("ice", false) else STONE_COLOR, 0.08)
+	for step: Array in cave.get("steps", []):
+		var box := BoxMesh.new()
+		box.size = Vector3(step[1], 2.0, cave.tunnel[1] + 2.0)
+		var view := MeshInstance3D.new()
+		view.mesh = box
+		view.material_override = stone
+		view.transform = frame(cave) * Transform3D(Basis(), Vector3(step[0] + step[1] / 2.0, step[2] - 1.0, 0))
+		root.add_child(view)
 
 
 static func _quad(tool: SurfaceTool, along: Vector2, half_width: float) -> void:
@@ -189,6 +218,50 @@ static func add_facade(node: Node3D, cave: Dictionary, rng: RandomNumberGenerato
 		rock.position = at
 		rock.rotation.y = rng.randf() * TAU
 		node.add_child(rock)
+
+
+# --- Mine de glace ------------------------------------------------------------------------------
+
+static func _cave_material(cave: Dictionary, plain: Color, ice: Color) -> ShaderMaterial:
+	if not cave.get("ice", false):
+		return rock_material(plain)
+	var material := rock_material(ice)
+	material.set_shader_parameter("darkest", 0.45) # la glace laisse passer un peu de jour
+	material.set_shader_parameter("stains", 0.15)
+	return material
+
+
+## Étais dans le tunnel, piliers de glace, wagonnets renversés, lampes froides au fond et chaudes à l'entrée.
+static func _add_mine(node: Node3D, cave: Dictionary, rng: RandomNumberGenerator) -> void:
+	var length: float = cave.tunnel[0]
+	var x := -2.5
+	while x > -length:
+		_put(node, "ruines/etai_mine", Vector3(x, 0.05, 0.0), 0.0)
+		x -= PROP_STEP_M
+	node.add_child(lamp(Vector3(-length * 0.35, 3.0, 0.0), 1.2, 9.0))
+	node.add_child(lamp(Vector3(-length * 0.85, 3.0, 0.0), 1.2, 9.0))
+	for pillar: Array in cave.pillars:
+		_put(node, "ruines/pilier_glace", Vector3(pillar[0], -0.6, pillar[1]), rng.randf() * TAU)
+		node.add_child(_cold_lamp(Vector3(pillar[0] + 1.6, 1.4, pillar[1] - signf(pillar[1]) * 2.0), 1.6, 11.0))
+	var middle: float = -length - cave.chamber[0] / 2.0
+	node.add_child(_cold_lamp(Vector3(middle, cave.chamber[2] - 2.0, 0.0), 2.2, 24.0))
+	for spot: Array in [[4.0, -12.0, 0.6], [-9.0, 11.5, 2.4]]:
+		_put(node, "ruines/wagonnet", Vector3(middle + spot[0], 0.05, spot[1]), spot[2])
+
+
+static func _put(node: Node3D, model: String, at: Vector3, turn: float) -> void:
+	var view := Models.instantiate(model)
+	if view == null:
+		return
+	view.position = at
+	view.rotation.y = turn
+	node.add_child(view)
+
+
+static func _cold_lamp(at: Vector3, energy: float, reach: float) -> OmniLight3D:
+	var light := lamp(at, energy, reach)
+	light.light_color = ICE_LAMP
+	return light
 
 
 # --- Vie --------------------------------------------------------------------------------------

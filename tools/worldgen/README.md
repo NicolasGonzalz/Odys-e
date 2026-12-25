@@ -15,6 +15,7 @@ le client Godot (format : `docs/WORLD_FORMAT.md`).
 | `colormap.py` | Couleurs du sol, dont les rues de la ville (même quadrillage que `odyssee_world/streets.py`) |
 | `odyssee_world/` | Le code commun, une notion par fichier (plan, blockout, dispersion, ville, relief) |
 | `dry_run.py` | Calcule la dispersion du décor et la vérifie, avec un aperçu |
+| `check_access.py` | Vérifie que chaque lieu, boss et grotte se rejoint à pied, d'après les pentes (les murs et le décor : `tests/test_world_access.cpp`) |
 | `preview.py` | Dessine l'aperçu `output/preview.png` (zones, eau, relief, lieux) |
 | `output/` | Fichiers générés, versionnés via Git LFS |
 

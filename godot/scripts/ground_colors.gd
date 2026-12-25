@@ -6,7 +6,7 @@ extends RefCounted
 ## Sol nu de chaque région (tools/worldgen/colormap.py, ZONE_COLORS).
 const REGIONS := {
 	"plaine": Color8(118, 140, 84), "foret": Color8(96, 124, 72), "ville": Color8(100, 120, 82),
-	"marais": Color8(98, 106, 82), "montagne": Color8(128, 124, 112), "coeur": Color8(64, 98, 72),
+	"marais": Color8(98, 106, 82), "montagne": Color8(208, 219, 234), "coeur": Color8(64, 98, 72),
 }
 const REGION_TOLERANCE := 0.045 # au-delà, c'est un chemin ou une berge : on ne sait pas dire la région
 
@@ -31,9 +31,13 @@ func at(x: float, z: float) -> Color:
 		clampi(int(z * _pixels_per_meter), 0, _image.get_height() - 1))
 
 
-## « herbe », « terre » ou « pierre » (route, trottoir, roche).
+const SNOW_FROM := 0.62 # plus clair et plus bleu : de la neige
+
+## « neige », « herbe », « terre » ou « pierre » (route, trottoir, roche).
 func matter(x: float, z: float) -> String:
 	var color := at(x, z)
+	if color.b > color.r and color.b > SNOW_FROM:
+		return "neige"
 	if color.g >= color.r:
 		return "herbe"
 	var spread := maxf(color.r, maxf(color.g, color.b)) - minf(color.r, minf(color.g, color.b))
