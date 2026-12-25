@@ -84,6 +84,7 @@ void OdysseeConnection::disconnect_from_server() {
     }
     _latest.reset();
     _enclosures.clear();
+    _milestones = {};
     _events.clear();
     ++_snapshotVersion; // les entités fixes affichées disparaissent
     if (_state == CONNECTING || _state == CONNECTED) {

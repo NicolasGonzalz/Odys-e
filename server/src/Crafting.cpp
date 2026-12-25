@@ -17,7 +17,8 @@ bool hasIngredients(const Inventory& inventory, const data::RecipeDef& recipe) {
 
 net::CraftOutcome startCraft(Crafting& crafting, Inventory& inventory, std::uint16_t recipe,
                              const data::Catalog& catalog,
-                             const std::function<bool(data::Station)>& isNear) {
+                             const std::function<bool(data::Station)>& isNear,
+                             const std::function<bool(quest::Milestone)>& isReady) {
     if (recipe >= catalog.recipes().size()) {
         return net::CraftOutcome::UnknownRecipe;
     }
@@ -28,7 +29,7 @@ net::CraftOutcome startCraft(Crafting& crafting, Inventory& inventory, std::uint
     if (!isNear(def.station)) {
         return net::CraftOutcome::NeedStation;
     }
-    if (!hasIngredients(inventory, def)) {
+    if (!hasIngredients(inventory, def) || (def.milestone && !isReady(*def.milestone))) {
         return net::CraftOutcome::MissingIngredients;
     }
     for (const data::ItemStack& input : def.inputs) {
@@ -44,7 +45,7 @@ std::optional<CraftDone> stepCraft(Crafting& crafting, Inventory& inventory,
         return std::nullopt;
     }
     CraftDone done{crafting.recipe, {{}, 0}};
-    if (crafting.recipe < catalog.recipes().size()) {
+    if (crafting.recipe < catalog.recipes().size() && !catalog.recipes()[crafting.recipe].milestone) {
         const data::ItemStack& output = catalog.recipes()[crafting.recipe].output;
         done.spare = {output.item, addItem(inventory, output.item, output.count, catalog)};
     }

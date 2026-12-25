@@ -1,8 +1,10 @@
 #include "CatalogDescriptions.hpp"
 
+#include "QuestView.hpp"
 #include "TextConvert.hpp"
 
 #include "odyssee/core/Config.hpp"
+#include "odyssee/quest/Mechanism.hpp"
 
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/variant.hpp>
@@ -99,6 +101,9 @@ Dictionary describeRecipe(const data::Catalog& catalog, std::size_t index) {
         inputs.push_back(describeStack(catalog, input));
     }
     shown["inputs"] = inputs;
+    // Une pièce de la trame : l'étape qu'elle franchit, et celles qu'il faut avant.
+    shown["milestone"] = recipe.milestone ? toGodot(quest::keyOf(*recipe.milestone)) : String();
+    shown["needs"] = recipe.milestone ? keysOf(quest::needsOf(*recipe.milestone)) : ::godot::PackedStringArray();
     return shown;
 }
 

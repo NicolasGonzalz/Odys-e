@@ -20,7 +20,8 @@ constexpr log::Logger kLog{"sauvegarde"};
 /// 4 : carte commune et souvenirs d'exploration (T074), tables ajoutées.
 /// 5 : postes posés et contenu des coffres, table ajoutée.
 /// 6 : heure et météo (dans meta), chaleur, poison et masque de chaque joueur, carnets de survie.
-constexpr std::int64_t kSchemaVersion = 6;
+/// 7 : étapes de la trame et artefacts au sol, tables ajoutées.
+constexpr std::int64_t kSchemaVersion = 7;
 
 constexpr std::string_view kResourcesTable = R"(
 CREATE TABLE IF NOT EXISTS resources(
@@ -53,6 +54,9 @@ CREATE TABLE IF NOT EXISTS exposure(
     masked INTEGER NOT NULL, filter INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS notes(
     player TEXT NOT NULL, kind INTEGER NOT NULL, key TEXT NOT NULL, PRIMARY KEY(player, kind, key));
+CREATE TABLE IF NOT EXISTS milestones(rank INTEGER PRIMARY KEY, key TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS relics(
+    boss TEXT PRIMARY KEY, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL);
 )";
 
 /// Ramène une valeur lue dans la base dans les bornes de son type (base abîmée ou modifiée).
@@ -150,7 +154,7 @@ std::optional<WorldSave> SaveStore::load() {
     }
     if (!loadPlayers(save) || !loadResources(save) || !loadBags(save) ||
         !loadStations(save) || !loadStory(save) || !loadMap(save) || !loadExposure(save) ||
-        !loadNotes(save) || !loadSky(save)) {
+        !loadNotes(save) || !loadQuest(save) || !loadSky(save)) {
         return std::nullopt;
     }
     return save;
@@ -250,10 +254,11 @@ bool SaveStore::store(const WorldSave& save) {
     const bool written = _db.exec("DELETE FROM players; DELETE FROM resources; DELETE FROM bags; "
                                   "DELETE FROM stations; DELETE FROM survivors; DELETE FROM journal; "
                                   "DELETE FROM map_chunks; DELETE FROM pending_chunks; "
-                                  "DELETE FROM exposure; DELETE FROM notes") &&
+                                  "DELETE FROM exposure; DELETE FROM notes; "
+                                  "DELETE FROM milestones; DELETE FROM relics") &&
                          storePlayers(save) && storeResources(save) && storeBags(save) &&
                          storeStations(save) && storeStory(save) && storeMap(save) &&
-                         storeExposure(save) && storeNotes(save) && storeMeta(save);
+                         storeExposure(save) && storeNotes(save) && storeQuest(save) && storeMeta(save);
     if (!written) {
         (void)_db.exec("ROLLBACK");
         return false;
@@ -466,6 +471,38 @@ bool SaveStore::storeNotes(const WorldSave& save) {
         }
     }
     return true;
+}
+
+bool SaveStore::loadQuest(WorldSave& save) {
+    auto steps = _db.prepare("SELECT key FROM milestones ORDER BY rank");
+    auto relics = _db.prepare("SELECT boss, x, y, z FROM relics ORDER BY boss");
+    if (!steps || !relics) {
+        return false;
+    }
+    while (steps->step()) {
+        save.milestones.push_back(steps->text(0));
+    }
+    while (relics->step()) {
+        save.relics.push_back({relics->text(0), positionAt(*relics, 1)});
+    }
+    return !steps->failed() && !relics->failed();
+}
+
+bool SaveStore::storeQuest(const WorldSave& save) {
+    auto step = _db.prepare("INSERT INTO milestones(key) VALUES (?)");
+    auto relic = _db.prepare("INSERT INTO relics VALUES (?, ?, ?, ?)");
+    if (!step || !relic) {
+        return false;
+    }
+    const bool steps = std::ranges::all_of(save.milestones, [&](const std::string& key) {
+        step->bind(1, key);
+        return step->run();
+    });
+    return steps && std::ranges::all_of(save.relics, [&](const SavedRelic& lying) {
+        relic->bind(1, lying.boss);
+        bindPosition(*relic, 2, lying.position);
+        return relic->run();
+    });
 }
 
 bool SaveStore::loadSky(WorldSave& save) {

@@ -6,7 +6,7 @@
 - **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 25 (9 mai 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 620 h, 115 tâches
+- **Charge totale :** 626 h, 116 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -38,8 +38,8 @@
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
-| M4 — Récolter, fabriquer, enquêter | 14 / 17 | 76 / 98 h | — |
-| M5 — Survivre & persister (MVP) | 31 / 36 | 216 / 262 h | T076, T112 |
+| M4 — Récolter, fabriquer, enquêter | 15 / 17 | 86 / 98 h | — |
+| M5 — Survivre & persister (MVP) | 34 / 37 | 246 / 268 h | T076 |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -192,7 +192,7 @@
 | ☑ | T066 | Coéquipier | Objets, outils et ressources | 5 | Hache, pioche, ressources au sol, icônes d'inventaire. |
 | ☑ | T068 | Les deux | Matériaux transformés et munitions | 4 | Planches, bâton, lingot de métal, munitions de pistolet et de fusil : .blend, .fbx et icônes d'inventaire, dans le style des outils. |
 | ☑ | T070 | Coéquipier | Objet carte (Blender) | 2 | Carte vierge (seule la zone de départ dessinée) : .blend, .fbx et icône d'inventaire. |
-| ☐ | T094 | Nicolas | Bunkers à code | 10 | Une grotte sur deux est un bunker fermé par une porte blindée à code : le code se trouve en explorant (note, journal, terminal d'un autre bunker), le joueur le tape sur le pavé, la porte s'ouvre pour tous et le reste (sauvegarde) ; collision de la porte suivie par la simulation partagée. |
+| ☑ | T094 | Nicolas | Bunkers à code | 10 | Cinq refuges fermés par une porte à code ; chaque code est écrit dans un indice en ville, on le tape sur le pavé, la porte s'ouvre pour tout le groupe et le reste ; testé à pied sur la vraie carte et vu en jeu. |
 
 ### Semaine 17 — du 8 mars 2027 · M4 · Nicolas 20 h · Coéquipier 0 h
 
@@ -274,13 +274,14 @@
 | ☑ | T110 | Nicolas | Décor du Site des Portes | 8 | Avant-poste, hangars à fouiller, pylônes, camions et épaves enneigés posés d’après la planche ; la glace du lac porte les joueurs et se fissure ; un joueur simulé atteint l’avant-poste et les hangars. |
 | ☑ | T111 | Nicolas | Modèles sans pièce en l’air ni face qui clignote | 4 | check_loose.py cherche les morceaux qui ne touchent rien, check_overlap.py les faces superposées ; une vingtaine de décors réparés, faces écartées à l’export, peau de la Mère fondue, camion refait, plus d’immeuble ni d’épave en l’air sur une pente. |
 
-### Semaine 25 — du 3 mai 2027 · M5 · Nicolas 68 h · Coéquipier 0 h
+### Semaine 25 — du 3 mai 2027 · M5 · Nicolas 74 h · Coéquipier 0 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
-| ◐ | T112 | Nicolas | Grand bunker de la montagne | 14 | Un très grand bunker creusé dans la montagne, suite de la trame après la zone 4 ; on y active un mécanisme (docs/ZONES.md). Indices et lore ensuite. |
-| ☐ | T113 | Nicolas | Muraille de la zone 5 | 10 | La muraille est infranchissable, montagne comprise, puis tombe quand le mécanisme du bunker est activé ; état sauvegardé ; les bêtes de la zone 5 apparaissent alors dans tout le monde. |
+| ☑ | T112 | Nicolas | Grand bunker de la montagne | 14 | Grande Porte ouverte par la clé refondue des trois morceaux, quai, wagon, hall, trois ailes à rallumer, salle de contrôle, levier et tunnel ; objectif du moment à l'écran. Indices et lore du bunker ensuite. |
+| ☑ | T113 | Nicolas | Muraille de la zone 5 | 10 | Muraille de racines infranchissable, montagne comprise ; elle rentre sous terre quand le levier est abaissé, pour tous et pour de bon ; les loups de Gaïa apparaissent alors dans les quatre autres zones. |
 | ☑ | T114 | Nicolas | Décor des Terres noyées | 8 | Barrage fissuré et station de dispersion où l’on monte et entre, voitures noyées, racines géantes à lianes, parabole, pneus, lames rouges, nuages de spores jaune-vert, plus de bitume fissuré hors des rues ; un joueur simulé atteint la crête et les deux postes. |
 | ☑ | T115 | Nicolas | Ciel et air : jour, nuit, météo, froid, gaz | 10 | Journée de 40 min, cinq météos, sommeil à plusieurs, température ressentie, manteau, toxine, masque et cartouches ; sauvegardés, testés (docs/GAMEPLAY.md § 8). |
 | ☑ | T116 | Nicolas | Ciel et air à l’écran | 10 | Soleil, lune et étoiles, pluie arrêtée par les toits, orage, blizzard ; givre, voile de gaz et masque sur la vue ; jauges, conseils et sons ; masque visible sur les autres ; torche et lampe éclairent. |
 | ☑ | T117 | Nicolas | Combat des quatre autres boss | 16 | Mère des marais, Décontamineur, fourgon et Foreur se battent : attaques, point faible, animations, effets et sons ; corps allongé, contournement des obstacles, vue et tirs sous terre ; dix minutes simulées dans chaque arène sans se coincer. |
+| ☑ | T118 | Nicolas | Indices à leur place | 6 | Chaque indice est posé près d'un marqueur de la carte (magasin, serre, hangar…) ; huit indices écrits pour la zone 4 ; un test vérifie qu'on va à pied jusqu'aux quarante. |

@@ -145,6 +145,7 @@ static func _add_room(root: Node3D, stasis: Dictionary) -> void:
 ## Plafonniers en grille ; l'un d'eux s'est décroché et pend, éteint.
 static func _add_panels(root: Node3D, ceiling: Vector3, xs: Array, zs: Array, size: Vector3) -> void:
 	var lit := _flat(PANEL_COLOR, 0.0, 2.2)
+	ShelterPower.watch_panel(lit, 2.2)
 	var dead := _flat(Color(0.30, 0.31, 0.32), 0.0)
 	var count := 0
 	for x: float in xs:
@@ -178,7 +179,7 @@ static func _add_corridor(root: Node3D, stasis: Dictionary, rng: RandomNumberGen
 	for x in range(int(start + 2.0), int(start + length), 4):
 		var lit := (x / 4) % 3 != 1
 		var panel := _box(Vector3(1.2, 0.05, 0.35), Vector3(x, top - 0.025, -0.4),
-			_flat(PANEL_COLOR, 0.0, 2.0) if lit else _flat(Color(0.3, 0.31, 0.32)))
+			_corridor_light() if lit else _flat(Color(0.3, 0.31, 0.32)))
 		root.add_child(panel)
 	var stripe := _flat(STRIPE_COLOR, 0.4)
 	for side: float in [-1.0, 1.0]:
@@ -186,6 +187,12 @@ static func _add_corridor(root: Node3D, stasis: Dictionary, rng: RandomNumberGen
 		root.add_child(_box(Vector3(length, 0.3, 0.05), Vector3(mid, floor_y + 0.15, side * (half - 0.025)),
 			_flat(SKIRT_COLOR, 0.2)))
 	_add_rubble(root, start, length, half, floor_y, rng)
+
+
+static func _corridor_light() -> ShaderMaterial:
+	var light := _flat(PANEL_COLOR, 0.0, 2.0)
+	ShelterPower.watch_panel(light, 2.0)
+	return light
 
 
 static func _add_rubble(root: Node3D, start: float, length: float, half: float, floor_y: float,

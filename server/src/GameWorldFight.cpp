@@ -23,7 +23,7 @@ constexpr std::array<KitItem, 25> kTrialKit{{
     {"shotgun", 1}, {"spear", 1}, {"gas_mask", 1}, {"mask_filter", 2}, {"bandage", 10},
     {"arrow", 40}, {"pistol_ammo", 50}, {"shotgun_ammo", 30},
     // De quoi bâtir un camp, essayer l'artisanat, boire et cuire.
-    {"workbench", 1}, {"forge", 1}, {"campfire", 1}, {"chest", 1}, {"sleeping_bag", 1},
+    {"workbench", 1}, {"forge", 1}, {"campfire", 1}, {"rope", 1}, {"sleeping_bag", 1},
     {"canteen", 1}, {"venison", 3}, {"wood_log", 20}, {"stone", 40}, {"fiber", 60}, {"ore", 30}, {"plank", 40},
 }};
 

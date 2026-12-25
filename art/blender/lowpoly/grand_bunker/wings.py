@@ -92,7 +92,7 @@ def _power(quads, colors, rng):
     top, (x0, x1), (y0, y1) = plan.POWER.high, plan.POWER.x, plan.POWER.y
     for y in (18.5, 23.5, 28.5, 33.5):
         icicles(quads, (x0 + 1, y, top - 0.5), (x1 - 1, y, top - 0.5), 26, 2.2, rng)
-    for x, y, wide in ((5.4, 34, 2.4), (13.8, 34.6, 2.8), (22.4, 34.4, 3.0), (30.6, 34, 2.4), (30.8, 18, 2.0)):
+    for x, y, wide in ((5.4, 34, 2.4), (13.8, 34.6, 2.8), (26.2, 34.6, 2.4), (30.6, 34, 2.4), (30.8, 18, 2.0)):
         drift(quads, (x, y, -0.05), (wide, wide, 0.7), rng)
     _panel(quads, colors, 17.0, 35.5)
     return parts + [sign(quads, colors, side_of(plan.POWER, "nord"), 17, 6.2, "COURANT COUPÉ", 0.7, 7.6, -90)]

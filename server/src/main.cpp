@@ -73,6 +73,7 @@ int main(int argc, char** argv) {
     }
     if (options->trial) {
         world->startTrialAt((*options->trial)[0], (*options->trial)[1]);
+        world->startTrialQuest(options->trialQuest);
         if (options->trialHour) {
             auto sky = world->sky();
             sky.clock.tick = *options->trialHour * odyssee::sim::kTicksPerHour;

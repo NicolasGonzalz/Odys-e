@@ -77,6 +77,11 @@ l'oiseau : c'est au jeu de l'élever pendant `envol` et de le descendre pendant 
 Corbeau : 9 en vol ; aigle : 12. À ces vitesses les pieds ne glissent pas ; `AnimalBody.travel(vitesse)` choisit
 l'allure et presse ou ralentit sa cadence.
 
+## Les bêtes libérées
+
+Vingt territoires de loups de Gaïa attendent dans les zones 1 à 4 (`tools/worldgen/fauna.json`, « freed », à plus de 260 m du départ). Dans la
+carte, leur nom commence par `libere/` : le serveur ne les peuple qu'une fois la muraille tombée.
+
 ## Voir et refaire
 
 ```sh

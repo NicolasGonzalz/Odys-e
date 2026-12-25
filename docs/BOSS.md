@@ -158,5 +158,5 @@ scripts/godot_assets.py && godot --headless --path godot --import
 ## À prévoir
 
 - Décider si la Sentinelle a besoin d'autres attaques (trois aujourd'hui).
-- Butin définitif : la Clé de Porte (docs/ZONES.md). Garder la victoire dans la sauvegarde.
+- Le fourgon, la Mère et la Sentinelle laissent chacun un morceau de la Grande Clé (docs/ZONES.md), une seule fois par monde.
 - Sons propres aux armes des survivants (le pistolet emprunte celui du robot).

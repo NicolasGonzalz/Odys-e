@@ -65,6 +65,7 @@ data::Catalog catalog() {
 }
 
 /// Aucun poste à côté.
+const auto noQuest = [](quest::Milestone) { return false; };
 bool byHand(data::Station station) {
     return station == data::Station::Hand;
 }
@@ -85,10 +86,10 @@ TEST_CASE("Artisanat : les ingrédients sont pris au début, le résultat arrive
     Inventory inventory = withMaterials(items);
     Crafting crafting;
 
-    CHECK(server::startCraft(crafting, inventory, 0, items, byHand) == CraftOutcome::Started);
+    CHECK(server::startCraft(crafting, inventory, 0, items, byHand, noQuest) == CraftOutcome::Started);
     CHECK(server::countItem(inventory, kStick) == 2);
     CHECK(server::countItem(inventory, kStone) == 3);
-    CHECK(server::startCraft(crafting, inventory, 0, items, byHand) == CraftOutcome::Busy);
+    CHECK(server::startCraft(crafting, inventory, 0, items, byHand, noQuest) == CraftOutcome::Busy);
 
     for (int tick = 1; tick < 10; ++tick) {
         CHECK_FALSE(server::stepCraft(crafting, inventory, items));
@@ -105,11 +106,11 @@ TEST_CASE("Artisanat : refus sans ingrédients, sans poste, ou recette inconnue 
     const auto items = catalog();
     Crafting crafting;
     Inventory empty;
-    CHECK(server::startCraft(crafting, empty, 0, items, byHand) == CraftOutcome::MissingIngredients);
+    CHECK(server::startCraft(crafting, empty, 0, items, byHand, noQuest) == CraftOutcome::MissingIngredients);
 
     Inventory inventory = withMaterials(items);
-    CHECK(server::startCraft(crafting, inventory, 1, items, byHand) == CraftOutcome::NeedStation);
-    CHECK(server::startCraft(crafting, inventory, 9, items, byHand) == CraftOutcome::UnknownRecipe);
+    CHECK(server::startCraft(crafting, inventory, 1, items, byHand, noQuest) == CraftOutcome::NeedStation);
+    CHECK(server::startCraft(crafting, inventory, 9, items, byHand, noQuest) == CraftOutcome::UnknownRecipe);
     CHECK(server::countItem(inventory, kStick) == 3);
     CHECK(crafting.ticksLeft == 0);
 }

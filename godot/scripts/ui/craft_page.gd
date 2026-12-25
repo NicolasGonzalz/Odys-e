@@ -36,6 +36,7 @@ func _ready() -> void:
 	_fill_list()
 	Game.session.inventory_changed.connect(refresh)
 	Game.session.craft_changed.connect(_on_craft)
+	Game.session.quest_changed.connect(func(_news: String, _player: int) -> void: refresh())
 
 
 func _process(delta: float) -> void:
@@ -98,6 +99,14 @@ func _show_recipe(recipe: Dictionary) -> void:
 		ready = ready and have >= input.count
 		var color := UiStyle.TEXT if have >= input.count else UiStyle.WARNING
 		_detail.add_child(_ingredient_row(input, have, color))
+	for step: String in recipe.needs:
+		var found := Quest.has(step)
+		ready = ready and found
+		var part := {"name": Quest.name_of(step), "icon": Quest.icon_of(step), "count": 1}
+		_detail.add_child(_ingredient_row(part, int(found), UiStyle.TEXT if found else UiStyle.WARNING))
+	if recipe.milestone != "" and Quest.has(recipe.milestone):
+		ready = false
+		_detail.add_child(UiStyle.label("Le groupe l'a déjà.", 15, UiStyle.DIM))
 	var at_station: bool = recipe.station == "hand" or Game.nearby_stations().has(recipe.station)
 	if not at_station:
 		_detail.add_child(UiStyle.label(NEEDS[recipe.station], 15, UiStyle.WARNING))

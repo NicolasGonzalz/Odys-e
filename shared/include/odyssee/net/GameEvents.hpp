@@ -359,6 +359,56 @@ struct ArenaState {
 };
 inline constexpr std::uint8_t kMaxBossSpecies = 7; ///< trois bits
 
+/// QuestState::news quand rien de neuf (arrivée d'un joueur).
+inline constexpr std::uint8_t kNoMilestone = 0xFF;
+
+/// Serveur → client : les étapes franchies de la trame (quest::Milestones), à l'arrivée puis à chaque progrès.
+struct QuestState {
+    std::uint16_t done = 0;
+    std::uint8_t news = kNoMilestone; ///< l'étape qui vient d'être franchie
+    std::uint8_t player = 0;          ///< par qui
+
+    friend bool operator==(const QuestState&, const QuestState&) = default;
+};
+
+/// Serveur → client : l'artefact d'un boss est au sol, ou vient d'être ramassé.
+struct RelicState {
+    std::uint8_t mechanism = 0; ///< rang (quest::mechanisms)
+    bool lying = false;
+    std::array<std::int32_t, 3> position{};
+
+    friend bool operator==(const RelicState&, const RelicState&) = default;
+};
+
+/// Client → serveur : ramasser un artefact, actionner un mécanisme à portée.
+struct UseMechanism {
+    std::uint8_t mechanism = 0;
+
+    friend bool operator==(const UseMechanism&, const UseMechanism&) = default;
+};
+
+/// Serveur → passagers : le wagon part ; ils seront à l'autre bout dans quest::kRideTicks.
+struct RideStarted {
+    std::uint8_t mechanism = 0;
+
+    friend bool operator==(const RideStarted&, const RideStarted&) = default;
+};
+
+/// Client → serveur : le code tapé sur le pavé d'un bunker à portée. S'il est bon, un QuestState l'annonce à tous.
+struct EnterCode {
+    std::uint8_t mechanism = 0;
+    std::uint16_t code = 0; ///< 0 à quest::kMaxCode
+
+    friend bool operator==(const EnterCode&, const EnterCode&) = default;
+};
+
+/// Serveur → celui qui l'a tapé : mauvais code.
+struct CodeRefused {
+    std::uint8_t mechanism = 0;
+
+    friend bool operator==(const CodeRefused&, const CodeRefused&) = default;
+};
+
 enum class GameEventType : std::uint8_t {
     InventoryContents = 1,
     MoveItem = 2,
@@ -386,6 +436,12 @@ enum class GameEventType : std::uint8_t {
     WorldSky = 24,
     SurvivalNote = 25,
     ArenaState = 26,
+    QuestState = 27,
+    RelicState = 28,
+    UseMechanism = 29,
+    RideStarted = 30,
+    EnterCode = 31,
+    CodeRefused = 32,
 };
 
 using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftStatus, PlayerDied,
@@ -393,7 +449,8 @@ using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftS
                                ResourceStruck, PlayerLook, BossStatus, BossHit, PlayerHurt,
                                WeaponFired, UseStation, MoveChestItem, ChestContents,
                                StationNotice, PlayerCrafting, WeaponReload, AnimalHit, WorldSky,
-                               SurvivalNote, ArenaState>;
+                               SurvivalNote, ArenaState, QuestState, RelicState,
+                               UseMechanism, RideStarted, EnterCode, CodeRefused>;
 
 [[nodiscard]] std::vector<std::byte> encodeGameEvent(const GameEvent& message);
 

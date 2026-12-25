@@ -10,6 +10,7 @@
 #include <memory>
 #include <random>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace odyssee::server {
@@ -18,6 +19,7 @@ namespace odyssee::server {
 struct Herd {
     const data::CreatureDef* kind = nullptr;
     Spot home;
+    bool caged = false;            ///< bête de la zone 5 qui n'arrive ici qu'une fois la muraille tombée
     bool awake = false;            ///< quelqu'un est assez près : ses animaux existent
     std::uint8_t size = 0;         ///< combien ils sont quand le troupeau est au complet
     std::uint8_t missing = 0;      ///< tués, pas encore remplacés
@@ -35,6 +37,12 @@ class FaunaField {
     static constexpr std::size_t kMaxShown = 22; ///< animaux au plus dans un snapshot
     static constexpr std::uint32_t kRenewTicks = 8 * 60 * kTickRate;
     static constexpr std::uint32_t kCarcassTicks = 4 * 60 * kTickRate;
+
+    /// Devant le nom d'un animal, sur la carte : son troupeau attend la chute de la muraille.
+    static constexpr std::string_view kCagedPrefix = "libere/";
+
+    /// La muraille de la zone 5 est-elle tombée ? Ses bêtes vivent alors partout.
+    void setCagesOpen(bool open) { _cagesOpen = open; }
 
     /// Au démarrage : les espèces, et un troupeau par marqueur dont l'animal est connu. Renvoie
     /// combien de territoires sont peuplés.
@@ -75,6 +83,7 @@ class FaunaField {
 
     std::unique_ptr<const data::CreatureCatalog> _kinds; ///< adresse fixe : les animaux pointent dedans
     std::vector<Herd> _herds;
+    bool _cagesOpen = false;
     std::uint16_t _nextId = 0;
     std::minstd_rand _dice{20261225};
 };

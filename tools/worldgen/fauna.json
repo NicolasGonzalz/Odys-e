@@ -3,10 +3,11 @@
     "Qui vit où : pour chaque zone (ou sous-région) de world_layout.json, combien de territoires de chaque animal de data/creatures.txt.",
     "Un territoire abrite un troupeau ; le serveur le peuple quand un joueur approche (server/src/fauna/).",
     "far_from_start_m : distance minimale au centre de stase, pour qu'un nouveau joueur ne tombe pas sur des loups.",
+    "freed : les troupeaux de la zone 5 qui s'y ajoutent une fois la muraille tombée (T113).",
     "above_m : altitude minimale (les bêtes blanches restent en montagne, là où il neige)."
   ],
   "seed": 20261225,
-  "far_from_start_m": { "wolf": 450, "boar": 220 },
+  "far_from_start_m": { "wolf": 450, "gaia_wolf": 260, "boar": 220 },
   "above_m": { "white_rabbit": 40, "white_wolf": 40 },
   "regions": {
     "abri": { "deer": 10, "doe": 13, "rabbit": 22, "boar": 6, "crow": 16, "squirrel": 14 },
@@ -15,5 +16,12 @@
     "centrale": { "gaia_wolf": 5, "boar": 7, "crow": 10, "doe": 3 },
     "portes": { "white_rabbit": 16, "white_wolf": 7, "eagle": 7, "deer": 3 },
     "coeur": { "gaia_wolf": 9, "doe": 7, "deer": 6, "squirrel": 12, "eagle": 3 }
+  },
+  "freed": {
+    "abri": { "gaia_wolf": 6 },
+    "bois_lisiere": { "gaia_wolf": 1 },
+    "ville": { "gaia_wolf": 5 },
+    "centrale": { "gaia_wolf": 4 },
+    "portes": { "gaia_wolf": 4 }
   }
 }

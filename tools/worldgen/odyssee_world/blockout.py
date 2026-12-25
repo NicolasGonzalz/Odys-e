@@ -345,15 +345,13 @@ def _highest(relief, a_from, a_to, half_width, step=0.5):
     return max(samples)
 
 
-def cave(label, shapes, kind, relief, bunker=False):
+def cave(label, shapes, kind, relief):
     """Grotte cachée dans le relief (`kind` : montagne ou butte, voir cave_shapes) : l'intérieur,
     un auvent de roche sur l'entrée, des bouchons dans le trou du relief et une balise. Le relief
     autour (falaise, butte, rochers) vient de generate_terrain.py ; `relief(a, b)` le lit.
-    Un bunker a les mêmes volumes, plus une porte blindée fermée à l'entrée de la salle."""
+    Un bunker a les mêmes volumes ; sa porte à code est un passage de la trame (story_spots.vault_doors)."""
     tunnel, chamber, wall = shapes[kind]["tunnel"], shapes[kind]["chamber"], shapes["wall_m"]
     boxes, lights = cave_interior(label, tunnel, chamber, wall)
-    if bunker:
-        boxes.append(bunker_door(label, tunnel, wall))
     boxes += _cut_corners(label, tunnel, chamber, wall, shapes[kind].get("corner_m", 0))
     boxes += [Box(f"{label} — pilier", (x, y, chamber[2] / 2), (2 * radius, 2 * radius, chamber[2]), ROCK, shape="cylinder")
               for x, y, radius in shapes[kind].get("pillars", [])]
@@ -378,12 +376,6 @@ def _cut_corners(label, tunnel, chamber, wall, cut):
     return [Box(f"{label} — pan coupé", (middle + a * (chamber[0] / 2 - cut / 2 + out), b * (chamber[1] / 2 - cut / 2 + out), chamber[2] / 2),
                 (wall, cut * math.sqrt(2) + wall, chamber[2]), ROCK, yaw=45 * a * b)
             for a in (-1, 1) for b in (-1, 1)]
-
-
-def bunker_door(label, tunnel, wall):
-    """Porte blindée dans l'ouverture de la salle (à code : elle reste fermée pour l'instant)."""
-    return Box(f"{label} — porte blindée", (-tunnel[0] - wall / 2, 0, tunnel[2] / 2),
-               (0.4, tunnel[1], tunnel[2]), CONCRETE)
 
 
 def cave_hole(shapes, kind, hole_length_m):

@@ -79,6 +79,7 @@ ticks = 100
 | `station` | oui | `hand` (partout), `workbench` (établi), `forge`, `campfire` (feu de camp) |
 | `input` | oui, 1 à 8 fois | ingrédient `identifiant quantité`, une ligne par objet différent |
 | `output` | oui | résultat `identifiant quantité` (au plus la pile max de l'objet) |
+| `milestone` | non | étape de la trame que la fabrication fait franchir au groupe (`quest::keyOf`) ; l'objet ne va alors dans aucun sac, et la recette attend les étapes qui la précèdent |
 | `ticks` | oui | durée de fabrication, 1 à 12000 (20 ticks = 1 s) |
 
 Les objets cités doivent exister dans `items.txt`. Quantités de 1 à 9999.
@@ -159,7 +160,7 @@ sortes de blocs :
 | `[intro capsule]` | `line` (répétée) : l'écran du réveil ; `{capsule}` est remplacé par la capsule du survivant |
 | `[survivor clé]` | `name`, `capsule`, `memory` (répétée : bribes de mémoire au réveil), et facultatives `specialty` et `skill` (spécialité et ce qu'elle apporte, montrées au choix du survivant). **Avant** les indices |
 | `[step clé]` | `number` (1 à 8), `text` : phrase du journal quand l'étape du fil est comprise |
-| `[clue clé]` | `support` (`letter` : scanné par le bracelet ; `data` : clé USB ou terminal branché, voir [BRACELET.md](BRACELET.md)), `date` (`AAAA`, `AAAA-MM` ou `AAAA-MM-JJ` : sa place sur la frise), `zone` (1 à 5), `step` (1 à 8), `reveals` (`yes` par défaut, `no` : pressentiment), `title`, `text` (répétée), `at` (« est sud » en mètres entiers depuis le point d'apparition, provisoire) ; indice personnel : `owner` (clé d'un survivant), `memory` et `generic` (répétées) |
+| `[clue clé]` | `support` (`letter` : scanné par le bracelet ; `data` : clé USB ou terminal branché, voir [BRACELET.md](BRACELET.md)), `date` (`AAAA`, `AAAA-MM` ou `AAAA-MM-JJ` : sa place sur la frise), `zone` (1 à 5), `step` (1 à 8), `reveals` (`yes` par défaut, `no` : pressentiment), `title`, `text` (répétée), `at` (« est sud » ou « est sud haut », en mètres entiers depuis le marqueur `place`), `place` (facultatif : identifiant d'un marqueur de la carte, lieu, meuble, mécanisme ou boss ; sans lui, le point d'apparition) ; l'indice est posé au sol, juste sous cette hauteur ; indice personnel : `owner` (clé d'un survivant), `memory` et `generic` (répétées) |
 
 Les clés des indices et des survivants ne changent plus une fois en jeu : le journal et les survivants sont
 sauvegardés par clé. Client et serveur lisent le même fichier (sur le réseau, un indice circule par son rang).

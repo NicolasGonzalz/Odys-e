@@ -85,6 +85,14 @@ struct SavedStation {
     friend bool operator==(const SavedStation&, const SavedStation&) = default;
 };
 
+/// Un artefact au sol : le boss qui l'a laissé, et où.
+struct SavedRelic {
+    std::string boss;
+    std::array<std::int32_t, 3> position{};
+
+    friend bool operator==(const SavedRelic&, const SavedRelic&) = default;
+};
+
 struct WorldSave {
     /// Empreinte de la carte au moment de la sauvegarde (world::fingerprintOf ; 0 sans carte).
     std::uint64_t worldFingerprint = 0;
@@ -96,6 +104,8 @@ struct WorldSave {
     std::vector<SavedSurvivor> survivors;    ///< T049
     std::vector<SavedJournalRecord> journal; ///< T049, dans l'ordre de lecture
     std::vector<net::MapChunk> map;          ///< carte commune (T074)
+    std::vector<std::string> milestones;     ///< étapes franchies de la trame (quest::keyOf)
+    std::vector<SavedRelic> relics;
 
     friend bool operator==(const WorldSave&, const WorldSave&) = default;
 };

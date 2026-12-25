@@ -82,7 +82,7 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 | décor | `u8` : 0 = bloc du blockout, 1 = volume d'un élément du décor (0 ou 1, rien d'autre) |
 
 Ce sont les blocs **solides** du blockout (sols, murs, plafonds et bouchons des grottes, centre de
-stase, porte des bunkers) et les collisions simplifiées des éléments du décor qui arrêtent le
+stase) et les collisions simplifiées des éléments du décor qui arrêtent le
 joueur : troncs, rochers, murs des maisons (porte ouverte), voitures, clôtures… (champ `colliders`
 de tools/worldgen/elements.json, posés comme dans decor.bin). Le client dessine les blocs du
 blockout, mais pas ceux du décor : il montre leurs modèles. Les blocs sans collision (balises,
@@ -94,13 +94,12 @@ lampes) et les éléments traversables (herbe, buissons, fleurs) n'y sont pas.
 
 | Champ | Type |
 |---|---|
-| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot, 4 = boss, 5 = territoire d'un troupeau (nommé d'après l'animal, `tools/worldgen/fauna.json`) |
+| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot, 4 = boss, 5 = territoire d'un troupeau (nommé d'après l'animal, précédé de `libere/` s'il attend la chute de la muraille ; `tools/worldgen/fauna.json`), 6 = mécanisme de la trame (`shared/src/quest/Mechanism.cpp`), 7 = bout de porte ou de muraille (ceux de même nom se suivent ; `shared/src/quest/Barriers.cpp`) |
 | position x, y, z | `i32` × 3 (au sol) |
 | cap | `u16` |
 | identifiant | chaîne (64 octets au plus), celui de `world_layout.json` |
 
-Les autres marqueurs de gameplay (T038 : ressources, indices, portes de zone)
-s'y ajouteront comme nouveaux types, ce qui changera la version.
+Un indice (`data/story.txt`) est posé à quelques mètres d'un de ces marqueurs, d'après son identifiant : il n'est pas dans la carte.
 
 ### `CLIM` — le climat (T115)
 

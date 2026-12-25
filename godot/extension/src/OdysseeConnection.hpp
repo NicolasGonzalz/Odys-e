@@ -5,6 +5,7 @@
 #include "OdysseeWorld.hpp"
 
 #include "odyssee/net/GameEvents.hpp"
+#include "odyssee/quest/Milestone.hpp"
 #include "odyssee/sim/Enclosure.hpp"
 #include "odyssee/client/Interpolation.hpp"
 #include "odyssee/client/ServerLink.hpp"
@@ -73,6 +74,9 @@ class OdysseeConnection : public ::godot::RefCounted {
     /// Les arènes de boss fermées en ce moment, par espèce : la prédiction bute sur leur bord comme le serveur.
     void setArena(const net::ArenaState& arena);
     [[nodiscard]] std::vector<sim::Enclosure> enclosures() const;
+    /// Où en est la trame : ses murs encore debout arrêtent la prédiction comme le serveur.
+    void setMilestones(quest::Milestones done) { _milestones = done; }
+    [[nodiscard]] quest::Milestones milestones() const { return _milestones; }
     void sendInputs(const net::InputBatch& batch);
     bool sendEvent(const net::GameEvent& event);
     [[nodiscard]] std::vector<net::GameEvent> takeEvents();
@@ -97,6 +101,7 @@ class OdysseeConnection : public ::godot::RefCounted {
     std::uint64_t _snapshotVersion = 0;
     std::uint32_t _sessionId = 0;
     std::map<std::uint8_t, sim::Enclosure> _enclosures;
+    quest::Milestones _milestones;
     State _state = OFFLINE;
     ::godot::String _status;
 };

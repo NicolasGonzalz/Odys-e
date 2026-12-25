@@ -9,7 +9,7 @@ scripts/godot_assets.py                                  # -> godot/assets
 godot --headless --path godot --import
 ```
 
-- `recettes/` : un fichier par famille (pas, récolte, interface, ambiances, robot, survie, armes, animaux, ciel). Chaque ligne de `SOUNDS` donne le
+- `recettes/` : un fichier par famille (pas, récolte, interface, ambiances, robot, survie, armes, animaux, ciel, monstres, arènes, trame). Chaque ligne de `SOUNDS` donne le
   nom, la recette, le nombre de variantes et le niveau (dB).
 - `atelier/` : découper, filtrer, mélanger, mettre en boucle, synthétiser.
 - Un nom avec plusieurs variantes est tiré au hasard en jeu, sans répéter la dernière (`SoundBank`).

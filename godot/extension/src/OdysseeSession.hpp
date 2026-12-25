@@ -6,6 +6,7 @@
 #include "Journal.hpp"
 #include "OdysseeCatalog.hpp"
 #include "OdysseeConnection.hpp"
+#include "QuestView.hpp"
 
 #include "odyssee/net/GameEvents.hpp"
 
@@ -104,6 +105,14 @@ class OdysseeSession : public ::godot::RefCounted {
     /// Heures du monde qui passent en une seconde.
     [[nodiscard]] static float get_hours_per_second();
 
+    /// La trame principale (voir QuestView) : étapes franchies par le groupe, ce qui la fait avancer.
+    [[nodiscard]] ::godot::PackedStringArray get_milestones() const { return _quest.milestones(); }
+    [[nodiscard]] ::godot::Array get_mechanisms() const { return _quest.mechanisms(); }
+    /// Ramasser un morceau de clé, actionner un mécanisme à portée (`rank` de get_mechanisms).
+    void request_use_mechanism(int rank);
+    /// Tape un code (0 à 9999) sur le pavé d'un bunker ; `code_refused` s'il est mauvais.
+    void request_enter_code(int rank, int code);
+
     /// Un autre joueur : {name, survivor (rang, -1), item (clé, vide), item_model}. Vide si inconnu.
     [[nodiscard]] ::godot::Dictionary get_player_look(int player) const;
 
@@ -133,6 +142,10 @@ class OdysseeSession : public ::godot::RefCounted {
     void operator()(const net::WorldSky& sky);
     void operator()(const net::SurvivalNote& note);
     void operator()(const net::ArenaState& arena);
+    void operator()(const net::QuestState& state);
+    void operator()(const net::RelicState& relic);
+    void operator()(const net::RideStarted& ride);
+    void operator()(const net::CodeRefused& refusal);
     template <typename ClientRequest> void operator()(const ClientRequest& /*sent, not received*/) {}
 
   protected:
@@ -154,6 +167,7 @@ class OdysseeSession : public ::godot::RefCounted {
     std::vector<net::SurvivalNote> _notes;
     std::optional<net::WorldSky> _sky;
     ExploredMap _map;
+    QuestView _quest;
     bool _greeting = false; ///< premier lot après la connexion : le journal déjà écrit
 };
 

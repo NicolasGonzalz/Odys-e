@@ -3,6 +3,7 @@
 Pour les grandes constructions (immeubles) : seules les faces visibles existent, un seul objet, des
 milliers de faces sans ralentir Blender."""
 import bmesh
+import bpy
 from mathutils import Vector
 
 from .foliage import _link
@@ -46,3 +47,23 @@ class Quads:
             face.material_index = index
             normals += [n.normalized() for n in soft]
         return _link(name, bm, self.materials, normals, leaf=0.0)
+
+    def build_solid(self, name):
+        """Pièce soudée aux normales ordinaires : pour un petit objet qui reçoit le contour noir."""
+        bm = bmesh.new()
+        for points, normals, index in self.faces:
+            face = bm.faces.new([bm.verts.new(p) for p in points])
+            face.material_index = index
+            face.normal_update()
+            if face.normal.dot(sum(normals, Vector())) < 0:
+                face.normal_flip()
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        for material in self.materials:
+            mesh.materials.append(material)
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        return obj

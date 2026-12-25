@@ -1,10 +1,10 @@
-"""Assemble le plan complet du monde : végétation, ville, ronces, lieux, marqueurs, apparition."""
+"""Assemble le plan complet du monde : végétation, ville, muraille, lieux, marqueurs, apparition."""
 import math
 import random
 from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
 
-from . import grand_bunker
+from . import grand_bunker, story_spots
 from .arenas import dress_arenas
 from .city import generate_buildings, outside_buildings
 from .doorstep import off_doorsteps
@@ -13,7 +13,7 @@ from .greenhouses import dress_greenhouses
 from .level import on_level_ground
 from .placement import LabeledActor, Placement, WorldPlan
 from .roadside import scatter_roadsides
-from .scatter import scatter_barrier, scatter_rule
+from .scatter import scatter_rule
 from .snow_site import dress_snow_site
 from .square import dress_square, squares
 from .stilt_village import dress_stilt_village
@@ -52,11 +52,8 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     for place in layout.places:
         for placement in DRESSED[place["kind"]](place, terrain, seed) if place["kind"] in DRESSED else []:
             plan.add(placement)
-    for placement in [*dress_arenas(layout, terrain, seed), *dress_snow_site(terrain, seed), *dress_drowned_lands(terrain, seed), *grand_bunker.placements()]:
+    for placement in [*dress_arenas(layout, terrain, seed), *dress_snow_site(terrain, seed), *dress_drowned_lands(terrain, seed), *grand_bunker.placements(), *story_spots.placements(layout, terrain), *story_spots.wall(layout, terrain, seed)]:
         plan.add(placement)
-    for barrier in layout.data["barriers"]:
-        for placement in scatter_barrier(barrier, layout, terrain, catalog, seed):
-            plan.add(placement)
 
     plan.labeled += _places(layout, terrain)
     plan.labeled += _markers(layout, terrain)

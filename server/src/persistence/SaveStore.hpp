@@ -37,6 +37,7 @@ class SaveStore {
     bool loadMap(WorldSave& save);
     bool loadExposure(WorldSave& save);
     bool loadNotes(WorldSave& save);
+    bool loadQuest(WorldSave& save);
     bool loadSky(WorldSave& save);
     bool storePlayers(const WorldSave& save);
     bool storeResources(const WorldSave& save);
@@ -46,6 +47,7 @@ class SaveStore {
     bool storeMap(const WorldSave& save);
     bool storeExposure(const WorldSave& save);
     bool storeNotes(const WorldSave& save);
+    bool storeQuest(const WorldSave& save);
     bool storeMeta(const WorldSave& save);
 
     sqlite::Database _db;

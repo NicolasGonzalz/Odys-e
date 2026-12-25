@@ -46,6 +46,10 @@ add_library(odyssee_shared STATIC
     src/net/ReliableReceiver.cpp
     src/net/ReliableSender.cpp
     src/net/Session.cpp
+    src/quest/Barriers.cpp
+    src/quest/Mechanism.cpp
+    src/quest/Milestone.cpp
+    src/sim/Barrier.cpp
     src/sim/Enclosure.cpp
     src/sim/FixedMath.cpp
     src/sim/Movement.cpp

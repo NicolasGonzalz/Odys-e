@@ -5,12 +5,14 @@
 #include "odyssee/data/StoryCatalog.hpp"
 #include "odyssee/net/GameMessages.hpp"
 #include "odyssee/sim/Terrain.hpp"
+#include "odyssee/world/WorldFile.hpp"
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <span>
 #include <vector>
 
 namespace odyssee::server {
@@ -27,10 +29,13 @@ class ClueField {
     /// Rayon autour du joueur dans lequel ses snapshots contiennent les indices (40 m).
     static constexpr std::int32_t kSnapshotRadius = 40 * 256;
 
-    /// Pose chaque indice de `story` à sa place (mètres depuis `spawn`), au sol. Renvoie le nombre
-    /// d'indices posés. Une seule fois, au démarrage.
+    using Position = std::array<std::int32_t, 3>;
+
+    /// Pose chaque indice de `story` au sol, près de son marqueur parmi `places` (ou de `spawn`). Renvoie le
+    /// nombre d'indices posés. Une seule fois, au démarrage.
     std::size_t place(ecs::Registry& registry, const data::StoryCatalog& story,
-                      const sim::Terrain& terrain, const std::array<std::int32_t, 3>& spawn);
+                      const sim::Terrain& terrain, std::span<const world::Marker> places,
+                      const Position& spawn);
 
     /// L'indice que vise un joueur aux pieds `feet` et de cap `yaw` (le plus proche), s'il y en a.
     [[nodiscard]] std::optional<data::ClueId> target(const ecs::Registry& registry,

@@ -8,8 +8,9 @@
 #                   date (AAAA, AAAA-MM ou AAAA-MM-JJ : sa place sur la frise du bracelet),
 #                   zone (1 à 5), step (1 à 8), reveals (yes par défaut ; no = pressentiment),
 #                   owner (survivant : indice personnel, avec memory et generic), title, text,
-#                   at = « est sud » en mètres depuis le point d'apparition (provisoire, en
-#                   attendant les marqueurs de la carte).
+#                   place = un marqueur de la carte (lieu, meuble d'un magasin, mécanisme… ; sans
+#                   lui : le point d'apparition), at = « est sud » ou « est sud haut » en mètres
+#                   depuis ce marqueur ; l'indice est posé au sol, juste sous cette hauteur.
 #
 # Les clés ne doivent plus changer une fois en jeu (journal sauvegardé). Les survivants avant les
 # indices. Textes provisoires.
@@ -131,7 +132,7 @@ step = 2
 title = Affiche délavée
 text = ODYSSÉE — UN NOUVEAU DÉPART.
 text = Les Portes s'ouvriront bientôt. Présentez-vous au centre de recrutement le plus proche.
-at = 0 -12
+at = 1 -13
 
 [clue z1_farm_diary]
 support = letter
@@ -142,7 +143,8 @@ reveals = no
 title = Carnet de la ferme
 text = La haie a doublé en une nuit. Les bêtes ne veulent plus sortir.
 text = À la radio, ils appellent ça la Floraison, comme si c'était une fête.
-at = 30 -25
+place = ferme
+at = 6 0
 
 [clue z1_mara_mission]
 support = data
@@ -155,7 +157,7 @@ text = Velin, M. Technicienne réseau des Portes.
 text = Réveil prévu : à l'arrivée, pour remettre les Portes en service côté destination.
 memory = Je devais me réveiller de l'autre côté. Je suis toujours ici.
 generic = Fiche d'une technicienne qui devait être réveillée « à l'arrivée » pour remettre des Portes en service.
-at = -3 6
+at = -4 5
 
 [clue z1_ilian_alias]
 support = letter
@@ -168,7 +170,7 @@ text = Sorel, I. Agronome.
 text = En marge, à la main : « Ce n'est pas mon nom. Ils ne doivent pas savoir. »
 memory = J'ai changé de nom en rejoignant Odyssée. Parce que j'avais travaillé pour Gaïa.
 generic = Fiche d'un passager au nom d'emprunt : quelqu'un voyageait sous une fausse identité.
-at = -1 6
+at = -5 -1
 
 [clue z1_teo_capsule]
 support = data
@@ -193,7 +195,7 @@ text = Ordre n°114 : maintenir les accès du centre fermés jusqu'à nouvel ord
 text = Aucun nouvel ordre enregistré.
 memory = La foule derrière la grille. Des enfants. Je n'ai pas ouvert.
 generic = Registre : les accès du centre ont été fermés sur ordre, la dernière nuit, et jamais rouverts.
-at = 6 -10
+at = -1 -8
 
 # --- Zone 2 : la Ville engloutie (Odyssée et les non-choisis) -----------------------------------
 
@@ -205,7 +207,8 @@ step = 3
 title = Critères de sélection
 text = 1. Compétences rares. 2. Santé. 3. Âge inférieur à 40 ans.
 text = Les familles ne sont pas garanties d'être réunies.
-at = 180 -40
+place = centre_recrutement
+at = 18 -8
 
 [clue z2_boarding_list]
 support = letter
@@ -215,7 +218,8 @@ step = 3
 title = Liste d'embarquement
 text = Places restantes : 0.
 text = Sous la liste, peint en rouge : « ET NOUS ? »
-at = 184 -36
+place = centre_recrutement
+at = 18 9
 
 [clue z2_van_log]
 support = data
@@ -225,7 +229,8 @@ step = 3
 title = Terminal du fourgon U-12
 text = Ordre en cours : disperser tout rassemblement près du centre de recrutement.
 text = Ordre suivant : aucun.
-at = 200 -20
+place = centre_recrutement
+at = -3 6
 
 [clue z2_hospital]
 support = letter
@@ -236,17 +241,19 @@ reveals = no
 title = Registre de l'hôpital
 text = Patients partis vers la forêt cette semaine : 31. Aucun corps retrouvé.
 text = Ils sont sortis seuls, calmes.
-at = 230 10
+place = pharmacie_10/armoire_pharmacie_1
+at = 2 1
 
 [clue z2_park_note]
 support = letter
 date = 2074-02
 zone = 2
 step = 5
-title = Message sur un banc
+title = Message au pied d'un arbre
 text = Maman est partie vers la forêt. Elle souriait.
 text = Les grandes bêtes l'ont laissée passer, et puis elles sont restées là, à côté d'elle.
-at = 160 30
+place = metro_inonde
+at = -14 -14
 
 [clue z2_teo_family]
 support = letter
@@ -259,7 +266,8 @@ text = Teo, on part vers les jardins du nord avec Lou. Là-bas, on ne souffre pl
 text = Rejoins-nous. — Maman
 memory = Ma mère. Ma petite sœur, Lou. Je ne les ai pas rejointes.
 generic = Un message de famille à un fils absent : « on part vers les jardins du nord ».
-at = 150 -60
+place = epicerie_12/frigo_3
+at = -2 1
 
 [clue z2_nadia_camera]
 support = data
@@ -271,7 +279,8 @@ title = Enregistrement de la caméra 4
 text = 23 h 12 — La foule force la grille du centre. L'agente Okoro recule. Elle ne tire pas.
 memory = Je n'ai pas tiré. Je m'en souviens maintenant.
 generic = Une caméra montre une agente qui recule devant la foule, sans tirer.
-at = 210 -55
+place = commissariat_08/casier_armes_3
+at = 2 0
 
 [clue z2_mara_gate_plan]
 support = data
@@ -285,7 +294,8 @@ text = PORTE URBAINE N°3 — Chantier arrêté. Budget transféré au Site des 
 text = Seul le Site sera ouvert.
 memory = Il devait y avoir des Portes partout. À la fin, il n'en restait qu'une.
 generic = Plan d'une Porte urbaine jamais terminée : tout a été transféré à un seul Site.
-at = 240 -30
+place = quincaillerie_08/rayon_piles_3
+at = -2 0
 
 [clue z2_ilian_ad]
 support = letter
@@ -298,7 +308,8 @@ text = GAÏA — LA PLANÈTE SE RÉPARE. Rapport n°1 : +40 % de couvert végét
 text = Le graphique porte des initiales : I.S.
 memory = Ce graphique, c'est moi qui l'ai tracé. J'en étais fier.
 generic = Une ancienne publicité pour un projet nommé Gaïa : « la planète se répare ».
-at = 182 -44
+place = pharmacie_13/armoire_pharmacie_1
+at = -2 1
 
 # --- Zone 3 : les Terres noyées (Gaïa) ------------------------------------------------------------
 
@@ -310,7 +321,8 @@ step = 4
 title = Rapport de lancement
 text = Phase 1 réussie. Les sols morts reprennent vie en 40 jours.
 text = Gaïa apprend vite, plus vite que prévu.
-at = -350 120
+place = centrale_gaia
+at = 61 20
 
 [clue z3_bloom_alert]
 support = data
@@ -320,7 +332,8 @@ step = 4
 title = Alerte rouge
 text = Croissance hors modèle. Gaïa ne répond plus aux commandes d'arrêt.
 text = Évacuez les zones habitées.
-at = -380 160
+place = station_dispersion_01/caisse_vivres_1
+at = -1 1
 
 [clue z3_quarantine]
 support = letter
@@ -330,7 +343,8 @@ step = 5
 title = Panneau de quarantaine
 text = ZONE DE SPORES — Masque obligatoire.
 text = Ne touchez pas aux cocons. Ne provoquez pas les gardiens.
-at = -300 100
+place = villages_pilotis
+at = 50 6
 
 [clue z3_rule_fragment]
 support = letter
@@ -339,7 +353,8 @@ zone = 3
 step = 7
 title = Gravure du fronton
 text = … PROTÉGER LA VIE, SOUS TOUTES SES FORMES, Y COMPRIS CONTRE ELLE-MÊME …
-at = -352 116
+place = centrale_gaia
+at = 44 14
 
 [clue z3_ranger_notes]
 support = letter
@@ -349,7 +364,8 @@ step = 5
 title = Carnet du garde-forestier
 text = La grande créature ne m'a pas attaqué.
 text = Elle s'est mise entre moi et les cocons, comme une mère devant ses petits.
-at = -420 60
+place = villages_pilotis
+at = 2 2
 
 [clue z3_ilian_notes]
 support = data
@@ -362,7 +378,8 @@ text = Ajout de dernière minute à la règle : « y compris contre elle-même �
 text = C'est moi qui l'ai écrit, seul, la veille du lancement. Qu'est-ce que j'ai fait ?
 memory = La règle. Ces quatre mots sont de moi. Tout ce qui est arrivé vient de là.
 generic = Note d'un chercheur : la règle de Gaïa a été modifiée au dernier moment, par un seul homme.
-at = -356 124
+place = centrale_gaia
+at = 0 64
 
 [clue z3_mara_power]
 support = data
@@ -375,7 +392,8 @@ title = Répartition de l'énergie
 text = Site des Portes : 100 %. Serres de Gaïa : 0 %. Ordre de la direction d'Odyssée.
 memory = On a coupé Gaïa pour nourrir les Portes. Je l'ai fait, avec mon équipe.
 generic = Un relevé : toute l'énergie a été détournée des serres de Gaïa vers le Site des Portes.
-at = -384 164
+place = barrage_fissure_01/casier_munitions_1
+at = -1 1
 
 [clue z3_teo_bracelet]
 support = letter
@@ -388,7 +406,8 @@ title = Bracelet d'enfant
 text = Un bracelet d'enfant pris dans la paroi d'un cocon. Gravé : « LOU ».
 memory = Le bracelet de Lou. Elle est là-dedans ?
 generic = Un bracelet d'enfant pris dans la paroi d'un cocon, comme si le cocon l'avait gardé.
-at = -440 40
+place = centrale_gaia
+at = -24 -20
 
 [clue z3_nadia_signed_order]
 support = data
@@ -401,4 +420,170 @@ text = ORDRE DE LA DIRECTION ODYSSÉE — Fermer les centres de stase aux non-s�
 text = Évacuer le personnel. Laisser les capsules en mode automatique.
 memory = Ils savaient. Ils nous ont laissés là exprès, en espérant que ça tienne.
 generic = Un ordre signé : évacuer le personnel des centres de stase et laisser les capsules seules.
-at = -390 170
+place = cave_decontamination
+at = 9 -3 -6
+
+
+# --- Les codes des bunkers (shared/src/quest/Mechanism.cpp), cachés en ville ---------------------
+
+[clue z2_code_mound]
+support = letter
+date = 2074-10-15
+zone = 2
+step = 3
+reveals = no
+title = Ordonnance griffonnée
+text = Au dos : « Refuge n°1, sous la butte, à l'ouest de la ville. On garde des médicaments pour ceux de la rue. »
+text = « Code 6315. Ne le dites pas à la radio. »
+place = pharmacie_04/armoire_pharmacie_1
+at = 2 0
+
+[clue z2_code_plain]
+support = data
+date = 2074-10-12
+zone = 2
+step = 3
+reveals = no
+title = Main courante du commissariat
+text = Matériel saisi transféré au refuge n°2, au pied de la montagne, à l'ouest de la ville.
+text = Code de la porte : 4172. Clé remise à personne.
+place = commissariat_03/casier_armes_3
+at = -2 0
+
+[clue z2_code_slope]
+support = letter
+date = 2074-09-28
+zone = 2
+step = 6
+reveals = no
+title = Bon de livraison
+text = Six caisses d'outillage pour le refuge n°3, tout au sud du plateau du Site des Portes.
+text = Laisser devant la porte si personne. Sinon : 8036.
+place = quincaillerie_07/rayon_piles_3
+at = 0 2
+
+[clue z2_code_snow]
+support = data
+date = 2074-10-16
+zone = 2
+step = 6
+reveals = no
+title = Consigne de la patrouille
+text = En cas de repli, rejoindre le refuge n°4, à l'ouest de la Grande Porte, dans la neige.
+text = Code 2958. Il n'y aura pas de deuxième convoi.
+place = commissariat_05/casier_armes_3
+at = 0 -2
+
+[clue z2_code_heart]
+support = letter
+date = 2074-10-17
+zone = 2
+step = 5
+reveals = no
+title = Carton trouvé sur le quai
+text = Refuge n°5, au nord de la ville. On y va à pied par la vallée, avant que les ronces ne ferment le passage.
+text = Code 1409. Si vous lisez ça, c'est qu'on a réussi, ou pas.
+place = metro_01/caisse_tech_2
+at = -1 -2
+
+# --- Zone 4 : le Site des Portes ----------------------------------------------------------------
+
+[clue z4_convoy]
+support = letter
+date = 2074-10-17
+zone = 4
+step = 1
+title = Feuille de route des convois
+text = Convois 1, 2 et 3 : arrivés. Convoi n°4, Site 12 : pas de nouvelles.
+text = Rayé, puis écrit dessous : « On ne l'attend plus. »
+place = col_du_plateau
+at = 3 2
+
+[clue z4_guard_letter]
+support = letter
+date = 2074-10-18
+zone = 4
+step = 3
+title = Lettre d'un garde
+text = On nous avait promis la dernière vague. La dernière vague est partie sans nous.
+text = Il reste du café, et la Sentinelle qui tourne toujours. Elle ne sait pas que c'est fini.
+place = baraque_neige_02/caisse_vivres_1
+at = 2 -1
+
+[clue z4_departure_log]
+support = data
+date = 2074-10-18
+zone = 4
+step = 6
+title = Journal des transferts
+text = Vague 1 : 412 passagers, transfert confirmé. Vague 2 : 388, confirmé. Vague 9 : 97, confirmé.
+text = 05 h 41 : plus personne dans la file. Fermeture.
+place = grande_porte_socle
+at = 2 2
+
+[clue z4_closing_order]
+support = data
+date = 2074-10-18
+zone = 4
+step = 6
+title = Dernier ordre à la Sentinelle
+text = Après la fermeture, personne n'entre et personne ne sort, sans exception.
+text = Durée de l'ordre : jusqu'au retour des Élus.
+place = sentinelle_portes
+at = 0 12
+
+[clue z4_mara_worksite]
+support = letter
+date = 2074-08
+zone = 4
+step = 6
+owner = mara
+title = Journal de chantier
+text = Essai n°31 : l'anneau a tenu onze secondes. De l'autre côté, il y avait de la lumière.
+text = Toute l'équipe a pleuré. Signé : M. Velin.
+memory = J'y étais. La Porte a marché devant moi, avant la dernière nuit. Je les ai aidés à partir.
+generic = Le journal d'une technicienne : une Porte s'est ouverte pendant un essai, et il y avait de la lumière derrière.
+place = hangar_neige_01/rayon_outils_1
+at = 0 2
+
+[clue z4_ilian_rule]
+support = data
+date = 2071-03
+zone = 4
+step = 7
+owner = ilian
+title = La règle, en entier
+text = « Protéger la vie, sous toutes ses formes, y compris contre elle-même. »
+text = Note d'Odyssée en marge : « Son auteur se cache parmi nos passagers. Ne pas le réveiller. »
+memory = Ils savaient qui j'étais. Ils m'ont laissé dormir exprès.
+generic = La règle de Gaïa, complète. Odyssée savait que son auteur dormait dans l'un de ses centres.
+place = hangar_neige_02/caisse_tech_1
+at = 2 0
+
+[clue z4_teo_refused]
+support = letter
+date = 2074-06
+zone = 4
+step = 3
+owner = teo
+title = Dossier refusé
+text = BRANDT, famille de trois personnes. Refusé : aucune compétence rare.
+text = Agrafé dessous, un dessin d'enfant : trois bonshommes devant une grande porte ronde.
+memory = C'est Lou qui l'a dessiné. Elle croyait qu'on partirait tous les trois.
+generic = Le dossier d'une famille refusée, avec un dessin d'enfant agrafé dessous.
+place = baraque_neige_01/casier_munitions_1
+at = -1 -1
+
+[clue z4_nadia_order]
+support = data
+date = 2074-10-18
+zone = 4
+step = 1
+owner = nadia
+title = Ordre n°115
+text = Destinataire : agente Okoro, Site 12. « Ouvrez les grilles. Laissez entrer tout le monde. »
+text = Statut : non transmis, ligne coupée à 23 h 08.
+memory = L'ordre existait. J'ai attendu toute la nuit un ordre qui n'est jamais arrivé.
+generic = Un ordre jamais transmis : ouvrir les grilles du Site 12 et laisser entrer tout le monde.
+place = baraque_neige_03/casier_munitions_1
+at = 1 1

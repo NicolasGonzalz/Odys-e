@@ -18,7 +18,7 @@ def hall_parts():
     room(quads, colors, plan.ARRIVAL, rng, 0.5, beams="y")
     room(quads, colors, plan.HALL, rng, 0.45)
     throat(quads, colors, plan.PARTS["grand_bunker_hall"].throats[0], rng)
-    wagon(quads, colors, plan.ARRIVAL_TRACK_X)
+    letters = wagon(quads, colors, plan.ARRIVAL_TRACK_X)
     _columns(quads, colors, rng)
     _decks(quads, colors)
     for x, y, side, high in plan.CRATES:
@@ -28,7 +28,7 @@ def hall_parts():
     for y in (-13, 13):
         for x in (-15, 5, 25):
             icicles(quads, (x - 3, y * 0.985, 20), (x + 3, y * 0.985, 20), 8, 1.3, rng)
-    return [*_signs(quads, colors), quads.build("hall"), *_pipes(colors), *_life(colors, rng)]
+    return [*letters, *_signs(quads, colors), quads.build("hall"), *_pipes(colors), *_life(colors, rng)]
 
 
 def _columns(quads, colors, rng):

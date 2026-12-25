@@ -23,6 +23,15 @@ std::vector<world::Marker> markersOf(const world::WorldFile& world, world::Marke
     return found;
 }
 
+/// Ce près de quoi un indice peut être posé : tout, sauf les murs et les troupeaux (plusieurs du même nom).
+std::vector<world::Marker> anchorsOf(const world::WorldFile& world) {
+    std::vector<world::Marker> anchors = world.markers;
+    std::erase_if(anchors, [](const world::Marker& marker) {
+        return marker.kind == world::MarkerKind::Barrier || marker.kind == world::MarkerKind::Herd;
+    });
+    return anchors;
+}
+
 } // namespace
 
 std::optional<GameWorld> loadGameWorld(const std::string& path) {
@@ -41,6 +50,9 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     auto loot = markersOf(*decoded.world, world::MarkerKind::Loot);
     const auto bosses = markersOf(*decoded.world, world::MarkerKind::Boss);
     auto herds = markersOf(*decoded.world, world::MarkerKind::Herd);
+    const auto mechanisms = markersOf(*decoded.world, world::MarkerKind::Mechanism);
+    auto barriers = markersOf(*decoded.world, world::MarkerKind::Barrier);
+    auto places = anchorsOf(*decoded.world);
     auto climate = std::move(decoded.world->climate);
     auto terrain = std::make_unique<world::WorldTerrain>(std::move(*decoded.world));
     kLog.info(
@@ -49,6 +61,9 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     GameWorld world(std::move(terrain), SpawnPoint{marker->position, marker->yaw}, fingerprint);
     world.setLootMarkers(std::move(loot));
     world.addBosses(bosses);
+    world.setPlaces(std::move(places));
+    world.setMechanisms(mechanisms);
+    world.setBarriers(std::move(barriers));
     world.setClimate(std::move(climate));
     world.setTerritories(std::move(herds));
     return world;

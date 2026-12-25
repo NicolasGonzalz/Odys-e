@@ -26,7 +26,7 @@ static func build(cave: Dictionary) -> Node3D:
 	node.add_child(_shell(cave))
 	node.add_child(_portal(cave))
 	CaveView.add_facade(node, cave, rng)
-	node.add_child(_door(cave))
+	node.add_child(VaultDoor.build(cave.id, _door(cave), _keypad(_keypad_place(cave))))
 	_add_fittings(node, cave, rng)
 	return node
 
@@ -43,7 +43,7 @@ static func _shell(cave: Dictionary) -> MeshInstance3D:
 	var door_back: float = -tunnel[0] - wall
 	_add_room(tool, Vector2(1.3, door_back), tunnel[1] / 2.0, tunnel[2])
 	var back: float = door_back - chamber[0]
-	_add_room(tool, Vector2(door_back, back), chamber[1] / 2.0, chamber[2])
+	_add_room(tool, Vector2(door_back, back - 2.0 * SKIN), chamber[1] / 2.0, chamber[2])
 	_slab(tool, Vector3(back - 0.3, 0.0, -chamber[1] / 2.0), Vector3(back - SKIN, chamber[2], chamber[1] / 2.0))
 	for side: float in [-1.0, 1.0]: # mur d'entrée de la salle, de part et d'autre de la porte
 		var from: float = tunnel[1] / 2.0
@@ -107,8 +107,7 @@ static func _portal(cave: Dictionary) -> Node3D:
 
 # --- Porte ------------------------------------------------------------------------------------
 
-## Porte blindée fermée (son volume de collision est dans le fichier monde), avec cadre, renforts,
-## volant, et le pavé à code sur le mur à droite, voyant rouge allumé.
+## Porte blindée, avec cadre, renforts et volant ; VaultDoor l'ouvre (son mur invisible : shared/src/quest/Barriers.cpp).
 static func _door(cave: Dictionary) -> Node3D:
 	var tunnel: Array = cave.tunnel
 	var node := Node3D.new()
@@ -126,7 +125,6 @@ static func _door(cave: Dictionary) -> Node3D:
 		var band := _box(Vector3(0.04, 0.25, tunnel[1] / 6.0 - 0.02), Vector3(0.19, 0.13,
 			-half + (k + 0.5) * tunnel[1] / 6.0), CaveView.flat_material(STRIPE if k % 2 == 0 else STRIPE_DARK))
 		node.add_child(band)
-	node.add_child(_keypad(Vector3(0.45, 1.35, half - 0.12)))
 	return node
 
 
@@ -151,7 +149,12 @@ static func _wheel(at: Vector3) -> Node3D:
 	return node
 
 
-## Boîtier du pavé à code, ses touches et son voyant (rouge : fermé).
+## Sur le mur du tunnel, à droite de la porte.
+static func _keypad_place(cave: Dictionary) -> Vector3:
+	return Vector3(-cave.tunnel[0] - cave.wall_m / 2.0 + 0.45, 1.35, cave.tunnel[1] / 2.0 - 0.12)
+
+
+## Boîtier du pavé à code, ses touches et son voyant (« Led » et « Glow » : VaultDoor en change la couleur).
 static func _keypad(at: Vector3) -> Node3D:
 	var node := Node3D.new()
 	node.position = at
@@ -160,8 +163,11 @@ static func _keypad(at: Vector3) -> Node3D:
 	for row in 4:
 		for column in 3:
 			node.add_child(_box(Vector3(0.03, 0.045, 0.045), Vector3(0.07, 0.07 - row * 0.06, -0.06 + column * 0.06), key))
-	node.add_child(_box(Vector3(0.03, 0.03, 0.12), Vector3(0.07, 0.13, 0.0), CaveView.flat_material(KEYPAD_LED, 0.0, 4.0)))
+	var led := _box(Vector3(0.03, 0.03, 0.12), Vector3(0.07, 0.13, 0.0), CaveView.flat_material(KEYPAD_LED, 0.0, 4.0))
+	led.name = "Led"
+	node.add_child(led)
 	var glow := CaveView.lamp(Vector3(0.3, 0.1, 0.0), 0.35, 2.5)
+	glow.name = "Glow"
 	glow.light_color = KEYPAD_LED
 	node.add_child(glow)
 	return node

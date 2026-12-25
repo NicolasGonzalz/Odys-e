@@ -1,14 +1,16 @@
 extends Control
 ## La boussole du bracelet (docs/GAMEPLAY.md § 4) : en haut de l'écran, une flèche vers le lieu choisi sur la grande
-## carte et sa distance. Annonce aussi les lieux qu'on découvre. Rien si aucun lieu n'est choisi.
+## carte et sa distance ; sans lieu choisi, le but du moment (QuestGoal). Annonce aussi les lieux qu'on découvre.
 
 const LISTEN_SECONDS := 1.0
 const ARRIVED_M := 30.0
+const NEAR_M := 6.0 # le but se voit : plus besoin de flèche
 const FROM_TOP := 46.0
 
 var _seen := {}
 var _listened := false
 var _until_listen := 0.0
+var _goal := {}
 
 
 func _ready() -> void:
@@ -22,6 +24,8 @@ func _process(delta: float) -> void:
 	if _until_listen <= 0.0 and Game.connection.get_state() == OdysseeConnection.CONNECTED:
 		_until_listen = LISTEN_SECONDS
 		_discover()
+		var feet := Game.motion.get_feet_position()
+		_goal = QuestGoal.now(feet, Zones.at(feet).get("id", ""))
 	if PlacesKnown.target != "" and _away() < ARRIVED_M:
 		Game.notify("Arrivé : %s" % PlacesKnown.name_of(PlacesKnown.target))
 		PlacesKnown.target = ""
@@ -39,16 +43,24 @@ func _discover() -> void:
 
 
 func _away() -> float:
-	var there := PlacesKnown.position_of(PlacesKnown.target) - Game.motion.get_feet_position()
-	return Vector2(there.x, there.z).length()
+	return _flat(_place() - Game.motion.get_feet_position())
+
+
+## Le lieu choisi, sinon celui du but ; Vector3.INF : rien à montrer.
+func _place() -> Vector3:
+	return PlacesKnown.position_of(PlacesKnown.target) if PlacesKnown.target != "" else _goal.get("place", Vector3.INF)
+
+
+static func _flat(away: Vector3) -> float:
+	return Vector2(away.x, away.z).length()
 
 
 func _draw() -> void:
 	var camera := get_viewport().get_camera_3d()
-	if PlacesKnown.target == "" or Game.menu_open or camera == null:
+	if Game.menu_open or camera == null or not _place().is_finite() or _away() < NEAR_M:
 		return
-	var there := PlacesKnown.position_of(PlacesKnown.target) - Game.motion.get_feet_position()
-	var text := "%s   %s" % [PlacesKnown.name_of(PlacesKnown.target), _distance(_away())]
+	var there := _place() - Game.motion.get_feet_position()
+	var text := "%s   %s" % [PlacesKnown.name_of(PlacesKnown.target) if PlacesKnown.target != "" else _goal.name, _distance(_away())]
 	var wide := UiStyle.PLAIN.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 62.0
 	var panel := Rect2((size.x - wide) / 2.0, FROM_TOP, wide, 36.0)
 	draw_rect(panel, UiStyle.SHADE)

@@ -5,6 +5,7 @@
 #   input   : un ingrédient « identifiant quantité » ; une ligne par ingrédient
 #   output  : le résultat « identifiant quantité » (une seule ligne)
 #   ticks   : durée de fabrication, 20 ticks = 1 seconde
+#   milestone : étape de la trame franchie pour tout le groupe (facultatif) ; rien ne va dans le sac
 #
 # Les identifiants d'objets viennent de items.txt. Pas fabricables (trouvés dans le monde) :
 # lampe, jumelles, GPS, armes à feu, munitions, carte, journal, piles, terminal.
@@ -137,6 +138,15 @@ input = plank 6
 output = forge 1
 ticks = 400
 
+# Le moule de la Grande Clé : ses trois morceaux y seront refondus à la forge (docs/ZONES.md).
+[recipe key_mold]
+station = workbench
+input = stone 12
+input = plank 4
+input = cloth 2
+output = key_mold 1
+ticks = 300
+
 [recipe backpack]
 station = workbench
 input = cloth 8
@@ -261,3 +271,13 @@ input = hide 4
 input = rope 2
 output = warm_coat 1
 ticks = 300
+
+# La Grande Clé : les trois morceaux laissés par les boss, fondus dans le moule.
+[recipe gate_key]
+station = forge
+input = key_mold 1
+input = ingot 6
+input = charcoal 4
+output = gate_key 1
+ticks = 600
+milestone = gate_key

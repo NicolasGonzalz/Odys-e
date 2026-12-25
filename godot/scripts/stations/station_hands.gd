@@ -29,6 +29,7 @@ var _held_seconds := 0.0
 var _spent := false # ce clic droit a déjà servi
 
 @onready var _prompt: Control = get_node("../Hud/StationPrompt")
+@onready var _keypad: Control = get_node("../Hud/Keypad")
 @onready var _bracelet: Control = get_node("../Hud/Bracelet")
 
 
@@ -55,18 +56,42 @@ func _process(delta: float) -> void:
 		_prompt.hide_all() # la vue reste libre sur ses mains
 	else:
 		_prompt.show_station(Game.aimed_station, NIGHT_USES if Game.sky.is_night() else USES, _held_seconds / HOLD_SECONDS)
-		if Game.aimed_station.is_empty() and not _show_carcass():
+		if Game.aimed_station.is_empty() and not _show_mechanism() and not _show_carcass():
 			_show_water(held)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("use") or Game.menu_open:
 		return
-	if Game.aimed_station.is_empty():
+	var mechanism := _aimed_mechanism()
+	if Game.aimed_station.is_empty() and not mechanism.is_empty():
+		_use_mechanism(mechanism)
+	elif Game.aimed_station.is_empty():
 		Refreshment.take(get_node("../Player"))
 	else:
 		_use(Game.aimed_station)
 	get_viewport().set_input_as_handled()
+
+
+## Un morceau de clé, un disjoncteur, un levier : ce que E y ferait (Quest).
+func _show_mechanism() -> bool:
+	var mechanism := _aimed_mechanism()
+	if not mechanism.is_empty():
+		_prompt.show_use(Quest.title_of(mechanism), Quest.use_of(mechanism))
+	return not mechanism.is_empty()
+
+
+func _aimed_mechanism() -> Dictionary:
+	return Quest.aimed(Game.motion.get_feet_position(), get_node("../Player").heading())
+
+
+func _use_mechanism(mechanism: Dictionary) -> void:
+	if mechanism.keypad:
+		_keypad.open(mechanism)
+	elif mechanism.missing.is_empty() and Quest.lacking(mechanism) == "":
+		Game.session.request_use_mechanism(mechanism.rank)
+	else:
+		Sounds.play_ui("refus")
 
 
 ## Un animal mort à ses pieds.

@@ -72,6 +72,7 @@ func add_lights(lights: Array) -> void:
 		lamp.distance_fade_enabled = true
 		lamp.distance_fade_begin = 80.0
 		lamp.distance_fade_length = 20.0
+		ShelterPower.watch(lamp)
 		add_child(lamp)
 
 

@@ -51,6 +51,7 @@ WorldSave GameWorld::save() const {
     }
     saveStory(save);
     saveStations(save);
+    saveQuest(save);
     save.map = {_worldMap.chunks().begin(), _worldMap.chunks().end()};
     for (const ecs::Entity bag : _bags.bags()) {
         const Placement* placement = _registry.get<Placement>(bag);
@@ -65,13 +66,14 @@ WorldSave GameWorld::save() const {
 void GameWorld::load(const WorldSave& save) {
     if (save.players.empty() && save.resources.empty() && save.bags.empty() &&
         save.journal.empty() && save.survivors.empty() && save.map.empty() &&
-        save.stations.empty()) {
+        save.stations.empty() && save.milestones.empty() && save.relics.empty()) {
         kLog.info("aucune sauvegarde : nouveau monde");
         return;
     }
     _sky = save.sky;
     loadStory(save); // l'histoire ne dépend pas de la carte
     const bool sameMap = save.worldFingerprint == _worldFingerprint;
+    loadQuest(save, sameMap);
     for (SavedPlayer player : save.players) {
         if (!sameMap) { // une position de l'ancienne carte peut tomber dans un mur
             player.position = _spawn.position;

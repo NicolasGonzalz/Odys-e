@@ -21,6 +21,10 @@ const LAMPS := {
 }
 const SPOT_COLOR := Color(0.86, 0.92, 1.0)
 
+## Les ailes sans courant : leurs néons sont éteints et la pénombre y est plus noire, seules les alertes brillent.
+const WINGS := {"casernes": "barracks_power", "generateurs": "generators_power", "stase": "stasis_power"}
+const DARK := 0.25
+
 static var _halls: Array[Dictionary] = [] # {frame: Transform3D (monde -> salle), size: Vector3}
 
 
@@ -50,10 +54,26 @@ static func _bunker(bunker: Dictionary) -> Node3D:
 	for room: Dictionary in bunker.rooms:
 		var probe := _gloom(room)
 		node.add_child(probe)
+		if WINGS.has(room.name):
+			PoweredLight.watch_gloom(probe, WINGS[room.name], DARK)
 		_halls.append({"frame": (node.transform * probe.transform).affine_inverse(), "size": probe.size})
 	for lamp: Array in bunker.lamps:
-		node.add_child(_light(Vector3(lamp[0], lamp[2], -lamp[1]), lamp[3]))
+		var light := _light(Vector3(lamp[0], lamp[2], -lamp[1]), lamp[3])
+		node.add_child(light)
+		var wing := _wing_of(bunker.rooms, lamp)
+		if wing != "" and lamp[3] != "alerte":
+			PoweredLight.watch(light, wing)
+			if lamp[3] == "neon":
+				node.add_child(PoweredLight.dead_tube(light.position + Vector3.UP * 0.1, wing))
 	return node
+
+
+## L'étape qui rend le courant à la salle de cette lampe, ou « ».
+static func _wing_of(rooms: Array, lamp: Array) -> String:
+	for room: Dictionary in rooms:
+		if WINGS.has(room.name) and lamp[0] > room.x[0] and lamp[0] < room.x[1] and lamp[1] > room.y[0] and lamp[1] < room.y[1]:
+			return WINGS[room.name]
+	return ""
 
 
 ## Aucun ciel ne descend ici : cette sonde donne à la salle sa propre lumière d'ambiance.

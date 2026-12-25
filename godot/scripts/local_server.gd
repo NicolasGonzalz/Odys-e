@@ -32,7 +32,9 @@ func start(world: String, trial := "") -> bool:
 		"--world", GamePaths.world_file(), "--data", GamePaths.data_dir(), "--save", world,
 		"--invite", code, "--stop-on-stdin-close", str(_port())])
 	if trial != "":
-		args.append_array(PackedStringArray(["--trial", trial]))
+		args.append_array(PackedStringArray(["--trial", trial.get_slice(";", 0)]))
+		if trial.contains(";"): # « x,y;étape,étape » : où en est la trame
+			args.append_array(PackedStringArray(["--quest", trial.get_slice(";", 1)]))
 	_process = OS.execute_with_pipe(binary, args, false)
 	_last_pid = _process.get("pid", 0)
 	return not _process.is_empty()

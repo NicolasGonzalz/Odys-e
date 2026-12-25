@@ -8,6 +8,7 @@
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/StationKind.hpp"
 #include "odyssee/data/StoryDef.hpp"
+#include "odyssee/quest/Mechanism.hpp"
 #include "odyssee/sim/DayClock.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
@@ -56,6 +57,7 @@ void OdysseeSession::forgetSession() {
     _notes.clear();
     _sky.reset();
     _map.clear();
+    _quest.clear();
     emit_signal("inventory_changed");
     emit_signal("map_changed");
 }
@@ -173,6 +175,41 @@ void OdysseeSession::operator()(const net::ArenaState& arena) {
     shown["half_length"] = static_cast<float>(arena.halfLength) / kUnits;
     shown["half_width"] = static_cast<float>(arena.halfWidth) / kUnits;
     emit_signal("arena_changed", shown);
+}
+
+void OdysseeSession::operator()(const net::QuestState& state) {
+    _quest.apply(state);
+    _connection->setMilestones(quest::Milestones{state.done});
+    const bool fresh = state.news != net::kNoMilestone;
+    const String news = fresh ? toGodot(quest::keyOf(static_cast<quest::Milestone>(state.news))) : String();
+    emit_signal("quest_changed", news, static_cast<int>(state.player));
+}
+
+void OdysseeSession::operator()(const net::RelicState& relic) {
+    _quest.apply(relic);
+    emit_signal("relic_changed", toGodot(quest::mechanismAt(relic.mechanism)->id), relic.lying);
+}
+
+void OdysseeSession::operator()(const net::RideStarted& ride) {
+    emit_signal("ride_started", static_cast<int>(ride.mechanism), static_cast<float>(quest::kRideTicks) / static_cast<float>(kTickRate));
+}
+
+void OdysseeSession::operator()(const net::CodeRefused& refusal) {
+    emit_signal("code_refused", static_cast<int>(refusal.mechanism));
+}
+
+void OdysseeSession::request_enter_code(int rank, int code) {
+    const quest::Mechanism* keypad = rank >= 0 ? quest::mechanismAt(static_cast<std::size_t>(rank)) : nullptr;
+    const bool typed = keypad != nullptr && keypad->kind == quest::MechanismKind::Keypad && code >= 0 && code <= quest::kMaxCode;
+    if (_connection.is_valid() && typed) {
+        _connection->sendEvent(net::EnterCode{static_cast<std::uint8_t>(rank), static_cast<std::uint16_t>(code)});
+    }
+}
+
+void OdysseeSession::request_use_mechanism(int rank) {
+    if (_connection.is_valid() && rank >= 0 && quest::mechanismAt(static_cast<std::size_t>(rank)) != nullptr) {
+        _connection->sendEvent(net::UseMechanism{static_cast<std::uint8_t>(rank)});
+    }
 }
 
 Dictionary OdysseeSession::get_player_look(int player) const {
@@ -370,6 +407,10 @@ void OdysseeSession::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_understood_steps"), &OdysseeSession::get_understood_steps);
     ClassDB::bind_method(D_METHOD("get_memories"), &OdysseeSession::get_memories);
     ClassDB::bind_method(D_METHOD("get_notes"), &OdysseeSession::get_notes);
+    ClassDB::bind_method(D_METHOD("get_milestones"), &OdysseeSession::get_milestones);
+    ClassDB::bind_method(D_METHOD("get_mechanisms"), &OdysseeSession::get_mechanisms);
+    ClassDB::bind_method(D_METHOD("request_use_mechanism", "rank"), &OdysseeSession::request_use_mechanism);
+    ClassDB::bind_method(D_METHOD("request_enter_code", "rank", "code"), &OdysseeSession::request_enter_code);
     ClassDB::bind_method(D_METHOD("get_sky"), &OdysseeSession::get_sky);
     ClassDB::bind_static_method("OdysseeSession", D_METHOD("get_hours_per_second"),
                                 &OdysseeSession::get_hours_per_second);
@@ -418,6 +459,10 @@ void OdysseeSession::_bind_methods() {
     ADD_SIGNAL(MethodInfo("clue_locked", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::INT, "owner")));
     ADD_SIGNAL(MethodInfo("map_changed"));
     ADD_SIGNAL(MethodInfo("arena_changed", PropertyInfo(Variant::DICTIONARY, "arena")));
+    ADD_SIGNAL(MethodInfo("quest_changed", PropertyInfo(Variant::STRING, "news"), PropertyInfo(Variant::INT, "player")));
+    ADD_SIGNAL(MethodInfo("code_refused", PropertyInfo(Variant::INT, "mechanism")));
+    ADD_SIGNAL(MethodInfo("ride_started", PropertyInfo(Variant::INT, "mechanism"), PropertyInfo(Variant::FLOAT, "seconds")));
+    ADD_SIGNAL(MethodInfo("relic_changed", PropertyInfo(Variant::STRING, "id"), PropertyInfo(Variant::BOOL, "lying")));
     ADD_SIGNAL(MethodInfo("sky_changed", PropertyInfo(Variant::BOOL, "leap")));
     ADD_SIGNAL(MethodInfo("note_written", PropertyInfo(Variant::INT, "kind"), PropertyInfo(Variant::INT, "subject"),
                           PropertyInfo(Variant::BOOL, "fresh")));

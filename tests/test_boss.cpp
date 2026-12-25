@@ -287,9 +287,18 @@ TEST_CASE("Boss : au pistolet, elle finit par tomber et laisse un sac") {
     }
     CHECK(health == 0);
     CHECK(shots + countItem(*world.inventoryOf(0), *ammo) == 150); // une balle par tir
+    std::optional<net::RelicState> shard;
     for (std::uint32_t i = 0; i <= lengthOf(SentinelMove::Death); ++i) {
         world.step();
+        for (const net::GameEvent& event : world.takeEvents(0)) {
+            if (const auto* relic = std::get_if<net::RelicState>(&event)) {
+                shard = *relic;
+            }
+        }
     }
+    REQUIRE(shard); // son morceau de la Grande Clé
+    CHECK(shard->lying);
+    CHECK(shard->mechanism == *quest::mechanismOf("sentinelle_portes"));
     const auto ingot = world.catalog().findItem("ingot"); // le sac peut tomber à ses pieds : déjà ramassé
     REQUIRE(ingot);
     CHECK((world.bags().size() == 1 || countItem(*world.inventoryOf(0), *ingot) > 0));

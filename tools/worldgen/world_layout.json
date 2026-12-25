@@ -119,7 +119,7 @@
     { "id": "villages_pilotis", "name": "Villages sur pilotis", "zone": "centrale", "pos": [3500, 2325],
       "radius_m": 80, "kind": "pilotis" },
     { "id": "grande_porte", "name": "La Grande Porte", "zone": "portes", "pos": [588, 600],
-      "radius_m": 120, "kind": "batiment", "height_m": 180, "holes": [[588, 542.5, 9.2, 25]] },
+      "radius_m": 120, "kind": "batiment", "height_m": 180, "holes": [[588, 542.5, 9.2, 25], [1402, 509, 9, 5]] },
     { "id": "col_du_plateau", "name": "Col du plateau", "zone": "portes", "pos": [975, 875],
       "radius_m": 30, "kind": "repere" },
     { "id": "arbre_coeur", "name": "L'Arbre-Cœur", "zone": "coeur", "pos": [2375, 425], "radius_m": 90,
@@ -128,7 +128,7 @@
 
   "barriers": [
     { "id": "muraille_ronces", "name": "Muraille de ronces", "width_m": 25,
-      "points": [[1350, 825], [2050, 925], [2800, 900], [3700, 888], [4032, 850]] }
+      "points": [[1440, 0], [1400, 120], [1345, 300], [1320, 520], [1275, 640], [1290, 740], [1350, 825], [2050, 925], [2800, 900], [3700, 888], [4032, 850]] }
   ],
 
   "bosses": [

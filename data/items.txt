@@ -476,3 +476,18 @@ stack = 1
 category = equipment
 model = objets/manteau
 warmth = 16
+
+# --- La Grande Clé (docs/ZONES.md) --------------------------------------------
+
+[item key_mold]
+name = Moule de la Grande Clé
+stack = 1
+category = resource
+model = objets/moule_cle
+
+# Jamais dans un sac : fondue, elle est au groupe entier (« milestone » dans recipes.txt).
+[item gate_key]
+name = Grande Clé
+stack = 1
+category = resource
+model = objets/grande_cle

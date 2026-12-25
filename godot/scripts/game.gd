@@ -36,6 +36,8 @@ var held_slot := 0
 var aimed_station := {}
 ## Les mains du joueur fabriquent quelque chose (CraftHands).
 var crafting := false
+## Le wagon du grand bunker emmène le joueur : il ne bouge plus (RideView).
+var traveling := false
 ## Un menu ou le bracelet est ouvert : souris libre, pas de geste.
 var menu_open := false
 ## La page que le menu principal ouvre en arrivant (« solo » après « Charger une autre partie »).
@@ -186,6 +188,7 @@ func leave_game(to_menu := true, page := "") -> void:
 		_local_server.stop()
 		_local_server = null
 	menu_open = false
+	traveling = false
 	if to_menu and is_inside_tree():
 		get_tree().paused = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

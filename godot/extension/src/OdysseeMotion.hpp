@@ -8,6 +8,7 @@
 
 #include "odyssee/client/Prediction.hpp"
 #include "odyssee/net/GameMessages.hpp"
+#include "odyssee/quest/Milestone.hpp"
 #include "odyssee/sim/Movement.hpp"
 #include "odyssee/sim/ObstacleTerrain.hpp"
 
@@ -21,6 +22,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 
 namespace odyssee::godot {
 
@@ -88,6 +90,7 @@ class OdysseeMotion : public ::godot::RefCounted {
     void startPrediction(const net::Snapshot& snapshot, net::PlayerId self);
     const sim::Terrain& movementTerrain();
     void updateObstacles(const net::Snapshot& snapshot);
+    void updateBarriers();
 
     ::godot::Ref<OdysseeWorld> _world;
     ::godot::Ref<OdysseeConnection> _connection;
@@ -95,6 +98,7 @@ class OdysseeMotion : public ::godot::RefCounted {
     /// Le terrain de la carte plus les ressources vues dans le dernier snapshot.
     std::unique_ptr<sim::ObstacleTerrain> _movement;
     const sim::Terrain* _movementBase = nullptr;
+    std::optional<quest::Milestones> _barriersFor; ///< étapes pour lesquelles les murs de _movement sont calculés
     std::unique_ptr<client::Prediction> _prediction;
     std::uint32_t _predictionSession = 0;
     std::uint64_t _seenSnapshot = 0;

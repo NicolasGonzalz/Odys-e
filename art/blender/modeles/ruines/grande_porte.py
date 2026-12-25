@@ -1,5 +1,8 @@
 """La Grande Porte : une porte ronde blindée de 13 m dans un massif de béton, ses verrous, ses bandes de danger, deux
-projecteurs, la neige sur les rebords. Fermée. La face regarde +x. 30 m de large, 25 m de haut.
+projecteurs, la neige sur les rebords. La face regarde +x. 30 m de large, 25 m de haut.
+
+Le disque est un modèle à part (grande_porte_disque) : il s'enfonce dans le sol quand la Grande Clé est posée. Derrière, un
+passage de plain-pied avec le palier du bunker, au bout de trois marches.
 
 Référence : art/concepts/ambiances/zone-4-site-des-portes-lieux.jpeg et zones-1-a-5-planche-a.jpeg.
 """
@@ -21,29 +24,50 @@ WIDE, HIGH, THICK = 30.0, 21.0, 6.0
 RADIUS, AXLE = 6.5, 7.2
 FRONT = THICK / 2
 SIDES = 24
+DOOR_HALF, DOOR_TOP, SILL = 3.33, 5.7, 0.55     # le passage derrière le disque : à la largeur du palier (plan du bunker), sur un seuil
 AXES = ((1, 0, 0), (0, 1, 0), UP)
 
+STEPS_X = (-1.2, -3.0)
+STAIRS = [((-1.8, -1.2), 0.37), ((-2.4, -1.8), 0.18)]
 
-def build():
+
+def build_disc():
+    """Le disque seul, pour grande_porte_disque.py."""
+    colors, quads = _colors(_wall()), Quads()
+    _disc(quads, colors)
+    _bolts(quads, colors)
+    return [quads.build("disque"), lettering("P-07", 1.5, (0.86, 0.88, 0.90), (FRONT + 0.62, 0, AXLE - 3.9))]
+
+
+def _wall():
     spec = importlib.util.spec_from_file_location("mur_enceinte", Path(__file__).with_name("mur_enceinte.py"))
     wall = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(wall)
-    colors, quads = wall.palette(), Quads()
-    colors |= {"door": flat_material("porte_acier", (0.38, 0.42, 0.47)), "door_dark": flat_material("porte_sombre", (0.24, 0.27, 0.32)),
+    return wall
+
+
+def _colors(wall):
+    return wall.palette() | {"door": flat_material("porte_acier", (0.38, 0.42, 0.47)), "door_dark": flat_material("porte_sombre", (0.24, 0.27, 0.32)),
                "yellow": flat_material("danger_jaune", (0.80, 0.56, 0.14)), "black": flat_material("danger_noir", (0.13, 0.13, 0.15)),
                "lamp": flat_material("projecteur", (0.80, 0.92, 1.0), emission=1.6), "red": flat_material("voyant_rouge", (1.0, 0.22, 0.12), emission=1.6)}
+
+
+def build():
+    wall = _wall()
+    colors, quads = _colors(wall), Quads()
     _mass(quads, colors, wall, random.Random(3))
     _ring(quads, colors)
-    _disc(quads, colors)
-    _bolts(quads, colors)
+    _doorway(quads, colors)
     _apron(quads, colors)
-    return [quads.build("porte"), lettering("P-07", 1.5, (0.86, 0.88, 0.90), (FRONT + 0.62, 0, AXLE - 3.9)),
-            lettering("ODYSSÉE", 1.7, (0.80, 0.83, 0.87), (FRONT + 0.14, 0, 16.6))]
+    return [quads.build("porte"), lettering("ODYSSÉE", 1.7, (0.80, 0.83, 0.87), (FRONT + 0.14, 0, 16.6))]
 
 
 def _mass(quads, colors, wall, rng):
     """Le massif, plein autour du disque, épaulé par deux tours."""
-    quads.box((-0.4, 0, HIGH / 2 - 0.5), AXES, (THICK - 0.8, WIDE, HIGH + 1), colors["wall"][1])
+    side = WIDE / 2 - DOOR_HALF
+    for way in (-1, 1):
+        quads.box((-0.4, way * (DOOR_HALF + side / 2), HIGH / 2 - 0.5), AXES, (THICK - 0.8, side, HIGH + 1), colors["wall"][1])
+    quads.box((-0.4, 0, (HIGH + DOOR_TOP) / 2), AXES, (THICK - 0.8, 2 * DOOR_HALF, HIGH - DOOR_TOP), colors["wall"][1])
     for side in (-1, 1):
         quads.box((0.5, side * (WIDE / 2 - 2.2), HIGH / 2 + 0.8), AXES, (THICK + 1.0, 4.4, HIGH + 3.6), colors["wall"][2])
         quads.box((0.5, side * (WIDE / 2 - 2.2), HIGH + 2.8), AXES, (THICK + 1.4, 4.8, 0.5), colors["snow"])
@@ -95,6 +119,23 @@ def _disc(quads, colors):
         quads.box(at, AXES, (0.03, 0.9, h), colors["rust"])
 
 
+def _doorway(quads, colors):
+    """Ce que le disque cache : le logement rond, le passage encadré d'acier, son seuil et ses marches."""
+    for k in range(SIDES):
+        a = 2 * math.pi * (k + 0.5) / SIDES
+        if AXLE + math.sin(a) * RADIUS > DOOR_TOP + 0.8:
+            quads.box(_at(a, 5.7, FRONT - 0.72), AXES, (0.16, 0.7, 0.7), colors["door_dark"])
+    front = FRONT - 0.72
+    for way in (-1, 1):
+        quads.box((front, way * (DOOR_HALF + 0.28), DOOR_TOP / 2), AXES, (0.5, 0.56, DOOR_TOP), colors["door"])
+        quads.box((-0.4, way * (DOOR_HALF - 0.02), 1.6), AXES, (THICK - 1.0, 0.08, 0.35), colors["yellow"])
+    quads.box((front, 0, DOOR_TOP + 0.3), AXES, (0.52, 2 * DOOR_HALF + 1.12, 0.6), colors["yellow"])
+    for k in range(6):
+        quads.box((front, (k - 2.5) * 1.3, DOOR_TOP + 0.3), AXES, (0.56, 0.6, 0.6), colors["black"])
+    for (x0, x1), top in [((STEPS_X[0], 3.8), SILL), *STAIRS]:
+        quads.box(((x0 + x1) / 2, 0, top - 0.5), AXES, (x1 - x0, 2 * DOOR_HALF, 1.0), colors["wall"][0])
+
+
 def _bolts(quads, colors):
     """Huit pênes gros comme des poutres, et leurs voyants."""
     for k in range(8):
@@ -108,5 +149,5 @@ def _bolts(quads, colors):
 def _apron(quads, colors):
     """Le seuil, à demi enseveli."""
     quads.box((FRONT + 2.2, 0, -0.3), AXES, (5.0, 13.0, 0.9), colors["wall"][0])
-    for a, b, h in ((-7.5, -3.5, 0.9), (-3.5, 0.5, 0.45), (0.5, 4.0, 0.7), (4.0, 7.5, 1.2)):
+    for a, b, h in ((-7.5, -3.5, 0.95), (-3.5, 0.5, 0.56), (0.5, 3.5, 0.56), (3.5, 7.5, 1.2)):
         quads.face([(FRONT + 5.5, a, -0.3), (FRONT + 5.5, b, -0.3), (FRONT + 0.6, b, h), (FRONT + 0.6, a, h)], Vector((0.4, 0, 1)).normalized(), colors["snow"])

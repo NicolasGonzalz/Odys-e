@@ -72,7 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	var move := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or Game.traveling:
 		move = Vector2.ZERO
 	if auto_walk:
 		move = Vector2(0.0, 1.0)
@@ -122,6 +122,11 @@ func _show(delta: float) -> void:
 	_camera.v_offset = randf_range(-1.0, 1.0) * _shake * 0.05
 
 
+## Le wagon change de cap sans qu'on le sente : le regard tourne avec lui.
+func turn(by: float) -> void:
+	_heading += by
+
+
 ## Un choc à proximité secoue la vue, de moins en moins jusqu'à 25 m.
 func _feel(at: Vector3, strength: float) -> void:
 	_shake = maxf(_shake, strength * clampf(1.0 - at.distance_to(position) / 25.0, 0.0, 1.0))
@@ -130,7 +135,7 @@ func _feel(at: Vector3, strength: float) -> void:
 func _buttons() -> int:
 	if auto_strike or auto_buttons != 0:
 		return auto_buttons | (OdysseeMotion.BUTTON_PRIMARY if auto_strike else 0)
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or Game.traveling:
 		return 0 # pas de geste derrière un menu
 	var buttons := 0
 	if Input.is_action_pressed("jump"):

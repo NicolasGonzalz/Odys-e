@@ -52,6 +52,7 @@ class OdysseeWorld : public ::godot::RefCounted {
 
     // --- C++ seulement ---------------------------------------------------------------------------
     [[nodiscard]] const sim::Terrain& terrain() const;
+    [[nodiscard]] std::span<const world::Marker> markers() const;
     /// Empreinte de la carte chargée (world::kNoMapFingerprint sans carte).
     [[nodiscard]] std::uint64_t fingerprint() const;
 

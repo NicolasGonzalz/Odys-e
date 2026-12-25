@@ -1,7 +1,9 @@
 // La vraie carte se parcourt à pied : un joueur simulé (mêmes pas que le serveur, murs et décor compris) suit les
 // chemins qui mènent aux arènes des boss (docs/BOSS.md). Un rocher ou une pente mal placés font échouer ce test.
 #include "odyssee/net/Quantize.hpp"
+#include "odyssee/quest/Barriers.hpp"
 #include "odyssee/sim/Movement.hpp"
+#include "odyssee/sim/ObstacleTerrain.hpp"
 #include "odyssee/world/WorldFileLoader.hpp"
 #include "odyssee/world/WorldTerrain.hpp"
 
@@ -61,6 +63,9 @@ class Walker {
         return walker;
     }
 
+    /// Les murs de la trame en plus de la carte.
+    void feel(const sim::Terrain& terrain) { _terrain = &terrain; }
+
     [[nodiscard]] bool walkTo(Point goal) {
         float best = distanceTo(goal);
         for (int tick = 0; tick < kMaxTicksPerPoint; ++tick) {
@@ -90,7 +95,7 @@ class Walker {
         input.moveForward = 127;
         const float side = _detourSeconds > 0 ? _side * 75.0F : 0.0F;
         input.yaw = net::quantizeYaw(std::atan2(goal.y - y(), goal.x - x()) * kRadToDeg + side);
-        _state = sim::step(_state, input, realTerrain());
+        _state = sim::step(_state, input, *_terrain);
     }
 
     /// Arrêté : un détour, une fois à droite, une fois à gauche, de plus en plus long.
@@ -108,6 +113,7 @@ class Walker {
     }
 
     sim::PlayerState _state;
+    const sim::Terrain* _terrain = &realTerrain();
     int _detourSeconds = 0, _length = 0, _detours = 0;
     float _side = 1.0F;
 };
@@ -251,11 +257,14 @@ TEST_CASE("Accès : le quai du grand bunker, du palier de la Grande Porte jusque
         return;
     }
     const Point quay{588, 506}; // tools/worldgen/odyssee_world/grand_bunker.py, SITES ; +x vers la porte
-    Walker walker = Walker::inside(placed(quay, 90, 47), 180);
+    Walker walker(placed(quay, 90, 66)); // dehors, dans la neige, la porte ouverte
+    checkRoute(walker, {placed(quay, 90, 58), placed(quay, 90, 54), placed(quay, 90, 47)});
+    CHECK(walker.detours() == 0);
     checkRoute(walker, {placed(quay, 90, 28), placed(quay, 90, 9), placed(quay, 90, -3), placed(quay, 90, -8.6F)});
     CHECK(walker.z() == doctest::Approx(164).epsilon(0.002));
     checkRoute(walker, {placed(quay, 90, -3), placed(quay, 90, 10), placed(quay, 90, 47)});
     CHECK(walker.z() == doctest::Approx(180).epsilon(0.002)); // et on remonte
+    checkRoute(walker, {placed(quay, 90, 66)});
 }
 
 TEST_CASE("Accès : le coeur du grand bunker, ses trois ailes, la salle de contrôle et le tunnel") {
@@ -276,4 +285,64 @@ TEST_CASE("Accès : le coeur du grand bunker, ses trois ailes, la salle de contr
     checkRoute(walker, {at(41, 7.4F), at(51.5F, 7.4F), at(51.5F, 19)});
     checkRoute(walker, {at(60, 14), at(81.5F, 11), at(95, 11), at(112, 11)});
     CHECK(walker.z() == doctest::Approx(kFloorM).epsilon(0.01));
+    checkRoute(walker, {at(119.5F, 11), at(150, 11), at(180, 11), at(191, 11), at(206, 11)}); // la galerie, puis la zone 5
+    checkRoute(walker, {at(191, 11), at(150, 11), at(112, 11)}); // et on revient par là
+    CHECK(walker.z() == doctest::Approx(kFloorM).epsilon(0.01));
+}
+
+TEST_CASE("Accès : la trame ferme la Grande Porte, les racines du tunnel et toute la muraille, puis les ouvre") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    sim::ObstacleTerrain terrain(realTerrain(), world::WorldTerrain::kPlayerRadius);
+    terrain.setBarriers(quest::closedBarriers(realTerrain().world().markers, {}));
+
+    Walker visitor({588, 572});
+    visitor.feel(terrain);
+    CHECK_FALSE(visitor.walkTo({588, 553}));
+    Walker prisoner = Walker::inside({1327, 509}, 40);
+    prisoner.feel(terrain);
+    CHECK_FALSE(prisoner.walkTo({1345, 509}));
+
+    const std::vector<std::pair<Point, Point>> crossings{{{1700, 905}, {1700, 845}}, {{2500, 945}, {2500, 880}}, {{3300, 930}, {3300, 860}}};
+    for (const auto& [outside, beyond] : crossings) {
+        Walker walker(outside);
+        walker.feel(terrain);
+        CHECK_FALSE_MESSAGE(walker.walkTo(beyond), "passé en ", walker.x(), ", ", walker.y());
+    }
+
+    terrain.setBarriers(quest::closedBarriers(realTerrain().world().markers, quest::Milestones{0xFFFF}));
+    visitor.feel(terrain);
+    CHECK(visitor.walkTo({588, 553}));
+    prisoner.feel(terrain);
+    CHECK(prisoner.walkTo({1345, 509}));
+}
+
+TEST_CASE("Accès : chaque bunker à code est fermé, puis on entre jusqu'au fond de la salle") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    const auto& markers = realTerrain().world().markers;
+    sim::ObstacleTerrain terrain(realTerrain(), world::WorldTerrain::kPlayerRadius);
+    const auto spotOf = [&](const std::string& id) {
+        const auto found = std::ranges::find(markers, id, &world::Marker::id);
+        REQUIRE(found != markers.end());
+        return Point{net::dequantizePosition(found->position[0]), net::dequantizePosition(found->position[1])};
+    };
+    for (const std::string cave : {"grotte_02", "grotte_04", "grotte_06", "grotte_08", "butte_02"}) {
+        CAPTURE(cave);
+        const Point chest = spotOf(cave + "/caisse_tech_1");
+        const Point mouth = spotOf(cave); // l'entrée du tunnel
+        const float length = std::hypot(mouth.x - chest.x, mouth.y - chest.y);
+        const Point before{chest.x + (mouth.x - chest.x) * 3 / length, chest.y + (mouth.y - chest.y) * 3 / length};
+        const auto floor = std::ranges::find(markers, cave, &world::Marker::id)->position[2];
+        Walker walker = Walker::inside(mouth, net::dequantizePosition(floor) + 0.3F);
+
+        terrain.setBarriers(quest::closedBarriers(markers, {}));
+        walker.feel(terrain);
+        CHECK_FALSE(walker.walkTo(before));
+        terrain.setBarriers(quest::closedBarriers(markers, quest::Milestones{0xFFFF}));
+        walker.feel(terrain);
+        CHECK(walker.walkTo(before));
+    }
 }

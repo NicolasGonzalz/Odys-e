@@ -138,6 +138,15 @@ TEST_CASE("Faune : un troupeau n'existe que si quelqu'un est dans les parages") 
     CHECK(field.herds().front().animals.empty());
 }
 
+TEST_CASE("Faune : une bête de la zone 5 n'arrive ailleurs qu'une fois la muraille tombée") {
+    FaunaField field = fieldOf("libere/gaia_wolf");
+    live(field, standing(120, 0), 5);
+    CHECK(field.herds().front().animals.empty());
+    field.setCagesOpen(true);
+    live(field, standing(120, 0), 5);
+    CHECK_FALSE(field.herds().front().animals.empty());
+}
+
 TEST_CASE("Faune : la biche fuit celui qui s'approche debout, et vit sa vie de loin") {
     FaunaField field = fieldOf("doe");
     const Fighter far = standing(110, 0);
@@ -347,6 +356,8 @@ TEST_CASE("Faune : sur la vraie carte, chacun dans sa zone, au sec et hors des m
     FaunaField field;
     CHECK(field.populate(creatures(), herds) == herds.size()); // tous connus de creatures.txt
     CHECK(herds.size() > 150);
+
+    field.setCagesOpen(true);
 
     // Un joueur fait le tour des territoires ; chacun vit 6 s près de lui.
     int wet = 0;

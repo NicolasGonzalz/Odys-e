@@ -95,7 +95,7 @@ jeton = SipHash-2-4(secret du serveur, IP | port | sel | période | pseudo)
 - Il n'y a plus de table de poignées de main à saturer : un flot de fausses demandes ne consomme pas de
   mémoire et ne bloque pas les vrais joueurs.
 
-### Événements fiables (T045, T047, T052, T049, T074, T096, T098, T101, T103, T078, T115, T108 ; protocole v19)
+### Événements fiables (T045, T047, T052, T049, T074, T096, T098, T101, T103, T078, T115, T108, T094, T112, T113 ; protocole v20)
 
 Le canal fiable ordonné transporte des **événements de jeu** (`net::GameEvent`, `GameEvents.hpp`) :
 un octet de type, puis le contenu ; un événement illisible est ignoré.
@@ -126,6 +126,12 @@ un octet de type, puis le contenu ; un événement illisible est ignoré.
 | `WorldSky` = 24 | serveur → client | `tick` (u16, depuis minuit), `day` (u16), `weather` (u8 : 0 clair, 1 nuageux, 2 pluie, 3 orage, 4 brouillard), `leap` (u8, 0/1 : on vient de dormir). À l'arrivée, à chaque changement de météo et chaque minute ; entre deux, le client fait avancer l'heure |
 | `SurvivalNote` = 25 | serveur → client | `kind` (u8 : 1 récolté, 2 fabriqué, 3 consommé, 4 chassé), `subject` (u16, rang dans le fichier de données), `fresh` (u8, 0/1). Tout le carnet à la connexion, puis chaque première fois |
 | `ArenaState` = 26 | serveur → client | `species` (u8), `closed` (bool), centre (3 × i32, z au plus bas), `yaw`, `halfLength`, `halfWidth` (0 : disque), `height` (u16) : l'arène d'un boss se ferme ou se rouvre ; à moins de 260 m. Le client en fait le même mur que le serveur dans sa prédiction |
+| `QuestState` = 27 | serveur → client | `done` (u16, bit n = étape n franchie, `quest::Milestone`), `news` (u8 : l'étape qui vient de l'être, 255 : aucune), `player` (u8 : par qui). À l'arrivée, puis à chaque progrès ; le client en déduit les mêmes portes fermées que le serveur |
+| `RelicState` = 28 | serveur → client | `mechanism` (u8, rang dans `quest::mechanisms`), `lying` (u8, 0/1), position (3 × i32) : le morceau de clé d'un boss est au sol, ou vient d'être ramassé |
+| `UseMechanism` = 29 | client → serveur | `mechanism` (u8) : ramasser un morceau, actionner un mécanisme à portée |
+| `RideStarted` = 30 | serveur → passagers | `mechanism` (u8) : le wagon part, ils seront à l'autre bout dans 5 s |
+| `EnterCode` = 31 | client → serveur | `mechanism` (u8), `code` (u16, 0 à 9999) : le code tapé sur le pavé d'un refuge. S'il est bon, un `QuestState` l'annonce à tous |
+| `CodeRefused` = 32 | serveur → client | `mechanism` (u8) : mauvais code, à celui qui l'a tapé |
 | `ClueLocked` = 9 | serveur → client | `clue` (u16), `owner` (u8) : indice personnel d'un survivant joué par un autre |
 | `PlayerDied` = 5 | serveur → client | `bag` (u16) : numéro d'entité du sac laissé sur place, 0 si rien à laisser. Le joueur est déjà revenu au point de repos |
 

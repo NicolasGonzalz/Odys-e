@@ -1,6 +1,7 @@
 #pragma once
 
 #include "odyssee/data/ItemDef.hpp"
+#include "odyssee/quest/Milestone.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -37,6 +38,8 @@ struct RecipeDef {
     std::vector<ItemStack> inputs; ///< ingrédients, tous différents, au moins un
     ItemStack output;
     std::uint32_t ticks = 0; ///< durée de fabrication (20 ticks = 1 s)
+    /// Étape de la trame que franchit cette fabrication ; `output` ne sert alors qu'à la montrer.
+    std::optional<quest::Milestone> milestone;
 };
 
 } // namespace odyssee::data

@@ -1,7 +1,9 @@
 extends VBoxContainer
-## Onglet Histoire : la frise des indices lus, la liste (par date) et le texte de celui qu'on
+## Onglet Histoire : le but du moment et les morceaux de la Grande Clé, la frise des indices lus, la liste (par date) et le texte de celui qu'on
 ## choisit, les étapes du fil comprises et les souvenirs retrouvés.
 
+var _goal: Label
+var _pieces: HBoxContainer
 var _timeline: Timeline
 var _list: VBoxContainer
 var _reading: Label
@@ -10,6 +12,7 @@ var _summary: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
+	add_child(_new_quest())
 	_timeline = Timeline.new()
 	add_child(_timeline)
 	var row := HBoxContainer.new()
@@ -28,6 +31,7 @@ func _ready() -> void:
 
 
 func refresh() -> void:
+	_show_quest()
 	var entries := _read_clues()
 	_timeline.dates = PackedStringArray(entries.map(func(e: Dictionary) -> String: return e.clue.date))
 	for child in _list.get_children():
@@ -47,6 +51,38 @@ func refresh() -> void:
 
 func set_accent(color: Color) -> void:
 	_timeline.accent = color
+
+
+## Le but à gauche, les trois morceaux (ou la clé refondue) à droite.
+func _new_quest() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	_goal = UiStyle.label("", 18, UiStyle.GOAL)
+	_goal.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(_goal)
+	_pieces = HBoxContainer.new()
+	row.add_child(_pieces)
+	return row
+
+
+func _show_quest() -> void:
+	var feet := Game.motion.get_feet_position()
+	_goal.text = QuestGoal.now(feet, Zones.at(feet).get("id", "")).text
+	for child in _pieces.get_children():
+		child.queue_free()
+	for step: String in ["gate_key"] if Quest.has("gate_key") else Quest.SHARDS:
+		_pieces.add_child(_piece(step))
+
+
+## Éteint tant que le groupe ne l'a pas.
+func _piece(step: String) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = UiStyle.icon(Quest.icon_of(step))
+	picture.custom_minimum_size = Vector2(44, 44)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.tooltip_text = Quest.name_of(step)
+	picture.modulate = Color.WHITE if Quest.has(step) else Color(0.0, 0.0, 0.0, 0.45)
+	return picture
 
 
 func _new_list() -> VBoxContainer:

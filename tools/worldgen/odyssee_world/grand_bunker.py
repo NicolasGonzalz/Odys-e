@@ -51,6 +51,7 @@ class Part:
     rooms: list
     throats: list = field(default_factory=list)
     solids: list = field(default_factory=list)
+    foot: float = FOOT         # le dessous du modèle, sous le sol des salles
 
 
 # --- Le quai et l'escalier de la Grande Porte ---------------------------------------------------------
@@ -68,10 +69,10 @@ QUEUE = [(1.5, y) for y in (-6, -3, 0, 3, 6)]
 
 
 def wagon_solids(track_x):
-    """La caisse creuse du wagon : plancher, toit, cloisons, porte ouverte côté quai (+x)."""
+    """La caisse creuse du wagon : plancher, toit, cloisons, poste de commande, porte ouverte côté quai (+x)."""
     x, (wide, long, high), door = (track_x[0] + track_x[1]) / 2, WAGON["size"], WAGON["door"]
     side = (long - door) / 2
-    return [("cube", (wide, long, 0.9), (x, 0, -0.45)), ("cube", (wide, long, 0.25), (x, 0, high - 0.12)),
+    return [("cube", (wide, long, 0.9), (x, 0, -0.45)), ("cube", (0.7, 1.3, 1.1), (x - wide / 2 + 0.35, 0, 0.55)), ("cube", (wide, long, 0.25), (x, 0, high - 0.12)),
             ("cube", (0.2, long, high), (x - wide / 2 + 0.1, 0, high / 2)),
             *[("cube", (0.2, side, high), (x + wide / 2 - 0.1, way * (door + side) / 2, high / 2)) for way in (-1, 1)],
             *[("cube", (wide, 0.2, high), (x, way * (long / 2 - 0.1), high / 2)) for way in (-1, 1)]]
@@ -128,6 +129,28 @@ GATE_STAIR = ((50.3, 52.7), (9.0, 9.0 + 0.3 * GATE_STEPS))     # descend vers +y
 TUNNEL = Room("tunnel", (87.0, 118.0), (8.0, 14.0), 4.6, lamps=((92, 11, 3.0, "spores"), (103, 11, 2.6, "spores"), (113, 11, 2.6, "gaia")))
 
 
+# La galerie : du tunnel, un escalier de terre et de racines descend jusqu'au pied de la montagne, en zone 5. +z : le sol du tunnel.
+GALLERY_Y, GALLERY_H = TUNNEL.y, 4.2
+GALLERY_STEPS, GALLERY_RUN = 90, 0.62
+GALLERY_X = (121.0, 121.0 + GALLERY_STEPS * GALLERY_RUN)
+MOUTH_X, MOUTH_Z = (GALLERY_X[1], 192.2), -GALLERY_STEPS * STEP
+GALLERY_LAMPS = ((127, 11, 1.0, "spores"), (141, 12.6, -5.2, "gaia"), (155, 9.4, -11.0, "spores"), (169, 12.6, -16.6, "gaia"), (182, 9.4, -19.6, "spores"))
+DOORSTEPS = [(MOUTH_X[1] + 0.9 * k, MOUTH_X[1] + 0.9 * (k + 1), MOUTH_Z - 0.23 * (k + 1)) for k in range(3)]   # (x0, x1, dessus) : dehors, la pente est plus basse
+PLUG_X = 119.5                                                 # là où les racines ferment le passage, tant que la muraille tient
+
+
+def _gallery_solids():
+    middle, wide, solids = sum(GALLERY_Y) / 2, GALLERY_Y[1] - GALLERY_Y[0], []
+    for k in range(GALLERY_STEPS):
+        solids.append(("cube", (GALLERY_RUN, wide, 0.8), (GALLERY_X[0] + GALLERY_RUN * (k + 0.5), middle, -STEP * (k + 1) - 0.4)))
+    spans = [(GALLERY_X[0] + 9 * GALLERY_RUN * k, 9 * GALLERY_RUN, -STEP * 9 * (k + 1), 9 * STEP) for k in range(GALLERY_STEPS // 9)]
+    for a, long, low, drop in spans + [(MOUTH_X[0], MOUTH_X[1] - MOUTH_X[0], MOUTH_Z, 0.0)]:
+        solids += [("cube", (long, WALL, GALLERY_H + drop + 1), (a + long / 2, edge, low + (GALLERY_H + drop) / 2)) for edge in (GALLERY_Y[0] - WALL / 2, GALLERY_Y[1] + WALL / 2)]
+        solids.append(("cube", (long, wide + 2 * WALL, SLAB), (a + long / 2, middle, low + drop + GALLERY_H + SLAB / 2 + 0.5)))
+    solids += [("cube", (b - a, wide, 0.8), ((a + b) / 2, middle, top - 0.4)) for a, b, top in DOORSTEPS]
+    return solids + [("cube", (MOUTH_X[1] - MOUTH_X[0], wide, 0.8), (sum(MOUTH_X) / 2, middle, MOUTH_Z - 0.4))]
+
+
 def _deck(x, y, z):
     return ("cube", (x[1] - x[0], y[1] - y[0], 0.2), ((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, z - 0.1))
 
@@ -164,7 +187,6 @@ def _control_solids():
     solids += [("cube", (x1 - x0, 0.3, 0.3), ((x0 + x1) / 2, y0 + 0.3 * (k + 0.5), DECK_Z - STEP * (k + 1) + 0.1)) for k in range(GATE_STEPS)]
     solids += [("cube", (x[1] - x[0], 2 * half, top), (sum(x) / 2, 0, top / 2)) for x, half, top in DAIS]
     solids += [("cube", (3.0, 3.4, 9.0), (RING_X, way * (RING_R + 0.6), 4.5)) for way in (-1, 1)]
-    solids.append(("cube", (3.0, TUNNEL.y[1] - TUNNEL.y[0], TUNNEL.high), (TUNNEL.x[1] - 1.5, sum(TUNNEL.y) / 2, TUNNEL.high / 2)))  # les racines ferment le bout
     return solids
 
 
@@ -176,6 +198,7 @@ PARTS = {
                                _wing_solids()),
     "grand_bunker_porte": Part("coeur", [CONTROL, GATE, TUNNEL], [Throat("x", (30.0, 33.0), (-1.5, 1.5), 3.0, DECK_Z), WINDOW, Throat("x", (47.0, 50.0), (6.0, 8.4), 3.0, DECK_Z), Throat("x", (84.0, 87.0), (8.4, 13.6), 4.2)],
                                _control_solids() + [("cube", (0.3, 11.0, 3.0), (48.5, -1.0, DECK_Z + 2.7))]),
+    "grand_bunker_galerie": Part("coeur", [], [Throat("x", (118.0, 121.0), (8.4, 13.6), 4.2)], _gallery_solids(), FOOT - MOUTH_Z),
 }
 
 
@@ -257,17 +280,18 @@ def solids_of(name):
 
 def lamps_of(site):
     lamps = [lamp for part in PARTS.values() if part.site == site for room in part.rooms for lamp in room.lamps]
-    return lamps + (list(SHAFT_LAMPS) if site == "quai" else [])
+    return lamps + list(SHAFT_LAMPS if site == "quai" else GALLERY_LAMPS)
 
 
 def rooms_of(site):
-    """Les salles d'un ensemble ; l'escalier de la porte compte pour une."""
-    stairwell = [Room("escalier", (SHAFT_X[0], PORCH_X[1]), (-SHAFT_W / 2, SHAFT_W / 2), 24.0)] if site == "quai" else []
-    return stairwell + [room for part in PARTS.values() if part.site == site for room in part.rooms]
+    """Les salles d'un ensemble ; l'escalier de la porte et la galerie comptent aussi."""
+    stairwells = {"quai": [Room("escalier", (SHAFT_X[0], PORCH_X[1]), (-SHAFT_W / 2, SHAFT_W / 2), 24.0)],
+                  "coeur": [Room("galerie", (TUNNEL.x[1], MOUTH_X[1] - 6), GALLERY_Y, GALLERY_H - MOUTH_Z, z=MOUTH_Z)]}
+    return stairwells[site] + [room for part in PARTS.values() if part.site == site for room in part.rooms]
 
 
 def placements():
-    """Les quatre modèles à leur place, sous la montagne."""
+    """Les cinq modèles à leur place, sous la montagne."""
     return [Placement(name, *SITES[part.site]["pos"], SITES[part.site]["floor_m"], SITES[part.site]["yaw_deg"]) for name, part in PARTS.items()]
 
 
@@ -279,9 +303,9 @@ def header():
 
 
 def element(name):
-    colliders = [{"shape": shape, "size": [round(v, 3) for v in size], "offset": [round(at[0], 3), round(at[1], 3), round(at[2] + FOOT, 3)]}
+    colliders = [{"shape": shape, "size": [round(v, 3) for v in size], "offset": [round(at[0], 3), round(at[1], 3), round(at[2] + PARTS[name].foot, 3)]}
                  for shape, size, at in solids_of(name)]
-    return {"mesh": f"ruines/{name}", "sink_m": FOOT, "footprint_m": 0, "deep": True, "lod_bias": 8, "collision": True, "cull_m": 100 if PARTS[name].site == "quai" else 170, "scale": [1, 1], "colliders": colliders,
+    return {"mesh": f"ruines/{name}", "sink_m": round(PARTS[name].foot, 3), "footprint_m": 0, "deep": True, "lod_bias": 8, "collision": True, "cull_m": 100 if PARTS[name].site == "quai" else 170, "scale": [1, 1], "colliders": colliders,
             "parts": [{"shape": "cube", "color": [0.5, 0.5, 0.53], "size": [4, 4, 4], "offset": [0, 0, 2]}]}
 
 

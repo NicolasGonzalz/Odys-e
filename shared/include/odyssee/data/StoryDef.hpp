@@ -67,9 +67,10 @@ struct ClueDef {
     std::string text;    ///< lignes séparées par \n
     std::string memory;  ///< personnel : souvenir rendu à son survivant
     std::string generic; ///< personnel : version lue quand son survivant n'est joué par personne
-    /// Où il est posé, en mètres depuis le point d'apparition du monde (est, sud), en attendant les
-    /// marqueurs de la carte (T038) : le serveur le pose au sol.
-    std::array<std::int32_t, 2> offset{};
+    /// Où il est posé : à `offset` (mètres : est, sud, haut) du marqueur `place` de la carte, ou du point
+    /// d'apparition si `place` est vide. Le serveur le pose au sol, juste sous cette hauteur.
+    std::string place;
+    std::array<std::int32_t, 3> offset{};
 
     [[nodiscard]] bool personal() const { return owner.has_value(); }
 };

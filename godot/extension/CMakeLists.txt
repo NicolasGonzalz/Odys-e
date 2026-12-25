@@ -11,6 +11,7 @@ add_library(odyssee_godot SHARED
     src/OdysseeSession.cpp
     src/OdysseeShared.cpp
     src/OdysseeWorld.cpp
+    src/QuestView.cpp
     src/ServerAddress.cpp
     src/TerrainMesh.cpp
     src/Units.cpp

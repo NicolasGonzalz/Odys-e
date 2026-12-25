@@ -3,6 +3,8 @@
 #include "resources/HarvestReach.hpp"
 #include "resources/ResourceComponents.hpp"
 
+#include "odyssee/core/Log.hpp"
+
 #include <algorithm>
 #include <utility>
 
@@ -10,34 +12,42 @@ namespace odyssee::server {
 
 namespace {
 
+constexpr log::Logger kLog{"histoire"};
 constexpr std::int32_t kUnitsPerMeter = 256;
 constexpr std::int32_t kTwoMeters = 2 * kUnitsPerMeter;
 
-/// Le sol sous un indice. Zone 1 : celui de l'abri, sous le plafond éventuel (le point
-/// d'apparition est au centre de stase) ; ailleurs, le dessus du relief.
-std::int32_t groundFor(const data::ClueDef& clue, const sim::Terrain& terrain, std::int32_t x,
-                       std::int32_t y, std::int32_t spawnZ) {
-    if (clue.zone == 1) {
-        const std::int32_t below = terrain.groundBelow(x, y, spawnZ + kTwoMeters);
-        if (below != sim::kNoGround) {
-            return below;
-        }
+/// D'où se compte la position de l'indice : son marqueur, à défaut le point d'apparition.
+ClueField::Position originOf(const data::ClueDef& clue, std::span<const world::Marker> places,
+                             const ClueField::Position& spawn) {
+    const auto found = clue.place.empty() ? places.end() : std::ranges::find(places, clue.place, &world::Marker::id);
+    if (found != places.end()) {
+        return found->position;
     }
-    return terrain.groundHeight(x, y);
+    if (!clue.place.empty() && !places.empty()) {
+        kLog.warn("indice « {} » : la carte n'a pas de lieu « {} »", clue.key, clue.place);
+    }
+    return spawn;
+}
+
+/// Au sol sous `at` : le plancher, sous un toit ou sous terre ; à défaut, le relief.
+ClueField::Position settled(const sim::Terrain& terrain, const ClueField::Position& at) {
+    const std::int32_t below = terrain.groundBelow(at[0], at[1], at[2] + kTwoMeters);
+    return {at[0], at[1], below != sim::kNoGround ? below : terrain.groundHeight(at[0], at[1])};
 }
 
 } // namespace
 
 std::size_t ClueField::place(ecs::Registry& registry, const data::StoryCatalog& story,
-                             const sim::Terrain& terrain,
-                             const std::array<std::int32_t, 3>& spawn) {
+                             const sim::Terrain& terrain, std::span<const world::Marker> places,
+                             const Position& spawn) {
     for (const data::ClueDef& clue : story.clues()) {
-        const std::int32_t x = spawn[0] + clue.offset[0] * kUnitsPerMeter;
-        const std::int32_t y = spawn[1] + clue.offset[1] * kUnitsPerMeter;
+        Position at = originOf(clue, places, spawn);
+        for (std::size_t axis = 0; axis < at.size(); ++axis) {
+            at[axis] += clue.offset[axis] * kUnitsPerMeter;
+        }
         const ecs::Entity entity = registry.create();
         registry.add<ClueNode>(entity, ClueNode{clue.id});
-        registry.add<Placement>(entity,
-                                Placement{{x, y, groundFor(clue, terrain, x, y, spawn[2])}, 0});
+        registry.add<Placement>(entity, Placement{settled(terrain, at), 0});
         registry.add<NetworkEntity>(entity, NetworkEntity{static_cast<net::EntityId>(
                                                 net::kFirstClueEntity + clue.id.value)});
         _clues.push_back(entity);

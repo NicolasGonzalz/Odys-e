@@ -16,16 +16,30 @@ static func name_of(id: String) -> String:
 
 ## [{id, position}] : les lieux dont le carré de carte est connu (carte commune ou souvenirs).
 static func seen() -> Array[Dictionary]:
-	var chunk := float(OdysseeSession.get_map_chunk_meters())
+	var known := _chunks()
+	var found: Array[Dictionary] = []
+	for marker: Dictionary in Game.world.get_markers():
+		if marker.kind == 1 and known.has(_chunk_of(marker.position)):
+			found.append(marker)
+	return found
+
+
+## Ce point est-il dans un carré de carte connu ?
+static func is_seen(place: Vector3) -> bool:
+	return place.is_finite() and _chunks().has(_chunk_of(place))
+
+
+static func _chunks() -> Dictionary:
 	var known := {}
 	for shared: bool in [true, false]:
 		for cell: Vector2i in Game.session.get_map_chunks(shared):
 			known[cell] = true
-	var found: Array[Dictionary] = []
-	for marker: Dictionary in Game.world.get_markers():
-		if marker.kind == 1 and known.has(Vector2i(floori(marker.position.x / chunk), floori(marker.position.z / chunk))):
-			found.append(marker)
-	return found
+	return known
+
+
+static func _chunk_of(place: Vector3) -> Vector2i:
+	var chunk := float(OdysseeSession.get_map_chunk_meters())
+	return Vector2i(floori(place.x / chunk), floori(place.z / chunk))
 
 
 static func position_of(id: String) -> Vector3:

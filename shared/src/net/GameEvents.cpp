@@ -1,6 +1,7 @@
 #include "odyssee/net/GameEvents.hpp"
 
 #include "odyssee/net/ByteBuffer.hpp"
+#include "odyssee/quest/Mechanism.hpp"
 #include "odyssee/sim/DayClock.hpp"
 
 #include <utility>
@@ -92,6 +93,37 @@ void writeBody(ByteWriter& w, const ArenaState& m) {
     w.writeU16(m.halfLength);
     w.writeU16(m.halfWidth);
     w.writeU16(m.height);
+}
+
+void writeBody(ByteWriter& w, const QuestState& m) {
+    w.writeU16(m.done);
+    w.writeU8(m.news);
+    w.writeU8(m.player);
+}
+
+void writeBody(ByteWriter& w, const RelicState& m) {
+    w.writeU8(m.mechanism);
+    w.writeU8(m.lying ? 1 : 0);
+    for (const std::int32_t axis : m.position) {
+        w.writeI32(axis);
+    }
+}
+
+void writeBody(ByteWriter& w, const UseMechanism& m) {
+    w.writeU8(m.mechanism);
+}
+
+void writeBody(ByteWriter& w, const RideStarted& m) {
+    w.writeU8(m.mechanism);
+}
+
+void writeBody(ByteWriter& w, const EnterCode& m) {
+    w.writeU8(m.mechanism);
+    w.writeU16(m.code);
+}
+
+void writeBody(ByteWriter& w, const CodeRefused& m) {
+    w.writeU8(m.mechanism);
 }
 
 void writeBody(ByteWriter& w, const PlayerHurt& m) {
@@ -332,6 +364,63 @@ std::optional<GameEvent> readArenaState(ByteReader& r) {
     return ArenaState{*species, *closed == 1, {*x, *y, *z}, *yaw, *halfLength, *halfWidth, *height};
 }
 
+std::optional<GameEvent> readQuestState(ByteReader& r) {
+    const auto done = r.readU16();
+    const auto news = r.readU8();
+    const auto player = r.readU8();
+    const bool known = news && (*news == kNoMilestone || *news < quest::kMilestoneCount);
+    if (!done || !known || !player || *player >= kMaxPlayers) {
+        return std::nullopt;
+    }
+    return QuestState{quest::Milestones(*done).bits(), *news, *player};
+}
+
+std::optional<GameEvent> readRelicState(ByteReader& r) {
+    const auto mechanism = r.readU8();
+    const auto lying = r.readU8();
+    const auto x = r.readI32();
+    const auto y = r.readI32();
+    const auto z = r.readI32();
+    if (!mechanism || quest::mechanismAt(*mechanism) == nullptr || !lying || *lying > 1 || !x || !y || !z) {
+        return std::nullopt;
+    }
+    return RelicState{*mechanism, *lying == 1, {*x, *y, *z}};
+}
+
+std::optional<GameEvent> readUseMechanism(ByteReader& r) {
+    const auto mechanism = r.readU8();
+    if (!mechanism || quest::mechanismAt(*mechanism) == nullptr) {
+        return std::nullopt;
+    }
+    return UseMechanism{*mechanism};
+}
+
+/// Le rang d'un mécanisme de cette sorte.
+std::optional<std::uint8_t> readRankOf(ByteReader& r, quest::MechanismKind kind) {
+    const auto rank = r.readU8();
+    const quest::Mechanism* found = rank ? quest::mechanismAt(*rank) : nullptr;
+    return found != nullptr && found->kind == kind ? rank : std::nullopt;
+}
+
+std::optional<GameEvent> readRideStarted(ByteReader& r) {
+    const auto rank = readRankOf(r, quest::MechanismKind::Ride);
+    return rank ? std::optional<GameEvent>(RideStarted{*rank}) : std::nullopt;
+}
+
+std::optional<GameEvent> readEnterCode(ByteReader& r) {
+    const auto rank = readRankOf(r, quest::MechanismKind::Keypad);
+    const auto code = r.readU16();
+    if (!rank || !code || *code > quest::kMaxCode) {
+        return std::nullopt;
+    }
+    return EnterCode{*rank, *code};
+}
+
+std::optional<GameEvent> readCodeRefused(ByteReader& r) {
+    const auto rank = readRankOf(r, quest::MechanismKind::Keypad);
+    return rank ? std::optional<GameEvent>(CodeRefused{*rank}) : std::nullopt;
+}
+
 std::optional<GameEvent> readPlayerHurt(ByteReader& r) {
     const auto damage = r.readU8();
     const auto from = r.readU16();
@@ -525,6 +614,18 @@ std::optional<GameEvent> readBody(GameEventType type, ByteReader& r) {
         return readSurvivalNote(r);
     case GameEventType::ArenaState:
         return readArenaState(r);
+    case GameEventType::QuestState:
+        return readQuestState(r);
+    case GameEventType::RelicState:
+        return readRelicState(r);
+    case GameEventType::UseMechanism:
+        return readUseMechanism(r);
+    case GameEventType::RideStarted:
+        return readRideStarted(r);
+    case GameEventType::EnterCode:
+        return readEnterCode(r);
+    case GameEventType::CodeRefused:
+        return readCodeRefused(r);
     }
     return std::nullopt;
 }

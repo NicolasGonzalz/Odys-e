@@ -96,6 +96,8 @@ void GameWorld::step() {
     _registry.each<PlayerControl, Motion>([this](ecs::Entity, PlayerControl& control,
                                                  Motion& motion) { stepPlayer(control, motion); });
 
+    stepWagons();
+
     // Systèmes « ciel » et « air » : l'heure et la météo, puis le froid et le gaz.
     stepSky();
     stepExposure();
@@ -190,6 +192,9 @@ void GameWorld::craftFor(const PlayerControl& control, Crafting& crafting, Inven
         _outbox[control.id].push_back(net::CraftStatus{done->recipe, net::CraftOutcome::Done, 0});
         note(control.id, net::NoteKind::Crafted, done->recipe);
         _spares.emplace_back(control.id, done->spare);
+        if (const auto step = _catalog.recipes()[done->recipe].milestone) {
+            finishQuestCraft(control.id, *step);
+        }
     }
 }
 
@@ -396,7 +401,8 @@ void GameWorld::startCraftFor(net::PlayerId player, std::uint16_t recipe) {
     Crafting& crafting = *_registry.get<Crafting>(*_players[player]);
     const net::CraftOutcome outcome =
         startCraft(crafting, *mutableInventoryOf(player), recipe, _catalog,
-                   [&](data::Station station) { return isNearStation(player, station); });
+                   [&](data::Station station) { return isNearStation(player, station); },
+                   [&](quest::Milestone step) { return _quest.canCraft(step); });
     const auto ticks = outcome == net::CraftOutcome::Started
                            ? static_cast<std::uint16_t>(crafting.ticksLeft)
                            : std::uint16_t{0};
@@ -430,6 +436,14 @@ void GameWorld::receiveRequest(net::PlayerId player, const net::GameEvent& reque
     }
     if (const auto* store = std::get_if<net::MoveChestItem>(&request)) {
         moveChestItem(player, *store);
+        return;
+    }
+    if (const auto* mechanism = std::get_if<net::UseMechanism>(&request)) {
+        useMechanism(player, mechanism->mechanism);
+        return;
+    }
+    if (const auto* typed = std::get_if<net::EnterCode>(&request)) {
+        enterCode(player, *typed);
         return;
     }
     if (const auto* choose = std::get_if<net::ChooseSurvivor>(&request)) {
@@ -562,6 +576,7 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     greetStory(player.id); // T049 : son survivant, puis le journal
     greetMap(player.id);   // T074 : la carte commune et ses souvenirs
     greetNotes(player.id); // T078 : son carnet de survie
+    greetQuest(player.id); // les étapes de la trame, et les artefacts au sol
     _outbox[player.id].push_back(toWorldSky(_sky));
     greetLooks(player.id); // à quoi ressemblent ceux qui sont déjà là
     giveTrialKit(player.id);

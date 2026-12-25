@@ -105,6 +105,8 @@ TEST_CASE("Ligne de commande : partie d'essai") {
     CHECK(options->savePath.empty()); // jamais dans une vraie partie
     CHECK_FALSE(options->trialHour.has_value());
     CHECK(parse({"--trial", "588,650,22"})->trialHour == 22U);
+    CHECK(parse({"--trial", "588,650", "--quest", "city_shard,sentinelle_portes"})->trialQuest.size() == 2);
+    CHECK_FALSE(parse({"--trial", "588,650", "--quest", "city_shard,inconnu"}).has_value());
     CHECK_FALSE(parse({"--trial", "588,650,24"}).has_value());
     CHECK_FALSE(parse({"--trial", "588"}).has_value());
     CHECK_FALSE(parse({"--trial", "a,b"}).has_value());

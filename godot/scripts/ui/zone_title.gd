@@ -8,15 +8,6 @@ const FADE_PER_SECOND := 1.6
 const NAME_SECONDS := 5.0
 const BOX := 17.0
 
-## Provisoire : le but propre à chaque zone, sans suivi, en attendant les quêtes.
-const GOALS := {
-	"abri": "Rejoindre la ville engloutie",
-	"ville": "Trouver la clé d'accès",
-	"centrale": "Entrer dans la grande serre",
-	"portes": "Trouver la clé de Porte",
-	"coeur": "Atteindre le Cœur",
-}
-
 var _zone := {}
 var _wanted := {}
 var _shown := 0.0 # le but
@@ -24,6 +15,7 @@ var _named := 0.0 # le nom
 var _name_left := 0.0
 var _bracelet_shown := false
 var _until_listen := 0.0
+var _goal := ""
 
 @onready var _bracelet: Control = $"../Bracelet"
 
@@ -38,7 +30,9 @@ func _process(delta: float) -> void:
 	_until_listen -= delta
 	if _until_listen <= 0.0:
 		_until_listen = LISTEN_SECONDS
-		_wanted = Zones.at(Game.motion.get_feet_position())
+		var feet := Game.motion.get_feet_position()
+		_wanted = Zones.at(feet)
+		_follow(QuestGoal.now(feet, _wanted.get("id", "")).text)
 	_name_left -= delta
 	var here := _zone == _wanted
 	var before := Vector2(_shown, _named)
@@ -52,12 +46,18 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func _follow(goal: String) -> void:
+	if goal != _goal:
+		_goal = goal
+		queue_redraw()
+
+
 func _draw() -> void:
 	if _zone.is_empty():
 		return
 	_draw_name()
 	if not _bracelet.visible: # il passerait dessous
-		_draw_goal(GOALS.get(_zone.id, ""))
+		_draw_goal(_goal)
 
 
 func _draw_name() -> void:

@@ -113,6 +113,26 @@ TEST_CASE("GameEvents : carte (T074)") {
     CHECK_FALSE(decodeGameEvent(bytes));
 }
 
+TEST_CASE("GameEvents : trame principale") {
+    const std::vector<GameEvent> events{QuestState{0x03, 1, 2}, QuestState{0, odyssee::net::kNoMilestone, 0},
+                                        RelicState{1, true, {-5, 600, 7}}, RelicState{0, false, {}}, UseMechanism{4},
+                                        RideStarted{10}, EnterCode{12, 4172}, CodeRefused{16}};
+    for (const GameEvent& event : events) {
+        const auto decoded = decodeGameEvent(encodeGameEvent(event));
+        REQUIRE(decoded);
+        CHECK(*decoded == event);
+        auto bytes = encodeGameEvent(event);
+        bytes.pop_back(); // tronqué
+        CHECK_FALSE(decodeGameEvent(bytes));
+    }
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(QuestState{0, 99, 0})));   // étape inconnue
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(UseMechanism{200})));      // mécanisme inconnu
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(RideStarted{4})));         // pas un wagon
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(EnterCode{4, 1000})));     // pas un pavé
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(EnterCode{12, 10000})));   // cinq chiffres
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(RelicState{200, true, {}})));
+}
+
 TEST_CASE("GameEvents : combat contre un boss") {
     const std::vector<GameEvent> events{BossStatus{10752, 420, 600}, BossStatus{10752, 0, 0},
                                         BossHit{10752, 3, BossHitKind::Weak, 30},

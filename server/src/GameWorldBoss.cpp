@@ -193,6 +193,7 @@ void GameWorld::dropSpoils(const BossLair& lair) {
     const Boss& boss = bodyOf(lair);
     const Spot front = moved(boss.at, boss.yaw, boss.shape.nose + boss.shape.elbowRoom + 1.5);
     (void)_bags.drop(_registry, toUnits(front), contents);
+    dropRelicOf(markerOf(lair), front, boss.yaw);
     kLog.info("boss vaincu : {}", markerOf(lair));
 }
 

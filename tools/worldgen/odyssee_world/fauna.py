@@ -12,19 +12,23 @@ APART_M = 55        # entre deux territoires
 WALLS_M = 6         # marge autour d'un lieu bâti (sauf en ville)
 
 
+FREED = "libere/"   # comme FaunaField::kCagedPrefix
+
+
 def territories(layout, rules, ground):
-    """[(espèce, (x, y, z))], toujours les mêmes pour la même graine."""
+    """[(espèce, (x, y, z))] ; après « regions », les bêtes que la chute de la muraille libère. Toujours les mêmes pour la même graine."""
     dice = random.Random(rules["seed"])
     start = next(place["pos"] for place in layout.places if place["id"] == "centre_stase")
     found = []
-    for region, animals in rules["regions"].items():
+    wanted = [("", region, animals) for region, animals in rules["regions"].items()] + [(FREED, region, animals) for region, animals in rules["freed"].items()]
+    for prefix, region, animals in wanted:
         for species, count in animals.items():
             least = rules["far_from_start_m"].get(species, 0)
             floor = max(LEAST_GROUND_M, rules["above_m"].get(species, 0))
             for _ in range(count):
                 spot = _pick(layout, region, ground, dice, [at for _species, at in found], start, least, floor)
                 if spot:
-                    found.append((species, spot))
+                    found.append((prefix + species, spot))
     return found
 
 

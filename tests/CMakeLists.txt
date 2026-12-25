@@ -64,6 +64,7 @@ if(ODYSSEE_BUILD_SERVER)
         test_sky.cpp
         test_exposure.cpp
         test_notebook.cpp
+        test_quest.cpp
         test_ecs.cpp
         test_vitals.cpp
     test_water.cpp
@@ -74,6 +75,7 @@ if(ODYSSEE_BUILD_SERVER)
         test_resources.cpp
         test_harvest_balance.cpp
         test_city_loot.cpp
+        test_story_places.cpp
     )
     target_link_libraries(odyssee_tests PRIVATE odyssee_server_core)
 endif()

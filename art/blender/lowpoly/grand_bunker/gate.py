@@ -151,7 +151,7 @@ def _life(colors, rng):
 
 
 def _tunnel(colors, rng):
-    """Le béton disparaît sous les racines à mesure qu'on avance ; au bout, un enchevêtrement qui ferme encore le passage."""
+    """Le béton disparaît sous les racines à mesure qu'on avance (celles qui ferment le bout : objets/racines_tunnel)."""
     (x0, x1), (y0, y1), high = plan.TUNNEL.x, plan.TUNNEL.y, plan.TUNNEL.high
     parts = []
     for k in range(20):
@@ -159,10 +159,6 @@ def _tunnel(colors, rng):
         way = 1 if side == y0 else -1
         path = [(x, side + way * 0.05, 0.02), (x + rng.uniform(0.2, 1.4), side + way * 0.2, high * 0.5), (x + rng.uniform(0.3, 2), side + way * 0.4, high - 0.35), (x + rng.uniform(0.5, 2.4), side + way * (1.6 + 1.6 * up), high + 0.1)]
         parts.append(root(f"racine_tunnel_{k}", [(min(p[0], x1), p[1], p[2]) for p in path], 0.14 + 0.014 * k, colors["bark"], rng))
-    for k in range(16):                                    # le bouchon
-        a, b = rng.uniform(y0, y1), rng.uniform(y0, y1)
-        x = x1 - rng.uniform(0.4, 2.8)
-        parts.append(root(f"bouchon_{k}", [(x, a, -0.1), (x - rng.uniform(-0.3, 0.6), (a + b) / 2, high / 2), (x + rng.uniform(-0.2, 0.4), b, high + 0.1)], rng.uniform(0.35, 0.6), colors["bark"], rng))
     for k in range(9):
         x, side = x0 + 2.5 + 3 * k, y0 if k % 2 == 0 else y1
         parts += shelf_fungus(f"polypore_t{k}", (x, side, rng.uniform(1.4, 2.6)), (0, 1 if side == y0 else -1, 0), 1.4, colors, rng)

@@ -23,7 +23,10 @@ bool ObstacleTerrain::isSolid(std::int32_t x, std::int32_t y, std::int32_t botto
     if (_base->isSolid(x, y, bottom, top)) {
         return true;
     }
-    return std::ranges::any_of(_obstacles, [&](const Obstacle& obstacle) {
+    const bool walled = std::ranges::any_of(_barriers, [&](const Barrier& barrier) {
+        return barrier.bottom < top && barrier.top > bottom && barrier.touches(x, y, _clearance);
+    });
+    return walled || std::ranges::any_of(_obstacles, [&](const Obstacle& obstacle) {
         return obstacle.bottom < top && obstacle.top > bottom && touches(obstacle, x, y);
     });
 }

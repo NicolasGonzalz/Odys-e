@@ -1,7 +1,9 @@
 #include "CommandLine.hpp"
 
 #include "odyssee/net/InviteCode.hpp"
+#include "odyssee/quest/Mechanism.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <format>
 
@@ -76,7 +78,7 @@ bool isNetworkOption(std::string_view arg) {
 
 bool isTextOption(std::string_view arg) {
     return arg == "--world" || arg == "--data" || arg == "--invite" || arg == "--save" ||
-           arg == "--trial";
+           arg == "--trial" || arg == "--quest";
 }
 
 /// Lit « x,y » (mètres entiers) : où commence une partie d'essai ; « x,y,h » : et à quelle heure.
@@ -103,11 +105,28 @@ bool applyTrial(std::string_view value, Options& options) {
     return true;
 }
 
+/// Lit « étape,étape » : où en est la trame de l'essai (clés de quest::keyOf), ou un boss dont le morceau de clé attend au sol.
+bool applyQuest(std::string_view value, Options& options) {
+    while (!value.empty()) {
+        const std::size_t comma = std::min(value.find(','), value.size());
+        const std::string_view step = value.substr(0, comma);
+        if (!quest::milestoneFrom(step) && !quest::mechanismOf(step)) {
+            return false;
+        }
+        options.trialQuest.emplace_back(step);
+        value.remove_prefix(std::min(comma + 1, value.size()));
+    }
+    return !options.trialQuest.empty();
+}
+
 /// Applique `--world fichier`, `--data dossier`, `--save fichier` ou `--invite code`. Faux si la
 /// valeur est vide ou invalide.
 bool applyTextOption(std::string_view name, std::string_view value, Options& options) {
     if (name == "--trial") {
         return applyTrial(value, options);
+    }
+    if (name == "--quest") {
+        return applyQuest(value, options);
     }
     if (name == "--save") {
         options.savePath = std::string(value);
@@ -168,7 +187,7 @@ std::optional<Options> parseCommandLine(std::span<const std::string_view> args) 
 
 std::string usage(std::string_view programName) {
     return std::format(
-        "Usage : {} [--verbose] [--world fichier] [--data dossier] [--trial x,y[,heure]] [--invite code] "
+        "Usage : {} [--verbose] [--world fichier] [--data dossier] [--trial x,y[,heure]] [--quest étapes] [--invite code] "
         "[--save fichier | --no-save] [--stop-on-stdin-close] [--lag ms] [--jitter ms] [--loss %] [--dup %] [port]\n"
         "  --verbose      affiche les messages de debug\n"
         "  --world f      carte à charger (fichier .world) ; sans elle, sol plat\n"
@@ -176,6 +195,8 @@ std::string usage(std::string_view programName) {
         "                 data/ à côté du serveur, sinon celui du dossier courant\n"
         "  --trial x,y    partie d'essai : les joueurs apparaissent là (en mètres), armés ;\n"
         "                 x,y,22 : à 22 h ; rien n'est sauvegardé\n"
+        "  --quest a,b    pendant un essai : étapes de la trame déjà franchies (city_shard,\n"
+        "                 gate_key…), ou boss dont le morceau de clé attend au sol\n"
         "  --invite code  code d'invitation exigé des joueurs (lettres et chiffres,\n"
         "                 32 au plus) ; sans lui, le serveur est ouvert à tous\n"
         "  --save f       base où le monde est sauvegardé (défaut : odyssee_monde.sqlite,\n"

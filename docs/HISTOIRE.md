@@ -86,10 +86,10 @@ Le numéro de capsule dépend du survivant (Mara C-7, Ilian C-4, Teo C-9, Nadia 
 - **Choix du survivant** : en rejoignant un monde, on choisit un survivant libre (un seul joueur par survivant). On le
   garde ensuite dans ce monde (sauvegardé avec le joueur).
 
-## 5. Les indices de la bêta (zones 1 à 3)
+## 5. Les indices (zones 1 à 4)
 
 Identifiant stable (`clé`), zone, type, propriétaire (commun ou survivant), étape du fil (§ 6), emplacement
-indicatif, texte. Pour un indice personnel : le **souvenir** rendu et la **version générique**.
+(la place exacte est dans `data/story.txt` ; un test vérifie qu'on va à pied jusqu'à chacun), texte. Pour un indice personnel : le **souvenir** rendu et la **version générique**.
 
 ### Zone 1 — L'Abri (campagne, centre de stase du Site 12)
 
@@ -151,7 +151,7 @@ indicatif, texte. Pour un indice personnel : le **souvenir** rendu et la **versi
 **`z2_hospital`** · commun · registre · étape 8 (pressentiment) · *hôpital*
 > Patients partis vers la forêt cette semaine : 31. Aucun corps retrouvé. Ils sont sortis seuls, calmes.
 
-**`z2_park_note`** · commun · message · étape 5 · *banc d'un parc, près des cocons*
+**`z2_park_note`** · commun · message · étape 5 · *pied d'un arbre, place du métro*
 > Maman est partie vers la forêt. Elle souriait. Les grandes bêtes l'ont laissée passer, et puis elles sont
 > restées là, à côté d'elle.
 
@@ -175,6 +175,25 @@ indicatif, texte. Pour un indice personnel : le **souvenir** rendu et la **versi
 > initiales : I.S.)
 - Souvenir : « Ce graphique, c'est moi qui l'ai tracé. J'en étais fier. »
 - Générique : *Une ancienne publicité pour un projet nommé Gaïa : « la planète se répare ».*
+
+### Les codes des refuges (zone 2)
+
+Cinq grottes sont des bunkers fermés par une porte à code (docs/ZONES.md). Chaque code est écrit une seule fois, quelque part en ville.
+
+**`z2_code_mound`** · commun · écrit · étape 3 (pressentiment) · *une pharmacie du sud*
+> ORDONNANCE GRIFFONNÉE — Au dos : « Refuge n°1, sous la butte, à l'ouest de la ville. On garde des médicaments pour ceux de la rue. » « Code 6315. Ne le dites pas à la radio. »
+
+**`z2_code_plain`** · commun · donnée · étape 3 (pressentiment) · *un commissariat de l’ouest*
+> MAIN COURANTE DU COMMISSARIAT — Matériel saisi transféré au refuge n°2, au pied de la montagne, à l'ouest de la ville. Code de la porte : 4172. Clé remise à personne.
+
+**`z2_code_slope`** · commun · écrit · étape 6 (pressentiment) · *une quincaillerie de l’est*
+> BON DE LIVRAISON — Six caisses d'outillage pour le refuge n°3, tout au sud du plateau du Site des Portes. Laisser devant la porte si personne. Sinon : 8036.
+
+**`z2_code_snow`** · commun · donnée · étape 6 (pressentiment) · *le commissariat voisin du centre de recrutement*
+> CONSIGNE DE LA PATROUILLE — En cas de repli, rejoindre le refuge n°4, à l'ouest de la Grande Porte, dans la neige. Code 2958. Il n'y aura pas de deuxième convoi.
+
+**`z2_code_heart`** · commun · écrit · étape 5 (pressentiment) · *le quai du métro inondé*
+> CARTON TROUVÉ SUR LE QUAI — Refuge n°5, au nord de la ville. On y va à pied par la vallée, avant que les ronces ne ferment le passage. Code 1409. Si vous lisez ça, c'est qu'on a réussi, ou pas.
 
 ### Zone 3 — Les Terres noyées (Gaïa)
 
@@ -216,6 +235,40 @@ indicatif, texte. Pour un indice personnel : le **souvenir** rendu et la **versi
 - Souvenir : « Ils savaient. Ils nous ont laissés là exprès, en espérant que ça tienne. »
 - Générique : *Un ordre signé : évacuer le personnel des centres de stase et laisser les capsules seules.*
 
+### Zone 4 — Le Site des Portes
+
+**`z4_convoy`** · commun · écrit · étape 1 · *col du plateau*
+> FEUILLE DE ROUTE DES CONVOIS — Convois 1, 2 et 3 : arrivés. Convoi n°4, Site 12 : pas de nouvelles. Rayé, puis écrit dessous : « On ne l'attend plus. »
+
+**`z4_guard_letter`** · commun · écrit · étape 3 · *baraque de l'avant-poste*
+> LETTRE D'UN GARDE — On nous avait promis la dernière vague. La dernière vague est partie sans nous. Il reste du café, et la Sentinelle qui tourne toujours. Elle ne sait pas que c'est fini.
+
+**`z4_departure_log`** · commun · donnée · étape 6 · *pied de la Grande Porte*
+> JOURNAL DES TRANSFERTS — Vague 1 : 412 passagers, transfert confirmé. Vague 2 : 388, confirmé. Vague 9 : 97, confirmé. 05 h 41 : plus personne dans la file. Fermeture.
+
+**`z4_closing_order`** · commun · donnée · étape 6 · *arène de la Sentinelle*
+> DERNIER ORDRE À LA SENTINELLE — Après la fermeture, personne n'entre et personne ne sort, sans exception. Durée de l'ordre : jusqu'au retour des Élus.
+
+**`z4_mara_worksite`** · Mara · écrit · étape 6 · *premier hangar du lac*
+> JOURNAL DE CHANTIER — Essai n°31 : l'anneau a tenu onze secondes. De l'autre côté, il y avait de la lumière. Toute l'équipe a pleuré. Signé : M. Velin.
+- Souvenir : « J'y étais. La Porte a marché devant moi, avant la dernière nuit. Je les ai aidés à partir. »
+- Générique : *Le journal d'une technicienne : une Porte s'est ouverte pendant un essai, et il y avait de la lumière derrière.*
+
+**`z4_ilian_rule`** · Ilian · donnée · étape 7 · *second hangar du lac*
+> LA RÈGLE, EN ENTIER — « Protéger la vie, sous toutes ses formes, y compris contre elle-même. » Note d'Odyssée en marge : « Son auteur se cache parmi nos passagers. Ne pas le réveiller. »
+- Souvenir : « Ils savaient qui j'étais. Ils m'ont laissé dormir exprès. »
+- Générique : *La règle de Gaïa, complète. Odyssée savait que son auteur dormait dans l'un de ses centres.*
+
+**`z4_teo_refused`** · Teo · écrit · étape 3 · *baraque de l'avant-poste*
+> DOSSIER REFUSÉ — BRANDT, famille de trois personnes. Refusé : aucune compétence rare. Agrafé dessous, un dessin d'enfant : trois bonshommes devant une grande porte ronde.
+- Souvenir : « C'est Lou qui l'a dessiné. Elle croyait qu'on partirait tous les trois. »
+- Générique : *Le dossier d'une famille refusée, avec un dessin d'enfant agrafé dessous.*
+
+**`z4_nadia_order`** · Nadia · donnée · étape 1 · *baraque de l'avant-poste*
+> ORDRE N°115 — Destinataire : agente Okoro, Site 12. « Ouvrez les grilles. Laissez entrer tout le monde. » Statut : non transmis, ligne coupée à 23 h 08.
+- Souvenir : « L'ordre existait. J'ai attendu toute la nuit un ordre qui n'est jamais arrivé. »
+- Générique : *Un ordre jamais transmis : ouvrir les grilles du Site 12 et laisser entrer tout le monde.*
+
 ## 6. Ce que j'ai compris (fil des révélations)
 
 La phrase ajoutée au journal dès qu'un indice de l'étape est lu (étapes de ZONES.md) :
@@ -227,14 +280,13 @@ La phrase ajoutée au journal dès qu'un indice de l'étape est lu (étapes de Z
 | 3 | Tout le monde n'a pas été choisi pour partir. |
 | 4 | Un projet pour réparer la planète a tout recouvert : Gaïa. |
 | 5 | Les créatures de Gaïa ne chassent pas autour des cocons : elles les gardent. |
-| 6 | Les Portes ont fonctionné : des gens sont partis. *(zone 4, après la bêta)* |
+| 6 | Les Portes ont fonctionné : des gens sont partis. |
 | 7 | La règle de Gaïa : protéger la vie, même contre elle-même. |
 | 8 | Les cocons sont des humains vivants. *(zone 5, après la bêta)* |
 
 Les indices marqués « pressentiment » ne débloquent pas leur étape : ils la préparent (la phrase de l'étape 6 et 8
 n'apparaît qu'aux zones 4 et 5).
 
-## 7. Après la bêta
+## 7. Ce qui reste à écrire
 
-Zones 4 (Site des Portes) et 5 (le Cœur) : départ des Élus, Portes fermées au matin, vérité des cocons, choix final.
-Indices à écrire au moment de construire ces zones, avec le même format.
+Le grand bunker de la montagne, puis la zone 5 (le Cœur) : vérité des cocons, choix final. Même format.

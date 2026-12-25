@@ -47,12 +47,14 @@ std::size_t FaunaField::populate(data::CreatureCatalog kinds,
     _kinds = std::make_unique<const data::CreatureCatalog>(std::move(kinds));
     _herds.clear();
     for (const world::Marker& marker : territories) {
-        const data::CreatureDef* kind = _kinds->find(marker.id);
+        const bool caged = marker.id.starts_with(kCagedPrefix);
+        const data::CreatureDef* kind = _kinds->find(std::string_view(marker.id).substr(caged ? kCagedPrefix.size() : 0));
         if (kind == nullptr) {
             continue;
         }
         Herd herd;
         herd.kind = kind;
+        herd.caged = caged;
         herd.home = toSpot(marker.position);
         herd.size = static_cast<std::uint8_t>(
             std::uniform_int_distribution<int>(kind->groupLeast, kind->groupMost)(_dice));
@@ -66,6 +68,9 @@ std::vector<FaunaField::Bite> FaunaField::step(std::span<const Fighter> fighters
     std::vector<Bite> bites;
     const Surroundings around{fighters, terrain, _dice, night};
     for (Herd& herd : _herds) {
+        if (herd.caged && !_cagesOpen) {
+            continue;
+        }
         renew(herd, fighters, terrain);
         const double nearest = nearestFighter(herd.home, fighters);
         if (!herd.awake && nearest < kWakeRadius) {

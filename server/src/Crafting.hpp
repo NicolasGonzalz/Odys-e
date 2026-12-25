@@ -22,10 +22,12 @@ struct Crafting {
 /// ce qui se passe ; seul Started a changé quelque chose.
 ///
 /// `isNear` dit si le joueur est à côté d'un poste (toujours vrai pour « à la main ») ; il ne
-/// compte qu'au début : on peut s'éloigner pendant la fabrication.
+/// compte qu'au début : on peut s'éloigner pendant la fabrication. `isReady` : le groupe peut-il franchir
+/// cette étape de la trame (recettes « milestone ») ?
 [[nodiscard]] net::CraftOutcome startCraft(Crafting& crafting, Inventory& inventory,
                                            std::uint16_t recipe, const data::Catalog& catalog,
-                                           const std::function<bool(data::Station)>& isNear);
+                                           const std::function<bool(data::Station)>& isNear,
+                                           const std::function<bool(quest::Milestone)>& isReady);
 
 /// Une fabrication qui vient de finir : sa recette, et ce qui n'a pas tenu dans l'inventaire.
 struct CraftDone {
@@ -33,7 +35,7 @@ struct CraftDone {
     data::ItemStack spare{{}, 0};
 };
 
-/// Un tick de fabrication. Quand elle finit, le résultat est mis dans l'inventaire.
+/// Un tick de fabrication. Quand elle finit, le résultat est mis dans l'inventaire, sauf une étape de la trame.
 [[nodiscard]] std::optional<CraftDone> stepCraft(Crafting& crafting, Inventory& inventory,
                                                      const data::Catalog& catalog);
 

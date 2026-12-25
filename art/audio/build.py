@@ -13,11 +13,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from atelier.dsp import RATE, fade, level, write  # noqa: E402
-from recettes import ambiances, arenes, armes, betes, ciel, interface, monstres, pas, recolte, robot, survie  # noqa: E402
+from recettes import ambiances, arenes, armes, betes, ciel, interface, monstres, pas, recolte, robot, survie, trame  # noqa: E402
 
 TARGET = Path(__file__).resolve().parent.parent / "exports" / "audio"
 FAMILIES = {"pas": pas, "recolte": recolte, "interface": interface, "ambiances": ambiances, "robot": robot, "survie": survie,
-            "armes": armes, "betes": betes, "ciel": ciel, "monstres": monstres, "arenes": arenes}
+            "armes": armes, "betes": betes, "ciel": ciel, "monstres": monstres, "arenes": arenes, "trame": trame}
 WORKERS = 4
 
 

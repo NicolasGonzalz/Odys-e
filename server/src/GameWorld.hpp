@@ -13,6 +13,8 @@
 #include "exploration/WorldMap.hpp"
 #include "fauna/FaunaField.hpp"
 #include "persistence/WorldSave.hpp"
+#include "quest/QuestLog.hpp"
+#include "quest/WagonRide.hpp"
 #include "resources/ResourceField.hpp"
 #include "sky/Sky.hpp"
 #include "stations/StationField.hpp"
@@ -41,6 +43,7 @@
 #include <set>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -197,6 +200,14 @@ class GameWorld {
     void addBosses(std::span<const world::Marker> markers);
     [[nodiscard]] const std::vector<BossLair>& bosses() const { return _bosses; }
 
+    /// Mécanismes de la trame (marqueurs MarkerKind::Mechanism), et ce qu'elle ferme (MarkerKind::Barrier). Au démarrage.
+    void setMechanisms(std::span<const world::Marker> markers) { _quest.setPlaces(markers); }
+    void setBarriers(std::vector<world::Marker> markers);
+    [[nodiscard]] const QuestLog& quest() const { return _quest; }
+
+    /// Marqueurs près desquels les indices sont posés (data/story.txt, « place »). Avant useStory.
+    void setPlaces(std::vector<world::Marker> markers) { _places = std::move(markers); }
+
     /// Territoires des animaux (marqueurs MarkerKind::Herd), peuplés par addAnimals (docs/FAUNE.md).
     void setTerritories(std::vector<world::Marker> markers) { _territories = std::move(markers); }
     /// Au démarrage, après setTerritories. Renvoie le nombre de territoires peuplés.
@@ -205,6 +216,8 @@ class GameWorld {
 
     /// Partie d'essai : les joueurs apparaissent en (x, y) mètres, armés et soignés (kTrialKit).
     void startTrialAt(double x, double y);
+    /// Étapes déjà franchies (quest::keyOf), ou boss dont le morceau de clé est au sol à côté.
+    void startTrialQuest(std::span<const std::string> steps);
 
     /// Tout ce qui doit survivre à un redémarrage (T053) : les joueurs (connectés ou partis,
     /// retrouvés par leur nom), l'état des ressources et les sacs au sol.
@@ -247,6 +260,22 @@ class GameWorld {
     void tellHealth(BossLair& lair);
     void tellArena(BossLair& lair);
     void dropSpoils(const BossLair& lair);
+    // Trame principale (GameWorldQuest.cpp).
+    [[nodiscard]] Spot relicSpotNear(const Spot& loot, double awayFromBoss) const;
+    void dropRelicOf(std::string_view boss, const Spot& loot, double awayFromBoss);
+    void useMechanism(net::PlayerId player, std::uint8_t rank);
+    void enterCode(net::PlayerId player, const net::EnterCode& typed);
+    [[nodiscard]] bool payFor(net::PlayerId player, const quest::Mechanism& mechanism);
+    void departWagon(std::uint8_t rank);
+    void stepWagons();
+    void arrive(const WagonRide& ride);
+    void openPassages();
+    void finishQuestCraft(net::PlayerId player, quest::Milestone step);
+    void announceMilestone(net::PlayerId player, quest::Milestone step);
+    void greetQuest(net::PlayerId player);
+    void tellAll(const net::GameEvent& event);
+    void saveQuest(WorldSave& save) const;
+    void loadQuest(const WorldSave& save, bool sameMap);
     // Animaux (GameWorldFauna.cpp).
     void stepAnimals();
     void hitAnimals(const PlayerControl& control, const Motion& motion,
@@ -349,12 +378,16 @@ class GameWorld {
     std::array<std::optional<ecs::Entity>, kMaxPlayers> _players;
     ResourceField _resources; ///< arbres, rochers… (T044)
     std::vector<BossLair> _bosses; ///< boss et leur tanière (docs/BOSS.md)
+    QuestLog _quest; ///< trame principale (docs/ZONES.md)
+    std::vector<world::Marker> _barrierMarkers;
+    std::vector<WagonRide> _rides;
     std::vector<world::Marker> _territories;
     FaunaField _fauna; ///< animaux (docs/FAUNE.md)
     bool _trial = false;           ///< partie d'essai (startTrialAt)
     DroppedBags _bags;        ///< sacs laissés à la mort (T052)
     std::optional<data::StoryCatalog>
         _story;             ///< l'histoire (T049) ; sans : ni indices ni survivants
+    std::vector<world::Marker> _places;
     ClueField _clues;       ///< indices posés dans le monde
     Journal _journal;       ///< journal commun du monde
     SurvivorRoster _roster; ///< qui incarne quel survivant

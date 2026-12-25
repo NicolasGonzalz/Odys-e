@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/terrain_view.gd" id="2"]
@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/audio/event_sounds.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/boss/bosses_view.gd" id="19"]
 [ext_resource type="Script" path="res://scripts/animals/animals_view.gd" id="25"]
+[ext_resource type="Script" path="res://scripts/quest/relics_view.gd" id="40"]
+[ext_resource type="Script" path="res://scripts/quest/quest_notices.gd" id="41"]
 [ext_resource type="Script" path="res://scripts/mood/zone_mood.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/ui/zone_title.gd" id="27"]
 [ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="20"]
@@ -35,6 +37,7 @@
 [ext_resource type="Script" path="res://scripts/ui/air_notices.gd" id="33"]
 [ext_resource type="Script" path="res://scripts/ui/sleep_overlay.gd" id="34"]
 [ext_resource type="Script" path="res://scripts/boss/arena_gates.gd" id="35"]
+[ext_resource type="Script" path="res://scripts/ui/keypad.gd" id="keypad"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.25, 0.47, 0.78, 1)
@@ -105,6 +108,9 @@ script = ExtResource("19")
 [node name="Animals" type="Node3D" parent="."]
 script = ExtResource("25")
 
+[node name="Relics" type="Node3D" parent="."]
+script = ExtResource("40")
+
 [node name="Player" parent="." instance=ExtResource("6")]
 
 [node name="StationHands" type="Node3D" parent="."]
@@ -118,6 +124,9 @@ script = ExtResource("17")
 
 [node name="EventSounds" type="Node" parent="."]
 script = ExtResource("18")
+
+[node name="QuestNotices" type="Node" parent="."]
+script = ExtResource("41")
 
 [node name="AirSounds" type="Node" parent="."]
 script = ExtResource("32")
@@ -162,6 +171,9 @@ script = ExtResource("11")
 
 [node name="SleepOverlay" type="ColorRect" parent="Hud"]
 script = ExtResource("34")
+
+[node name="Keypad" type="Control" parent="Hud"]
+script = ExtResource("keypad")
 
 [node name="SurvivorChoice" type="Control" parent="Hud"]
 script = ExtResource("12")

@@ -24,7 +24,7 @@ OUTPUT = HERE / "output"
 
 from dry_run import build  # noqa: E402
 from export_decor import add_labeled  # noqa: E402
-from odyssee_world import blockout, blockout_plan  # noqa: E402
+from odyssee_world import blockout, blockout_plan, story_spots  # noqa: E402
 from odyssee_world.climate import climate_section  # noqa: E402
 from odyssee_world.decor_colliders import decor_colliders, decor_loot  # noqa: E402
 from odyssee_world.fauna import territories  # noqa: E402
@@ -34,7 +34,7 @@ from odyssee_world.terrain import Terrain  # noqa: E402
 VERSION = 1
 UNITS_PER_METER = 256
 CHUNK_QUADS = 64
-KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT, KIND_BOSS, KIND_HERD = 0, 1, 2, 3, 4, 5
+KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT, KIND_BOSS, KIND_HERD, KIND_MECHANISM, KIND_BARRIER = range(8)
 SHAPES = {"cube": 0, "cylinder": 1}
 ICE_DEEP_M = 4.5  # sous le fond du lac : personne ne passe sous la glace
 
@@ -150,6 +150,8 @@ def markers(layout, plan, meta, terrain):
         floor = meta["cave_floors_m"][cave["id"]]
         found.append((KIND_CAVE, (*cave["pos"], floor), cave["yaw_deg"], cave["id"]))
         found += cave_loot(cave, floor, layout.data["cave_shapes"])
+    found += [(KIND_MECHANISM, *spot) for spot in story_spots.mechanisms(layout, terrain)]
+    found += [(KIND_BARRIER, *spot) for spot in story_spots.barriers(layout, terrain)]
     return found + boss_lairs(layout, terrain, meta)
 
 

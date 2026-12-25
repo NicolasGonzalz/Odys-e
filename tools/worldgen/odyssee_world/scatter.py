@@ -38,25 +38,6 @@ def scatter_rule(region_id, rule, layout, terrain, catalog, seed):
     return placements
 
 
-def scatter_barrier(barrier, layout, terrain, catalog, seed, element_name="ronce"):
-    """Muraille de ronces : plusieurs rangées serrées le long d'une ligne."""
-    element = catalog[element_name]
-    placements = []
-    points = barrier["points"]
-    for index, (a, b) in enumerate(zip(points, points[1:])):
-        length = math.dist(a, b)
-        nx, ny = -(b[1] - a[1]) / length, (b[0] - a[0]) / length  # normale au segment
-        for step in range(int(length / 4)):
-            for row in (-1, 0, 1):
-                rng = seeded_random(seed, barrier["id"], index, step, row)
-                t = (step + rng.random()) * 4 / length
-                offset = row * barrier["width_m"] / 3 + rng.uniform(-2, 2)
-                x = a[0] + (b[0] - a[0]) * t + nx * offset
-                y = a[1] + (b[1] - a[1]) * t + ny * offset
-                placements.append(_place(element, x, y, terrain, rng))
-    return placements
-
-
 def _far_from_patch(x, y, cell, rule, seed):
     """Case sûrement hors des nappes : on évite le tirage, plus lent que le bruit (dont la pente
     ne dépasse pas 2 × 1,5 / BUSH_CELL_M)."""

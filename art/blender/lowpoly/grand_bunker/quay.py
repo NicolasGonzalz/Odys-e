@@ -19,13 +19,13 @@ def quay_parts():
     rng, quads, colors = random.Random(7), Quads(), palette()
     quads.box((0, 0, -plan.FOOT + 0.1), AXES, (22, 30, 0.2), colors["dark"])        # le pied du modèle
     room(quads, colors, plan.QUAY, rng, 0.55, beams="y")
-    wagon(quads, colors, plan.TRACK_X)
+    letters = wagon(quads, colors, plan.TRACK_X)
     _queue(quads, colors, rng)
     _shaft(quads, colors, rng)
     _porch(quads, colors, rng)
     _housing(quads, colors)
     _frost(quads, colors, rng)
-    return [*_signs(quads, colors), quads.build("quai"), *_pipes(colors), *_barrels(colors), _greenery(rng)]
+    return [*letters, *_signs(quads, colors), quads.build("quai"), *_pipes(colors), *_barrels(colors), _greenery(rng)]
 
 
 def _signs(quads, colors):

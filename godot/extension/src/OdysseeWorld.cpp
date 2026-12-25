@@ -143,6 +143,10 @@ Array OdysseeWorld::get_markers() const {
     return markers;
 }
 
+std::span<const world::Marker> OdysseeWorld::markers() const {
+    return _map ? std::span<const world::Marker>(_map->world().markers) : std::span<const world::Marker>();
+}
+
 const sim::Terrain& OdysseeWorld::terrain() const {
     if (_map) {
         return *_map;

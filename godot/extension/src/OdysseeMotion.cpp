@@ -6,12 +6,14 @@
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/StationPlacement.hpp"
 #include "odyssee/net/Quantize.hpp"
+#include "odyssee/quest/Barriers.hpp"
 #include "odyssee/sim/Water.hpp"
 #include "odyssee/world/WorldTerrain.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace odyssee::godot {
 
@@ -23,6 +25,12 @@ namespace {
 
 constexpr double kTickSeconds = 1.0 / static_cast<double>(kTickRate);
 constexpr int kMaxStepsPerFrame = 5; ///< après un gel, on ne rattrape pas indéfiniment
+
+/// Plus loin que ce qu'on parcourt en un pas, quoi qu'on fasse.
+bool isLeap(const std::array<std::int32_t, 3>& from, const std::array<std::int32_t, 3>& to) {
+    constexpr std::int32_t kLeap = 8 * 256;
+    return std::abs(from[0] - to[0]) > kLeap || std::abs(from[1] - to[1]) > kLeap || std::abs(from[2] - to[2]) > kLeap;
+}
 
 float axis(double value) {
     return static_cast<float>(std::clamp(value, -1.0, 1.0));
@@ -123,6 +131,9 @@ void OdysseeMotion::stepOnline() {
     }
     _state = *_prediction->state();
     _currentShown = _prediction->displayPosition(); // les corrections fondent en quelques pas
+    if (isLeap(_previousShown, _currentShown)) {
+        _previousShown = _currentShown; // déposé ailleurs (wagon, réveil) : on ne traverse pas la carte
+    }
 }
 
 void OdysseeMotion::followServer() {
@@ -157,6 +168,7 @@ const sim::Terrain& OdysseeMotion::movementTerrain() {
         _movement =
             std::make_unique<sim::ObstacleTerrain>(base, world::WorldTerrain::kPlayerRadius);
         _movementBase = &base;
+        _barriersFor.reset();
     }
     return *_movement;
 }
@@ -167,6 +179,15 @@ void OdysseeMotion::updateObstacles(const net::Snapshot& snapshot) {
         _movement->setObstacles(client::snapshotObstacles(snapshot, *types));
     }
     _movement->setEnclosures(_connection->enclosures());
+    updateBarriers();
+}
+
+void OdysseeMotion::updateBarriers() {
+    const quest::Milestones done = _connection->milestones();
+    if (_barriersFor != done) {
+        _movement->setBarriers(quest::closedBarriers(_world->markers(), done));
+        _barriersFor = done;
+    }
 }
 
 Vector3 OdysseeMotion::get_feet_position() const {

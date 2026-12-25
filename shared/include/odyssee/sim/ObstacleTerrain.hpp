@@ -1,5 +1,6 @@
 #pragma once
 
+#include "odyssee/sim/Barrier.hpp"
 #include "odyssee/sim/Terrain.hpp"
 
 #include <array>
@@ -39,6 +40,10 @@ class ObstacleTerrain final : public Terrain {
     /// Les arènes fermées en ce moment (docs/BOSS.md).
     void setEnclosures(std::vector<Enclosure> enclosures) { _enclosures = std::move(enclosures); }
 
+    /// Portes et murailles encore fermées (quest::closedBarriers).
+    void setBarriers(std::vector<Barrier> barriers) { _barriers = std::move(barriers); }
+    [[nodiscard]] const std::vector<Barrier>& barriers() const { return _barriers; }
+
     [[nodiscard]] std::int32_t groundHeight(std::int32_t x, std::int32_t y) const override;
     [[nodiscard]] std::int32_t groundBelow(std::int32_t x, std::int32_t y,
                                            std::int32_t z) const override;
@@ -54,6 +59,7 @@ class ObstacleTerrain final : public Terrain {
     std::int32_t _clearance;
     std::vector<Obstacle> _obstacles;
     std::vector<Enclosure> _enclosures;
+    std::vector<Barrier> _barriers;
 };
 
 } // namespace odyssee::sim

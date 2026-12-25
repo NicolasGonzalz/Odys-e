@@ -21,6 +21,7 @@ add_library(odyssee_server_core STATIC
     src/GameWorldStations.cpp
     src/GameWorldSky.cpp
     src/GameWorldNotes.cpp
+    src/GameWorldQuest.cpp
     src/StoryLoading.cpp
     src/InputQueue.cpp
     src/Inventory.cpp
@@ -66,6 +67,8 @@ add_library(odyssee_server_core STATIC
     src/survival/Exposure.cpp
     src/survival/GasMask.cpp
     src/stations/StationField.cpp
+    src/quest/QuestLog.cpp
+    src/quest/WagonRide.cpp
     src/story/ClueField.cpp
     src/story/ClueReading.cpp
     src/story/Journal.cpp
