@@ -95,3 +95,14 @@ TEST_CASE("Ligne de commande : valeurs de simulation réseau invalides refusées
         CHECK_FALSE(parse(args).has_value());
     }
 }
+
+TEST_CASE("Ligne de commande : partie d'essai") {
+    const auto options = parse({"--save", "partie.sqlite", "--trial", "588,650"});
+    REQUIRE(options.has_value());
+    REQUIRE(options->trial.has_value());
+    CHECK((*options->trial)[0] == 588.0);
+    CHECK((*options->trial)[1] == 650.0);
+    CHECK(options->savePath.empty()); // jamais dans une vraie partie
+    CHECK_FALSE(parse({"--trial", "588"}).has_value());
+    CHECK_FALSE(parse({"--trial", "a,b"}).has_value());
+}

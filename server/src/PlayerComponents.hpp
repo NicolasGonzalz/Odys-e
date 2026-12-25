@@ -40,6 +40,11 @@ struct PlayerControl {
     std::uint16_t pressedThisTick = 0;
 };
 
+/// Le bras armé d'un joueur (docs/COMBAT.md) : ticks avant de pouvoir refrapper.
+struct WeaponArm {
+    std::uint32_t cooldownTicks = 0;
+};
+
 /// Où le joueur réapparaît après sa mort (T052) : son point d'apparition pour l'instant, plus tard
 /// le dernier sac de couchage où il a dormi. En 1/256 m, cap quantifié.
 struct RestPoint {

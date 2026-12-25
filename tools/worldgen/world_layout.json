@@ -127,7 +127,8 @@
   "bosses": [
     { "id": "gardien_recrutement", "name": "Le Gardien du recrutement", "zone": "ville", "pos": [2025, 1300] },
     { "id": "mere_des_marais", "name": "La Mère des marais", "zone": "centrale", "pos": [3412, 1462] },
-    { "id": "sentinelle_portes", "name": "La Sentinelle des Portes", "zone": "portes", "pos": [588, 750] },
+    { "id": "sentinelle_portes", "name": "La Sentinelle des Portes", "zone": "portes", "pos": [588, 610],
+      "yaw_deg": 90 },
     { "id": "coeur_originel", "name": "Le Cœur originel", "zone": "coeur", "pos": [2375, 655] }
   ],
 

@@ -3,8 +3,8 @@
 Mouvements, durées et instants des coups. Les valeurs viennent de `art/blender/boss/<boss>.py`, qui les écrit
 dans `art/exports/boss/<boss>.json` : en cas d'écart, c'est le script qui a raison.
 
-État : la Sentinelle est animée et sonorisée. **Aucun boss n'attaque encore** : l'IA, les PV et les dégâts seront
-décidés par le serveur (comme tout le reste), qui reprendra ces instants.
+État : **la Sentinelle se combat**. Le serveur la fait vivre (`server/src/boss/`) : réveil, déplacements, choix des
+attaques, dégâts, mort. Le client ne fait que montrer. Les autres boss ne sont pas encore animés.
 
 ## La Sentinelle des Portes (zone 4)
 
@@ -18,11 +18,32 @@ Neuf mètres, lente. Principe : chaque attaque **s'annonce longtemps, frappe vit
 | Balayage (`balayage`) | 1 s : l'œil rougit | 3,5 s de faisceau, 120° | 1,5 s | se cacher : vu, on est la prochaine cible |
 | Surchauffe (`surchauffe_*`) | alarme, elle se cabre | aucun | tant qu'elle dure : **réacteur ouvert, point faible** | c'est le moment d'attaquer |
 
+| Attaque | Dégâts (un survivant a 100 PV) |
+|---|---|
+| Rafale | 6 par balle, une dizaine par seconde tant qu'on est dans l'axe |
+| Coup de bouclier | 50 dessous, 25 par l'onde (rien si on la saute) |
+| Charge | 40, et projeté |
+
+**Son comportement.** Elle dort devant la Grande Porte et s'éveille à 28 m (ou au premier coup). Elle se tourne en
+marchant, attaque selon la distance, évite de répéter la même attaque et change de cible à plusieurs. Après
+3 attaques elle surchauffe 6 s ; si sa charge finit dans un mur, elle surchauffe tout de suite. Quand elle ne voit
+plus personne, elle balaie avec son faisceau. Sous 40 % de vie, elle enchaîne plus vite. Elle ne sort pas de son
+arène (48 m) ; quand il n'y a plus personne, elle rentre et se rendort, réparée.
+
+**Sa vie.** 800 PV, plus 500 par joueur en plus au réveil. Le blindage ne laisse passer que 20 % des dégâts ; réacteur
+ouvert et de face, tout passe ; pendant une charge, le bouclier arrête ce qui vient de devant. Résistances :
+contondant −25 % (faiblesse), tranchant 50 %, perçant 25 %, balle 0 %. Vaincue, elle laisse un sac (provisoire :
+lingots, pièces d'arme, piles) et revient 30 minutes après ; sa mort n'est pas sauvegardée.
+
+Durée d'un combat, mesurée avec un joueur simulé (20 combats par arme) : pistolet 1 min, arbalète 4 min,
+pied-de-biche 6 min 30, lance 9 min, hache de pierre plus de 12 min.
+
 Autres : `eteinte` (avant le combat), `reveil` (6 s), `repos`, `marche` (2,2 m/s), `touchee`, `mort` (7 s).
 
 ## Voir et modifier
 
 ```sh
+godot --path godot -- --solo --trial 588,634                                 # le vrai combat, armé, sans sauvegarde
 godot --path godot -- --offline --at 2318,2338 --look 0,8 --boss            # tout, à la suite
 godot --path godot -- --offline --at 2318,2338 --look 0,8 --boss rafale     # un seul mouvement
 nice blender -b -t 8 --python art/blender/boss/build.py -- sentinelle       # refaire l'export
@@ -35,4 +56,6 @@ scripts/godot_assets.py && godot --headless --path godot --import
 
 ## À prévoir
 
-- L'arène de la Sentinelle (`588, 750`) est sur une pente de 60 m de dénivelé : il faut l'aplanir en faisant la zone 4.
+- L'arène est un plateau nu : il faut de quoi se cacher de la rafale (à faire avec la zone 4).
+- Butin définitif : la Clé de Porte (docs/ZONES.md). Garder la victoire dans la sauvegarde.
+- Sons propres aux armes des survivants (le pistolet emprunte celui du robot).

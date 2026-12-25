@@ -44,6 +44,12 @@ static func shot(world: Node, muzzle: Vector3, toward: Vector3) -> void:
 	_streak(world, muzzle + toward * randf_range(2.0, 7.0), muzzle + toward * (TRACER_M + randf_range(6.0, 14.0)), 0.05, 0.07)
 
 
+## Un tir de survivant : une petite étincelle et un trait fin, qui ne masquent pas la vue.
+static func small_shot(world: Node, muzzle: Vector3, toward: Vector3) -> void:
+	_streak(world, muzzle, muzzle + toward * 0.22, 0.03, 0.04)
+	_streak(world, muzzle + toward * 3.0, muzzle + toward * 14.0, 0.012, 0.05)
+
+
 static func steam(world: Node, at: Vector3, toward: Vector3) -> void:
 	Burst.spawn(world, "steam", at, toward, 0.25)
 

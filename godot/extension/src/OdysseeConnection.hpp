@@ -49,6 +49,8 @@ class OdysseeConnection : public ::godot::RefCounted {
     [[nodiscard]] int get_snapshot_version() const { return static_cast<int>(_snapshotVersion); }
     /// Autres joueurs à l'instant affiché : {id, position, heading, flags}.
     [[nodiscard]] ::godot::Array get_remote_players() const;
+    /// Boss à l'instant affiché : {id, position, heading, species, move}.
+    [[nodiscard]] ::godot::Array get_bosses() const;
     /// Entités fixes du dernier snapshot : {id, kind, position, heading, flags}.
     [[nodiscard]] ::godot::Array get_fixed_entities() const;
 

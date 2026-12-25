@@ -34,12 +34,16 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     std::vector<world::Marker> loot;
     std::ranges::copy_if(decoded.world->markers, std::back_inserter(loot),
                          [](const world::Marker& m) { return m.kind == world::MarkerKind::Loot; });
+    std::vector<world::Marker> bosses;
+    std::ranges::copy_if(decoded.world->markers, std::back_inserter(bosses),
+                         [](const world::Marker& m) { return m.kind == world::MarkerKind::Boss; });
     auto terrain = std::make_unique<world::WorldTerrain>(std::move(*decoded.world));
     kLog.info(
         "carte « {} » chargée : {} volumes de collision, {} points de loot, apparition « {} »",
         path, terrain->world().boxes.size(), loot.size(), marker->id);
     GameWorld world(std::move(terrain), SpawnPoint{marker->position, marker->yaw}, fingerprint);
     world.setLootMarkers(std::move(loot));
+    world.addBosses(bosses);
     return world;
 }
 

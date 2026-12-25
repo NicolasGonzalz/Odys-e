@@ -69,6 +69,7 @@ enum class EntityKind : std::uint8_t {
     Bag = 3, ///< sac laissé à la mort d'un joueur (T052) : fixe, se ramasse en passant dessus
     Clue = 4, ///< indice à lire (T049) : fixe, se lit en le visant (clic gauche)
     Station = 5, ///< poste fixe du monde (T074 : table de cartographie de l'abri)
+    Boss = 6,    ///< boss (docs/BOSS.md) : se déplace, s'interpole
 };
 
 /// Numéros d'entité : 0 à kMaxPlayers - 1 pour les joueurs (numéro d'entité = numéro de joueur),
@@ -80,6 +81,12 @@ inline constexpr EntityId kFirstBagEntity = 8192;
 inline constexpr EntityId kFirstClueEntity = 9216;
 /// Les postes fixes (T074) à partir de kFirstStationEntity, après tous les indices possibles.
 inline constexpr EntityId kFirstStationEntity = 10240;
+/// Les boss à partir de kFirstBossEntity, après tous les postes possibles.
+inline constexpr EntityId kFirstBossEntity = 10752;
+/// Drapeaux d'une entité `Boss` : son mouvement en cours, rang dans art/exports/boss/<boss>.json
+/// (5 bits), et son espèce (3 bits).
+inline constexpr std::uint8_t kBossMoveMask = 0x1F;
+inline constexpr std::uint8_t kBossSpeciesShift = 5;
 /// Drapeaux d'une entité `Station` : sa sorte.
 inline constexpr std::uint8_t kStationCartographyTable = 1;
 /// Drapeau d'une entité `Clue` : déjà dans le journal du joueur destinataire.
@@ -97,7 +104,7 @@ struct EntityState {
     std::uint16_t yaw = 0;                  ///< quantizeYaw
     /// Joueur : animation (au sol, accroupi…). Ressource : type et état (kResourceTypeMask,
     /// kResourceDepleted). Sac : numéro du joueur à qui il appartenait. Indice : kClueRead.
-    /// Poste : sa sorte (kStationCartographyTable).
+    /// Poste : sa sorte (kStationCartographyTable). Boss : mouvement et espèce (kBossMoveMask).
     std::uint8_t flags = 0;
 
     friend bool operator==(const EntityState&, const EntityState&) = default;

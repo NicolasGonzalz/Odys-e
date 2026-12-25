@@ -174,6 +174,50 @@ struct PlayerLook {
     friend bool operator==(const PlayerLook&, const PlayerLook&) = default;
 };
 
+/// Serveur → client : la vie d'un boss que le joueur combat, à chaque changement ; `health` à 0 : il est
+/// vaincu. `maxHealth` à 0 : le combat est fini sans vainqueur (il est retourné dormir).
+struct BossStatus {
+    std::uint16_t boss = 0; ///< numéro d'entité (GameMessages.hpp, kFirstBossEntity)
+    std::uint16_t health = 0;
+    std::uint16_t maxHealth = 0;
+
+    friend bool operator==(const BossStatus&, const BossStatus&) = default;
+};
+
+/// Ce que donne un coup porté à un boss.
+enum class BossHitKind : std::uint8_t {
+    Armor = 1,  ///< sur le blindage : peu de dégâts
+    Weak = 2,   ///< dans le point faible
+    Shield = 3, ///< arrêté par le bouclier : aucun dégât
+};
+
+/// Serveur → client : un joueur vient de toucher ce boss (étincelles, son, geste).
+struct BossHit {
+    std::uint16_t boss = 0;
+    std::uint8_t player = 0;
+    BossHitKind kind = BossHitKind::Armor;
+    std::uint16_t damage = 0;
+
+    friend bool operator==(const BossHit&, const BossHit&) = default;
+};
+
+/// Serveur → client : le joueur vient de perdre `damage` PV, d'un coup venu du cap `from`
+/// (quantizeYaw, du joueur vers l'attaquant).
+struct PlayerHurt {
+    std::uint8_t damage = 0;
+    std::uint16_t from = 0;
+
+    friend bool operator==(const PlayerHurt&, const PlayerHurt&) = default;
+};
+
+/// Serveur → client : un joueur vient de tirer avec cette arme (son, trait), touché ou non.
+struct WeaponFired {
+    std::uint8_t player = 0;
+    std::uint16_t item = 0;
+
+    friend bool operator==(const WeaponFired&, const WeaponFired&) = default;
+};
+
 enum class GameEventType : std::uint8_t {
     InventoryContents = 1,
     MoveItem = 2,
@@ -187,11 +231,16 @@ enum class GameEventType : std::uint8_t {
     MapChunks = 10,
     ResourceStruck = 11,
     PlayerLook = 12,
+    BossStatus = 13,
+    BossHit = 14,
+    PlayerHurt = 15,
+    WeaponFired = 16,
 };
 
 using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftStatus, PlayerDied,
                                ChooseSurvivor, SurvivorStatus, JournalEntry, ClueLocked, MapChunks,
-                               ResourceStruck, PlayerLook>;
+                               ResourceStruck, PlayerLook, BossStatus, BossHit, PlayerHurt,
+                               WeaponFired>;
 
 [[nodiscard]] std::vector<std::byte> encodeGameEvent(const GameEvent& message);
 

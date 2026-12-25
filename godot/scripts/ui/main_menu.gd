@@ -30,7 +30,7 @@ func _start_from_options() -> void:
 	var options := LaunchOptions.all()
 	var player_name: String = options.get("name", PlayerSettings.get_value("name", "Survivant"))
 	if options.has("solo"):
-		Game.play_solo(player_name)
+		Game.play_solo(player_name, options.get("trial", ""))
 	elif options.has("connect"):
 		Game.join_game(options.connect, player_name, options.get("invite", ""))
 	else:

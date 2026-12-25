@@ -75,12 +75,32 @@ bool isNetworkOption(std::string_view arg) {
 }
 
 bool isTextOption(std::string_view arg) {
-    return arg == "--world" || arg == "--data" || arg == "--invite" || arg == "--save";
+    return arg == "--world" || arg == "--data" || arg == "--invite" || arg == "--save" ||
+           arg == "--trial";
+}
+
+/// Lit « x,y » (mètres entiers) : où commence une partie d'essai.
+bool applyTrial(std::string_view value, Options& options) {
+    const std::size_t comma = value.find(',');
+    if (comma == std::string_view::npos) {
+        return false;
+    }
+    const auto x = parseUnsigned(value.substr(0, comma));
+    const auto y = parseUnsigned(value.substr(comma + 1));
+    if (!x || !y) {
+        return false;
+    }
+    options.trial = {static_cast<double>(*x), static_cast<double>(*y)};
+    options.savePath.clear(); // un essai ne touche jamais à une vraie partie
+    return true;
 }
 
 /// Applique `--world fichier`, `--data dossier`, `--save fichier` ou `--invite code`. Faux si la
 /// valeur est vide ou invalide.
 bool applyTextOption(std::string_view name, std::string_view value, Options& options) {
+    if (name == "--trial") {
+        return applyTrial(value, options);
+    }
     if (name == "--save") {
         options.savePath = std::string(value);
         return !value.empty();
@@ -140,12 +160,14 @@ std::optional<Options> parseCommandLine(std::span<const std::string_view> args) 
 
 std::string usage(std::string_view programName) {
     return std::format(
-        "Usage : {} [--verbose] [--world fichier] [--data dossier] [--invite code] "
+        "Usage : {} [--verbose] [--world fichier] [--data dossier] [--trial x,y] [--invite code] "
         "[--save fichier | --no-save] [--stop-on-stdin-close] [--lag ms] [--jitter ms] [--loss %] [--dup %] [port]\n"
         "  --verbose      affiche les messages de debug\n"
         "  --world f      carte à charger (fichier .world) ; sans elle, sol plat\n"
         "  --data d       dossier des données (items, recettes, ressources) ; défaut :\n"
         "                 data/ à côté du serveur, sinon celui du dossier courant\n"
+        "  --trial x,y    partie d'essai : les joueurs apparaissent là (en mètres), armés ;\n"
+        "                 rien n'est sauvegardé\n"
         "  --invite code  code d'invitation exigé des joueurs (lettres et chiffres,\n"
         "                 32 au plus) ; sans lui, le serveur est ouvert à tous\n"
         "  --save f       base où le monde est sauvegardé (défaut : odyssee_monde.sqlite,\n"

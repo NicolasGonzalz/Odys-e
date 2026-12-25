@@ -66,10 +66,10 @@ func held_key() -> String:
 	return slot.get("key", "") if slot.get("count", 0) > 0 else ""
 
 
-## Partie seule : le serveur local, puis la connexion à lui.
-func play_solo(player_name: String) -> bool:
+## Partie seule : le serveur local, puis la connexion à lui. `trial` : voir LocalServer.start.
+func play_solo(player_name: String, trial := "") -> bool:
 	_local_server = LocalServer.new()
-	if not _local_server.start():
+	if not _local_server.start(trial):
 		_local_server = null
 		return false
 	return join_game(_local_server.address(), player_name, "")

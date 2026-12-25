@@ -12,6 +12,7 @@ var _players := {} # id -> Node3D
 
 func _ready() -> void:
 	Game.session.resource_struck.connect(_on_struck)
+	Game.session.boss_hit.connect(func(_boss: int, player: int, _kind: int, _damage: int) -> void: _on_struck(0, player))
 	Game.session.player_look_changed.connect(_dress)
 
 

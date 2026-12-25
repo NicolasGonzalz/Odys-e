@@ -32,7 +32,7 @@ from odyssee_world.terrain import Terrain  # noqa: E402
 VERSION = 1
 UNITS_PER_METER = 256
 CHUNK_QUADS = 64
-KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT = 0, 1, 2, 3
+KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT, KIND_BOSS = 0, 1, 2, 3, 4
 SHAPES = {"cube": 0, "cylinder": 1}
 
 
@@ -140,7 +140,13 @@ def markers(layout, plan, meta, terrain):
         floor = meta["cave_floors_m"][cave["id"]]
         found.append((KIND_CAVE, (*cave["pos"], floor), cave["yaw_deg"], cave["id"]))
         found += cave_loot(cave, floor, layout.data["cave_shapes"])
-    return found
+    return found + boss_lairs(layout, terrain)
+
+
+def boss_lairs(layout, terrain):
+    """Là où dort chaque boss (le serveur l'y fait apparaître, voir server/src/boss/)."""
+    return [(KIND_BOSS, (*boss["pos"], terrain(*boss["pos"])), boss.get("yaw_deg", 0.0), boss["id"])
+            for boss in layout.data["bosses"]]
 
 
 def cave_loot(cave, floor, shapes):

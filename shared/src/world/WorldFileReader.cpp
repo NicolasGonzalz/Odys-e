@@ -210,7 +210,7 @@ std::optional<Marker> readMarker(net::ByteReader& in) {
     const auto yaw = in.readU16();
     auto id = in.readString(detail::kMaxMarkerIdLength);
     if (!kind || !position[0] || !position[1] || !position[2] || !yaw || !id ||
-        *kind > static_cast<std::uint8_t>(MarkerKind::Loot)) {
+        *kind > static_cast<std::uint8_t>(MarkerKind::Boss)) {
         return std::nullopt;
     }
     marker.kind = static_cast<MarkerKind>(*kind);

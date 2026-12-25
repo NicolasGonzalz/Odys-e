@@ -1,13 +1,13 @@
 # Combat : vie, dégâts et types de dégâts
 
-> Base de tout le combat (T081). Les créatures, leur IA et l'armure viendront ensuite, en reprenant ces règles.
+> Base de tout le combat (T081). Premier usage : la Sentinelle ([BOSS.md](BOSS.md)). La faune et l'armure viendront ensuite.
 > Valeurs provisoires, à équilibrer en jouant ; elles vivent dans `data/items.txt`, pas dans le code.
 
 ## 1. La vie : tout part de 100 PV
 
 - Un **survivant a 100 PV** (`kSurvivorHealth`, `server/src/Vitals.hpp`). Le HUD les montre en % : 1 PV = 1 %.
 - Tout le reste est un **multiple** de cette base : un oiseau en a 10, un loup 80, un sanglier 120, un boss de zone
-  500 à 600. On équilibre en touchant aux dégâts et aux PV des créatures, jamais à ceux du survivant.
+  500 à 800. On équilibre en touchant aux dégâts et aux PV des créatures, jamais à ceux du survivant.
 - À 0 PV, le survivant meurt et lâche son sac (T052).
 
 ## 2. Les quatre types de dégâts
@@ -48,6 +48,6 @@ Chaque créature aura une résistance par type, en % (négative = faiblesse). D�
 ## 4. Reste à faire
 
 - Créatures (`data/creatures.txt`) : PV, dégâts, résistances par type, comportement, butin.
-- Coup du joueur validé par le serveur (portée, délai, cible touchée), munitions consommées.
+- Coups des joueurs contre les créatures (fait contre les boss : portée, délai, ligne de tir, munitions).
 - Armure (objets « equipment », % de réduction).
 - Armes à ajouter : une arme contondante à distance (fronde ?) et une lourde au corps à corps (masse ?).

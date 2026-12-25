@@ -24,8 +24,10 @@ func _ready() -> void:
 		$Hud.visible = false
 	_player.auto_walk = options.has("walk")
 	_player.auto_strike = options.has("strike")
+	_player.auto_aim = options.has("aim")
 	for button: Array in [["sprint", OdysseeMotion.BUTTON_SPRINT], ["crouch", OdysseeMotion.BUTTON_CROUCH], ["jump", OdysseeMotion.BUTTON_JUMP]]:
 		_player.auto_buttons |= button[1] if options.has(button[0]) else 0
+	Game.held_slot = int(options.get("slot", "0"))
 	if options.has("bracelet"):
 		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))
 	if options.has("boss"):

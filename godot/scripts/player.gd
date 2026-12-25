@@ -11,6 +11,8 @@ const MAX_PITCH := deg_to_rad(89.0)
 var auto_walk := false
 ## Frappe sans arrêt (`-- --strike`).
 var auto_strike := false
+## Regarde toujours le boss le plus proche (`-- --aim`).
+var auto_aim := false
 ## Boutons tenus (`-- --sprint`, `--crouch`, `--jump`).
 var auto_buttons := 0
 
@@ -65,6 +67,8 @@ func _process(delta: float) -> void:
 		move = Vector2.ZERO
 	if auto_walk:
 		move = Vector2(0.0, 1.0)
+	if auto_aim:
+		_aim_at_boss()
 	var buttons := _buttons()
 	Game.motion.set_input(move, _heading, _pitch, buttons, Game.held_slot)
 	var before := position
@@ -72,6 +76,12 @@ func _process(delta: float) -> void:
 	_show(delta)
 	var speed := Vector2(position.x - before.x, position.z - before.z).length() / maxf(delta, 0.001)
 	_held.animate(delta, buttons & OdysseeMotion.BUTTON_PRIMARY != 0, minf(speed, 8.0))
+
+
+func _aim_at_boss() -> void:
+	for boss: Dictionary in Game.connection.get_bosses():
+		var toward: Vector3 = boss.position + Vector3.UP * 3.5 - position - Vector3.UP * EYE_HEIGHT
+		look(atan2(-toward.x, -toward.z), atan2(toward.y, Vector2(toward.x, toward.z).length()))
 
 
 func _show(delta: float) -> void:

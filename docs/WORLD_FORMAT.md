@@ -94,12 +94,12 @@ lampes) et les éléments traversables (herbe, buissons, fleurs) n'y sont pas.
 
 | Champ | Type |
 |---|---|
-| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot |
+| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot, 4 = boss |
 | position x, y, z | `i32` × 3 (au sol) |
 | cap | `u16` |
 | identifiant | chaîne (64 octets au plus), celui de `world_layout.json` |
 
-Les marqueurs de gameplay (T038 : ressources, indices, boss, portes de zone)
+Les autres marqueurs de gameplay (T038 : ressources, indices, portes de zone)
 s'y ajouteront comme nouveaux types, ce qui changera la version.
 
 ## Pas encore dans le fichier

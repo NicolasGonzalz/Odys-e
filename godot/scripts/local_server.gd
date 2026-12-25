@@ -10,7 +10,8 @@ const PORT := 27016
 var _process := {}
 
 
-func start() -> bool:
+## `trial` : « x,y » pour une partie d'essai à cet endroit, armé et sans sauvegarde.
+func start(trial := "") -> bool:
 	var binary := GamePaths.server_binary()
 	if not FileAccess.file_exists(binary):
 		push_warning("Serveur du solo introuvable : %s" % binary)
@@ -20,6 +21,8 @@ func start() -> bool:
 	var args := PackedStringArray([
 		"--world", GamePaths.world_file(), "--data", GamePaths.data_dir(),
 		"--save", save_dir.path_join("monde.sqlite"), "--stop-on-stdin-close", str(PORT)])
+	if trial != "":
+		args.append_array(PackedStringArray(["--trial", trial]))
 	_process = OS.execute_with_pipe(binary, args, false)
 	return not _process.is_empty()
 

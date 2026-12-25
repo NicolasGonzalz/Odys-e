@@ -36,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_survivors(awakening: bool) -> void:
 	var mine := Game.session.get_my_survivor()
-	if not awakening or mine < 0:
+	if not awakening or mine < 0 or LaunchOptions.all().has("trial"): # essai : droit au but
 		return
 	var lines := Game.catalog.get_intro(mine)
 	_show("Réveil", "\n\n".join(lines), INTRO_SECONDS)

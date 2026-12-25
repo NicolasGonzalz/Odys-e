@@ -6,6 +6,7 @@
 #include "Inventory.hpp"
 #include "PlayerComponents.hpp"
 #include "Vitals.hpp"
+#include "boss/BossLair.hpp"
 #include "death/DroppedBags.hpp"
 #include "ecs/Registry.hpp"
 #include "exploration/Explorer.hpp"
@@ -168,6 +169,14 @@ class GameWorld {
     /// d'apparition (5 × 5 carrés, 320 m de côté).
     static constexpr std::int16_t kStartZoneChunks = 2;
 
+    /// Pose les boss de la carte (marqueurs MarkerKind::Boss, docs/BOSS.md). Au démarrage. Pour
+    /// l'instant, seule la Sentinelle des Portes existe : les autres marqueurs sont ignorés.
+    void addBosses(std::span<const world::Marker> markers);
+    [[nodiscard]] const std::vector<BossLair>& bosses() const { return _bosses; }
+
+    /// Partie d'essai : les joueurs apparaissent en (x, y) mètres, armés et soignés (kTrialKit).
+    void startTrialAt(double x, double y);
+
     /// Tout ce qui doit survivre à un redémarrage (T053) : les joueurs (connectés ou partis,
     /// retrouvés par leur nom), l'état des ressources et les sacs au sol.
     [[nodiscard]] WorldSave save() const;
@@ -194,6 +203,21 @@ class GameWorld {
     void greetLooks(net::PlayerId player);
     [[nodiscard]] net::PlayerLook lookOf(const PlayerControl& control) const;
     void killStarved();
+    // Boss (GameWorldBoss.cpp).
+    void stepBosses();
+    void stepLair(BossLair& lair, std::span<const Fighter> fighters);
+    [[nodiscard]] std::vector<Fighter> fightersAround(const Spot& center) const;
+    void receiveBlow(const Blow& blow, const Spot& attacker);
+    void crowdOut(const Sentinel& boss, const Fighter& fighter);
+    void tellHealth(BossLair& lair);
+    void dropSpoils(const Sentinel& boss);
+    // Coups des joueurs (GameWorldFight.cpp).
+    void fightWith(const PlayerControl& control, const Motion& motion, WeaponArm& arm);
+    void hitBosses(const PlayerControl& control, const Motion& motion,
+                   const data::AttackDef& attack);
+    void sendAround(const Spot& center, double radius, const net::GameEvent& event);
+    [[nodiscard]] static bool isHoldingPrimary(const PlayerControl& control);
+    void giveTrialKit(net::PlayerId player);
     void explore(const PlayerControl& control, const Motion& motion, Explorer& explorer);
     void reportMap(const PlayerControl& control, Explorer& explorer);
     void greetMap(net::PlayerId player);
@@ -240,6 +264,8 @@ class GameWorld {
     /// L'entité de chaque joueur connecté, par numéro de joueur.
     std::array<std::optional<ecs::Entity>, kMaxPlayers> _players;
     ResourceField _resources; ///< arbres, rochers… (T044)
+    std::vector<BossLair> _bosses; ///< boss et leur tanière (docs/BOSS.md)
+    bool _trial = false;           ///< partie d'essai (startTrialAt)
     DroppedBags _bags;        ///< sacs laissés à la mort (T052)
     std::optional<data::StoryCatalog>
         _story;             ///< l'histoire (T049) ; sans : ni indices ni survivants

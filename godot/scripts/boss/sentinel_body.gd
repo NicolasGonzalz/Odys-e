@@ -1,7 +1,7 @@
 class_name SentinelBody
 extends Node3D
 ## La Sentinelle des Portes (art/blender/boss/sentinelle.py) : le corps animé, l'œil, le réacteur, et ce
-## que chaque mouvement fait entendre et voir. Elle n'attaque personne : c'est le serveur qui décidera.
+## que chaque mouvement fait entendre et voir. C'est le serveur qui décide et qui blesse (server/src/boss/).
 
 const SOUND_REACH_M := 260.0
 const STEP_REACH_M := 120.0
@@ -53,6 +53,24 @@ func play(move: String) -> void:
 	_searching = false
 	_eye_wanted = 0.0 if move == "eteinte" else (_eye_wanted if move == "reveil" else 1.0)
 	moves.play(move)
+
+
+## Elle est déjà à terre quand on arrive : pas d'agonie à rejouer.
+func lie_dead() -> void:
+	play("mort")
+	moves.skip_to_end()
+	_eye_wanted = 0.0
+	_eye_on = 0.0
+
+
+## Le centre de son buste, là où portent les coups.
+func chest() -> Vector3:
+	return _bone_at("torse")
+
+
+## Le réacteur, son point faible.
+func core() -> Vector3:
+	return _bone_at("coeur") + _forward() * 0.6
 
 
 func _process(delta: float) -> void:

@@ -27,6 +27,17 @@ func play(move: String) -> void:
 	_announce(-0.001, 0.0)
 
 
+## Le mouvement de ce rang : c'est ainsi que le serveur le désigne (server/src/boss/SentinelMoves.hpp).
+func at_rank(rank: int) -> String:
+	return _moves.keys()[rank] if rank < _moves.size() else "repos"
+
+
+## Saute à la fin du mouvement en cours, sans annoncer ses événements.
+func skip_to_end() -> void:
+	_time = seconds(current)
+	_player.seek(_time, true)
+
+
 func seconds(move: String) -> float:
 	return _moves[move].seconds
 

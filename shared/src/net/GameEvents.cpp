@@ -67,6 +67,29 @@ void writeBody(ByteWriter& w, const PlayerLook& m) {
     w.writeString(m.name);
 }
 
+void writeBody(ByteWriter& w, const BossStatus& m) {
+    w.writeU16(m.boss);
+    w.writeU16(m.health);
+    w.writeU16(m.maxHealth);
+}
+
+void writeBody(ByteWriter& w, const BossHit& m) {
+    w.writeU16(m.boss);
+    w.writeU8(m.player);
+    w.writeU8(static_cast<std::uint8_t>(m.kind));
+    w.writeU16(m.damage);
+}
+
+void writeBody(ByteWriter& w, const PlayerHurt& m) {
+    w.writeU8(m.damage);
+    w.writeU16(m.from);
+}
+
+void writeBody(ByteWriter& w, const WeaponFired& m) {
+    w.writeU8(m.player);
+    w.writeU16(m.item);
+}
+
 void writeBody(ByteWriter& w, const MapChunks& m) {
     w.writeU8(static_cast<std::uint8_t>(m.layer));
     w.writeU8(m.reset ? 1 : 0);
@@ -190,6 +213,47 @@ std::optional<GameEvent> readPlayerLook(ByteReader& r) {
     return PlayerLook{*player, *survivor, *held, std::move(*name)};
 }
 
+std::optional<GameEvent> readBossStatus(ByteReader& r) {
+    const auto boss = r.readU16();
+    const auto health = r.readU16();
+    const auto maxHealth = r.readU16();
+    if (!boss || !health || !maxHealth || *health > *maxHealth) {
+        return std::nullopt;
+    }
+    return BossStatus{*boss, *health, *maxHealth};
+}
+
+std::optional<GameEvent> readBossHit(ByteReader& r) {
+    const auto boss = r.readU16();
+    const auto player = r.readU8();
+    const auto kind = r.readU8();
+    const auto damage = r.readU16();
+    const bool known = kind && *kind >= static_cast<std::uint8_t>(BossHitKind::Armor) &&
+                       *kind <= static_cast<std::uint8_t>(BossHitKind::Shield);
+    if (!boss || !player || *player >= kMaxPlayers || !known || !damage) {
+        return std::nullopt;
+    }
+    return BossHit{*boss, *player, static_cast<BossHitKind>(*kind), *damage};
+}
+
+std::optional<GameEvent> readPlayerHurt(ByteReader& r) {
+    const auto damage = r.readU8();
+    const auto from = r.readU16();
+    if (!damage || !from) {
+        return std::nullopt;
+    }
+    return PlayerHurt{*damage, *from};
+}
+
+std::optional<GameEvent> readWeaponFired(ByteReader& r) {
+    const auto player = r.readU8();
+    const auto item = r.readU16();
+    if (!player || !item || *player >= kMaxPlayers) {
+        return std::nullopt;
+    }
+    return WeaponFired{*player, *item};
+}
+
 std::optional<GameEvent> readMapChunks(ByteReader& r) {
     const auto layer = r.readU8();
     const auto reset = r.readU8();
@@ -237,6 +301,14 @@ std::optional<GameEvent> readBody(GameEventType type, ByteReader& r) {
         return readResourceStruck(r);
     case GameEventType::PlayerLook:
         return readPlayerLook(r);
+    case GameEventType::BossStatus:
+        return readBossStatus(r);
+    case GameEventType::BossHit:
+        return readBossHit(r);
+    case GameEventType::PlayerHurt:
+        return readPlayerHurt(r);
+    case GameEventType::WeaponFired:
+        return readWeaponFired(r);
     }
     return std::nullopt;
 }

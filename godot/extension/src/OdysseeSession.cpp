@@ -2,6 +2,7 @@
 
 #include "CatalogDescriptions.hpp"
 #include "TextConvert.hpp"
+#include "Units.hpp"
 
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/StoryDef.hpp"
@@ -95,6 +96,26 @@ void OdysseeSession::operator()(const net::ResourceStruck& struck) {
 void OdysseeSession::operator()(const net::PlayerLook& look) {
     _looks[look.player] = look; // look.player < kMaxPlayers : vérifié au décodage
     emit_signal("player_look_changed", static_cast<int>(look.player));
+}
+
+void OdysseeSession::operator()(const net::BossStatus& status) {
+    emit_signal("boss_status", static_cast<int>(status.boss), static_cast<int>(status.health),
+                static_cast<int>(status.maxHealth));
+}
+
+void OdysseeSession::operator()(const net::BossHit& hit) {
+    emit_signal("boss_hit", static_cast<int>(hit.boss), static_cast<int>(hit.player),
+                static_cast<int>(hit.kind), static_cast<int>(hit.damage));
+}
+
+void OdysseeSession::operator()(const net::PlayerHurt& hurt) {
+    emit_signal("player_hurt", static_cast<int>(hurt.damage), units::headingToGodot(hurt.from));
+}
+
+void OdysseeSession::operator()(const net::WeaponFired& fired) {
+    const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
+    const data::ItemDef* item = items ? items->item(data::ItemId{fired.item}) : nullptr;
+    emit_signal("weapon_fired", static_cast<int>(fired.player), item ? toGodot(item->key) : String());
 }
 
 Dictionary OdysseeSession::get_player_look(int player) const {
@@ -266,6 +287,12 @@ void OdysseeSession::_bind_methods() {
     ADD_SIGNAL(MethodInfo("clue_read", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::BOOL, "fresh")));
     ADD_SIGNAL(MethodInfo("clue_locked", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::INT, "owner")));
     ADD_SIGNAL(MethodInfo("map_changed"));
+    ADD_SIGNAL(MethodInfo("boss_status", PropertyInfo(Variant::INT, "boss"), PropertyInfo(Variant::INT, "health"),
+                          PropertyInfo(Variant::INT, "max_health")));
+    ADD_SIGNAL(MethodInfo("boss_hit", PropertyInfo(Variant::INT, "boss"), PropertyInfo(Variant::INT, "player"),
+                          PropertyInfo(Variant::INT, "kind"), PropertyInfo(Variant::INT, "damage")));
+    ADD_SIGNAL(MethodInfo("player_hurt", PropertyInfo(Variant::INT, "damage"), PropertyInfo(Variant::FLOAT, "from")));
+    ADD_SIGNAL(MethodInfo("weapon_fired", PropertyInfo(Variant::INT, "player"), PropertyInfo(Variant::STRING, "item")));
     ADD_SIGNAL(MethodInfo("player_look_changed", PropertyInfo(Variant::INT, "player")));
     ADD_SIGNAL(MethodInfo("resource_struck", PropertyInfo(Variant::INT, "entity"), PropertyInfo(Variant::INT, "player")));
 }

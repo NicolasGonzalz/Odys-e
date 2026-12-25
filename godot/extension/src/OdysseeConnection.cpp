@@ -203,6 +203,9 @@ Array OdysseeConnection::get_remote_players() const {
     const auto self = playerId();
     const std::optional<net::EntityId> except = self ? std::optional<net::EntityId>(*self) : std::nullopt;
     for (const client::ShownEntity& entity : _remote.sample(except)) {
+        if (entity.kind != net::EntityKind::Player) {
+            continue;
+        }
         Dictionary shown;
         shown["id"] = static_cast<int>(entity.id);
         shown["position"] = units::toGodot(entity.position);
@@ -214,13 +217,33 @@ Array OdysseeConnection::get_remote_players() const {
     return players;
 }
 
+Array OdysseeConnection::get_bosses() const {
+    Array bosses;
+    if (!_link) {
+        return bosses;
+    }
+    for (const client::ShownEntity& entity : _remote.sample()) {
+        if (entity.kind != net::EntityKind::Boss) {
+            continue;
+        }
+        Dictionary shown;
+        shown["id"] = static_cast<int>(entity.id);
+        shown["position"] = units::toGodot(entity.position);
+        shown["heading"] = units::headingToGodot(entity.yawDegrees);
+        shown["species"] = entity.flags >> net::kBossSpeciesShift;
+        shown["move"] = entity.flags & net::kBossMoveMask;
+        bosses.push_back(shown);
+    }
+    return bosses;
+}
+
 Array OdysseeConnection::get_fixed_entities() const {
     Array entities;
     if (!_latest) {
         return entities;
     }
     for (const net::EntityState& entity : _latest->entities) {
-        if (entity.kind != net::EntityKind::Player) {
+        if (entity.kind != net::EntityKind::Player && entity.kind != net::EntityKind::Boss) {
             entities.push_back(describeEntity(entity));
         }
     }
@@ -255,6 +278,7 @@ void OdysseeConnection::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_vitals"), &OdysseeConnection::get_vitals);
     ClassDB::bind_method(D_METHOD("get_snapshot_version"), &OdysseeConnection::get_snapshot_version);
     ClassDB::bind_method(D_METHOD("get_remote_players"), &OdysseeConnection::get_remote_players);
+    ClassDB::bind_method(D_METHOD("get_bosses"), &OdysseeConnection::get_bosses);
     ClassDB::bind_method(D_METHOD("get_fixed_entities"), &OdysseeConnection::get_fixed_entities);
 
     BIND_ENUM_CONSTANT(OFFLINE);

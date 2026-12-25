@@ -53,14 +53,6 @@ net::InputCommand idleCommand(const sim::PlayerState& motion) {
     return command;
 }
 
-/// Vrai si le joueur tient l'action principale (récolter, frapper) : son dernier input appliqué
-/// l'indique, et ce n'est pas un vieil input rejoué pour un client devenu muet.
-bool isHoldingPrimary(const PlayerControl& control) {
-    return control.lastProcessedInput != 0 &&
-           control.guessedInARow < GameWorld::kMaxGuessedInputs &&
-           control.lastCommand.isPressed(net::InputButton::Primary);
-}
-
 } // namespace
 
 GameWorld::GameWorld()
@@ -106,6 +98,13 @@ void GameWorld::step() {
     _registry.each<Vitals, Motion>([](ecs::Entity, Vitals& vitals, const Motion& motion) {
         vitals = stepVitals(vitals, motion.state.has(sim::kSprinting));
     });
+
+    // Systèmes « combat » (docs/COMBAT.md) : les boss agissent, puis les joueurs frappent.
+    stepBosses();
+    _registry.each<PlayerControl, Motion, WeaponArm>(
+        [this](ecs::Entity, const PlayerControl& control, const Motion& motion, WeaponArm& arm) {
+            fightWith(control, motion, arm);
+        });
 
     // Systèmes « mort » (T052) : à 0 de vie, sac au sol et retour au point de repos ; puis on
     // ramasse les sacs sur lesquels on passe.
@@ -228,6 +227,7 @@ void GameWorld::die(ecs::Entity entity) {
         *harvester = Harvester{};
     }
     _outbox[control->id].push_back(net::PlayerDied{bag.value_or(0)});
+    giveTrialKit(control->id); // partie d'essai : on revient armé
     kLog.info("joueur {} mort ; sac {} laissé sur place", control->id, bag.value_or(0));
 }
 
@@ -316,6 +316,9 @@ net::Snapshot GameWorld::snapshotFor(net::PlayerId player, net::Tick serverTick)
         }
     }
     if (const Motion* own = motionComponentOf(player)) {
+        for (const BossLair& lair : _bosses) {
+            appendBoss(lair, own->state.position, snapshot.entities);
+        }
         // Puis les sacs proches (T052), les indices (T049), et les ressources proches (T044) dans
         // la place qui reste.
         _bags.appendNearby(_registry, own->state.position, snapshot.entities, kMaxSnapshotEntities);
@@ -433,6 +436,7 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     _registry.add<Motion>(entity, Motion{state});
     _registry.add<Vitals>(entity); // plein de vie, rassasié, désaltéré
     _registry.add<Harvester>(entity);
+    _registry.add<WeaponArm>(entity);
     _registry.add<Inventory>(entity); // vide ; envoyé au joueur dès le premier tick
     _registry.add<Crafting>(entity);
     _registry.add<RestPoint>(entity, RestPoint{state.position, state.yaw});
@@ -455,6 +459,7 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     greetStory(player.id); // T049 : son survivant, puis le journal
     greetMap(player.id);   // T074 : la carte commune et ses souvenirs
     greetLooks(player.id); // à quoi ressemblent ceux qui sont déjà là
+    giveTrialKit(player.id);
 }
 
 void GameWorld::despawn(net::PlayerId player) {

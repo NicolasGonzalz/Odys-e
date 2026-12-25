@@ -112,6 +112,10 @@ un octet de type, puis le contenu ; un événement illisible est ignoré.
 | `MapChunks` = 10 | serveur → client | `layer` (u8 : 1 carte commune, 2 souvenirs à reporter), `reset` (u8, 0/1 : vider la couche d'abord), `count` (u8, ≤ 200), puis `count` carrés (`x`, `y` en i16, carrés de 64 m depuis le coin nord-ouest). Tout à la connexion, puis à chaque carré mémorisé et à chaque report à une table |
 | `PlayerLook` = 12 | serveur → client | `player` (u8), `survivor` (u8, 255 = aucun), `held` (u16, objet tenu, 65535 = mains vides), `name` (chaîne, 16 octets au plus) : à quoi ressemble un autre joueur ; à l'arrivée puis à chaque changement |
 | `ResourceStruck` = 11 | serveur → client | `resource` (u16, numéro d'entité), `player` (u8) : un joueur vient de frapper cette ressource ; envoyé à ceux qui sont à moins de 60 m, pour l'animation |
+| `BossStatus` = 13 | serveur → client | `boss` (u16, numéro d'entité), `health`, `maxHealth` (u16) : la vie du boss combattu, à chaque changement ; `maxHealth` à 0 : plus de combat |
+| `BossHit` = 14 | serveur → client | `boss` (u16), `player` (u8), `kind` (u8 : 1 blindage, 2 point faible, 3 bouclier), `damage` (u16) : un joueur a touché le boss ; à moins de 120 m |
+| `PlayerHurt` = 15 | serveur → client | `damage` (u8, PV), `from` (u16, cap vers l'attaquant) : le joueur a reçu un coup |
+| `WeaponFired` = 16 | serveur → client | `player` (u8), `item` (u16) : un joueur a tiré ; à moins de 120 m |
 | `ClueLocked` = 9 | serveur → client | `clue` (u16), `owner` (u8) : indice personnel d'un survivant joué par un autre |
 | `PlayerDied` = 5 | serveur → client | `bag` (u16) : numéro d'entité du sac laissé sur place, 0 si rien à laisser. Le joueur est déjà revenu au point de repos |
 

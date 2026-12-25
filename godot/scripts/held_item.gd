@@ -15,6 +15,7 @@ const WHOOSH_AT := 0.86 # l'outil redescend : on entend l'air
 const REST_DEG := -14.0
 const ROLL_DEG := -28.0 # le plan du geste penche : du haut à droite vers le centre de la vue
 const AIM_DEG := 20.0
+const RANGED := ["bow", "crossbow", "pistol", "shotgun"] # ne frappent pas : ils reculent
 
 var _hand: Node3D
 var _arm := FirstPersonArm.new()
@@ -27,6 +28,7 @@ var _clock := -1.0 # avancement du coup, < 0 : au repos
 var _period := DEFAULT_PERIOD
 var _since_strike := 10.0
 var _bob := 0.0
+var _recoil := 0.0 # 1 au départ du coup, puis revient à 0
 
 
 func _ready() -> void:
@@ -38,14 +40,19 @@ func _ready() -> void:
 	for item: Dictionary in Game.catalog.get_items():
 		_models[item.key] = item.model
 	Game.session.resource_struck.connect(_on_struck)
+	Game.session.boss_hit.connect(func(_boss: int, player: int, _kind: int, _damage: int) -> void: _on_struck(0, player))
+	Game.session.weapon_fired.connect(_on_fired)
 
 
 ## `striking` : le bouton est tenu ; `speed` : vitesse au sol (m/s).
 func animate(delta: float, striking: bool, speed: float) -> void:
 	_show_item(Game.held_key())
 	_since_strike += delta
-	_advance(delta, striking)
+	_recoil = move_toward(_recoil, 0.0, delta * 4.0)
+	_advance(delta, striking and not RANGED.has(_key))
 	var pose := _pose() if ToolGrip.has_handle(_key) else _reach_out()
+	if RANGED.has(_key):
+		pose = Vector2(14.0, -0.12) * _recoil
 	var follow := minf(1.0, delta * (EASE if _clock < 0.0 else 60.0))
 	_angle = lerpf(_angle, pose.x, follow)
 	_reach = lerpf(_reach, pose.y, follow)
@@ -98,8 +105,13 @@ func _pose() -> Vector2:
 	return Vector2(REST_DEG, 0.0)
 
 
+func _on_fired(player: int, _item: String) -> void:
+	if player == Game.connection.get_player_id():
+		_recoil = 1.0
+
+
 func _on_struck(_entity: int, player: int) -> void:
-	if player != Game.connection.get_player_id():
+	if player != Game.connection.get_player_id() or RANGED.has(_key):
 		return
 	if _since_strike < 3.0:
 		_period = clampf(_since_strike, 0.25, 2.5) # la cadence du serveur, d'un coup à l'autre

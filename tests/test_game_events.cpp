@@ -112,3 +112,20 @@ TEST_CASE("GameEvents : carte (T074)") {
     bytes[3] = std::byte{2}; // deux carrés annoncés, un seul présent
     CHECK_FALSE(decodeGameEvent(bytes));
 }
+
+TEST_CASE("GameEvents : combat contre un boss") {
+    const std::vector<GameEvent> events{BossStatus{10752, 420, 600}, BossStatus{10752, 0, 0},
+                                        BossHit{10752, 3, BossHitKind::Weak, 30},
+                                        PlayerHurt{50, 16384}, WeaponFired{1, 24}};
+    for (const GameEvent& event : events) {
+        const auto decoded = decodeGameEvent(encodeGameEvent(event));
+        REQUIRE(decoded);
+        CHECK(*decoded == event);
+        auto bytes = encodeGameEvent(event);
+        bytes.pop_back(); // tronqué
+        CHECK_FALSE(decodeGameEvent(bytes));
+    }
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossStatus{10752, 601, 600}))); // trop de vie
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossHit{1, odyssee::kMaxPlayers, BossHitKind::Armor, 1})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponFired{odyssee::kMaxPlayers, 1})));
+}

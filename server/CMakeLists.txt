@@ -10,6 +10,8 @@ add_library(odyssee_server_core STATIC
     src/Crafting.cpp
     src/GameStep.cpp
     src/GameWorld.cpp
+    src/GameWorldBoss.cpp
+    src/GameWorldFight.cpp
     src/GameWorldSave.cpp
     src/GameWorldLooks.cpp
     src/GameWorldStory.cpp
@@ -23,6 +25,11 @@ add_library(odyssee_server_core STATIC
     src/SipHash.cpp
     src/TokenBucket.cpp
     src/Vitals.cpp
+    src/boss/BossMotion.cpp
+    src/boss/SentinelAttacks.cpp
+    src/boss/SentinelBrain.cpp
+    src/boss/Sight.cpp
+    src/boss/WeaponStrike.cpp
     src/death/Death.cpp
     src/death/DroppedBags.cpp
     src/exploration/Explorer.cpp
