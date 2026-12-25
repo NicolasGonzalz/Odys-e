@@ -4,9 +4,9 @@ import bpy
 from clip import FPS
 
 
-def write_action(rig, clip, body):
-    """Une clé toutes les deux images, reliées en ligne droite."""
-    frames = sorted({*range(0, clip.frames() + 1, 2), clip.frames()})
+def write_action(rig, clip, body, step=2):
+    """Une clé toutes les `step` images, reliées en ligne droite."""
+    frames = sorted({*range(0, clip.frames() + 1, step), clip.frames()})
     curves = _sample(clip, body, frames)
     action = bpy.data.actions.new(clip.name)
     action.use_fake_user = True

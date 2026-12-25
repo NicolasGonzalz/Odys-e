@@ -34,6 +34,8 @@ func _ready() -> void:
 		_rehearse_stations(options)
 	if options.has("boss"):
 		_rehearse_boss.call_deferred(options.boss)
+	if options.has("faune"):
+		_rehearse_animals.call_deferred(options.faune)
 	if options.has("record"):
 		var recorder := preload("res://scripts/audio/sound_recorder.gd").new()
 		recorder.path = options.record
@@ -65,3 +67,10 @@ func _rehearse_boss(move: String) -> void:
 	demo.only = move
 	add_child(demo)
 	demo.place(Game.motion.get_feet_position(), _player.heading())
+
+
+## Les animaux devant le joueur, chacun avec tous ses mouvements (`--faune`, `--faune loup`, `--faune loup:course`).
+func _rehearse_animals(wanted: String) -> void:
+	var from := Game.motion.get_feet_position()
+	for demo: Node3D in preload("res://scripts/animals/animal_demo.gd").line_up(wanted, from, _player.heading()):
+		add_child(demo)

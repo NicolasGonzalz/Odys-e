@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent / "mouvements")]
 EXPORTS = HERE.parents[1] / "exports" / "boss"
 
 import bpy  # noqa: E402

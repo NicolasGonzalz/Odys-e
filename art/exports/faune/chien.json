@@ -1,0 +1,93 @@
+{
+ "repos": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "alerte": {
+  "seconds": 4.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "broute": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "menace": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "grogne": 0.1
+  }
+ },
+ "marche": {
+  "seconds": 0.86,
+  "loop": true,
+  "speed": 0.786,
+  "events": {
+   "pas": [
+    0.0,
+    0.189,
+    0.43,
+    0.619
+   ]
+  }
+ },
+ "trot": {
+  "seconds": 0.5,
+  "loop": true,
+  "speed": 2.278,
+  "events": {
+   "pas": [
+    0.0,
+    0.015,
+    0.25,
+    0.265
+   ]
+  }
+ },
+ "course": {
+  "seconds": 0.42,
+  "loop": true,
+  "speed": 7.119,
+  "events": {
+   "pas": [
+    0.0,
+    0.038,
+    0.168,
+    0.218
+   ]
+  }
+ },
+ "attaque": {
+  "seconds": 1.05,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "grogne": 0.05,
+   "coup": 0.54
+  }
+ },
+ "touche": {
+  "seconds": 0.5,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "touche": 0.0
+  }
+ },
+ "mort": {
+  "seconds": 1.6,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "touche": 0.0,
+   "tombe": 0.86
+  }
+ }
+}

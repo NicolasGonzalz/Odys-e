@@ -21,7 +21,7 @@ const SOUNDS := {
 	"genoux": ["robot_choc", SOUND_REACH_M, 1.0], "s_effondre": ["robot_bouclier", SOUND_REACH_M, 1.0], "oeil_eteint": ["robot_eteint", STEP_REACH_M, 0.0],
 }
 
-var moves: BossMoves
+var moves: SheetMoves
 var _skeleton: Skeleton3D
 var _beam := SpotLight3D.new()
 var _core := OmniLight3D.new()
@@ -39,7 +39,7 @@ func _ready() -> void:
 	model.rotation.y = PI / 2.0 # le modèle regarde vers +X
 	add_child(model)
 	_skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
-	moves = BossMoves.new("sentinelle", model.find_children("*", "AnimationPlayer", true, false)[0])
+	moves = SheetMoves.new("boss/sentinelle", model.find_children("*", "AnimationPlayer", true, false)[0])
 	moves.happened.connect(_on_event)
 	_find_eye(model)
 	_add_lights()

@@ -1,0 +1,76 @@
+{
+ "repos": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "alerte": {
+  "seconds": 4.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "broute": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "marche": {
+  "seconds": 0.62,
+  "loop": true,
+  "speed": 0.546,
+  "events": {
+   "pas": [
+    0.0,
+    0.019,
+    0.285,
+    0.36
+   ]
+  }
+ },
+ "trot": {
+  "seconds": 0.4,
+  "loop": true,
+  "speed": 1.54,
+  "events": {
+   "pas": [
+    0.0,
+    0.012,
+    0.184,
+    0.232
+   ]
+  }
+ },
+ "course": {
+  "seconds": 0.27,
+  "loop": true,
+  "speed": 3.678,
+  "events": {
+   "pas": [
+    0.0,
+    0.008,
+    0.124,
+    0.157
+   ]
+  }
+ },
+ "touche": {
+  "seconds": 0.5,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "touche": 0.0
+  }
+ },
+ "mort": {
+  "seconds": 1.6,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "touche": 0.0,
+   "tombe": 0.86
+  }
+ }
+}

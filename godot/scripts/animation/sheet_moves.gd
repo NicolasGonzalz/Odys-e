@@ -1,12 +1,16 @@
-class_name BossMoves
+class_name SheetMoves
 extends RefCounted
-## Les mouvements d'un boss (art/exports/boss/<nom>.json) : durées, boucles, vitesses au sol, et les
+## Les mouvements d'un boss ou d'un animal (art/exports/<nom>.json, « boss/sentinelle », « faune/loup ») : durées, boucles, vitesses au sol, et les
 ## instants où il se passe quelque chose (pas, coup, sons). Annonce ces instants quand ils arrivent.
 
 signal happened(event: String)
 signal finished(move: String)
 
 var current := ""
+var rate := 1.0: # 1 : la vitesse à laquelle le mouvement a été dessiné
+	set(value):
+		rate = value
+		_player.speed_scale = value
 var _moves := {}
 var _player: AnimationPlayer
 var _time := 0.0
@@ -15,7 +19,7 @@ var _time := 0.0
 func _init(name: String, player: AnimationPlayer) -> void:
 	_player = player
 	_player.playback_default_blend_time = 0.2
-	_moves = (load("res://assets/boss/%s.json" % name) as JSON).data
+	_moves = (load("res://assets/%s.json" % name) as JSON).data
 	for move: String in _moves:
 		_player.get_animation(move).loop_mode = Animation.LOOP_LINEAR if _moves[move].loop else Animation.LOOP_NONE
 
@@ -38,13 +42,26 @@ func skip_to_end() -> void:
 	_player.seek(_time, true)
 
 
+func has(move: String) -> bool:
+	return _moves.has(move)
+
+
+## Ce que la fiche dit d'autre du mouvement (les ailes d'un oiseau : « wings »).
+func note(move: String, key: String, otherwise: String) -> String:
+	return _moves[move].get(key, otherwise)
+
+
 func seconds(move: String) -> float:
 	return _moves[move].seconds
 
 
 ## Vitesse au sol (m/s) à laquelle ses pieds ne glissent pas.
 func ground_speed() -> float:
-	return _moves[current].speed if current != "" else 0.0
+	return speed_of(current) * rate if current != "" else 0.0
+
+
+func speed_of(move: String) -> float:
+	return _moves[move].speed if has(move) else 0.0
 
 
 func advance(delta: float) -> void:
@@ -52,7 +69,7 @@ func advance(delta: float) -> void:
 		return
 	var length: float = _moves[current].seconds
 	var before := _time
-	_time += delta
+	_time += delta * rate
 	_announce(before, minf(_time, length))
 	if _time < length:
 		return

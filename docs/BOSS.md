@@ -51,8 +51,8 @@ scripts/godot_assets.py && godot --headless --path godot --import
 ```
 
 - `art/blender/boss/` : `sentinelle.py` (poses, mouvements, couleurs), `pose.py` (jambes et visée calculées),
-  `clip.py` (enchaînement des poses). Le `.blend` d'origine n'est jamais modifié.
-- `godot/scripts/boss/` : `sentinel_body.gd` (corps, sons, lumières), `boss_moves.gd`, `boss_fx.gd`, `boss_demo.gd`.
+  `art/blender/mouvements/` (enchaînement des poses, courbes : partagé avec la faune). Le `.blend` d'origine n'est jamais modifié.
+- `godot/scripts/boss/` : `sentinel_body.gd` (corps, sons, lumières), `boss_fx.gd`, `boss_demo.gd` ; `godot/scripts/animation/sheet_moves.gd` joue la fiche des mouvements.
 
 ## À prévoir
 
