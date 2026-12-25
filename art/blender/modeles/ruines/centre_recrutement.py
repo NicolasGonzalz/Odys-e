@@ -34,11 +34,13 @@ def build():
     _awning(quads, dark, steel)
     for y in (-11.5, 11.5):
         quads.box((FRONT + 0.25, y, 6.4), AXES, (0.10, 2.4, 6.6), blue)
+        for z in (3.15, 9.65):  # les barres qui la tiennent au mur
+            quads.box((FRONT + 0.16, y, z), AXES, (0.36, 2.6, 0.12), steel)
         quads.box((FRONT + 0.31, y, 8.3), AXES, (0.05, 1.3, 0.35), white)
         quads.box((FRONT + 0.31, y, 5.0), AXES, (0.05, 1.7, 0.5), white)
     greens = shades("lierre", (0.10, 0.24, 0.10), (0.44, 0.60, 0.24))
     return [quads.build("centre"), leaf_cards("lierre", _ivy(rng, len(greens)), greens),
-            lettering("ODYSSÉE", 1.9, (0.12, 0.24, 0.42), (FRONT + 0.1, 0, 8.6)), lettering("CENTRE DE RECRUTEMENT", 0.85, (0.25, 0.27, 0.30), (FRONT + 0.1, 0, 7.0))]
+            lettering("ODYSSÉE", 1.9, (0.12, 0.24, 0.42), (FRONT + 0.03, 0, 8.6)), lettering("CENTRE DE RECRUTEMENT", 0.85, (0.25, 0.27, 0.30), (FRONT + 0.03, 0, 7.0))]
 
 
 def _windows(quads, dark, glass, lit, rng):

@@ -166,9 +166,13 @@ TEST_CASE("GameWorld : fabriquer à la main, et manger avec E (une fois par appu
         world.receiveInputs(0, net::InputBatch{tick, {eat}});
         world.step();
     }
-    events = world.takeEvents(0);
-    REQUIRE(events.size() == 1);
-    CHECK(std::get<net::CraftStatus>(events[0]).outcome == CraftOutcome::Done);
+    events = world.takeEvents(0); // le carnet : baie mangée ; la hache ; le carnet : hache faite
+    REQUIRE(events.size() == 3);
+    CHECK(std::get<net::SurvivalNote>(events[0]) ==
+          net::SurvivalNote{net::NoteKind::Consumed, kBerries.value, true});
+    CHECK(std::get<net::CraftStatus>(events[1]).outcome == CraftOutcome::Done);
+    CHECK(std::get<net::SurvivalNote>(events[2]) ==
+          net::SurvivalNote{net::NoteKind::Crafted, 0, true});
     const Inventory& inventory = *world.inventoryOf(0);
     CHECK(server::countItem(inventory, kAxe) == 1);
     CHECK(server::countItem(inventory, kBerries) == 2);

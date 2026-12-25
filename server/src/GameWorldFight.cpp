@@ -1,9 +1,6 @@
 // Les coups des joueurs avec ce qu'ils tiennent en main (docs/COMBAT.md), et la partie d'essai.
 #include "GameWorld.hpp"
 
-#include "boss/SentinelBrain.hpp"
-#include "boss/WeaponStrike.hpp"
-
 #include <algorithm>
 #include <array>
 #include <string_view>
@@ -12,6 +9,7 @@ namespace odyssee::server {
 
 namespace {
 
+constexpr double kTrialReach = 30.0; ///< mètres : plus près, l'essai commence à l'étage du boss
 constexpr double kNoticeRadius = 120.0; ///< qui voit et entend un coup
 constexpr double kReloadRadius = 30.0;  ///< au-delà, on ne distingue plus le geste
 
@@ -20,33 +18,14 @@ struct KitItem {
     std::uint16_t count;
 };
 /// De quoi essayer un combat : une arme de chaque sorte, des munitions, des soins.
-constexpr std::array<KitItem, 25> kTrialKit{{{"knife", 1},
-                                            {"crowbar", 1},
-                                            {"bow", 1},
-                                            {"crossbow", 1},
-                                            {"pistol", 1},
-                                            {"shotgun", 1},
-                                            {"spear", 1},
-                                            {"bandage", 10},
-                                            {"arrow", 40},
-                                            {"pistol_ammo", 50},
-                                            {"shotgun_ammo", 30},
-                                             // De quoi bâtir un camp et essayer l'artisanat.
-                                             {"workbench", 1},
-                                             {"forge", 1},
-                                             {"campfire", 1},
-                                             {"chest", 1},
-                                             {"sleeping_bag", 1},
-                                             {"wood_log", 20},
-                                             {"stone", 40},
-                                             {"fiber", 60},
-                                             {"ore", 30},
-                                             {"plank", 40},
-                                             // De quoi boire et cuire.
-                                             {"canteen", 1},
-                                             {"canteen_dirty", 1},
-                                             {"venison", 3},
-                                             {"bird_meat", 3}}};
+constexpr std::array<KitItem, 25> kTrialKit{{
+    {"knife", 1}, {"warm_coat", 1}, {"bow", 1}, {"torch", 1}, {"pistol", 1}, // la barre d'outils
+    {"shotgun", 1}, {"spear", 1}, {"gas_mask", 1}, {"mask_filter", 2}, {"bandage", 10},
+    {"arrow", 40}, {"pistol_ammo", 50}, {"shotgun_ammo", 30},
+    // De quoi bâtir un camp, essayer l'artisanat, boire et cuire.
+    {"workbench", 1}, {"forge", 1}, {"campfire", 1}, {"chest", 1}, {"sleeping_bag", 1},
+    {"canteen", 1}, {"venison", 3}, {"wood_log", 20}, {"stone", 40}, {"fiber", 60}, {"ore", 30}, {"plank", 40},
+}};
 
 std::uint32_t cooldownTicksOf(const data::AttackDef& attack) {
     return std::max<std::uint32_t>(1, (attack.cooldownMs * kTickRate + 500) / 1000);
@@ -109,15 +88,15 @@ bool GameWorld::isReloading(const PlayerControl& control, const Motion& motion,
 void GameWorld::hitBosses(const PlayerControl& control, const Motion& motion,
                           const data::AttackDef& attack) {
     for (BossLair& lair : _bosses) {
-        const auto strike = strikeSentinel(lair.boss, motion.state, attack, _movement);
-        if (!strike) {
+        const auto blow = strike(lair, motion.state, attack, _movement);
+        if (!blow) {
             continue;
         }
-        const net::EntityId id = lair.boss.id;
-        hurtSentinel(lair.boss, strike->damage, control.id);
-        sendAround(lair.boss.at, kNoticeRadius,
-                   net::BossHit{id, control.id, strike->kind,
-                                static_cast<std::uint16_t>(strike->damage)});
+        hurt(lair, blow->damage, control.id);
+        const Boss& boss = bodyOf(lair);
+        sendAround(boss.at, kNoticeRadius,
+                   net::BossHit{boss.id, control.id, blow->kind,
+                                static_cast<std::uint16_t>(blow->damage)});
     }
 }
 
@@ -135,9 +114,18 @@ void GameWorld::startTrialAt(double x, double y) {
     const auto at = toUnits(spot);
     _spawn.position = {at[0], at[1], _terrain->groundHeight(at[0], at[1])};
     _trial = true;
-    if (!_bosses.empty()) { // face au premier boss : c'est lui qu'on vient essayer
-        spot.z = 0.0;
-        _spawn.yaw = toYawUnits(headingTo(spot, _bosses.front().boss.home));
+    const auto nearest = std::ranges::min_element(_bosses, {}, [&](const BossLair& lair) {
+        return flatDistance(spot, bodyOf(lair).home);
+    });
+    if (nearest == _bosses.end()) {
+        return;
+    }
+    // Face au boss le plus proche, et à son étage s'il est sous terre : c'est lui qu'on vient essayer.
+    const Boss& boss = bodyOf(*nearest);
+    _spawn.yaw = toYawUnits(headingTo(spot, boss.home));
+    if (flatDistance(spot, boss.home) < kTrialReach) {
+        const std::int32_t floor = _terrain->groundBelow(at[0], at[1], toUnits(boss.home)[2] + 2 * 256);
+        _spawn.position[2] = floor == sim::kNoGround ? _spawn.position[2] : floor;
     }
 }
 

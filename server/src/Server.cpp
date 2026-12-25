@@ -100,9 +100,10 @@ void Server::waitUntil(ConnectionService& connections, Clock::time_point nextTic
 void Server::tick(ConnectionService& connections, std::uint64_t tickIndex,
                   Clock::time_point now) {
     // Les ticks réseau sont sur 32 bits : 6 ans à 20 ticks/s avant de reboucler.
-    stepGame(connections, _world, static_cast<net::Tick>(tickIndex), now);
+    stepGame(connections, _world, static_cast<net::Tick>(tickIndex), now, _paused);
 
-    if (tickIndex != 0 && tickIndex % kAutosaveTicks == 0) {
+    const bool autosave = tickIndex != 0 && tickIndex % kAutosaveTicks == 0 && !_paused;
+    if (_saveAsked.exchange(false) || autosave) {
         saveWorld();
     }
     if (tickIndex % (kTickRate * 10) == 0) {

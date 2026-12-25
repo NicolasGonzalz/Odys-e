@@ -7,10 +7,13 @@ from itertools import repeat
 from .arenas import dress_arenas
 from .city import generate_buildings, outside_buildings
 from .doorstep import off_doorsteps
+from .drowned_lands import dress_drowned_lands
 from .greenhouses import dress_greenhouses
+from .level import on_level_ground
 from .placement import LabeledActor, Placement, WorldPlan
 from .roadside import scatter_roadsides
 from .scatter import scatter_barrier, scatter_rule
+from .snow_site import dress_snow_site
 from .square import dress_square, squares
 from .stilt_village import dress_stilt_village
 from .streets import dress_streets
@@ -23,7 +26,6 @@ WORKERS = 6  # processus de calcul : assez pour aller vite sans saturer le PC
 STRUCTURES = {
     "batiment": (1.1, 0.9, 12),
     "entree": (0.5, 0.5, 4),
-    "barrage": (1.8, 0.25, 14),
     "pont": (1.2, 0.4, 1.5),
 }
 
@@ -35,9 +37,9 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     plan = WorldPlan()
     buildings = generate_buildings(layout, terrain, seed)
     scattered = [*_scatter_all(rules, layout, terrain, catalog, seed), *dress_streets(layout, terrain, seed)]
-    for placement in [*buildings, *off_doorsteps(outside_buildings(scattered, buildings), layout)]:
+    for placement in [*buildings, *on_level_ground(off_doorsteps(outside_buildings(scattered, buildings), layout), terrain)]:
         plan.add(placement)
-    for placement in off_doorsteps(scatter_roadsides(layout, terrain, catalog, roadside or {}, seed), layout):
+    for placement in on_level_ground(off_doorsteps(scatter_roadsides(layout, terrain, catalog, roadside or {}, seed), layout), terrain):
         plan.add(placement)
     for place in layout.places:
         if place["kind"] in ("village", "batiment") and place["id"] not in BARE:
@@ -49,7 +51,7 @@ def build_plan(layout, terrain, catalog, rules, roadside=None, seed=SEED):
     for place in layout.places:
         for placement in DRESSED[place["kind"]](place, terrain, seed) if place["kind"] in DRESSED else []:
             plan.add(placement)
-    for placement in dress_arenas(layout, terrain, seed):
+    for placement in [*dress_arenas(layout, terrain, seed), *dress_snow_site(terrain, seed), *dress_drowned_lands(terrain, seed)]:
         plan.add(placement)
     for barrier in layout.data["barriers"]:
         for placement in scatter_barrier(barrier, layout, terrain, catalog, seed):

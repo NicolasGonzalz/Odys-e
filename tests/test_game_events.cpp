@@ -91,12 +91,12 @@ TEST_CASE("GameEvents : ressource frappée") {
 }
 
 TEST_CASE("GameEvents : apparence d'un joueur") {
-    const GameEvent event{PlayerLook{2, 1, 11, "Mara"}};
+    const GameEvent event{PlayerLook{2, 1, 11, true, "Mara"}};
     const auto decoded = decodeGameEvent(encodeGameEvent(event));
     REQUIRE(decoded);
     CHECK(*decoded == event);
-    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{odyssee::kMaxPlayers, 1, 0, "x"})));
-    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{0, 1, 0, std::string(200, 'x')}))); // pseudo trop long
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{odyssee::kMaxPlayers, 1, 0, false, "x"})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{0, 1, 0, false, std::string(200, 'x')}))); // pseudo trop long
 }
 
 TEST_CASE("GameEvents : carte (T074)") {
@@ -118,7 +118,9 @@ TEST_CASE("GameEvents : combat contre un boss") {
                                         BossHit{10752, 3, BossHitKind::Weak, 30},
                                         PlayerHurt{50, 16384}, WeaponFired{1, 24},
                                         WeaponReload{1, 24, 48}, WeaponReload{0, 24, 0},
-                                        AnimalHit{11264, 2, AnimalHitKind::Kill, 40}};
+                                        AnimalHit{11264, 2, AnimalHitKind::Kill, 40},
+                                        ArenaState{4, true, {1000, -2000, 300}, 512, 4096, 3000, 2560},
+                                        ArenaState{1, false, {5, 6, 7}, 0, 11000, 0, 9000}};
     for (const GameEvent& event : events) {
         const auto decoded = decodeGameEvent(encodeGameEvent(event));
         REQUIRE(decoded);
@@ -129,6 +131,7 @@ TEST_CASE("GameEvents : combat contre un boss") {
     }
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossStatus{10752, 601, 600}))); // trop de vie
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossHit{1, odyssee::kMaxPlayers, BossHitKind::Armor, 1})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ArenaState{odyssee::net::kMaxBossSpecies + 1, true, {}, 0, 1, 0, 1})));
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponFired{odyssee::kMaxPlayers, 1})));
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponReload{odyssee::kMaxPlayers, 1, 1})));
     CHECK_FALSE(decodeGameEvent(
@@ -156,5 +159,5 @@ TEST_CASE("GameEvents : postes et coffres") {
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChestContents{1, {{3, 0}}}))); // objet sans quantité
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(
         ChestContents{1, std::vector<odyssee::net::InventorySlot>(31)})));
-    CHECK_FALSE(decodeGameEvent(encodeGameEvent(StationNotice{2, static_cast<StationOutcome>(8)})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(StationNotice{2, static_cast<StationOutcome>(10)})));
 }

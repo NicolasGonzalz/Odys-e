@@ -41,6 +41,7 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     auto loot = markersOf(*decoded.world, world::MarkerKind::Loot);
     const auto bosses = markersOf(*decoded.world, world::MarkerKind::Boss);
     auto herds = markersOf(*decoded.world, world::MarkerKind::Herd);
+    auto climate = std::move(decoded.world->climate);
     auto terrain = std::make_unique<world::WorldTerrain>(std::move(*decoded.world));
     kLog.info(
         "carte « {} » chargée : {} volumes de collision, {} points de loot, apparition « {} »",
@@ -48,6 +49,7 @@ std::optional<GameWorld> loadGameWorld(const std::string& path) {
     GameWorld world(std::move(terrain), SpawnPoint{marker->position, marker->yaw}, fingerprint);
     world.setLootMarkers(std::move(loot));
     world.addBosses(bosses);
+    world.setClimate(std::move(climate));
     world.setTerritories(std::move(herds));
     return world;
 }

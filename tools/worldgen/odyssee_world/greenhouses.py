@@ -12,10 +12,12 @@ HALF_LONG_M, HALF_WIDE_M = 17, 8
 CLEARING = [("cocon", 16, (24, 40), (0.9, 1.3)), ("champignon_lumineux", 26, (20, 46), (0.8, 2.2)), ("plante_lumineuse", 18, (22, 46), (0.9, 1.6)),
             ("arbre_marais", 9, (88, 112), (0.9, 1.25)), ("plante_carnivore", 9, (84, 112), (0.9, 1.3)), ("futs_toxiques", 8, (84, 104), (1.0, 1.1)),
             ("cuve_chimique", 6, (86, 104), (1.0, 1.2)), ("gros_tuyau", 5, (90, 112), (1.0, 1.0)), ("panneau_danger", 6, (104, 118), (1.0, 1.0)),
-            ("lys_lumineux", 24, (20, 110), (0.9, 1.6)), ("souche_geante", 3, (92, 112), (1.0, 1.3))]
+            ("lys_lumineux", 24, (20, 110), (0.9, 1.6)), ("souche_geante", 3, (92, 112), (1.0, 1.3)),
+            ("lames_rouges", 16, (22, 108), (0.8, 1.4)), ("racine_lianes", 6, (90, 108), (0.9, 1.25)), ("tas_pneus", 3, (92, 110), (1.0, 1.0))]
 # Dans chaque serre : la jungle a pris la place des cultures.
 INSIDE = [("plante_carnivore", 3, (0.8, 1.2)), ("champignon_lumineux", 6, (0.8, 1.8)), ("plante_lumineuse", 6, (0.9, 1.5)),
-          ("fougere", 9, (1.0, 1.7)), ("lys_lumineux", 6, (0.9, 1.5)), ("buisson", 3, (0.8, 1.1)), ("cocon", 2, (0.9, 1.1))]
+          ("fougere", 9, (1.0, 1.7)), ("lys_lumineux", 6, (0.9, 1.5)), ("buisson", 3, (0.8, 1.1)), ("cocon", 2, (0.9, 1.1)),
+          ("lames_rouges", 5, (0.9, 1.5))]
 AISLE_M = 2.2          # l'allée centrale reste libre
 COLLAPSED, FALLEN_M = 2, 6.0  # cette serre a perdu son plancher : la cave du Décontamineur est dessous
 STAIR_FROM_M, STAIR_TO_M, STAIR_HALF_M = 16, 34, 6  # l'escalier qui en remonte, dehors, dans l'axe de la serre

@@ -39,7 +39,7 @@ PLACE_STRENGTH = 0.8      # terre battue : assez pour que l'herbe du client n'y 
 PLACE_CORE = 0.22         # part du rayon d'un lieu en terre battue continue (la place)
 PLACE_PATCH_M = 9         # taille des plaques de terre autour, entre lesquelles l'herbe repousse
 PLACE_SEED = 405
-OVERGROWN = ("serres", "pilotis", "cave")  # lieux que le marais a repris : pas de terre battue
+OVERGROWN = ("serres", "pilotis", "cave", "barrage", "station")  # lieux que le marais a repris : pas de terre battue
 
 
 SNOW_COVER = 0.72
@@ -97,7 +97,7 @@ def _water_layers(layout, shape, height, colors):
     near_water = np.clip((2.5 - height) / 1.5, 0.0, 1.0)
     river = layout["water"]["river"]
     valley = polyline_mask(shape, river["path"], river["width_m"] * 4, 30)
-    for lake in layout["water"]["lakes"]:
+    for lake in (lake for lake in layout["water"]["lakes"] if not lake.get("frozen")):  # autour du lac gelé, de la neige
         valley = np.maximum(valley, disk_mask(shape, lake["center"], lake["radius_m"] * 1.6, 30))
     colors = _paint(colors, near_water * valley, SAND)
     return _paint(colors, np.clip(-height / 1.0, 0.0, 1.0), WATER_BED)

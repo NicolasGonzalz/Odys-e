@@ -114,7 +114,7 @@ TEST_CASE("Ville : rayons d'outils et casiers d'armes posés et accessibles sur 
         return;
     }
     const world::WorldTerrain terrain(std::move(*decoded.world));
-    for (const std::string_view what : {"/rayon_outils", "/casier_munitions", "/casier_armes"}) {
+    for (const std::string_view what : {"/rayon_outils", "/casier_munitions", "/casier_armes", "hangar_neige", "baraque_neige"}) {
         const auto [placed, reachable] = countFurniture(terrain, what);
         CHECK(placed > 0);
         CHECK(reachable == placed);

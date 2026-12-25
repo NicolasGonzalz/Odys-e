@@ -21,8 +21,9 @@ TARGET = ROOT / "godot" / "assets"
 SOURCES = [
     (ROOT / "art" / "exports", TARGET, "*"),
     (ROOT / "art" / "ui", TARGET / "ui", "icone_*.png"),  # vie, faim, soif, endurance
+    (ROOT / "art" / "ui", TARGET / "ui", "menu_*.jpg"),  # fonds du menu principal
 ]
-SUFFIXES = {".fbx", ".png", ".glb", ".gltf", ".ogg", ".json"}
+SUFFIXES = {".fbx", ".png", ".jpg", ".glb", ".gltf", ".ogg", ".json"}
 
 
 def stale_files() -> list[tuple[Path, Path]]:

@@ -99,6 +99,7 @@ def _leaf(quads, origin, wide, high, out, size):
         rim = [at(math.cos(a) * 0.40, math.sin(a) * 0.40, face * 0.27) for a in (k * math.pi / 8 for k in range(16))]
         for k in range(16):
             quads.beam(rim[k], rim[(k + 1) % 16], 0.055, rust)
+        quads.box(at(0, 0, face * 0.18), axes, (0.16, 0.16, 0.24), dark)  # le moyeu du volant
         for k in (0, 5, 11):
             quads.beam(at(0, 0, face * 0.26), rim[k], 0.05, rust)
         for u in (-0.36, -0.12, 0.12, 0.36):

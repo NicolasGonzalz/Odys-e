@@ -28,7 +28,7 @@ def build():
     house = _house()
     parts = []
     for obj in house.build():
-        if obj.name.startswith(GONE):
+        if obj.name.startswith((*GONE, "lierre_7", "lierre_8")):  # le lierre du haut n'a plus de mur
             bpy.data.objects.remove(obj)
         else:
             parts.append(obj)

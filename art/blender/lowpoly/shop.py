@@ -41,7 +41,7 @@ def _steps():
     parts = []
     for i in range(STEPS):
         top, reach = FLOOR_Z - i * STEP_RISE_M, (i + 1) * STEP_DEPTH_M
-        parts.append(box(f"marche_{i}", (reach, 2.4, 0.5), stone, location=(WIDTH / 2 + reach / 2, DOOR_Y, top - 0.25)))
+        parts.append(box(f"marche_{i}", (reach, 2.4, 1.1), stone, location=(WIDTH / 2 + reach / 2, DOOR_Y, top - 0.55)))
     return parts
 
 

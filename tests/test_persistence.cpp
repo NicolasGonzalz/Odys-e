@@ -101,10 +101,13 @@ WorldSave sampleSave() {
     mara.name = "Mara";
     mara.position = {1000, -2000, 512};
     mara.yaw = 16384;
-    mara.vitals = Vitals{70'000, 40'000, 20'000};
+    mara.vitals = Vitals{70'000, 40'000, 20'000, 55'000, 12'000};
     mara.inventory[0] = {3, 12};
     mara.inventory[24] = {7, 1};
     mara.rest = {{10, 20, 30}, 5};
+    mara.mask = {true, 33'000};
+    mara.notes = {{1, "rock"}, {3, "berries"}};
+    save.sky = {{31'000, 4}, net::Weather::Storm, 900};
     SavedPlayer teo = mara;
     teo.name = "Téo"; // accents : le nom est en UTF-8
     teo.inventory = {};
@@ -210,7 +213,7 @@ TEST_CASE("Monde : l'apparence d'un joueur est annoncée aux autres, une fois pa
 
     world.syncPlayers(std::vector<ConnectedPlayer>{{0, 1, "Mara"}, {1, 2, "Ilian"}});
     world.step();
-    const net::PlayerLook bare{0, net::kNoSurvivor, net::kEmptyHands, "Mara"};
+    const net::PlayerLook bare{0, net::kNoSurvivor, net::kEmptyHands, false, "Mara"};
     CHECK(looks(world.takeEvents(1)) == std::vector<net::PlayerLook>{bare});
     CHECK(looks(world.takeEvents(0)).size() == 1); // elle voit arriver Ilian
 

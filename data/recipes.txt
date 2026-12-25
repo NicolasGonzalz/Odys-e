@@ -231,3 +231,33 @@ station = campfire
 input = venison 1
 output = cooked_venison 1
 ticks = 200
+
+# --- Froid et gaz toxique (docs/GAMEPLAY.md § 8) ------------------------------
+
+[recipe charcoal]
+station = campfire
+input = wood_log 1
+output = charcoal 2
+ticks = 160
+
+[recipe mask_filter]
+station = workbench
+input = charcoal 3
+input = cloth 1
+output = mask_filter 1
+ticks = 120
+
+[recipe gas_mask]
+station = workbench
+input = cloth 3
+input = ingot 1
+input = rope 1
+output = gas_mask 1
+ticks = 300
+
+[recipe warm_coat]
+station = workbench
+input = hide 4
+input = rope 2
+output = warm_coat 1
+ticks = 300

@@ -13,6 +13,7 @@ namespace {
 constexpr double kBurstSweep = 24.0; ///< degrés, de sa droite à sa gauche
 constexpr double kBurstReach = 60.0;
 constexpr double kBulletWidth = 0.9;
+constexpr double kMuzzleHeight = 5.0;
 constexpr std::uint32_t kTicksPerBullet = 2;
 
 constexpr double kShieldAhead = 4.0; ///< où le bouclier s'abat, devant elle

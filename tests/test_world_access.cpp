@@ -201,3 +201,40 @@ TEST_CASE("Accès : on entre dans chaque grotte et on en ressort") {
         CHECK(walker.detours() == 0); // rien n'arrête celui qui marche tout droit
     }
 }
+
+TEST_CASE("Accès : l'avant-poste, les hangars, et la glace du lac qui porte") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    Walker lake({1125, 1300});
+    checkRoute(lake, {{1040, 1290}, {960, 1250}, {875, 1250}});
+    CHECK(lake.z() == doctest::Approx(0.25F).epsilon(0.05));
+    checkRoute(lake, {{840, 1340}, {822, 1415}, {817, 1429}, {800, 1429}}); // du lac au hangar
+    checkRoute(lake, {{783, 1430}});                                       // qu'on traverse
+
+    const Point hut{724, 780};
+    Walker outpost({760, 805});
+    checkRoute(outpost, {placed(hut, 25, 6), placed(hut, 25, 0.8F)});
+    checkRoute(outpost, {placed(hut, 25, 6)}); // et on ressort
+}
+
+TEST_CASE("Accès : la crête du barrage par ses deux escaliers, et le poste de la station de dispersion") {
+    if (!hasRealWorld()) {
+        return;
+    }
+    constexpr float kCrestM = 9.0F;
+    const Point dam{2925, 1987};
+    for (const float side : {-1.0F, 1.0F}) {
+        const float across = 11.3F + side * 90.0F; // le long du mur, vers chaque rive
+        Walker walker(placed(dam, across, 50));
+        checkRoute(walker, {placed(dam, across, 45), placed(dam, across, 31), placed(dam, across, 21)});
+        CHECK(walker.z() > kCrestM - 0.5F);
+        checkRoute(walker, {placed(placed(dam, across, 21), 11.3F, 3)}); // dans la cabane des vannes
+        checkRoute(walker, {placed(dam, across, 21), placed(dam, across, 45)});
+    }
+
+    const Point station{3055, 1895};
+    Walker walker(placed(station, 0, 24));
+    checkRoute(walker, {placed(station, 0, 12), placed(station, 0, 7), placed(station, 0, 24)});
+    CHECK(walker.detours() == 0);
+}

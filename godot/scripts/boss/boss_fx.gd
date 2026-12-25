@@ -1,29 +1,34 @@
 class_name BossFx
-## Effets des boss : onde de choc, flamme et traits du canon, vapeur, neige soulevée.
+## Effets communs des boss : onde de choc, flamme et traits du canon, vapeur, neige soulevée.
 
 const WAVE_SECONDS := 0.9
+const RING_EDGE := 0.93 # où la crête se trouve sur la texture
 const TRACER_M := 9.0
 const HOT := Color(1.0, 0.62, 0.22)
 
 
-## Un anneau de neige qui s'élargit au sol jusqu'à `reach` mètres.
-static func shockwave(world: Node, at: Vector3, reach: float) -> void:
+## Un anneau qui s'élargit au sol jusqu'à `reach` mètres. `steady` : à vitesse constante, comme les ondes des boss à fiche
+## (HitShape::Ring) ; sinon il part vite puis ralentit. `dust` : ce qu'il soulève au départ (Burst), rien si vide.
+static func shockwave(world: Node, at: Vector3, reach: float, seconds := WAVE_SECONDS, color := Color(0.90, 0.95, 1.0, 0.85), dust := "snow", steady := false) -> void:
 	var ring := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	ring.mesh = plane
-	var material := _glow(Color(0.90, 0.95, 1.0, 0.85), 0.2)
+	var material := _glow(color, 0.2)
 	material.albedo_texture = _ring_texture()
 	ring.material_override = material
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(ring)
 	ring.global_position = at + Vector3.UP * 0.35
 	var tween := ring.create_tween().set_parallel()
-	tween.tween_property(ring, "scale", Vector3(reach, 1.0, reach), WAVE_SECONDS).from(Vector3(1.5, 1.0, 1.5)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(material, "albedo_color:a", 0.0, WAVE_SECONDS).set_ease(Tween.EASE_IN)
+	var pace := Tween.TRANS_LINEAR if steady else Tween.TRANS_QUAD
+	tween.tween_property(ring, "scale", Vector3(reach, 1.0, reach) / RING_EDGE, seconds).from(Vector3(1.0, 1.0, 1.0)).set_ease(Tween.EASE_OUT).set_trans(pace)
+	tween.tween_property(material, "albedo_color:a", 0.0, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tween.chain().tween_callback(ring.queue_free)
+	if dust == "":
+		return
 	for k in 10:
-		snow(world, at + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 10.0) * 2.6, 1.4)
+		Burst.spawn(world, dust, at + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 10.0) * 2.6 + Vector3.UP * 0.2, Vector3.UP, 0.9, 1.4 if dust == "snow" else 0.7)
 
 
 static func snow(world: Node, at: Vector3, amount: float) -> void:

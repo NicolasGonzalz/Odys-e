@@ -14,7 +14,8 @@ DRESSING = [
     ("lanterne_poteau", 4, -3, 30), ("lanterne_poteau", 22, 2.4, 200), ("lanterne_poteau", 40, -2.4, 90), ("lanterne_poteau", -20, -2.4, 60),
     ("lanterne_poteau", -36, 2.4, 300), ("lanterne_poteau", 2.4, 17, 10), ("lanterne_poteau", -2.4, -18, 190), ("lanterne_poteau", 2.4, 31, 90),
     ("barque", 8, 4.5, 20), ("barque", 25, -5, 170), ("barque", -23, 5, 200), ("barque", -5, 29, 80), ("barque", 5.5, -30, 100),
-    ("voiture_rouillee", -13, -18, 35), ("voiture_rouillee", 27, 26, 110), ("souche_geante", -34, 28, 0), ("souche_geante", 38, -28, 140),
+    ("epave_noyee", -13, -18, 35), ("epave_noyee", 27, 26, 110), ("epave_noyee", 13, -7.5, 200), ("epave_noyee", -9, 10, 320), ("epave_noyee", 37, 9, 75),
+    ("epave_noyee", -26, 22, 160), ("racine_lianes", 30, -33, 70), ("racine_lianes", -47, 18, 20), ("tas_pneus", -21, 14, 0), ("tas_pneus", 18, 30, 90), ("souche_geante", -34, 28, 0), ("souche_geante", 38, -28, 140),
     ("futs_toxiques", 20, 18, 40), ("panneau_danger", 52, 8, 0), ("panneau_danger", -44, -7, 180),
 ]
 TREES, TREE_RING_M = 14, (44, 72)

@@ -26,6 +26,8 @@ def build():
     post, moss = flat_material("bois_marais", (0.33, 0.26, 0.24)), flat_material("toit_mousse", (0.29, 0.38, 0.21))
     _stilts(quads, post, rng)
     _floor(quads, planks, rng)
+    for y in (-HALF + 0.2, 0.0, HALF - 0.2):  # les solives, sous tout le plancher
+        quads.beam((-HALF, y, FLOOR - 0.16), (HALF + PORCH - 0.05, y, FLOOR - 0.16), 0.14, post)
     for wall in ("dos", "gauche", "droite", "devant"):
         _wall(quads, wall, planks, rng)
     _roof(quads, planks, moss, post, rng)

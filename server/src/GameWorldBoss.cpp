@@ -1,10 +1,10 @@
 // Les boss dans le monde (docs/BOSS.md) : les faire vivre, appliquer leurs coups, annoncer leur vie.
 #include "GameWorld.hpp"
 
-#include "boss/SentinelAttacks.hpp"
-#include "boss/SentinelBrain.hpp"
+#include "boss/BossBody.hpp"
 
 #include "odyssee/core/Log.hpp"
+#include "odyssee/sim/Replication.hpp"
 
 #include <algorithm>
 #include <array>
@@ -17,18 +17,7 @@ namespace {
 
 constexpr log::Logger kLog{"boss"};
 
-constexpr std::string_view kSentinelMarker = "sentinelle_portes";
-constexpr std::uint8_t kSentinelSpecies = 0; ///< bits kBossSpeciesShift des drapeaux réseau
 constexpr double kFightRadius = 90.0;        ///< autour de sa tanière : qui participe au combat
-constexpr double kSameFloor = 4.0;           ///< écart de hauteur au-delà duquel un boss en attente ne gêne pas
-constexpr double kElbowRoom = 3.2;           ///< on ne se tient pas entre ses jambes
-
-/// Ce qu'elle laisse, en attendant la Clé de Porte et un vrai butin (boucle de jeu à revoir).
-struct Spoil {
-    std::string_view item;
-    std::uint16_t count;
-};
-constexpr std::array<Spoil, 3> kSpoils{{{"ingot", 12}, {"gun_part", 4}, {"battery", 2}}};
 
 std::int16_t toVelocityUnits(double metersPerSecond) {
     return static_cast<std::int16_t>(
@@ -37,78 +26,51 @@ std::int16_t toVelocityUnits(double metersPerSecond) {
 
 } // namespace
 
-void appendBoss(const BossLair& lair, const std::array<std::int32_t, 3>& around,
-                std::vector<net::EntityState>& entities) {
-    const Sentinel& boss = lair.boss;
-    const bool gone = boss.move == SentinelMove::Death && boss.ticks > kCarcassTicks;
-    if (gone || entities.size() >= kMaxSnapshotEntities ||
-        flatDistance(toSpot(around), boss.at) > kBossSightRadius) {
-        return;
-    }
-    const auto flags = static_cast<std::uint8_t>((kSentinelSpecies << net::kBossSpeciesShift) |
-                                                 static_cast<std::uint8_t>(boss.move));
-    entities.push_back(
-        {boss.id, net::EntityKind::Boss, toUnits(boss.at), toYawUnits(boss.yaw), flags});
-}
-
 void GameWorld::addBosses(std::span<const world::Marker> markers) {
     for (const world::Marker& marker : markers) {
-        if (marker.id != kSentinelMarker) {
-            placeWaitingBoss(marker);
-            continue;
-        }
-        const auto id = static_cast<net::EntityId>(net::kFirstBossEntity + _bosses.size() +
-                                                      _waitingBosses.size());
+        const auto id = static_cast<net::EntityId>(net::kFirstBossEntity + _bosses.size());
         const double yaw = net::dequantizeYaw(marker.yaw) * kDegree;
-        _bosses.push_back({sleepingSentinel(toSpot(marker.position), yaw, id), {}});
-    }
-}
-
-void GameWorld::placeWaitingBoss(const world::Marker& marker) {
-    auto boss = waitingBossOf(marker.id);
-    if (!boss) {
-        return;
-    }
-    boss->id = static_cast<net::EntityId>(net::kFirstBossEntity + _bosses.size() +
-                                          _waitingBosses.size());
-    boss->at = toSpot(marker.position);
-    boss->yaw = net::dequantizeYaw(marker.yaw) * kDegree;
-    _waitingBosses.push_back(*boss);
-}
-
-void GameWorld::stepWaitingBosses() {
-    for (const WaitingBoss& boss : _waitingBosses) {
-        for (const Fighter& fighter : fightersAround(boss.at, boss.room)) {
-            if (std::abs(fighter.feet.z - boss.at.z) < kSameFloor) { // au-dessus de sa cave, on passe
-                crowdOut(boss.at, boss.yaw, boss.room, fighter);
-            }
+        if (auto lair = lairOf(marker.id, toSpot(marker.position), yaw, id)) {
+            _bosses.push_back(std::move(*lair));
         }
     }
 }
 
 void GameWorld::stepBosses() {
     for (BossLair& lair : _bosses) {
-        stepLair(lair, fightersAround(lair.boss.home, kFightRadius));
+        stepLair(lair, fightersAround(bodyOf(lair).home, kFightRadius));
         tellHealth(lair);
+        tellArena(lair);
     }
-    stepWaitingBosses();
+    refreshEnclosures();
 }
 
 void GameWorld::stepLair(BossLair& lair, std::span<const Fighter> fighters) {
-    Sentinel& boss = lair.boss;
-    thinkSentinel(boss, fighters, _movement);
-    for (const Blow& blow : sentinelBlows(boss, fighters, _movement)) {
+    const Boss& boss = bodyOf(lair);
+    think(lair, fighters, _movement);
+    for (const Blow& blow : blowsOf(lair, fighters, _movement)) {
         receiveBlow(blow, boss.at);
     }
     for (const Fighter& fighter : fighters) {
-        crowdOut(boss.at, boss.yaw, kElbowRoom, fighter);
+        crowdOut(boss, fighter);
     }
-    if (boss.move == SentinelMove::Death && boss.ticks == lengthOf(SentinelMove::Death)) {
-        dropSpoils(boss);
+    if (isDropping(lair)) {
+        dropSpoils(lair);
     }
-    if (boss.move == SentinelMove::Death && boss.ticks > kRespawnTicks) {
-        boss = sleepingSentinel(boss.home, boss.homeYaw, boss.id);
+    if (isDead(lair) && boss.ticks > kRespawnTicks) {
+        sleepAgain(lair);
     }
+    closeOrOpen(lair, fighters);
+}
+
+void GameWorld::refreshEnclosures() {
+    std::vector<sim::Enclosure> closed;
+    for (const BossLair& lair : _bosses) {
+        if (lair.closed) {
+            closed.push_back(enclosureOf(lair));
+        }
+    }
+    _movement.setEnclosures(std::move(closed));
 }
 
 std::vector<Fighter> GameWorld::fightersAround(const Spot& center, double radius) const {
@@ -129,8 +91,13 @@ std::vector<Fighter> GameWorld::fightersAround(const Spot& center, double radius
 
 void GameWorld::receiveBlow(const Blow& blow, const Spot& attacker) {
     const ecs::Entity entity = *_players[blow.player];
+    const bool filtered = blow.gas && isMasked(blow.player);
+    const std::uint32_t lost = filtered ? 0 : blow.damage;
     Vitals& vitals = *_registry.get<Vitals>(entity);
-    vitals = takeDamage(vitals, blow.damage);
+    vitals = takeDamage(vitals, lost);
+    if (!filtered) {
+        vitals = poison(vitals, blow.toxin);
+    }
 
     sim::PlayerState& state = _registry.get<Motion>(entity)->state;
     if (blow.pushSpeed > 0.0) { // projeté : le client reprend cette vitesse dans sa prédiction
@@ -139,26 +106,38 @@ void GameWorld::receiveBlow(const Blow& blow, const Spot& attacker) {
                           toVelocityUnits(blow.liftSpeed)};
         state.flags = static_cast<std::uint8_t>(state.flags & ~sim::kGrounded);
     }
-    const auto damage = static_cast<std::uint8_t>(std::min<std::uint32_t>(blow.damage, 255));
+    const auto damage = static_cast<std::uint8_t>(std::min<std::uint32_t>(lost, 255));
+    if (damage == 0) {
+        return; // le masque a tout arrêté
+    }
     _outbox[blow.player].push_back(
         net::PlayerHurt{damage, toYawUnits(headingTo(toSpot(state.position), attacker))});
 }
 
-void GameWorld::crowdOut(const Spot& center, double yaw, double room,
-                         const Fighter& fighter) {
+/// Vrai si son masque à gaz filtre l'air en ce moment.
+bool GameWorld::isMasked(net::PlayerId player) const {
+    const Exposure& exposure = *_registry.get<Exposure>(*_players[player]);
+    return exposure.mask.worn && exposure.mask.filter > 0;
+}
+
+void GameWorld::crowdOut(const Boss& boss, const Fighter& fighter) {
     sim::PlayerState& state = _registry.get<Motion>(*_players[fighter.id])->state;
     const Spot feet = toSpot(state.position);
+    const Spot center = nearestOnBody(boss, feet);
+    const double room = boss.shape.elbowRoom;
     const double distance = flatDistance(center, feet);
-    if (distance >= room || std::abs(feet.z - center.z) > 8.0) {
+    if (distance >= room || std::abs(feet.z - center.z) > boss.shape.floor) {
         return;
     }
-    const double away = distance > 0.01 ? headingTo(center, feet) : yaw;
+    const double away = distance > 0.01 ? headingTo(center, feet) : boss.yaw;
     Spot out = moved(center, away, room);
     out.z = feet.z;
     auto to = toUnits(out);
     // Jamais dans un mur, ni sous le relief d'une pente.
     const std::int32_t ground = _movement.groundBelow(to[0], to[1], to[2] + 256);
-    if (ground == sim::kNoGround || _movement.isSolid(to[0], to[1], to[2] + 64, to[2] + 460)) {
+    const sim::Enclosure* arena = _movement.enclosureAround(state.position);
+    const bool outside = arena != nullptr && !arena->covers(to[0], to[1]);
+    if (outside || ground == sim::kNoGround || _movement.isSolid(to[0], to[1], to[2] + 64, to[2] + 460)) {
         return;
     }
     to[2] = std::max(to[2], ground);
@@ -166,8 +145,8 @@ void GameWorld::crowdOut(const Spot& center, double yaw, double room,
 }
 
 void GameWorld::tellHealth(BossLair& lair) {
-    const Sentinel& boss = lair.boss;
-    const bool shown = boss.move != SentinelMove::Asleep;
+    const Boss& boss = bodyOf(lair);
+    const bool shown = !isAsleep(lair);
     for (net::PlayerId id = 0; id < kMaxPlayers; ++id) {
         const Motion* motion = motionComponentOf(id);
         if (motion == nullptr) {
@@ -189,17 +168,32 @@ void GameWorld::tellHealth(BossLair& lair) {
     }
 }
 
-void GameWorld::dropSpoils(const Sentinel& boss) {
+void GameWorld::tellArena(BossLair& lair) {
+    const sim::Enclosure arena = enclosureOf(lair);
+    for (net::PlayerId id = 0; id < kMaxPlayers; ++id) {
+        const Motion* motion = motionComponentOf(id);
+        const bool near = motion && flatDistance(bodyOf(lair).home, toSpot(motion->state.position)) <
+                                        kBossSightRadius;
+        const bool closed = lair.closed && near;
+        if (closed != lair.toldClosed[id] && motion) {
+            _outbox[id].push_back(sim::toArenaState(speciesOf(lair), closed, arena));
+        }
+        lair.toldClosed[id] = closed;
+    }
+}
+
+void GameWorld::dropSpoils(const BossLair& lair) {
     BagContents contents;
     std::size_t slot = 0;
-    for (const Spoil& spoil : kSpoils) {
+    for (const SpoilDef& spoil : spoilsOf(lair)) {
         if (const auto item = _catalog.findItem(spoil.item)) {
             contents.slots[slot++] = {item->value, spoil.count};
         }
     }
-    const Spot front = moved(boss.at, boss.yaw, 5.0);
+    const Boss& boss = bodyOf(lair);
+    const Spot front = moved(boss.at, boss.yaw, boss.shape.nose + boss.shape.elbowRoom + 1.5);
     (void)_bags.drop(_registry, toUnits(front), contents);
-    kLog.info("la Sentinelle des Portes est vaincue");
+    kLog.info("boss vaincu : {}", markerOf(lair));
 }
 
 } // namespace odyssee::server

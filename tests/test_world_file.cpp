@@ -45,6 +45,7 @@ WorldFile smallWorld() {
     w.markers = {{MarkerKind::PlayerSpawn, {1, 2, 3}, 49152, "centre_stase"},
                  {MarkerKind::Cave, {-4, 5, -6}, 0, "grotte_03"},
                  {MarkerKind::Loot, {-9, 5, -6}, 0, "grotte_03/caisse"}};
+    w.climate = {3, 2, 512, {18, 10, -12, 18, 0, -4}, {0, 25, 100, 0, 0, 60}};
     return w;
 }
 

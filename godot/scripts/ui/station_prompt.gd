@@ -35,11 +35,11 @@ func hide_all() -> void:
 
 ## Un poste en main.
 func show_placing(name: String) -> void:
-	_show(name, [["Clic droit", "Poser"]], 0.0)
+	_show(name, [[KeyBindings.text("secondary"), "Poser"]], 0.0)
 
 
-func show_use(title: String, use: String, key := "E") -> void:
-	_show(title, [[key, use]], 0.0)
+func show_use(title: String, use: String, action := "use") -> void:
+	_show(title, [[KeyBindings.text(action), use]], 0.0)
 
 
 ## Le poste regardé ; `hold` : avancement de la reprise, de 0 à 1.
@@ -49,9 +49,9 @@ func show_station(station: Dictionary, uses: Dictionary, hold: float) -> void:
 		return
 	var keys := []
 	if uses.has(station.station):
-		keys.append(["E", uses[station.station]])
+		keys.append([KeyBindings.text("use"), uses[station.station]])
 	if station.id != OdysseeConnection.SHELTER_TABLE:
-		keys.append(["Clic droit tenu", "Reprendre"])
+		keys.append([KeyBindings.text("secondary") + " tenu", "Reprendre"])
 	_show(StationLooks.name_of(station.station), keys, hold)
 
 

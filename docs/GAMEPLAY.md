@@ -130,7 +130,7 @@ Trois niveaux, chacun ouvre le suivant, et le **feu de camp** à part, pour l'ea
 
 **Pas de mini-carte.** On se repère au paysage, et on consulte une **grande carte plein écran** quand on veut.
 
-- **Ouvrir la carte** : onglet **Carte** du bracelet ([BRACELET.md](BRACELET.md)), raccourci **M** à confirmer. On la reçoit au réveil
+- **Ouvrir la carte** : onglet **Carte** du bracelet ([BRACELET.md](BRACELET.md)), raccourci **M** (T075). On la reçoit au réveil
   (carte vierge) ; comme les objets équipés, on la garde à la mort.
 - **Au départ, seule la zone de départ (L'Abri) est dessinée.** Le reste est blanc.
 - **On explore, puis on reporte** : en marchant, le joueur *mémorise* les régions qu'il traverse et les lieux qu'il
@@ -145,6 +145,7 @@ Trois niveaux, chacun ouvre le suivant, et le **feu de camp** à part, pour l'ea
 - **En coop, la carte est commune** : ce qu'un joueur reporte à la table apparaît pour tous. Chacun garde ses
   souvenirs non reportés jusqu'à son passage à une table.
 - Sur la carte : sa position, celle des coéquipiers, et (v1) des marqueurs qu'on pose soi-même.
+- Molette pour zoomer, clic glissé pour se déplacer, clic sur un lieu pour que la boussole y mène (§ 4).
 - Technique : le monde est découpé en chunks de 64 m. Le serveur retient, par joueur, les chunks vus et pas
   encore reportés, et la carte commune (sauvegardée avec le monde). Le client ne dessine que ce qu'on lui envoie.
 
@@ -152,9 +153,9 @@ Trois niveaux, chacun ouvre le suivant, et le **feu de camp** à part, pour l'ea
 
 Intégré au **bracelet de stase** ([BRACELET.md](BRACELET.md)), rechargé au soleil : plus de piles pour lui.
 
-- **Il pointe vers les nouveaux points d'intérêt** : une flèche indique la direction et la distance du prochain
-  lieu découvert sur la carte mais pas encore visité. On peut en choisir un autre sur la grande carte.
-- **Détecteur** : il bipe de plus en plus vite près d'un cocon ou d'un artefact.
+- **Il pointe vers un lieu** : on le choisit sur la grande carte, une flèche en haut de l'écran en donne la direction
+  et la distance, jusqu'à ce qu'on arrive (T076).
+- **Détecteur** (à faire) : il bipe de plus en plus vite près d'un cocon ou d'un artefact.
 - Les **piles** (objet `pile`, dans les ruines) ne servent plus qu'à la lampe torche.
 
 ## 5. Menus et sauvegarde
@@ -188,6 +189,7 @@ et **Charger une partie**.
 | Interagir, ramasser | E | Lampe torche | F |
 | Attaquer | Clic gauche | Bloquer, viser | Clic droit |
 | Esquiver | Ctrl | Pause | Échap |
+| Masque à gaz | G | Recharger | R |
 | Bracelet (dernier onglet) | Tab | Sac · Fabrication · Histoire · Carte | I · C · J · M |
 
 ## 6. Notifications
@@ -198,6 +200,7 @@ regroupés quand ils se répètent (« +3 Bûche »).
 - **Exploration** : nouvelle région découverte, carte à mettre à jour (avec une table proche), nouveau lieu.
 - **Objets** : objet ramassé, inventaire plein, recette débloquée, outil presque cassé, pile faible.
 - **Coop** : coéquipier connecté ou déconnecté, carte mise à jour par un coéquipier.
+- **Survie** : air toxique, filtre presque vide, froid, nuit qui tombe, nouvelle page du carnet.
 - **Système** : partie sauvegardée.
 
 ## 7. Animations de combat (Blender)
@@ -215,6 +218,45 @@ blocage) est décidé par la simulation, pour rester juste malgré la latence.
 | Arbalète | Épauler, tirer, recharger (pied dans l'étrier) |
 | Pistolet | Viser, tirer, recharger (barillet) |
 | Fusil à pompe | Épauler, tirer, pomper, recharger cartouche par cartouche |
+
+## 8. Le ciel et l'air (T115, T116)
+
+Le serveur décide de tout (`server/src/sky/`, `server/src/survival/`) et sauvegarde l'heure, la météo et l'état de
+chaque joueur ; le client montre (`godot/scripts/mood/`).
+
+**L'heure.** Une journée dure 40 minutes de jeu : 25 de jour (6 h à 21 h), 15 de nuit. Un monde neuf commence à 9 h.
+La nuit, il fait sombre (torche ou lampe) et plus froid, et les loups et les chiens remarquent les joueurs 1,4 fois plus loin.
+
+**Dormir.** La nuit, E sur son sac de couchage : quand tous les joueurs présents sont couchés, c'est le matin (6 h).
+Dormir creuse : 20 % de faim et de soif en moins, sans jamais descendre sous 10 %. Se lever, c'est s'éloigner. Le jour, le
+sac fixe seulement le point de retour.
+
+**La météo.** Ciel clair, nuageux, pluie, orage, brouillard, de 3 à 14 minutes chacun. Au Site des Portes, la pluie
+tombe en neige et l'orage devient blizzard.
+
+**Le froid.** La température *ressentie* s'affiche sous 8 °C : en dessous, la jauge de chaleur descend ; vide, la vie part.
+
+| Ce qui compte | Effet |
+|---|---|
+| Zone : plaine 18 °C, ville 16, marais 14, Cœur 17, Site des Portes −10 ; et l'altitude | base |
+| Heure | +3 °C à 13 h, −9 °C à 1 h |
+| Pluie · orage (dehors) | −5 °C · −9 °C |
+| Sous un toit · sous terre | +5 °C · jamais moins de 12 °C |
+| Feu de camp ou forge à moins de 5 m | +25 °C, et on se réchauffe deux fois et demie plus vite |
+| Manteau de fourrure (4 peaux, 2 cordes, à l'établi) | +16 °C : de quoi tenir le jour au Site des Portes, pas la nuit |
+| Dans l'eau jusqu'aux genoux | −8 °C |
+
+**Le gaz.** Les Terres noyées ont un air chargé : supportable en bordure (la toxine plafonne à 45 % et ne tue
+pas, mais empêche de guérir au-delà de 30 %), mortel dans les nuages violets et les spores jaunes. Air pur : la toxine s'en va.
+
+**Le masque à gaz** (G) : rien ne passe tant que la cartouche tient, 3 minutes dans un nuage, 12 en bordure ;
+elle ne s'use qu'en air toxique, et la suivante se visse toute seule. Masque : 3 tissus, 1 lingot, 1 corde.
+Cartouche : 3 charbons, 1 tissu (le charbon se fait au feu de camp) ; on en trouve aussi en pharmacie et dans les
+bunkers. Il se garde à la mort, comme l'équipement, et se voit sur le visage des autres joueurs.
+
+**À l'écran.** Les jauges de chaleur, de toxine et de filtre n'apparaissent que lorsqu'elles comptent ; givre aux bords
+de la vue, voile vert, hublots du masque et leur buée. On s'entend respirer, tousser, claquer des dents. L'onglet Survie
+du bracelet donne l'heure, le temps, la température et toutes les jauges.
 
 ## Reste à décider
 

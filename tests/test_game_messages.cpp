@@ -68,7 +68,7 @@ TEST_CASE("GameMessages : un lot trop long ne garde que les inputs les plus réc
 
 TEST_CASE("GameMessages : aller-retour d'un snapshot") {
     const Snapshot snapshot{
-        4242, 1004, {player(0), player(1), player(7)}, {{-45, 12, -6}, 731}, {87, 40, 0}};
+        4242, 1004, {player(0), player(1), player(7)}, {{-45, 12, -6}, 731}, {87, 40, 0, 62, 35, 71, 25, -14, true, true}};
     const auto decoded = roundTrip(snapshot);
     REQUIRE(decoded.has_value());
     CHECK(std::get<Snapshot>(*decoded) == snapshot);
@@ -78,7 +78,7 @@ TEST_CASE("GameMessages : aller-retour d'un snapshot") {
 }
 
 TEST_CASE("GameMessages : besoins vitaux au-delà de 100 % refusés") {
-    for (std::size_t field = 0; field < 3; ++field) {
+    for (std::size_t field = 0; field < 7; ++field) {
         Snapshot snapshot{1, 0, {}, {}, {}};
         auto bytes = encodeGameMessage(snapshot);
         // Après serverTick, lastProcessedInput (4 + 4), vitesse (3 × 2) et endurance (2).
@@ -150,7 +150,8 @@ TEST_CASE("GameMessages : snapshots invalides refusés") {
     }
     SUBCASE("sorte d'entité inconnue") {
         auto bytes = encodeGameMessage(Snapshot{1, 1, {player(3)}, {}, {}});
-        bytes[19] = std::byte{99}; // kind : après ticks (8), self (8), compteur (1) et id (2)
+        // kind : après ticks (8), self (8), besoins (9), compteur (1) et id (2)
+        bytes[28] = std::byte{99};
         CHECK_FALSE(decodeGameMessage(type, bytes).has_value());
     }
     SUBCASE("trop d'entités annoncées") {

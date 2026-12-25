@@ -18,6 +18,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <vector>
 #include <span>
 
 namespace odyssee::godot {
@@ -46,6 +47,25 @@ class OdysseeSession : public ::godot::RefCounted {
         STATION_NOT_EMPTY = 5,
         STATION_BAG_FULL = 6,
         STATION_REST_SET = 7,
+        STATION_WAITING = 8,
+        STATION_SLEPT = 9,
+    };
+
+    // Mêmes valeurs que net::Weather.
+    enum Weather {
+        WEATHER_CLEAR = 0,
+        WEATHER_CLOUDY = 1,
+        WEATHER_RAIN = 2,
+        WEATHER_STORM = 3,
+        WEATHER_FOG = 4,
+    };
+
+    // Mêmes valeurs que net::NoteKind.
+    enum NoteKind {
+        NOTE_HARVESTED = 1,
+        NOTE_CRAFTED = 2,
+        NOTE_CONSUMED = 3,
+        NOTE_HUNTED = 4,
     };
 
     void setup(const ::godot::Ref<OdysseeConnection>& connection,
@@ -77,6 +97,13 @@ class OdysseeSession : public ::godot::RefCounted {
     [[nodiscard]] ::godot::Array get_understood_steps() const;
     [[nodiscard]] ::godot::PackedStringArray get_memories() const;
 
+    /// Le carnet de survie, dans l'ordre où il s'écrit : {kind (NoteKind), subject (rang au catalogue)}.
+    [[nodiscard]] ::godot::Array get_notes() const;
+    /// La dernière annonce du ciel : {hour (0 à 24), day, weather}. Vide avant la première.
+    [[nodiscard]] ::godot::Dictionary get_sky() const;
+    /// Heures du monde qui passent en une seconde.
+    [[nodiscard]] static float get_hours_per_second();
+
     /// Un autre joueur : {name, survivor (rang, -1), item (clé, vide), item_model}. Vide si inconnu.
     [[nodiscard]] ::godot::Dictionary get_player_look(int player) const;
 
@@ -103,6 +130,9 @@ class OdysseeSession : public ::godot::RefCounted {
     void operator()(const net::StationNotice& notice);
     void operator()(const net::PlayerCrafting& craft);
     void operator()(const net::WeaponReload& reload);
+    void operator()(const net::WorldSky& sky);
+    void operator()(const net::SurvivalNote& note);
+    void operator()(const net::ArenaState& arena);
     template <typename ClientRequest> void operator()(const ClientRequest& /*sent, not received*/) {}
 
   protected:
@@ -121,6 +151,8 @@ class OdysseeSession : public ::godot::RefCounted {
     std::optional<net::SurvivorStatus> _survivors;
     std::array<std::optional<net::PlayerLook>, kMaxPlayers> _looks;
     Journal _journal;
+    std::vector<net::SurvivalNote> _notes;
+    std::optional<net::WorldSky> _sky;
     ExploredMap _map;
     bool _greeting = false; ///< premier lot après la connexion : le journal déjà écrit
 };
@@ -129,3 +161,5 @@ class OdysseeSession : public ::godot::RefCounted {
 
 VARIANT_ENUM_CAST(odyssee::godot::OdysseeSession::CraftOutcome);
 VARIANT_ENUM_CAST(odyssee::godot::OdysseeSession::StationOutcome);
+VARIANT_ENUM_CAST(odyssee::godot::OdysseeSession::Weather);
+VARIANT_ENUM_CAST(odyssee::godot::OdysseeSession::NoteKind);

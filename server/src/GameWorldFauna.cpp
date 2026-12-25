@@ -51,7 +51,7 @@ void GameWorld::stepAnimals() {
         return;
     }
     const std::vector<Fighter> fighters = fightersAround({}, kEverywhere);
-    for (const FaunaField::Bite& bite : _fauna.step(fighters, _movement)) {
+    for (const FaunaField::Bite& bite : _fauna.step(fighters, _movement, _sky.clock.isNight())) {
         receiveBlow(bite.blow, bite.from);
     }
     stepCarving();
@@ -112,6 +112,7 @@ void GameWorld::giveSpoils(const Animal& carcass) {
     if (inventoryOf(player) == nullptr) {
         return; // parti entre-temps
     }
+    note(player, net::NoteKind::Hunted, static_cast<std::uint16_t>(carcass.kind - _fauna.kinds().data()));
     for (const data::ItemStack& stack : spoilsOf(*carcass.kind, carcass.carving.blade)) {
         const std::uint16_t spare = giveItem(player, stack.item, stack.count);
         if (spare > 0) {

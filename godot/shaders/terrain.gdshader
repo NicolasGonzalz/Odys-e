@@ -61,17 +61,17 @@ vec2 slabs(vec2 at) {
 }
 
 vec3 crack_open(vec3 color, vec2 at, float away) {
-	float paved = 1.0 - smoothstep(0.03, 0.09, distance(color, asphalt));
+	float paved = 1.0 - smoothstep(0.012, 0.035, distance(color, asphalt));
 	float seen = paved * (1.0 - smoothstep(CRACKS_SEEN_M * 0.5, CRACKS_SEEN_M, away));
 	if (seen <= 0.0) {
 		return color;
 	}
-	vec2 bent = at / crack_cell_m + 0.10 * vec2(soft_noise(at * 1.7), soft_noise(at * 1.7 + 19.0));
+	vec2 bent = at / crack_cell_m + 0.07 * vec2(soft_noise(at * 1.7), soft_noise(at * 1.7 + 19.0)) + 0.025 * vec2(soft_noise(at * 6.0), soft_noise(at * 6.0 + 41.0));
 	vec2 slab = slabs(bent);
-	float width = 0.012 + 0.030 * max(0.0, soft_noise(at / 9.0) + 0.4);
+	float width = 0.003 + 0.011 * max(0.0, soft_noise(at / 9.0) + 0.3);
 	float soft = 0.006 + away * 0.0007;
 	color *= 1.0 + 0.07 * slab.y * seen;
-	return mix(color, crack_color, seen * 0.85 * (1.0 - smoothstep(width, width + soft, slab.x)));
+	return mix(color, crack_color, seen * 0.65 * (1.0 - smoothstep(width, width + soft, slab.x)));
 }
 
 void fragment() {

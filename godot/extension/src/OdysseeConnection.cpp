@@ -10,6 +10,8 @@
 #include "odyssee/net/ControlMessages.hpp"
 #include "odyssee/sim/Movement.hpp"
 
+#include "odyssee/sim/Replication.hpp"
+
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
@@ -81,6 +83,7 @@ void OdysseeConnection::disconnect_from_server() {
         _link.reset();
     }
     _latest.reset();
+    _enclosures.clear();
     _events.clear();
     ++_snapshotVersion; // les entités fixes affichées disparaissent
     if (_state == CONNECTING || _state == CONNECTED) {
@@ -199,6 +202,13 @@ Dictionary OdysseeConnection::get_vitals() const {
     shown["health"] = vitalFraction(vitals.health);
     shown["hunger"] = vitalFraction(vitals.hunger);
     shown["thirst"] = vitalFraction(vitals.thirst);
+    shown["warmth"] = vitalFraction(vitals.warmth);
+    shown["toxin"] = vitalFraction(vitals.toxin);
+    shown["filter"] = vitalFraction(vitals.filter);
+    shown["gas"] = vitalFraction(vitals.gas);
+    shown["temperature"] = static_cast<int>(vitals.temperature);
+    shown["masked"] = vitals.masked;
+    shown["sheltered"] = vitals.sheltered;
     return shown;
 }
 
@@ -222,6 +232,22 @@ Array OdysseeConnection::get_remote_players() const {
         players.push_back(shown);
     }
     return players;
+}
+
+void OdysseeConnection::setArena(const net::ArenaState& arena) {
+    if (arena.closed) {
+        _enclosures[arena.species] = sim::enclosureOf(arena);
+    } else {
+        _enclosures.erase(arena.species);
+    }
+}
+
+std::vector<sim::Enclosure> OdysseeConnection::enclosures() const {
+    std::vector<sim::Enclosure> closed;
+    for (const auto& [species, enclosure] : _enclosures) {
+        closed.push_back(enclosure);
+    }
+    return closed;
 }
 
 Array OdysseeConnection::get_bosses() const {

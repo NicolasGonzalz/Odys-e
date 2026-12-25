@@ -96,6 +96,10 @@ void GameWorld::step() {
     _registry.each<PlayerControl, Motion>([this](ecs::Entity, PlayerControl& control,
                                                  Motion& motion) { stepPlayer(control, motion); });
 
+    // Systèmes « ciel » et « air » : l'heure et la météo, puis le froid et le gaz.
+    stepSky();
+    stepExposure();
+
     // Système « besoins vitaux » (T051) : faim et soif baissent, la vie suit. Courir coûte plus.
     _registry.each<Vitals, Motion>([](ecs::Entity, Vitals& vitals, const Motion& motion) {
         vitals = stepVitals(vitals, motion.state.has(sim::kSprinting));
@@ -154,8 +158,13 @@ void GameWorld::refreshObstacles() {
 }
 
 void GameWorld::useHeldItem(const PlayerControl& control, Vitals& vitals, Inventory& inventory) {
-    if ((control.pressedThisTick & static_cast<std::uint16_t>(net::InputButton::Use)) != 0 &&
-        !useItem(inventory, control.lastCommand.heldSlot, vitals, _catalog)) {
+    if ((control.pressedThisTick & static_cast<std::uint16_t>(net::InputButton::Use)) == 0) {
+        return;
+    }
+    const std::uint16_t held = inventory.slots[control.lastCommand.heldSlot].item;
+    if (useItem(inventory, control.lastCommand.heldSlot, vitals, _catalog)) {
+        note(control.id, net::NoteKind::Consumed, held);
+    } else {
         useWater(control, vitals, inventory);
     }
 }
@@ -179,6 +188,7 @@ void GameWorld::dropSpares() {
 void GameWorld::craftFor(const PlayerControl& control, Crafting& crafting, Inventory& inventory) {
     if (const auto done = stepCraft(crafting, inventory, _catalog)) {
         _outbox[control.id].push_back(net::CraftStatus{done->recipe, net::CraftOutcome::Done, 0});
+        note(control.id, net::NoteKind::Crafted, done->recipe);
         _spares.emplace_back(control.id, done->spare);
     }
 }
@@ -201,6 +211,9 @@ void GameWorld::harvestWith(const PlayerControl& control, const Motion& motion,
     }
     harvester.cooldownTicks = strike->cooldownTicks;
     announceStrike(strike->node, control, motion);
+    if (const auto node = resourceNode(strike->node)) {
+        note(control.id, net::NoteKind::Harvested, node->type.value);
+    }
     // Le gain va dans l'inventaire (T045) ; plein, le reste tombe au sol. Les bonus d'abord : rares,
     // ils passent avant le tout-venant.
     for (const Harvest& bonus : strike->bonuses) {
@@ -345,9 +358,7 @@ net::Snapshot GameWorld::snapshotFor(net::PlayerId player, net::Tick serverTick)
     if (const PlayerControl* own = controlOf(player)) {
         snapshot.lastProcessedInput = own->lastProcessedInput;
         snapshot.self = sim::toOwnMotion(motionComponentOf(player)->state);
-        if (const auto vitals = vitalsOf(player)) {
-            snapshot.vitals = toOwnVitals(*vitals);
-        }
+        snapshot.vitals = ownVitalsOf(player);
     }
     for (net::PlayerId id = 0; id < kMaxPlayers; ++id) {
         if (const Motion* motion = motionComponentOf(id)) {
@@ -358,9 +369,6 @@ net::Snapshot GameWorld::snapshotFor(net::PlayerId player, net::Tick serverTick)
     if (const Motion* own = motionComponentOf(player)) {
         for (const BossLair& lair : _bosses) {
             appendBoss(lair, own->state.position, snapshot.entities);
-        }
-        for (const WaitingBoss& boss : _waitingBosses) {
-            appendWaitingBoss(boss, own->state.position, snapshot.entities);
         }
         _fauna.appendNearby(own->state.position, snapshot.entities, kMaxSnapshotEntities);
         // Puis les sacs proches (T052), les indices (T049), et les ressources proches (T044) dans
@@ -527,6 +535,9 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     _openChests[player.id].reset();
     _registry.add<RestPoint>(entity, RestPoint{state.position, state.yaw});
     _registry.add<Explorer>(entity);
+    _registry.add<Exposure>(entity);
+    _registry.add<Notebook>(entity);
+    _beds[player.id].reset();
     _outbox[player.id].clear();
     PlayerControl control;
     control.id = player.id;
@@ -550,6 +561,8 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     }
     greetStory(player.id); // T049 : son survivant, puis le journal
     greetMap(player.id);   // T074 : la carte commune et ses souvenirs
+    greetNotes(player.id); // T078 : son carnet de survie
+    _outbox[player.id].push_back(toWorldSky(_sky));
     greetLooks(player.id); // à quoi ressemblent ceux qui sont déjà là
     giveTrialKit(player.id);
 }

@@ -95,7 +95,7 @@ jeton = SipHash-2-4(secret du serveur, IP | port | sel | période | pseudo)
 - Il n'y a plus de table de poignées de main à saturer : un flot de fausses demandes ne consomme pas de
   mémoire et ne bloque pas les vrais joueurs.
 
-### Événements fiables (T045, T047, T052, T049, T074, T096, T098, T101, T103 ; protocole v17)
+### Événements fiables (T045, T047, T052, T049, T074, T096, T098, T101, T103, T078, T115, T108 ; protocole v19)
 
 Le canal fiable ordonné transporte des **événements de jeu** (`net::GameEvent`, `GameEvents.hpp`) :
 un octet de type, puis le contenu ; un événement illisible est ignoré.
@@ -110,7 +110,7 @@ un octet de type, puis le contenu ; un événement illisible est ignoré.
 | `SurvivorStatus` = 7 | serveur → client | `yours` (u8, 255 : aucun), `taken` (u8, bit n = survivant n pris), `awakening` (u8, 0/1 : afficher l'écran du réveil) |
 | `JournalEntry` = 8 | serveur → client | `clue` (u16, rang dans `data/story.txt`), `version` (u8 : 1 complète, 2 générique), `finder` (u8, survivant, 255 : aucun). Tout le journal à la connexion, puis chaque lecture |
 | `MapChunks` = 10 | serveur → client | `layer` (u8 : 1 carte commune, 2 souvenirs à reporter), `reset` (u8, 0/1 : vider la couche d'abord), `count` (u8, ≤ 200), puis `count` carrés (`x`, `y` en i16, carrés de 64 m depuis le coin nord-ouest). Tout à la connexion, puis à chaque carré mémorisé et à chaque report à une table |
-| `PlayerLook` = 12 | serveur → client | `player` (u8), `survivor` (u8, 255 = aucun), `held` (u16, objet tenu, 65535 = mains vides), `name` (chaîne, 16 octets au plus) : à quoi ressemble un autre joueur ; à l'arrivée puis à chaque changement |
+| `PlayerLook` = 12 | serveur → client | `player` (u8), `survivor` (u8, 255 = aucun), `held` (u16, objet tenu, 65535 = mains vides), `masked` (u8, 0/1 : masque à gaz), `name` (chaîne, 16 octets au plus) : à quoi ressemble un autre joueur ; à l'arrivée puis à chaque changement |
 | `ResourceStruck` = 11 | serveur → client | `resource` (u16, numéro d'entité), `player` (u8) : un joueur vient de frapper cette ressource ; envoyé à ceux qui sont à moins de 60 m, pour l'animation |
 | `BossStatus` = 13 | serveur → client | `boss` (u16, numéro d'entité), `health`, `maxHealth` (u16) : la vie du boss combattu, à chaque changement ; `maxHealth` à 0 : plus de combat |
 | `BossHit` = 14 | serveur → client | `boss` (u16), `player` (u8), `kind` (u8 : 1 blindage, 2 point faible, 3 bouclier), `damage` (u16) : un joueur a touché le boss ; à moins de 120 m |
@@ -119,10 +119,13 @@ un octet de type, puis le contenu ; un événement illisible est ignoré.
 | `UseStation` = 17 | client → serveur | `station` (u16, numéro d'entité) : ouvrir un coffre, dormir dans un sac de couchage ; 0 : refermer le coffre |
 | `MoveChestItem` = 18 | client → serveur | `from`, `to` (u8) : cases numérotées à la suite, l'inventaire (0 à 24) puis le coffre ouvert (25 et plus) |
 | `ChestContents` = 19 | serveur → client | `station` (u16), puis les cases du coffre (30 au plus) ; à l'ouverture, puis à chaque changement, pour tous ceux qui l'ont ouvert. `station` à 0 : refermé |
-| `StationNotice` = 20 | serveur → client | `kind` (u8, `data::StationKind`), issue (u8 : 1 posé, 2 repris, 3 pas de place ici, 4 trop de postes, 5 coffre à vider, 6 sac plein, 7 point de repos fixé) |
+| `StationNotice` = 20 | serveur → client | `kind` (u8, `data::StationKind`), issue (u8 : 1 posé, 2 repris, 3 pas de place ici, 4 trop de postes, 5 coffre à vider, 6 sac plein, 7 point de repos fixé, 8 couché : on attend les autres, 9 la nuit est passée) |
 | `PlayerCrafting` = 21 | serveur → client | `player` (u8), `recipe` (u16), `ticks` (u16) : un autre joueur, à moins de 30 m, commence une fabrication (geste, bruit) |
 | `WeaponReload` = 22 | serveur → client | `player` (u8), `item` (u16), `ticks` (u16) : un joueur à moins de 30 m, ou soi-même, recharge son arme ; `ticks` à 0 : c'est fait. Changer d'objet l'interrompt sans message |
 | `AnimalHit` = 23 | serveur → client | `animal` (u16), `player` (u8), `kind` (u8 : 1 blessé, 2 tué, 3 dépecé), `damage` (u16) : un joueur a touché un animal ; à moins de 80 m |
+| `WorldSky` = 24 | serveur → client | `tick` (u16, depuis minuit), `day` (u16), `weather` (u8 : 0 clair, 1 nuageux, 2 pluie, 3 orage, 4 brouillard), `leap` (u8, 0/1 : on vient de dormir). À l'arrivée, à chaque changement de météo et chaque minute ; entre deux, le client fait avancer l'heure |
+| `SurvivalNote` = 25 | serveur → client | `kind` (u8 : 1 récolté, 2 fabriqué, 3 consommé, 4 chassé), `subject` (u16, rang dans le fichier de données), `fresh` (u8, 0/1). Tout le carnet à la connexion, puis chaque première fois |
+| `ArenaState` = 26 | serveur → client | `species` (u8), `closed` (bool), centre (3 × i32, z au plus bas), `yaw`, `halfLength`, `halfWidth` (0 : disque), `height` (u16) : l'arène d'un boss se ferme ou se rouvre ; à moins de 260 m. Le client en fait le même mur que le serveur dans sa prédiction |
 | `ClueLocked` = 9 | serveur → client | `clue` (u16), `owner` (u8) : indice personnel d'un survivant joué par un autre |
 | `PlayerDied` = 5 | serveur → client | `bag` (u16) : numéro d'entité du sac laissé sur place, 0 si rien à laisser. Le joueur est déjà revenu au point de repos |
 
@@ -203,10 +206,10 @@ Canal fiable : l'émetteur n'envoie que les messages à moins de 512 numéros du
 | Type | Sens | Contenu |
 |---|---|---|
 | `Inputs` = 1 | client → serveur | `firstTick` (u32, ≥ 1), `count` (u8, 1 à 16), puis `count` inputs de ticks consécutifs, du plus ancien au plus récent |
-| `Snapshot` = 2 | serveur → client | `serverTick` (u32), `lastProcessedInput` (u32), `self` (8 octets), `vitals` (3 octets), `count` (u8, ≤ 60), puis `count` entités |
+| `Snapshot` = 2 | serveur → client | `serverTick` (u32), `lastProcessedInput` (u32), `self` (8 octets), `vitals` (9 octets), `count` (u8, ≤ 60), puis `count` entités |
 
 - **Input** (8 octets) : `moveForward` (i8), `moveRight` (i8), `yaw` (u16), `pitch` (i16), `buttons` (u16).
-  Boutons : `Jump` 1, `Sprint` 2, `Crouch` 4, `Use` 8, `Primary` 16, `Secondary` 32, `Reload` 64 ; tout autre bit est refusé.
+  Boutons : `Jump` 1, `Sprint` 2, `Crouch` 4, `Use` 8, `Primary` 16, `Secondary` 32, `Reload` 64, `Mask` 128 ; tout autre bit est refusé.
 - **Entité** (18 octets) : `id` (u16), `kind` (u8, `Player` = 1, `Resource` = 2, `Bag` = 3, `Clue` = 4, `Station` = 5), `x`, `y`, `z` (i32), `yaw` (u16),
   `flags` (u8). Joueur : au sol 1, accroupi 2, court 4, épuisé 8. Toute autre sorte est refusée.
 - **Ressources** (protocole v7, T044) : arbres, rochers… Numéros d'entité à partir de `kFirstResourceEntity` = 4
@@ -235,7 +238,8 @@ Canal fiable : l'émetteur n'envoie que les messages à moins de 512 numéros du
   (4 bits de poids faible, `net::AnimalMove`) et espèce (4 bits, rang dans `data/creatures.txt`). Au plus 22, les plus
   proches, à moins de 125 m.
 - **`vitals`** (protocole v5, T051) : vie, faim et soif du joueur destinataire, en % (u8, 0 à 100 ; plus
-  est invalide). Calculées par le serveur seul : le client les affiche, sans les prédire.
+  est invalide). Depuis la v18 (T115) : chaleur, toxine, filtre et gaz respiré (u8, %), température ressentie
+  (i8, °C), puis un octet : masque porté (bit 0), à l'abri (bit 1). Calculées par le serveur seul : le client les affiche, sans les prédire.
 - `lastProcessedInput` : dernier tick d'input **de ce joueur** appliqué par le serveur (0 tant qu'aucun),
   base de la réconciliation. Les ticks d'input sont ceux du client et **commencent à 1** (un lot qui
   commence à 0 est refusé). Le serveur n'accepte que des `Inputs` : un `Snapshot` reçu d'un client est

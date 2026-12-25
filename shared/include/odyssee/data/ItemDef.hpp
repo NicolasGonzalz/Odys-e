@@ -38,6 +38,10 @@ struct ItemDef {
     std::uint8_t drink = 0;
     std::uint8_t heal = 0; ///< consommable : vie rendue, en points de % (0 à 100)
     std::uint8_t hurt = 0; ///< vie perdue (viande crue, eau sale), en points de % ; ne tue pas
+    /// Ce qu'il apporte dans le sac ou sur soi (docs/GAMEPLAY.md § 8).
+    std::uint8_t warmth = 0; ///< vêtement chaud : degrés gagnés (0 à 40)
+    std::uint8_t filter = 0; ///< charge qu'il rend au masque à gaz, en points de %
+    bool mask = false;       ///< masque à gaz
     /// Récipient (une pile = un objet) : ce qu'il devient une fois vidé, ou rempli à l'eau.
     std::optional<ItemId> leaves;
     std::optional<ItemId> fill;

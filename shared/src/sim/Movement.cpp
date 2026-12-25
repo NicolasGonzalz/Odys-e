@@ -233,10 +233,31 @@ std::uint8_t flagsOf(bool grounded, bool crouched, bool sprinting, bool exhauste
     return static_cast<std::uint8_t>(flags);
 }
 
-} // namespace
+/// Le monde vu de l'intérieur d'une arène fermée : tout ce qui est dehors est un mur.
+class EnclosedTerrain final : public Terrain {
+  public:
+    EnclosedTerrain(const Terrain& world, const Enclosure& enclosure)
+        : _world(&world), _enclosure(&enclosure) {}
 
-PlayerState step(const PlayerState& state, const net::InputCommand& input, const Terrain& terrain,
-                 const MovementTuning& tuning) {
+    [[nodiscard]] std::int32_t groundHeight(std::int32_t x, std::int32_t y) const override {
+        return _world->groundHeight(x, y);
+    }
+    [[nodiscard]] std::int32_t groundBelow(std::int32_t x, std::int32_t y,
+                                           std::int32_t z) const override {
+        return _world->groundBelow(x, y, z);
+    }
+    [[nodiscard]] bool isSolid(std::int32_t x, std::int32_t y, std::int32_t bottom,
+                               std::int32_t top) const override {
+        return !_enclosure->covers(x, y) || _world->isSolid(x, y, bottom, top);
+    }
+
+  private:
+    const Terrain* _world;
+    const Enclosure* _enclosure;
+};
+
+PlayerState stepOn(const PlayerState& state, const net::InputCommand& input, const Terrain& terrain,
+                   const MovementTuning& tuning) {
     PlayerState next = state;
     next.yaw = input.yaw;
     next.pitch = input.pitch;
@@ -261,6 +282,16 @@ PlayerState step(const PlayerState& state, const net::InputCommand& input, const
     }
     next.flags = flagsOf(nowGrounded, crouched, sprinting, isExhausted(state, next, tuning));
     return next;
+}
+
+} // namespace
+
+PlayerState step(const PlayerState& state, const net::InputCommand& input, const Terrain& terrain,
+                 const MovementTuning& tuning) {
+    if (const Enclosure* enclosure = terrain.enclosureAround(state.position)) {
+        return stepOn(state, input, EnclosedTerrain(terrain, *enclosure), tuning);
+    }
+    return stepOn(state, input, terrain, tuning);
 }
 
 } // namespace odyssee::sim

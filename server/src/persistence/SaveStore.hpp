@@ -35,12 +35,17 @@ class SaveStore {
     bool loadStations(WorldSave& save);
     bool loadStory(WorldSave& save);
     bool loadMap(WorldSave& save);
+    bool loadExposure(WorldSave& save);
+    bool loadNotes(WorldSave& save);
+    bool loadSky(WorldSave& save);
     bool storePlayers(const WorldSave& save);
     bool storeResources(const WorldSave& save);
     bool storeBags(const WorldSave& save);
     bool storeStations(const WorldSave& save);
     bool storeStory(const WorldSave& save);
     bool storeMap(const WorldSave& save);
+    bool storeExposure(const WorldSave& save);
+    bool storeNotes(const WorldSave& save);
     bool storeMeta(const WorldSave& save);
 
     sqlite::Database _db;

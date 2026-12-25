@@ -6,21 +6,38 @@ RUST = Vector((0.23, 0.105, 0.05))
 SNOW = Vector((0.80, 0.85, 0.92))
 
 
-def paint(obj, colors, height, top=(SNOW, 0.75)):
-    """Rouille par larges taches, bas du corps sali, et ce qui se pose sur ce qui regarde le ciel : (couleur, force)."""
+def paint(obj, colors, height, top=(SNOW, 0.75), melted=()):
+    """Rouille par larges taches, bas du corps sali, et ce qui se pose sur ce qui regarde le ciel : (couleur, force).
+    `melted` : matières d'une même peau, fondues d'une face à l'autre au lieu de dessiner des carreaux."""
     mesh = obj.data
     names = [slot.material.name for slot in obj.material_slots]
     points = [(v.co.copy(), v.normal.copy()) for v in mesh.vertices]
     corners = [loop.vertex_index for loop in mesh.loops]
+    skin = _melt(mesh, names, colors, melted)
     known, values = {}, [0.0] * (4 * len(corners))
     for face in mesh.polygons:
-        base, wear, *_ = colors[names[face.material_index]]
         for corner in face.loop_indices:
             key = (corners[corner], face.material_index)
             if key not in known:
+                base, wear = skin.get(key, colors[names[face.material_index]][:2])
                 known[key] = (*_worn(Vector(base), wear, *points[key[0]], height, top), 1.0)
             values[4 * corner:4 * corner + 4] = known[key]
     mesh.color_attributes.new("Couleur", "FLOAT_COLOR", "CORNER").data.foreach_set("color", values)
+
+
+def _melt(mesh, names, colors, melted):
+    """{(sommet, matière): (couleur, usure)} : la moyenne des peaux qui se rejoignent en chaque sommet."""
+    around = {}
+    for face in mesh.polygons:
+        if names[face.material_index] in melted:
+            for vertex in face.vertices:
+                around.setdefault(vertex, []).append(face.material_index)
+    skin = {}
+    for vertex, found in around.items():
+        shades = [colors[names[index]] for index in found]
+        mean = sum((Vector(shade[0]) for shade in shades), Vector()) / len(shades), sum(shade[1] for shade in shades) / len(shades)
+        skin.update({(vertex, index): mean for index in found})
+    return skin
 
 
 def _worn(color, wear, at, normal, height, top):

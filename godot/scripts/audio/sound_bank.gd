@@ -2,7 +2,7 @@ class_name SoundBank
 ## Les sons de art/exports/audio, par nom : chaque nom a une ou plusieurs variantes (<nom>_1.ogg,
 ## <nom>_2.ogg…), tirées au hasard sans répéter la dernière.
 
-const FOLDERS := ["pas", "recolte", "interface", "ambiances", "robot", "survie", "armes", "betes"]
+const FOLDERS := ["pas", "recolte", "interface", "ambiances", "robot", "survie", "armes", "betes", "ciel", "monstres", "arenes"]
 
 static var _variants := {} # nom -> Array[AudioStream]
 static var _last := {} # nom -> rang de la dernière variante jouée

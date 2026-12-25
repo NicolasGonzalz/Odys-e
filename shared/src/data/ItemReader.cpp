@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <limits>
+#include <tuple>
 #include <utility>
 
 namespace odyssee::data {
@@ -15,9 +16,9 @@ namespace {
 static_assert(kMaxBlocks <= std::numeric_limits<std::uint16_t>::max(),
               "chaque objet doit tenir dans un ItemId sur 16 bits");
 
-constexpr std::array<std::string_view, 18> kAllowedKeys{
+constexpr std::array<std::string_view, 21> kAllowedKeys{
     "name", "stack", "category", "model", "eat", "drink", "heal", "hurt",
-    "leaves", "fill", // puis le coup : kAttackKeys
+    "warmth", "filter", "mask", "leaves", "fill", // puis le coup : kAttackKeys
     "damage", "reach", "cooldown", "damage_type", "pellets", "ammo", "magazine", "reload"};
 constexpr std::array<std::string_view, 3> kRequiredKeys{"name", "stack", "category"};
 
@@ -37,6 +38,9 @@ class ItemBlockReader {
             return error;
         }
         if (auto error = readNourishment(item)) {
+            return error;
+        }
+        if (auto error = readProtection(item)) {
             return error;
         }
         if (auto error = readAttack(_block, _file, item, ammo)) {
@@ -99,6 +103,28 @@ class ItemBlockReader {
             }
             *target = static_cast<std::uint8_t>(*value);
         }
+        return std::nullopt;
+    }
+
+    /// `warmth` (vêtement), `filter` (cartouche) et `mask` (0 ou 1).
+    std::optional<DataError> readProtection(ItemDef& item) const {
+        std::uint8_t mask = 0;
+        for (const auto& [key, most, target] :
+             {std::tuple{"warmth", 40U, &item.warmth}, std::tuple{"filter", 100U, &item.filter},
+              std::tuple{"mask", 1U, &mask}}) {
+            const DataField* field = findField(_block, key);
+            if (field == nullptr) {
+                continue;
+            }
+            const auto value = parseNumber(field->value, 0, most);
+            if (!value) {
+                return fail(*field, std::string(key) + " " + quoted(field->value) +
+                                        " invalide : entier de 0 à " + std::to_string(most) +
+                                        " attendu");
+            }
+            *target = static_cast<std::uint8_t>(*value);
+        }
+        item.mask = mask == 1;
         return std::nullopt;
     }
 

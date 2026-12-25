@@ -27,10 +27,11 @@ enum class InputButton : std::uint16_t {
     Primary = 1U << 4,   ///< action principale (frapper, utiliser l'outil)
     Secondary = 1U << 5, ///< action secondaire (viser, parer)
     Reload = 1U << 6,    ///< recharger l'arme tenue
+    Mask = 1U << 7,      ///< mettre ou enlever le masque à gaz
 };
 
 /// Tous les bits connus : un input avec un autre bit est refusé.
-inline constexpr std::uint16_t kKnownInputButtons = 0x007F;
+inline constexpr std::uint16_t kKnownInputButtons = 0x00FF;
 
 /// Ce que le joueur demande pendant un tick, déjà quantifié (voir Quantize.hpp) : le client
 /// simule avec exactement ces valeurs, comme le serveur.
@@ -140,6 +141,13 @@ struct OwnVitals {
     std::uint8_t health = kMaxVital;
     std::uint8_t hunger = kMaxVital; ///< 100 = rassasié, 0 = affamé
     std::uint8_t thirst = kMaxVital; ///< 100 = désaltéré, 0 = assoiffé
+    std::uint8_t warmth = kMaxVital; ///< 100 = bien au chaud, 0 = gelé
+    std::uint8_t toxin = 0;          ///< 0 = sain, 100 = empoisonné
+    std::uint8_t filter = kMaxVital; ///< ce qu'il reste au filtre du masque
+    std::uint8_t gas = 0;            ///< gaz dans l'air respiré ici (masque compris : 0 s'il filtre)
+    std::int8_t temperature = 18;    ///< ressentie, en °C
+    bool masked = false;             ///< masque à gaz sur le visage
+    bool sheltered = false;          ///< sous un toit ou sous terre
 
     friend bool operator==(const OwnVitals&, const OwnVitals&) = default;
 };

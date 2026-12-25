@@ -130,7 +130,7 @@ void GameWorld::useStation(net::PlayerId player, net::EntityId id) {
         const sim::PlayerState& state = motionComponentOf(player)->state;
         *_registry.get<RestPoint>(*_players[player]) = RestPoint{state.position, state.yaw};
         _outbox[player].push_back(
-            notice(data::StationKind::SleepingBag, net::StationOutcome::RestSet));
+            notice(data::StationKind::SleepingBag, lieDown(player)));
     }
 }
 

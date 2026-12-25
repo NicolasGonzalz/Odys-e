@@ -19,7 +19,8 @@ template <typename Registry> auto playerParts(Registry& registry, ecs::Entity en
     auto parts = std::tuple{
         registry.template get<PlayerControl>(entity), registry.template get<Motion>(entity),
         registry.template get<Vitals>(entity), registry.template get<Inventory>(entity),
-        registry.template get<RestPoint>(entity), registry.template get<Explorer>(entity)};
+        registry.template get<RestPoint>(entity), registry.template get<Explorer>(entity),
+        registry.template get<Exposure>(entity), registry.template get<Notebook>(entity)};
     const bool complete =
         std::apply([](const auto*... part) { return ((part != nullptr) && ...); }, parts);
     return complete ? std::optional(parts) : std::nullopt;
@@ -30,6 +31,7 @@ template <typename Registry> auto playerParts(Registry& registry, ecs::Entity en
 WorldSave GameWorld::save() const {
     WorldSave save;
     save.worldFingerprint = _worldFingerprint;
+    save.sky = _sky;
     for (const auto& [name, player] : _absent) {
         save.players.push_back(player);
     }
@@ -67,6 +69,7 @@ void GameWorld::load(const WorldSave& save) {
         kLog.info("aucune sauvegarde : nouveau monde");
         return;
     }
+    _sky = save.sky;
     loadStory(save); // l'histoire ne dépend pas de la carte
     const bool sameMap = save.worldFingerprint == _worldFingerprint;
     for (SavedPlayer player : save.players) {
@@ -137,7 +140,7 @@ std::optional<SavedPlayer> GameWorld::capturePlayer(ecs::Entity entity) const {
     if (!parts) {
         return std::nullopt;
     }
-    const auto [control, motion, vitals, inventory, rest, explorer] = *parts;
+    const auto [control, motion, vitals, inventory, rest, explorer, exposure, notebook] = *parts;
     if (!control->saved) {
         return std::nullopt;
     }
@@ -147,7 +150,9 @@ std::optional<SavedPlayer> GameWorld::capturePlayer(ecs::Entity entity) const {
                        *vitals,
                        inventory->slots,
                        *rest,
-                       {explorer->pending.begin(), explorer->pending.end()}};
+                       {explorer->pending.begin(), explorer->pending.end()},
+                       exposure->mask,
+                       savedNotes(*notebook)};
 }
 
 void GameWorld::restorePlayer(ecs::Entity entity, const SavedPlayer& saved) {
@@ -155,7 +160,7 @@ void GameWorld::restorePlayer(ecs::Entity entity, const SavedPlayer& saved) {
     if (!parts) {
         return;
     }
-    const auto [control, motion, vitals, inventory, rest, explorer] = *parts;
+    const auto [control, motion, vitals, inventory, rest, explorer, exposure, notebook] = *parts;
     motion->state = sim::PlayerState{};
     motion->state.position = saved.position;
     motion->state.yaw = saved.yaw;
@@ -164,6 +169,8 @@ void GameWorld::restorePlayer(ecs::Entity entity, const SavedPlayer& saved) {
     inventory->changed = true;
     *rest = saved.rest;
     explorer->pending = {saved.pendingMap.begin(), saved.pendingMap.end()};
+    exposure->mask = saved.mask;
+    *notebook = notebookFrom(saved.notes);
 }
 
 } // namespace odyssee::server

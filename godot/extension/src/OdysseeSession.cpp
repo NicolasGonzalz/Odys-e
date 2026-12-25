@@ -4,9 +4,11 @@
 #include "TextConvert.hpp"
 #include "Units.hpp"
 
+#include "odyssee/net/Quantize.hpp"
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/StationKind.hpp"
 #include "odyssee/data/StoryDef.hpp"
+#include "odyssee/sim/DayClock.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
@@ -51,6 +53,8 @@ void OdysseeSession::forgetSession() {
     _survivors.reset();
     _looks.fill(std::nullopt);
     _journal.clear();
+    _notes.clear();
+    _sky.reset();
     _map.clear();
     emit_signal("inventory_changed");
     emit_signal("map_changed");
@@ -148,6 +152,29 @@ void OdysseeSession::operator()(const net::WeaponReload& reload) {
     emit_signal("weapon_reloading", static_cast<int>(reload.player), item ? toGodot(item->key) : String(), seconds);
 }
 
+void OdysseeSession::operator()(const net::WorldSky& sky) {
+    _sky = sky;
+    emit_signal("sky_changed", sky.leap);
+}
+
+void OdysseeSession::operator()(const net::SurvivalNote& note) {
+    _notes.push_back(note);
+    emit_signal("note_written", static_cast<int>(note.kind), static_cast<int>(note.subject), note.fresh);
+}
+
+void OdysseeSession::operator()(const net::ArenaState& arena) {
+    _connection->setArena(arena);
+    constexpr auto kUnits = static_cast<float>(net::kPositionUnitsPerMeter);
+    Dictionary shown;
+    shown["species"] = static_cast<int>(arena.species);
+    shown["closed"] = arena.closed;
+    shown["center"] = units::toGodot(arena.center);
+    shown["heading"] = units::headingToGodot(arena.yaw);
+    shown["half_length"] = static_cast<float>(arena.halfLength) / kUnits;
+    shown["half_width"] = static_cast<float>(arena.halfWidth) / kUnits;
+    emit_signal("arena_changed", shown);
+}
+
 Dictionary OdysseeSession::get_player_look(int player) const {
     Dictionary shown;
     if (player < 0 || player >= static_cast<int>(kMaxPlayers) || !_looks[static_cast<std::size_t>(player)]) {
@@ -157,6 +184,7 @@ Dictionary OdysseeSession::get_player_look(int player) const {
     const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
     const data::ItemDef* item = items && look.held != net::kEmptyHands ? items->item(data::ItemId{look.held}) : nullptr;
     shown["name"] = toGodot(look.name);
+    shown["masked"] = look.masked;
     shown["survivor"] = look.survivor == net::kNoSurvivor ? -1 : static_cast<int>(look.survivor);
     shown["item"] = item ? toGodot(item->key) : String();
     shown["item_model"] = item ? toGodot(item->model) : String();
@@ -287,6 +315,31 @@ Array OdysseeSession::get_understood_steps() const {
     return found;
 }
 
+Array OdysseeSession::get_notes() const {
+    Array notes;
+    for (const net::SurvivalNote& note : _notes) {
+        Dictionary shown;
+        shown["kind"] = static_cast<int>(note.kind);
+        shown["subject"] = static_cast<int>(note.subject);
+        notes.push_back(shown);
+    }
+    return notes;
+}
+
+Dictionary OdysseeSession::get_sky() const {
+    Dictionary shown;
+    if (_sky) {
+        shown["hour"] = static_cast<float>(_sky->tick) / static_cast<float>(sim::kTicksPerHour);
+        shown["day"] = static_cast<int>(_sky->day);
+        shown["weather"] = static_cast<int>(_sky->weather);
+    }
+    return shown;
+}
+
+float OdysseeSession::get_hours_per_second() {
+    return static_cast<float>(kTickRate) / static_cast<float>(sim::kTicksPerHour);
+}
+
 Array OdysseeSession::get_map_chunks(bool shared) const {
     Array chunks;
     for (const net::MapChunk& chunk : shared ? _map.shared() : _map.pending()) {
@@ -316,6 +369,10 @@ void OdysseeSession::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_journal"), &OdysseeSession::get_journal);
     ClassDB::bind_method(D_METHOD("get_understood_steps"), &OdysseeSession::get_understood_steps);
     ClassDB::bind_method(D_METHOD("get_memories"), &OdysseeSession::get_memories);
+    ClassDB::bind_method(D_METHOD("get_notes"), &OdysseeSession::get_notes);
+    ClassDB::bind_method(D_METHOD("get_sky"), &OdysseeSession::get_sky);
+    ClassDB::bind_static_method("OdysseeSession", D_METHOD("get_hours_per_second"),
+                                &OdysseeSession::get_hours_per_second);
     ClassDB::bind_method(D_METHOD("get_map_chunks", "shared"), &OdysseeSession::get_map_chunks);
     ClassDB::bind_static_method("OdysseeSession", D_METHOD("get_map_chunk_meters"),
                                 &OdysseeSession::get_map_chunk_meters);
@@ -333,6 +390,17 @@ void OdysseeSession::_bind_methods() {
     BIND_ENUM_CONSTANT(STATION_NOT_EMPTY);
     BIND_ENUM_CONSTANT(STATION_BAG_FULL);
     BIND_ENUM_CONSTANT(STATION_REST_SET);
+    BIND_ENUM_CONSTANT(STATION_WAITING);
+    BIND_ENUM_CONSTANT(STATION_SLEPT);
+    BIND_ENUM_CONSTANT(WEATHER_CLEAR);
+    BIND_ENUM_CONSTANT(WEATHER_CLOUDY);
+    BIND_ENUM_CONSTANT(WEATHER_RAIN);
+    BIND_ENUM_CONSTANT(WEATHER_STORM);
+    BIND_ENUM_CONSTANT(WEATHER_FOG);
+    BIND_ENUM_CONSTANT(NOTE_HARVESTED);
+    BIND_ENUM_CONSTANT(NOTE_CRAFTED);
+    BIND_ENUM_CONSTANT(NOTE_CONSUMED);
+    BIND_ENUM_CONSTANT(NOTE_HUNTED);
 
     using ::godot::MethodInfo;
     using ::godot::PropertyInfo;
@@ -349,6 +417,10 @@ void OdysseeSession::_bind_methods() {
     ADD_SIGNAL(MethodInfo("clue_read", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::BOOL, "fresh")));
     ADD_SIGNAL(MethodInfo("clue_locked", PropertyInfo(Variant::INT, "clue"), PropertyInfo(Variant::INT, "owner")));
     ADD_SIGNAL(MethodInfo("map_changed"));
+    ADD_SIGNAL(MethodInfo("arena_changed", PropertyInfo(Variant::DICTIONARY, "arena")));
+    ADD_SIGNAL(MethodInfo("sky_changed", PropertyInfo(Variant::BOOL, "leap")));
+    ADD_SIGNAL(MethodInfo("note_written", PropertyInfo(Variant::INT, "kind"), PropertyInfo(Variant::INT, "subject"),
+                          PropertyInfo(Variant::BOOL, "fresh")));
     ADD_SIGNAL(MethodInfo("boss_status", PropertyInfo(Variant::INT, "boss"), PropertyInfo(Variant::INT, "health"),
                           PropertyInfo(Variant::INT, "max_health")));
     ADD_SIGNAL(MethodInfo("boss_hit", PropertyInfo(Variant::INT, "boss"), PropertyInfo(Variant::INT, "player"),

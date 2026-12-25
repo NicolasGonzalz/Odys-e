@@ -1,14 +1,14 @@
 extends Control
 ## Le bracelet de stase (docs/BRACELET.md) : l'hologramme en écusson, posé au-dessus de la barre
-## d'outils. Tab l'ouvre sur le dernier onglet, I, C, J et M directement sur le leur ; la même
-## touche le referme, Échap aussi. Le temps continue pendant qu'il est ouvert.
+## d'outils. Tab l'ouvre sur le dernier onglet, I, C et J directement sur le leur (M : la
+## grande carte, big_map.gd) ; la même touche le referme, Échap aussi. Le temps continue pendant qu'il est ouvert.
 
 const TABS := [
-	["Sac", "sac_a_dos", "res://scripts/ui/bag_page.gd", "bracelet_bag", "I"],
-	["Fabrication", "etabli", "res://scripts/ui/craft_page.gd", "bracelet_craft", "C"],
-	["Survie", "gourde", "res://scripts/ui/survival_page.gd", "", ""],
-	["Histoire", "journal", "res://scripts/ui/story_page.gd", "bracelet_story", "J"],
-	["Carte", "carte", "res://scripts/ui/map_page.gd", "bracelet_map", "M"],
+	["Sac", "sac_a_dos", "res://scripts/ui/bag_page.gd", "bracelet_bag"],
+	["Fabrication", "etabli", "res://scripts/ui/craft_page.gd", "bracelet_craft"],
+	["Survie", "gourde", "res://scripts/ui/survival_page.gd", ""],
+	["Histoire", "journal", "res://scripts/ui/story_page.gd", "bracelet_story"],
+	["Carte", "carte", "res://scripts/ui/map_page.gd", ""],
 ]
 const BAG_TAB := 0
 const CRAFT_TAB := 1
@@ -39,7 +39,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("bracelet"):
 		_toggle(_current)
 	elif visible and event.is_action_pressed("release_mouse"):
-		_close()
+		close()
 	else:
 		for i in TABS.size():
 			if TABS[i][3] != "" and event.is_action_pressed(TABS[i][3]):
@@ -52,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Ouvre sur l'onglet `tab`, ou referme si c'est déjà lui qui est ouvert.
 func _toggle(tab: int) -> void:
 	if visible and tab == _current:
-		_close()
+		close()
 		return
 	if Game.menu_open and not visible:
 		return # un autre menu est ouvert
@@ -68,7 +68,7 @@ func open_crafting(station: String) -> void:
 ## Une fabrication commence : on baisse le bracelet pour voir ses mains travailler.
 func _on_craft(_recipe: String, outcome: int, _seconds: float) -> void:
 	if visible and outcome == OdysseeSession.CRAFT_STARTED:
-		_close()
+		close()
 
 
 ## Un coffre s'ouvre à côté du sac ; quand il se referme (trop loin), le sac reste.
@@ -91,7 +91,7 @@ func open_tab(tab: int) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _close() -> void:
+func close() -> void:
 	Sounds.play_ui("bracelet_ferme")
 	if not Game.session.get_chest().is_empty():
 		Game.session.request_use_station(0)
@@ -151,10 +151,11 @@ func _build_pages() -> Control:
 func _build_keys() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
-	row.add_child(UiStyle.keycap("Tab", "Fermer"))
+	row.add_child(UiStyle.keycap(KeyBindings.text("bracelet"), "Fermer"))
 	for spec: Array in TABS:
-		if spec[4] != "":
-			row.add_child(UiStyle.keycap(spec[4], spec[0]))
+		if spec[3] != "":
+			row.add_child(UiStyle.keycap(KeyBindings.text(spec[3]), spec[0]))
+	row.add_child(UiStyle.keycap(KeyBindings.text("bracelet_map"), "Grande carte"))
 	return row
 
 

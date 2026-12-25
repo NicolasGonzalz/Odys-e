@@ -37,7 +37,7 @@ def build():
     _bolts(quads, colors)
     _apron(quads, colors)
     return [quads.build("porte"), lettering("P-07", 1.5, (0.86, 0.88, 0.90), (FRONT + 0.62, 0, AXLE - 3.9)),
-            lettering("ODYSSÉE", 1.7, (0.80, 0.83, 0.87), (FRONT + 0.12, 0, 16.6))]
+            lettering("ODYSSÉE", 1.7, (0.80, 0.83, 0.87), (FRONT + 0.14, 0, 16.6))]
 
 
 def _mass(quads, colors):
@@ -52,6 +52,7 @@ def _mass(quads, colors):
         quads.box((FRONT + 1.33, side * (WIDE / 2 - 2.2), 15.0), AXES, (0.1, 1.5, 0.9), colors["lamp"])
         for k, (y, h) in enumerate(((0.9, 5.0), (-1.1, 3.2), (0.2, 6.5))):
             quads.box((FRONT + 1.02, side * (WIDE / 2 - 2.2) + y, 13.0 - h / 2 - k), AXES, (0.04, 0.6, h), colors["rust"])
+    quads.box((FRONT - 0.35, 0, 16.6), AXES, (0.95, 9.6, 2.3), colors["door_dark"])  # le bandeau qui porte « ODYSSÉE »
     quads.box((0, 0, HIGH + 0.2), AXES, (THICK + 0.6, WIDE - 8.8, 0.9), colors["wall"][0])
     quads.box((0, 0, HIGH + 0.8), AXES, (THICK + 0.3, WIDE - 8.8, 0.35), colors["snow"])
 

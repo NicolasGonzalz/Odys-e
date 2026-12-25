@@ -7,7 +7,6 @@
 #include "PlayerComponents.hpp"
 #include "Vitals.hpp"
 #include "boss/BossLair.hpp"
-#include "boss/WaitingBoss.hpp"
 #include "death/DroppedBags.hpp"
 #include "ecs/Registry.hpp"
 #include "exploration/Explorer.hpp"
@@ -15,11 +14,14 @@
 #include "fauna/FaunaField.hpp"
 #include "persistence/WorldSave.hpp"
 #include "resources/ResourceField.hpp"
+#include "sky/Sky.hpp"
 #include "stations/StationField.hpp"
 #include "story/ClueField.hpp"
 #include "story/ClueReading.hpp"
 #include "story/Journal.hpp"
 #include "story/SurvivorRoster.hpp"
+#include "survival/Exposure.hpp"
+#include "survival/Notebook.hpp"
 
 #include "odyssee/core/Config.hpp"
 #include "odyssee/data/ResourceCatalog.hpp"
@@ -181,6 +183,15 @@ class GameWorld {
     /// d'apparition (5 × 5 carrés, 320 m de côté).
     static constexpr std::int16_t kStartZoneChunks = 2;
 
+    /// Température et gaz de la carte. Au démarrage ; sans : un climat doux et sain partout.
+    void setClimate(world::Climate climate) { _climate = std::move(climate); }
+    /// Le ciel (docs/GAMEPLAY.md § 8) ; setSky : tests et outils.
+    [[nodiscard]] const Sky& sky() const { return _sky; }
+    void setSky(const Sky& sky) { _sky = sky; }
+    /// Ce qu'un joueur subit de l'air, et ses besoins tels qu'il les voit.
+    [[nodiscard]] std::optional<Exposure> exposureOf(net::PlayerId player) const;
+    [[nodiscard]] net::OwnVitals ownVitalsOf(net::PlayerId player) const;
+
     /// Pose les boss de la carte (marqueurs MarkerKind::Boss, docs/BOSS.md). Au démarrage. Pour
     /// l'instant, seule la Sentinelle des Portes existe : les autres marqueurs sont ignorés.
     void addBosses(std::span<const world::Marker> markers);
@@ -230,11 +241,12 @@ class GameWorld {
     void stepLair(BossLair& lair, std::span<const Fighter> fighters);
     [[nodiscard]] std::vector<Fighter> fightersAround(const Spot& center, double radius) const;
     void receiveBlow(const Blow& blow, const Spot& attacker);
-    void placeWaitingBoss(const world::Marker& marker);
-    void stepWaitingBosses();
-    void crowdOut(const Spot& center, double yaw, double room, const Fighter& fighter);
+    [[nodiscard]] bool isMasked(net::PlayerId player) const;
+    void crowdOut(const Boss& boss, const Fighter& fighter);
+    void refreshEnclosures();
     void tellHealth(BossLair& lair);
-    void dropSpoils(const Sentinel& boss);
+    void tellArena(BossLair& lair);
+    void dropSpoils(const BossLair& lair);
     // Animaux (GameWorldFauna.cpp).
     void stepAnimals();
     void hitAnimals(const PlayerControl& control, const Motion& motion,
@@ -251,6 +263,20 @@ class GameWorld {
     void sendAround(const Spot& center, double radius, const net::GameEvent& event);
     [[nodiscard]] static bool isHoldingPrimary(const PlayerControl& control);
     void giveTrialKit(net::PlayerId player);
+    // Ciel, air et sommeil (GameWorldSky.cpp).
+    void stepSky();
+    void tellSky(bool leap);
+    void stepExposure();
+    [[nodiscard]] bool isByFire(const std::array<std::int32_t, 3>& feet) const;
+    net::StationOutcome lieDown(net::PlayerId player);
+    [[nodiscard]] bool isInBed(net::PlayerId player) const;
+    void wakeUpAtDawn();
+    // Carnet de survie (GameWorldNotes.cpp).
+    template <typename Use> auto withSubjects(net::NoteKind kind, Use use) const;
+    void note(net::PlayerId player, net::NoteKind kind, std::uint16_t subject);
+    void greetNotes(net::PlayerId player);
+    [[nodiscard]] std::vector<SavedNote> savedNotes(const Notebook& notebook) const;
+    [[nodiscard]] Notebook notebookFrom(const std::vector<SavedNote>& saved) const;
     // Postes posés par les joueurs (GameWorldStations.cpp).
     void stepStations();
     void buildWith(net::PlayerId player);
@@ -323,7 +349,6 @@ class GameWorld {
     std::array<std::optional<ecs::Entity>, kMaxPlayers> _players;
     ResourceField _resources; ///< arbres, rochers… (T044)
     std::vector<BossLair> _bosses; ///< boss et leur tanière (docs/BOSS.md)
-    std::vector<WaitingBoss> _waitingBosses; ///< à leur place, sans combat pour l'instant
     std::vector<world::Marker> _territories;
     FaunaField _fauna; ///< animaux (docs/FAUNE.md)
     bool _trial = false;           ///< partie d'essai (startTrialAt)
@@ -337,6 +362,10 @@ class GameWorld {
     StationField _stations; ///< établis, coffres, table de l'abri…
     /// Le coffre ouvert par chaque joueur (numéro réseau).
     std::array<std::optional<net::EntityId>, kMaxPlayers> _openChests;
+    Sky _sky;
+    world::Climate _climate;
+    /// Où chaque joueur s'est couché cette nuit.
+    std::array<std::optional<std::array<std::int32_t, 3>>, kMaxPlayers> _beds;
     /// Joueurs sauvegardés qui ne sont pas connectés, par nom (T053).
     std::map<std::string, SavedPlayer, std::less<>> _absent;
 };

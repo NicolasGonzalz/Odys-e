@@ -1,8 +1,7 @@
 extends Control
-## Le HUD : viseur, besoins vitaux et endurance, barre d'outils (touches 1 à 5, molette), messages
-## courts (fabrication, mort, indice d'un autre).
+## Le HUD : viseur, besoins vitaux et endurance, barre d'outils (touches 1 à 5, molette). Annonce
+## la fabrication et la mort (voir notifications.gd).
 
-const NOTICE_SECONDS := 4.0
 const CRAFT_TEXTS := {
 	OdysseeSession.CRAFT_DONE: "Fabriqué : %s",
 	OdysseeSession.CRAFT_BUSY: "Une fabrication est déjà en cours",
@@ -11,10 +10,13 @@ const CRAFT_TEXTS := {
 	OdysseeSession.CRAFT_UNKNOWN_RECIPE: "Recette inconnue du serveur",
 }
 
+## Ces jauges ne se montrent que quand elles comptent.
+const WORRIES := [["warmth", "froid", Color8(150, 200, 226)], ["toxin", "toxine", Color8(150, 190, 62)], ["filter", "filtre", Color8(176, 170, 150)]]
+const CHILLY_C := 8 # en dessous, le froid entame la chaleur (server/src/survival/Exposure)
+
 var _gauges := {}
+var _signs := UiStyle.label("", 16, UiStyle.PAPER)
 var _hotbar: Array[ItemSlot] = []
-var _notice: Label
-var _notice_left := 0.0
 var _crosshair_shown := true
 
 
@@ -23,8 +25,6 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_build_gauges()
 	_build_hotbar()
-	_build_notice()
-	Game.notice.connect(_show_notice)
 	Game.session.inventory_changed.connect(_show_hotbar)
 	Game.magazines.changed.connect(_show_hotbar)
 	Game.session.craft_changed.connect(_on_craft)
@@ -32,16 +32,15 @@ func _ready() -> void:
 	_show_hotbar()
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var vitals := Game.connection.get_vitals()
 	_gauges.health.value = vitals.health
 	_gauges.hunger.value = vitals.hunger
 	_gauges.thirst.value = vitals.thirst
 	_gauges.stamina.value = Game.motion.get_stamina()
+	_show_worries(vitals)
 	for slot in _hotbar:
 		slot.selected = slot.index == Game.held_slot
-	_notice_left -= delta
-	_notice.modulate.a = clampf(_notice_left, 0.0, 1.0)
 	if _crosshair_shown == Game.menu_open:
 		_crosshair_shown = not Game.menu_open
 		queue_redraw()
@@ -75,12 +74,30 @@ func _build_gauges() -> void:
 	column.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, 30)
 	column.grow_vertical = GROW_DIRECTION_BEGIN
 	column.add_theme_constant_override("separation", 7)
-	column.add_child(UiStyle.label("SIGNES VITAUX", 16, UiStyle.PAPER))
+	column.add_child(_signs)
+	for spec: Array in WORRIES:
+		_gauges[spec[0]] = Gauge.new(spec[1], spec[2])
+		column.add_child(_gauges[spec[0]])
+	_gauges.toxin.bad_when_full = true
 	for spec: Array in [["health", "sante", Color8(196, 62, 52)], ["stamina", "endurance", Color8(204, 186, 84)],
 			["hunger", "faim", Color8(190, 116, 58)], ["thirst", "soif", Color8(74, 134, 160)]]:
 		_gauges[spec[0]] = Gauge.new(spec[1], spec[2])
 		column.add_child(_gauges[spec[0]])
 	add_child(column)
+
+
+## La chaleur quand on a froid, la toxine quand on en a, le filtre quand on porte le masque ; et le froid qu'il fait.
+func _show_worries(vitals: Dictionary) -> void:
+	for key: String in ["warmth", "toxin", "filter"]:
+		_gauges[key].value = vitals[key]
+	_gauges.warmth.visible = vitals.warmth < 0.98
+	_gauges.toxin.visible = vitals.toxin > 0.01
+	_gauges.filter.visible = vitals.masked
+	var chilly: bool = vitals.temperature < CHILLY_C
+	var text := "SIGNES VITAUX     %d °C" % vitals.temperature if chilly else "SIGNES VITAUX"
+	if _signs.text != text:
+		_signs.text = text
+		_signs.add_theme_color_override("font_color", Color8(176, 216, 240) if chilly else UiStyle.PAPER)
 
 
 func _build_hotbar() -> void:
@@ -100,14 +117,6 @@ func _build_hotbar() -> void:
 	add_child(row)
 
 
-func _build_notice() -> void:
-	_notice = UiStyle.label("", 20)
-	_notice.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, 80)
-	_notice.grow_horizontal = GROW_DIRECTION_BOTH
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_notice)
-
-
 func _show_hotbar() -> void:
 	var inventory := Game.session.get_inventory()
 	for slot in _hotbar:
@@ -122,11 +131,6 @@ func _rounds_of(item: Dictionary, inventory: Array) -> String:
 	if not Game.magazines.has(key):
 		return ""
 	return "%d/%d" % [Game.magazines.loaded(key, inventory), Game.magazines.reserve(key, inventory)]
-
-
-func _show_notice(text: String) -> void:
-	_notice.text = text
-	_notice_left = NOTICE_SECONDS
 
 
 func _on_craft(recipe_key: String, outcome: int, _seconds: float) -> void:

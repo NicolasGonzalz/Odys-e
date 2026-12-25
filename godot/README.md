@@ -33,19 +33,20 @@ godot --path godot --editor                                # l'éditeur
 
 Essais automatiques : `--walk` (avance tout droit), `--screenshot fichier.png` (capture après
 `--wait` secondes, 4 par défaut, puis quitte), `--bracelet N` (ouvre l'onglet N du bracelet),
-`--survivor N` (incarne le survivant N sans passer par l'écran du choix), `--boss [mouvement]` (répétition de la Sentinelle, voir `docs/BOSS.md`), `--faune [espèce[:mouvement]]` (répétition des animaux, voir `docs/FAUNE.md`), `--solo --trial x,y` (partie d'essai : apparition là, armé, sans sauvegarde), `--slot N` (case tenue), `--strike` (frappe sans arrêt), `--aim` (vise le boss), `--camp [poste]` (pose établi, forge, feu et coffre, ou un seul), `--hold objet` (le tient en main), `--open poste` (s'en sert), `--craft recette` (la fabrique), `--use N` (presse E N fois sur l'objet tenu ou l'eau), `--record fichier.wav`
+`--survivor N` (incarne le survivant N sans passer par l'écran du choix), `--boss [mouvement ou boss[:mouvement]]` (répétition d'un boss, voir `docs/BOSS.md`), `--faune [espèce[:mouvement]]` (répétition des animaux, voir `docs/FAUNE.md`), `--solo --trial x,y` (partie d'essai : apparition là, armé, sans sauvegarde ; `x,y,22` : à 22 h), `--hour H` et `--weather clear|cloudy|rain|storm|fog` (heure et météo fixées), `--air frost|poison|mask` (ce que l'air fait à la vue), `--slot N` (case tenue), `--strike` (frappe sans arrêt), `--aim` (vise le boss), `--camp [poste]` (pose établi, forge, feu et coffre, ou un seul), `--hold objet` (le tient en main), `--open poste` (s'en sert), `--craft recette` (la fabrique), `--use N` (presse E N fois sur l'objet tenu ou l'eau), `--record fichier.wav`
 (enregistre tout ce qu'on entend ; avec `godot --headless`, se ferme après `--wait` secondes).
 
 Touches : ZQSD (touches physiques : WASD en QWERTY), espace, Maj (courir), Ctrl
-(s'accroupir), E (utiliser), R (recharger), clic gauche, 1 à 5 et molette (barre d'outils), Tab (bracelet ;
-I sac, C fabrication, J histoire, M carte), Échap (libère la souris ou ferme le bracelet).
+(s'accroupir), E (utiliser), R (recharger), G (masque à gaz), clic gauche, 1 à 5 et molette (barre d'outils), Tab (bracelet ;
+I sac, C fabrication, J histoire, M carte), Échap (menu pause, ou ferme le bracelet). Toutes se changent dans Options.
 
 ## Organisation
 
 - `extension/src/` : classes C++ exposées à GDScript (préfixe `Odyssee`), une notion par fichier.
 - `scripts/` : comportement des scènes, en GDScript.
 - `scripts/audio/` : sons (voir `art/audio/README.md`) : ambiance du lieu, pas selon le sol, récolte, corps,
-  événements ; volumes dans le menu pause.
+  événements ; volumes dans Options.
+- `scripts/mood/` : lumière et brume des zones, heure du jour, pluie, neige, gaz du marais.
 - `scenes/` : scènes Godot (texte, versionnées sans verrou LFS).
 
 ## Exporter le jeu (Linux, Windows)

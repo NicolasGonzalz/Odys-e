@@ -4,7 +4,7 @@ extends Node
 ## C++ (shared/) ; ici, on l'assemble et on enchaîne menu et partie.
 
 ## Message court à montrer en haut de l'écran.
-signal notice(text: String)
+signal notice(text: String, icon: String)
 ## Un choc quelque part (arbre qui tombe) : les caméras proches tremblent. `strength` : 1 = fort.
 signal shake(at: Vector3, strength: float)
 
@@ -24,6 +24,8 @@ var motion := OdysseeMotion.new()
 var session := OdysseeSession.new()
 ## Les chargeurs des armes du joueur.
 var magazines := Magazines.new()
+## L'heure et le temps qu'il fait.
+var sky := WorldSky.new()
 ## Carte de couleurs du relief (tools/worldgen) : le sol et l'onglet Carte.
 var colormap: Texture2D
 
@@ -36,6 +38,8 @@ var aimed_station := {}
 var crafting := false
 ## Un menu ou le bracelet est ouvert : souris libre, pas de geste.
 var menu_open := false
+## La page que le menu principal ouvre en arrivant (« solo » après « Charger une autre partie »).
+var menu_page := ""
 
 var _local_server: LocalServer
 var _solo_name := ""
@@ -47,6 +51,8 @@ func _ready() -> void:
 	_fit_interface()
 	InputActions.install()
 	SoundBuses.install()
+	ImageSettings.apply(get_window())
+	process_mode = PROCESS_MODE_ALWAYS # en pause, la connexion continue de vivre
 	world.load(GamePaths.world_file())
 	catalog.load(GamePaths.data_dir())
 	colormap = _load_colormap()
@@ -54,12 +60,15 @@ func _ready() -> void:
 	motion.setup(world, connection, catalog)
 	session.setup(connection, catalog)
 	magazines.watch(session, connection, catalog)
+	sky.watch(session)
 
 
 # L'autoload passe avant les scènes : elles voient le réseau de cette image.
 func _process(delta: float) -> void:
 	connection.poll(delta)
 	session.poll()
+	if not get_tree().paused:
+		sky.advance(delta)
 	if _local_server:
 		_local_server.drain()
 		_retry_solo()
@@ -69,8 +78,9 @@ func _exit_tree() -> void:
 	leave_game(false)
 
 
-func notify(text: String) -> void:
-	notice.emit(text)
+## `icon` : icône d'objet à côté du texte (art/exports/icones).
+func notify(text: String, icon := "") -> void:
+	notice.emit(text, icon)
 
 
 ## La clé de l'objet tenu en main, ou « ».
@@ -93,15 +103,61 @@ func nearby_stations() -> Array[String]:
 	return found
 
 
-## Partie seule : le serveur local, puis la connexion à lui. `trial` : voir LocalServer.start.
-func play_solo(player_name: String, trial := "") -> bool:
-	_local_server = LocalServer.new()
-	if not _local_server.start(trial):
-		_local_server = null
+## Partie seule : le serveur local, puis la connexion à lui. `world_path`, `trial` : voir LocalServer.start.
+func play_solo(player_name: String, world_path: String, trial := "") -> bool:
+	return _play_here(LocalServer.new(), player_name, world_path, trial)
+
+
+## Son monde, ouvert à ses amis.
+func host_game(player_name: String, world_path: String) -> bool:
+	var server := LocalServer.new()
+	server.hosting = true
+	return _play_here(server, player_name, world_path, "")
+
+
+func _play_here(server: LocalServer, player_name: String, world_path: String, trial: String) -> bool:
+	if not server.start(world_path, trial):
 		return false
+	_local_server = server
+	_local_server.saved.connect(func() -> void: notify("Partie sauvegardée"))
 	_solo_name = player_name
 	_solo_tries = SOLO_TRIES
-	return join_game(_local_server.address(), player_name, "")
+	return join_game(server.address(), player_name, server.code)
+
+
+## Le monde est sur ce PC : on peut le sauvegarder, en charger un autre.
+func owns_world() -> bool:
+	return _local_server != null
+
+
+func is_hosting() -> bool:
+	return _local_server != null and _local_server.hosting
+
+
+func host_code() -> String:
+	return _local_server.code if _local_server else ""
+
+
+## Les adresses de ce PC sur son réseau (box, VPN), à donner à ses amis.
+func host_addresses() -> PackedStringArray:
+	var found := PackedStringArray()
+	for address in IP.get_local_addresses():
+		if address.begins_with("192.168.") or address.begins_with("10.") or address.begins_with("100."):
+			found.append("%s:%d" % [address, LocalServer.HOST_PORT])
+	return found
+
+
+func save_now() -> void:
+	if _local_server:
+		_local_server.order("save")
+
+
+## Seul, le monde s'arrête vraiment, serveur compris ; à plusieurs, rien ne s'arrête.
+func set_paused(paused: bool) -> void:
+	if not owns_world() or is_hosting():
+		return
+	_local_server.order("pause" if paused else "resume")
+	get_tree().paused = paused
 
 
 ## Au premier lancement, préparer la partie peut figer le jeu plus longtemps que le serveur local n'attend.
@@ -110,25 +166,28 @@ func _retry_solo() -> void:
 		_solo_tries = 0 # une vraie coupure, plus tard, reste une coupure
 	elif connection.get_state() == OdysseeConnection.FAILED and _solo_tries > 0 and _local_server.is_running():
 		_solo_tries -= 1
-		connection.connect_to_server(_local_server.address(), _solo_name, "")
+		connection.connect_to_server(_local_server.address(), _solo_name, _local_server.code)
 
 
 func join_game(address: String, player_name: String, invite: String) -> bool:
 	if not connection.connect_to_server(address, player_name, invite):
 		return false
 	magazines.forget()
+	sky.forget()
 	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 	return true
 
 
-## Quitte la partie (le serveur est prévenu ; celui du solo s'arrête), puis le menu.
-func leave_game(to_menu := true) -> void:
+## Quitte la partie (le serveur est prévenu ; celui du solo sauvegarde et s'arrête), puis le menu, sur sa page `page`.
+func leave_game(to_menu := true, page := "") -> void:
+	menu_page = page
 	connection.disconnect_from_server()
 	if _local_server:
 		_local_server.stop()
 		_local_server = null
 	menu_open = false
 	if to_menu and is_inside_tree():
+		get_tree().paused = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 

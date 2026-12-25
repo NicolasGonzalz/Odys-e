@@ -37,6 +37,7 @@ class OdysseeMotion : public ::godot::RefCounted {
         BUTTON_PRIMARY = 1 << 4,
         BUTTON_SECONDARY = 1 << 5,
         BUTTON_RELOAD = 1 << 6,
+        BUTTON_MASK = 1 << 7,
     };
 
     /// `catalog` donne la forme des ressources : la prédiction bute sur les mêmes troncs et

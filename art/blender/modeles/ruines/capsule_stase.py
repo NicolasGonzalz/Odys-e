@@ -60,7 +60,7 @@ def _hood():
                            rotation_deg=(0, 0, 22.5), radius_top=0.3), 4),
             cylinder("hublot", 0.16, 0.04, flat_material("metal_sombre"), vertices=8,
                      location=(0, 0, TOP + 0.41)),
-            box("voyant", (0.22, 0.03, 0.05), light, location=(0, -(RADIUS + 0.11), TOP + 0.1)),
+            box("voyant", (0.22, 0.03, 0.05), light, location=(0, -(RADIUS + 0.06), TOP + 0.1)),
             cylinder("lueur_dessous", RADIUS - 0.04, 0.02, light, vertices=16, location=(0, 0, TOP - 0.01))]
 
 

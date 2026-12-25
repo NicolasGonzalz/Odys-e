@@ -46,7 +46,8 @@ class FaunaField {
         Blow blow;
         Spot from;
     };
-    [[nodiscard]] std::vector<Bite> step(std::span<const Fighter> fighters, const sim::Terrain& terrain);
+    [[nodiscard]] std::vector<Bite> step(std::span<const Fighter> fighters, const sim::Terrain& terrain,
+                                         bool night = false);
 
     /// Un coup de feu : ceux qui l'entendent fuient, ou viennent voir (docs/COMBAT.md).
     void hearShot(const Spot& from, net::PlayerId shooter);
@@ -54,6 +55,10 @@ class FaunaField {
     /// Blesse un animal ; faux s'il en est mort. Son troupeau réagit avec lui.
     bool hurt(Herd& herd, Animal& animal, std::int32_t damage, const Fighter& by);
 
+    /// Les espèces, dans l'ordre de data/creatures.txt.
+    [[nodiscard]] std::span<const data::CreatureDef> kinds() const {
+        return _kinds ? _kinds->creatures() : std::span<const data::CreatureDef>{};
+    }
     [[nodiscard]] std::vector<Herd>& herds() { return _herds; }
     [[nodiscard]] const std::vector<Herd>& herds() const { return _herds; }
 

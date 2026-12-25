@@ -19,7 +19,8 @@ constexpr log::Logger kLog{"sauvegarde"};
 /// 3 : survivants et journal (T049), tables ajoutées sans toucher au reste.
 /// 4 : carte commune et souvenirs d'exploration (T074), tables ajoutées.
 /// 5 : postes posés et contenu des coffres, table ajoutée.
-constexpr std::int64_t kSchemaVersion = 5;
+/// 6 : heure et météo (dans meta), chaleur, poison et masque de chaque joueur, carnets de survie.
+constexpr std::int64_t kSchemaVersion = 6;
 
 constexpr std::string_view kResourcesTable = R"(
 CREATE TABLE IF NOT EXISTS resources(
@@ -47,6 +48,11 @@ CREATE TABLE IF NOT EXISTS journal(
 CREATE TABLE IF NOT EXISTS map_chunks(x INTEGER NOT NULL, y INTEGER NOT NULL, PRIMARY KEY(x, y));
 CREATE TABLE IF NOT EXISTS pending_chunks(
     player TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, PRIMARY KEY(player, x, y));
+CREATE TABLE IF NOT EXISTS exposure(
+    player TEXT PRIMARY KEY, warmth INTEGER NOT NULL, toxin INTEGER NOT NULL,
+    masked INTEGER NOT NULL, filter INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS notes(
+    player TEXT NOT NULL, kind INTEGER NOT NULL, key TEXT NOT NULL, PRIMARY KEY(player, kind, key));
 )";
 
 /// Ramène une valeur lue dans la base dans les bornes de son type (base abîmée ou modifiée).
@@ -90,6 +96,11 @@ void bindPosition(sqlite::Statement& statement, int first, const std::array<std:
     for (int i = 0; i < 3; ++i) {
         statement.bind(first + i, std::int64_t{p[static_cast<std::size_t>(i)]});
     }
+}
+
+SavedPlayer* playerNamed(WorldSave& save, const std::string& name) {
+    const auto found = std::ranges::find(save.players, name, &SavedPlayer::name);
+    return found == save.players.end() ? nullptr : &*found;
 }
 
 /// Met une base d'un format plus ancien au format actuel. Format 1 : les ressources n'avaient pas
@@ -138,7 +149,8 @@ std::optional<WorldSave> SaveStore::load() {
         save.worldFingerprint = static_cast<std::uint64_t>(meta->integer(0));
     }
     if (!loadPlayers(save) || !loadResources(save) || !loadBags(save) ||
-        !loadStations(save) || !loadStory(save) || !loadMap(save)) {
+        !loadStations(save) || !loadStory(save) || !loadMap(save) || !loadExposure(save) ||
+        !loadNotes(save) || !loadSky(save)) {
         return std::nullopt;
     }
     return save;
@@ -155,7 +167,9 @@ bool SaveStore::loadPlayers(WorldSave& save) {
         player.name = rows->text(0);
         player.position = positionAt(*rows, 1);
         player.yaw = clamped<std::uint16_t>(rows->integer(4));
-        player.vitals = {vital(rows->integer(5)), vital(rows->integer(6)), vital(rows->integer(7))};
+        player.vitals.health = vital(rows->integer(5));
+        player.vitals.hunger = vital(rows->integer(6));
+        player.vitals.thirst = vital(rows->integer(7));
         player.rest = {positionAt(*rows, 8), clamped<std::uint16_t>(rows->integer(11))};
         decodeSlots(rows->blob(12), player.inventory);
         save.players.push_back(std::move(player));
@@ -235,9 +249,11 @@ bool SaveStore::store(const WorldSave& save) {
     }
     const bool written = _db.exec("DELETE FROM players; DELETE FROM resources; DELETE FROM bags; "
                                   "DELETE FROM stations; DELETE FROM survivors; DELETE FROM journal; "
-                                  "DELETE FROM map_chunks; DELETE FROM pending_chunks") &&
+                                  "DELETE FROM map_chunks; DELETE FROM pending_chunks; "
+                                  "DELETE FROM exposure; DELETE FROM notes") &&
                          storePlayers(save) && storeResources(save) && storeBags(save) &&
-                         storeStations(save) && storeStory(save) && storeMap(save) && storeMeta(save);
+                         storeStations(save) && storeStory(save) && storeMap(save) &&
+                         storeExposure(save) && storeNotes(save) && storeMeta(save);
     if (!written) {
         (void)_db.exec("ROLLBACK");
         return false;
@@ -354,10 +370,7 @@ bool SaveStore::loadMap(WorldSave& save) {
             {clamped<std::int16_t>(shared->integer(0)), clamped<std::int16_t>(shared->integer(1))});
     }
     while (pending->step()) {
-        const std::string name = pending->text(0);
-        const auto player = std::find_if(save.players.begin(), save.players.end(),
-                                         [&](const SavedPlayer& p) { return p.name == name; });
-        if (player != save.players.end()) {
+        if (SavedPlayer* player = playerNamed(save, pending->text(0))) {
             player->pendingMap.push_back({clamped<std::int16_t>(pending->integer(1)),
                                           clamped<std::int16_t>(pending->integer(2))});
         }
@@ -391,19 +404,110 @@ bool SaveStore::storeMap(const WorldSave& save) {
     return true;
 }
 
+bool SaveStore::loadExposure(WorldSave& save) {
+    auto rows = _db.prepare("SELECT player, warmth, toxin, masked, filter FROM exposure");
+    if (!rows) {
+        return false;
+    }
+    while (rows->step()) {
+        if (SavedPlayer* player = playerNamed(save, rows->text(0))) {
+            player->vitals.warmth = vital(rows->integer(1));
+            player->vitals.toxin = vital(rows->integer(2));
+            player->mask = {rows->integer(3) != 0, vital(rows->integer(4))};
+        }
+    }
+    return !rows->failed();
+}
+
+bool SaveStore::storeExposure(const WorldSave& save) {
+    auto insert = _db.prepare("INSERT INTO exposure VALUES (?, ?, ?, ?, ?)");
+    if (!insert) {
+        return false;
+    }
+    for (const SavedPlayer& player : save.players) {
+        insert->bind(1, player.name);
+        insert->bind(2, std::int64_t{player.vitals.warmth});
+        insert->bind(3, std::int64_t{player.vitals.toxin});
+        insert->bind(4, std::int64_t{player.mask.worn ? 1 : 0});
+        insert->bind(5, std::int64_t{player.mask.filter});
+        if (!insert->run()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool SaveStore::loadNotes(WorldSave& save) {
+    auto rows = _db.prepare("SELECT player, kind, key FROM notes ORDER BY player, kind, key");
+    if (!rows) {
+        return false;
+    }
+    while (rows->step()) {
+        if (SavedPlayer* player = playerNamed(save, rows->text(0))) {
+            player->notes.push_back({clamped<std::uint8_t>(rows->integer(1)), rows->text(2)});
+        }
+    }
+    return !rows->failed();
+}
+
+bool SaveStore::storeNotes(const WorldSave& save) {
+    auto insert = _db.prepare("INSERT OR IGNORE INTO notes VALUES (?, ?, ?)");
+    if (!insert) {
+        return false;
+    }
+    for (const SavedPlayer& player : save.players) {
+        for (const SavedNote& note : player.notes) {
+            insert->bind(1, player.name);
+            insert->bind(2, std::int64_t{note.kind});
+            insert->bind(3, note.key);
+            if (!insert->run()) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool SaveStore::loadSky(WorldSave& save) {
+    auto rows = _db.prepare("SELECT key, value FROM meta");
+    if (!rows) {
+        return false;
+    }
+    Sky& sky = save.sky;
+    while (rows->step()) {
+        const std::string key = rows->text(0);
+        const std::int64_t value = std::clamp<std::int64_t>(rows->integer(1), 0, 0xFFFF);
+        if (key == "sky_tick") {
+            sky.clock.tick = static_cast<std::uint32_t>(value) % sim::kTicksPerDay;
+        } else if (key == "sky_day") {
+            sky.clock.day = static_cast<std::uint32_t>(value);
+        } else if (key == "sky_weather" && value < net::kWeatherCount) {
+            sky.weather = static_cast<net::Weather>(value);
+        } else if (key == "sky_weather_ticks") {
+            sky.weatherTicksLeft = static_cast<std::uint32_t>(value);
+        }
+    }
+    return !rows->failed();
+}
+
 bool SaveStore::storeMeta(const WorldSave& save) {
     auto upsert = _db.prepare("INSERT OR REPLACE INTO meta VALUES (?, ?)");
     if (!upsert) {
         return false;
     }
-    upsert->bind(1, std::string_view("schema_version"));
-    upsert->bind(2, kSchemaVersion);
-    if (!upsert->run()) {
-        return false;
-    }
-    upsert->bind(1, std::string_view("world_fingerprint"));
-    upsert->bind(2, static_cast<std::int64_t>(save.worldFingerprint));
-    return upsert->run();
+    const std::pair<std::string_view, std::int64_t> entries[] = {
+        {"schema_version", kSchemaVersion},
+        {"world_fingerprint", static_cast<std::int64_t>(save.worldFingerprint)},
+        {"sky_tick", std::int64_t{save.sky.clock.tick}},
+        {"sky_day", std::int64_t{save.sky.clock.day}},
+        {"sky_weather", static_cast<std::int64_t>(save.sky.weather)},
+        {"sky_weather_ticks", std::int64_t{save.sky.weatherTicksLeft}},
+    };
+    return std::ranges::all_of(entries, [&](const auto& entry) {
+        upsert->bind(1, entry.first);
+        upsert->bind(2, entry.second);
+        return upsert->run();
+    });
 }
 
 } // namespace odyssee::server

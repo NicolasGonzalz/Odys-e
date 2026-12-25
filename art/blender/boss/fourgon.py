@@ -17,6 +17,7 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 from couleurs import paint, simple_materials  # noqa: E402
+from fourgon_moves import write_sheet  # noqa: E402
 
 SOURCE = HERE.parent / "sources" / "boss" / "fourgon_anti_emeute.blend"
 EXPORT = HERE.parents[1] / "exports" / "boss" / "fourgon.glb"
@@ -138,6 +139,7 @@ def main():
     pieces = build()
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=str(EXPORT), export_format="GLB", use_selection=True, export_animations=False, export_vertex_color="ACTIVE")
+    write_sheet()
     print("fourgon :", {piece.name: len(piece.data.polygons) for piece in pieces})
 
 

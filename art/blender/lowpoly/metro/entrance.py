@@ -139,6 +139,8 @@ def _portal():
     back = lettering("MÉTRO", 0.72, (0.94, 0.90, 0.76), (x - 0.13, STAIR_Y, z - 0.03))
     back.rotation_euler = (math.pi / 2, 0, -math.pi / 2)
     parts.append(back)
+    for up in (-0.3, 0.3):  # les deux traverses qui portent le panneau d'un mât à l'autre
+        parts.append(box("traverse", (0.08, 2 * STAIR_HALF + RIM_WIDTH, 0.08), green, location=(x, STAIR_Y, z + up)))
     for y in (SOUTH - RIM_WIDTH / 2, NORTH + RIM_WIDTH / 2):
         parts.append(box("mat", (0.14, 0.14, 3.7), green, location=(x, y, STREET_Z + 1.85)))
         parts.append(box("lanterne", (0.34, 0.34, 0.42), lamp, location=(x, y, STREET_Z + 3.88)))

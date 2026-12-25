@@ -4,7 +4,6 @@ extends Node3D
 
 const EYE_HEIGHT := 1.65
 const CROUCHED_EYE_HEIGHT := 1.05
-const MOUSE_SENSITIVITY := 0.0025
 const MAX_PITCH := deg_to_rad(89.0)
 
 ## Essais automatiques : avance tout droit sans clavier (`-- --walk`).
@@ -21,6 +20,7 @@ var _pitch := 0.0
 var _shake := 0.0
 var _held := HeldItem.new()
 var _craft := CraftHands.new()
+var _beam := HeldLight.beam()
 
 @onready var _camera: Camera3D = $Camera
 
@@ -32,6 +32,7 @@ func _ready() -> void:
 	Game.shake.connect(_feel)
 	_camera.add_child(_held)
 	_camera.add_child(_craft)
+	_camera.add_child(_beam)
 
 
 ## Démarre hors ligne à ce point (en ligne, le serveur choisit et `spawned` suit).
@@ -62,8 +63,9 @@ func _face(heading: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_heading -= event.relative.x * MOUSE_SENSITIVITY
-		_pitch = clampf(_pitch - event.relative.y * MOUSE_SENSITIVITY, -MAX_PITCH, MAX_PITCH)
+		var turn := MouseSettings.turn(event.relative)
+		_heading -= turn.x
+		_pitch = clampf(_pitch - turn.y, -MAX_PITCH, MAX_PITCH)
 	elif event is InputEventMouseButton and event.pressed and not Game.menu_open:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -81,6 +83,7 @@ func _process(delta: float) -> void:
 	var before := position
 	Game.motion.update(delta)
 	_show(delta)
+	_beam.visible = Game.held_key() == "lamp"
 	var speed := Vector2(position.x - before.x, position.z - before.z).length() / maxf(delta, 0.001)
 	var striking := buttons & OdysseeMotion.BUTTON_PRIMARY != 0
 	_craft.animate(delta, striking)
@@ -111,6 +114,7 @@ func _show(delta: float) -> void:
 	position = Game.motion.get_feet_position()
 	rotation.y = _heading
 	_camera.rotation.x = _pitch
+	_camera.fov = ImageSettings.field_of_view()
 	var eye := CROUCHED_EYE_HEIGHT if Game.motion.is_crouched() else lerpf(EYE_HEIGHT, CROUCHED_EYE_HEIGHT, _held.stoop())
 	_camera.position.y = lerpf(_camera.position.y, eye, minf(1.0, delta * 12.0))
 	_shake = move_toward(_shake, 0.0, delta * 1.6)
@@ -143,4 +147,6 @@ func _buttons() -> int:
 		buttons |= OdysseeMotion.BUTTON_SECONDARY
 	if Input.is_action_pressed("reload"):
 		buttons |= OdysseeMotion.BUTTON_RELOAD
+	if Input.is_action_pressed("mask"):
+		buttons |= OdysseeMotion.BUTTON_MASK
 	return buttons

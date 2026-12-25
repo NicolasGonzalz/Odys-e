@@ -17,7 +17,7 @@ Les coordonnées exactes sont dans [`tools/worldgen/world_layout.json`](../tools
                  ┌──────────────────────┐
                  │  5. LE CŒUR          │  forêt primordiale
                  └──────────▲───────────┘
-                            │ par la Porte réactivée
+                            │ par le grand bunker (la muraille tombe)
 ┌──────────────────┐   ┌────┴──────────────────┐
 │ 3. TERRES NOYÉES │   │ 4. SITE DES PORTES    │  plateau, montagne
 │ marais, serres   │   │ complexe d'Odyssée    │
@@ -39,7 +39,7 @@ Les coordonnées exactes sont dans [`tools/worldgen/world_layout.json`](../tools
 | 1 | L'Abri | ★☆☆☆☆ | — (épreuve : rétablir le courant) | — | Oui |
 | 2 | La Ville engloutie | ★★☆☆☆ | Le Gardien du recrutement | **Clé d'accès** → sites blindés d'Odyssée (Site des Portes) | Oui |
 | 3 | Les Terres noyées | ★★★☆☆ | La Mère des marais (Cœur de Gaïa) | **Souche** → résister aux spores | Oui |
-| 4 | Le Site des Portes | ★★★★☆ | La Sentinelle des Portes | **Clé de Porte** → Porte réactivée vers le Cœur | v1 |
+| 4 | Le Site des Portes | ★★★★☆ | La Sentinelle des Portes | **Clé de Porte** → grand bunker de la montagne, puis le Cœur | v1 |
 | 5 | Le Cœur | ★★★★★ | Le Cœur originel (combat ou apaisement) | — Choix final | v2 |
 
 Les zones 2 et 3 sont accessibles dans l'ordre qu'on veut après la zone 1, mais le Site des Portes demande les deux artefacts.
@@ -101,8 +101,12 @@ sont parsemés de lucioles et de spores qui flottent. Au centre, les **serres g�
 d'où tout est parti.
 
 - **Lieux :** station de dispersion de Gaïa, serres-laboratoires, villages sur pilotis, barrage fissuré.
+- **En place dans le jeu :** les cinq serres et l'arène de la Mère, la cave du Décontamineur, le village sur pilotis et ses
+  voitures noyées, le **barrage fissuré** en travers de la rivière (sa rupture a noyé la zone ; un escalier sur chaque rive mène à
+  la crête et à une cabane de vannes où l'on fouille), la **station de dispersion** (tour à trois couronnes de buses, cuves, poste de
+  commande où l'on entre), des racines géantes aux lianes pendantes, des nuages violets et des nuages de spores jaune-vert.
 - **Ressources :** biomatériaux, résines, plantes médicinales, poissons, fibres de Gaïa.
-- **Danger particulier :** **nuages de spores** qui empoisonnent ; il faut la Souche (ou des masques temporaires) pour s'y aventurer.
+- **Danger particulier :** **nuages de spores** qui empoisonnent ; il faut un masque à gaz et des cartouches, puis la Souche, pour s'y aventurer (GAMEPLAY.md § 8).
 - **Faune :** amphibiens géants, insectes volumineux, plantes carnivores. Premières **créatures de Gaïa**.
 - **Boss — la Mère des marais (un Cœur de Gaïa) :** créature végétale colossale qui veille sur un **champ de cocons**.
   Elle peut être **combattue** ou **apaisée** (respect de Gaïa).
@@ -123,15 +127,33 @@ Moins de végétation : la nature a eu plus de mal ici. Neige, vent, béton et m
 
 - **Lieux :** quais d'embarquement, salle de contrôle, casernes, hangars, la Grande Porte.
 - **Ressources :** alliages rares, cellules d'énergie, composants avancés.
-- **Danger particulier :** le froid (vêtements et feu nécessaires).
+- **Danger particulier :** le froid (manteau le jour, feu la nuit ; GAMEPLAY.md § 8).
 - **Faune :** rapaces, drones de garde d'Odyssée.
 - **Boss — la Sentinelle des Portes :** le système de défense principal du site, encore loyal à ses derniers ordres.
-- **Artefact — la Clé de Porte :** réactive une Porte, dont la seule destination encore accessible est… le Cœur.
+- **Artefact — la Clé de Porte :** ouvre la voie du Cœur (voir « Le grand bunker » ci-dessous).
+- **En place dans le jeu :** l'avant-poste sur le replat du col (baraques, mirador, camions), deux hangars éventrés au bord
+  du lac gelé, la ligne de pylônes qui monte du lac à la Grande Porte. La glace du lac porte : on le traverse à pied.
 - **Indices clés :**
   - le départ des Élus ; les Portes ont **fonctionné** ;
   - l'ordre de fermeture, la dernière nuit ;
   - le journal de chantier de Mara ;
   - les données d'Ilian : la règle fondatrice complète.
+
+### Le grand bunker — le passage vers la zone 5
+
+Décidé par Nicolas le 25 décembre 2026, à construire :
+
+- un **très grand bunker creusé dans la montagne** : la suite de la trame principale après la zone 4 ;
+- on y **active un mécanisme** ; la muraille qui sépare la zone 5 du reste du monde **tombe**, et la zone 5 s'ouvre ;
+- les **bêtes de la zone 5 se répandent** : le loup de Gaïa et les autres se promènent et apparaissent ensuite dans le monde entier ;
+- les indices et le lore de ce bunker viendront dans un second temps.
+
+À régler avec lui :
+
+- aujourd'hui la muraille de ronces **ne ferme rien** : on passe entre les ronces, et on la contourne par la montagne à l'ouest.
+  Elle doit devenir étanche tant que le mécanisme n'est pas activé, et l'état (debout ou tombée) se sauvegarde avec le monde ;
+- deux grottes de récompense sont **derrière la muraille** (`grotte_04`, un bunker, et `grotte_05`) : elles deviennent des récompenses de
+  la zone 5. Les neuf autres restent accessibles dès le début.
 
 ## 5. Le Cœur — la vérité
 

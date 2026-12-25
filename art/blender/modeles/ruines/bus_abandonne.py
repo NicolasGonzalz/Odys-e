@@ -54,6 +54,7 @@ def _hull(quads, paint, cream, dark, rust):
     for x in range(-4, 4):
         for side in (-0.75, 0.75):
             quads.box((x + 0.3, side, 1.05), AXES, (0.45, 0.8, 0.12), dark)
+            quads.box((x + 0.3, side, (LOW + 1.05) / 2), AXES, (0.2, 0.6, 1.05 - LOW), dark)  # le pied
             quads.box((x + 0.08, side, 1.4), AXES, (0.10, 0.8, 0.7), dark)
 
 

@@ -84,7 +84,7 @@ TEST_CASE("GameWorld : les joueurs ont faim et soif, et le snapshot le dit") {
     REQUIRE(vitals);
     CHECK(vitals->hunger == kFull - 20 * 60 * 5 * kTune.hungerPerTick);
     const net::Snapshot snapshot = world.snapshotFor(0, 1);
-    CHECK(snapshot.vitals == toOwnVitals(*vitals));
+    CHECK(snapshot.vitals == world.ownVitalsOf(0));
     CHECK(snapshot.vitals.hunger < 100);
     CHECK(snapshot.vitals.health == 100);
 }

@@ -12,11 +12,12 @@ from math import acos, radians
 from mathutils import Matrix, Quaternion, Vector
 
 AXES = {"roll": Vector((1, 0, 0)), "pitch": Vector((0, 1, 0)), "yaw": Vector((0, 0, 1))}
-TOE_M, HEEL_M = 1.75, -0.85  # bouts du pied, depuis la cheville
 
 
 class Body:
     """Les articulations au repos, et de quoi poser le squelette."""
+
+    TOE_M, HEEL_M = 1.75, -0.85  # bouts du pied, depuis la cheville
 
     def __init__(self, rig):
         self.rest = {b.name: b.matrix_local.copy() for b in rig.data.bones}
@@ -81,7 +82,7 @@ class Body:
         rest = self.head(foot)
         pitch, yaw = values.get(foot + ".pitch", 0), values.get(foot + ".yaw", 0)
         turn = Quaternion(AXES["yaw"], radians(yaw)) @ Quaternion(AXES["pitch"], radians(pitch))
-        pivot = Vector((TOE_M if pitch > 0 else HEEL_M, 0, -rest.z))
+        pivot = Vector((self.TOE_M if pitch > 0 else self.HEEL_M, 0, -rest.z))
         moved = Vector([values.get(f"{foot}.{axis}", 0) for axis in "xyz"])
         flat = Quaternion(AXES["yaw"], radians(yaw)) @ pivot
         return rest + moved + flat - turn @ pivot, turn
@@ -100,6 +101,46 @@ class RootedBody:
             if name.endswith(".taille"):
                 solved[name.removesuffix(".taille")]["scale"] = Vector([values[name]] * 3)
         return solved
+
+
+class CrawlerBody(RootedBody):
+    """Une machine à quatre pattes : le châssis (« corps ») bouge, les pieds restent où on les met (« pied_av_R.x/y/z »), les
+    genoux montent."""
+
+    LEGS = ("av_R", "av_L", "ar_R", "ar_L")
+
+    def __init__(self, rig):
+        super().__init__(rig)
+        self.head = {b.name: b.head_local.copy() for b in rig.data.bones}
+
+    def solve(self, values):
+        solved = super().solve(values)
+        shift = Vector([values.get("corps." + axis, 0) for axis in "xyz"])
+        solved["corps"]["location"] = self.rest["corps"].inverted() @ shift
+        for leg in self.LEGS:
+            for bone, turn in self._leg(leg, values, shift).items():
+                rest = self.rest[bone]
+                solved[bone]["rotation_quaternion"] = rest.inverted() @ turn @ rest
+        return solved
+
+    def _leg(self, leg, values, shift):
+        """Cuisse, tibia et pied pour que la pointe arrive à sa place."""
+        thigh, shin, foot = f"cuisse_{leg}", f"tibia_{leg}", f"pied_{leg}"
+        frame = _turn(values, "corps")
+        hip = self.head["corps"] + shift + frame @ (self.head[thigh] - self.head["corps"])
+        ankle = self.head[foot] + Vector([values.get(f"{foot}.{axis}", 0) for axis in "xyz"])
+        to_ankle = frame.inverted() @ (ankle - hip)
+        upper, lower = self.head[shin] - self.head[thigh], self.head[foot] - self.head[shin]
+        a, b = upper.length, lower.length
+        reach = max(abs(a - b) * 1.02, min(to_ankle.length, (a + b) * 0.998))
+        along = to_ankle.normalized()
+        above = (Vector((0, 0, 1)) - along * along.z).normalized()
+        bend = acos(max(-1, min(1, (a * a + reach * reach - b * b) / (2 * a * reach))))
+        knee = (Quaternion(along.cross(above), bend) @ along) * a
+        turns = {thigh: _aim(upper, knee)}
+        turns[shin] = _aim(lower, turns[thigh].inverted() @ (along * reach - knee))
+        turns[foot] = (frame @ turns[thigh] @ turns[shin]).inverted()
+        return turns
 
 
 def _turn(values, bone):

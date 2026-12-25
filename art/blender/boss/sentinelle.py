@@ -6,6 +6,7 @@ Les instants (`events`) sont la référence du combat et des sons ; ils partent 
 from math import pi, sin
 
 from clip import Clip
+from gestes import part, shake, sway
 
 SOURCE, RIG = "sentinelle_des_portes", "SN_squelette"
 
@@ -48,11 +49,6 @@ def pose(**groups):
     return {**NEUTRAL, **part(**groups)}
 
 
-def part(**groups):
-    """La même chose, sans toucher aux autres réglages."""
-    return {f"{bone}.{name}": value for bone, values in groups.items() for name, value in values.items()}
-
-
 # Éteinte : un genou plié, le torse effondré, le bouclier posé devant, le canon pendant.
 ASLEEP = pose(corps=dict(x=-0.35, z=-1.15), bassin=dict(pitch=10), torse=dict(pitch=24), tete=dict(pitch=26),
               bras_R=dict(pitch=-14), avantbras_R=dict(pitch=26), bras_L=dict(pitch=-38), avantbras_L=dict(pitch=2),
@@ -71,20 +67,6 @@ SPENT = pose(corps=dict(x=-0.15, z=-0.95), bassin=dict(pitch=6), torse=dict(pitc
 
 
 # --- Mouvements réguliers ----------------------------------------------------------------------------
-def sway(name, amount, period, late=0.0):
-    return lambda t: {name: amount * sin(2 * pi * (t / period - late))}
-
-
-def shake(name, amount, rate, start, end):
-    """Un tremblement qui monte puis s'éteint entre `start` et `end`."""
-    def move(t):
-        if not start < t < end:
-            return {name: 0.0}
-        inside = (t - start) / (end - start)
-        return {name: amount * sin(2 * pi * rate * t) * min(1.0, 6 * inside, 6 * (1 - inside))}
-    return move
-
-
 def spin(up, full, down, end, turns_per_second):
     """Les tubes prennent leur élan de `up` à `full`, ralentissent de `down` à `end` ; tours entiers au total."""
     def turned(t):

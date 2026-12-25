@@ -314,9 +314,12 @@ def carve_mountain_pass(layout, shape, height):
     return lerp(height, target, corridor)
 
 
+AS_FOUND = ("barrage", "station")  # posés sur le relief tel quel : le barrage est en travers de la rivière
+
+
 def flatten_places(layout, shape, height):
     """Aplanit le sol des lieux (bâtiments, villages) à leur hauteur locale ou imposée."""
-    for place in layout["places"]:
+    for place in (p for p in layout["places"] if p["kind"] not in AS_FOUND):
         mask = disk_mask(shape, place["pos"], place["radius_m"], place["radius_m"] * 0.6)
         if "height_m" in place:
             level = float(place["height_m"])

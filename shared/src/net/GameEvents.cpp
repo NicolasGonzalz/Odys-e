@@ -1,6 +1,7 @@
 #include "odyssee/net/GameEvents.hpp"
 
 #include "odyssee/net/ByteBuffer.hpp"
+#include "odyssee/sim/DayClock.hpp"
 
 #include <utility>
 
@@ -64,6 +65,7 @@ void writeBody(ByteWriter& w, const PlayerLook& m) {
     w.writeU8(m.player);
     w.writeU8(m.survivor);
     w.writeU16(m.held);
+    w.writeU8(m.masked ? 1 : 0);
     w.writeString(m.name);
 }
 
@@ -78,6 +80,18 @@ void writeBody(ByteWriter& w, const BossHit& m) {
     w.writeU8(m.player);
     w.writeU8(static_cast<std::uint8_t>(m.kind));
     w.writeU16(m.damage);
+}
+
+void writeBody(ByteWriter& w, const ArenaState& m) {
+    w.writeU8(m.species);
+    w.writeU8(m.closed ? 1 : 0);
+    for (const std::int32_t axis : m.center) {
+        w.writeI32(axis);
+    }
+    w.writeU16(m.yaw);
+    w.writeU16(m.halfLength);
+    w.writeU16(m.halfWidth);
+    w.writeU16(m.height);
 }
 
 void writeBody(ByteWriter& w, const PlayerHurt& m) {
@@ -124,6 +138,19 @@ void writeBody(ByteWriter& w, const AnimalHit& m) {
     w.writeU8(m.player);
     w.writeU8(static_cast<std::uint8_t>(m.kind));
     w.writeU16(m.damage);
+}
+
+void writeBody(ByteWriter& w, const WorldSky& m) {
+    w.writeU16(m.tick);
+    w.writeU16(m.day);
+    w.writeU8(static_cast<std::uint8_t>(m.weather));
+    w.writeU8(m.leap ? 1 : 0);
+}
+
+void writeBody(ByteWriter& w, const SurvivalNote& m) {
+    w.writeU8(static_cast<std::uint8_t>(m.kind));
+    w.writeU16(m.subject);
+    w.writeU8(m.fresh ? 1 : 0);
 }
 
 void writeBody(ByteWriter& w, const WeaponReload& m) {
@@ -256,11 +283,13 @@ std::optional<GameEvent> readPlayerLook(ByteReader& r) {
     const auto player = r.readU8();
     const auto survivor = r.readU8();
     const auto held = r.readU16();
+    const auto masked = r.readU8();
     auto name = r.readString(kMaxPlayerNameLength);
-    if (!player || !survivor || !held || !name || *player >= kMaxPlayers) {
+    if (!player || !survivor || !held || !masked || *masked > 1 || !name ||
+        *player >= kMaxPlayers) {
         return std::nullopt;
     }
-    return PlayerLook{*player, *survivor, *held, std::move(*name)};
+    return PlayerLook{*player, *survivor, *held, *masked == 1, std::move(*name)};
 }
 
 std::optional<GameEvent> readBossStatus(ByteReader& r) {
@@ -284,6 +313,23 @@ std::optional<GameEvent> readBossHit(ByteReader& r) {
         return std::nullopt;
     }
     return BossHit{*boss, *player, static_cast<BossHitKind>(*kind), *damage};
+}
+
+std::optional<GameEvent> readArenaState(ByteReader& r) {
+    const auto species = r.readU8();
+    const auto closed = r.readU8();
+    const auto x = r.readI32();
+    const auto y = r.readI32();
+    const auto z = r.readI32();
+    const auto yaw = r.readU16();
+    const auto halfLength = r.readU16();
+    const auto halfWidth = r.readU16();
+    const auto height = r.readU16();
+    if (!species || *species > kMaxBossSpecies || !closed || *closed > 1 || !x || !y || !z || !yaw ||
+        !halfLength || !halfWidth || !height) {
+        return std::nullopt;
+    }
+    return ArenaState{*species, *closed == 1, {*x, *y, *z}, *yaw, *halfLength, *halfWidth, *height};
 }
 
 std::optional<GameEvent> readPlayerHurt(ByteReader& r) {
@@ -340,7 +386,7 @@ std::optional<GameEvent> readStationNotice(ByteReader& r) {
     const auto kind = r.readU8();
     const auto outcome = r.readU8();
     const bool known = outcome && *outcome >= static_cast<std::uint8_t>(StationOutcome::Placed) &&
-                       *outcome <= static_cast<std::uint8_t>(StationOutcome::RestSet);
+                       *outcome <= static_cast<std::uint8_t>(StationOutcome::Slept);
     if (!kind || !known) {
         return std::nullopt;
     }
@@ -378,6 +424,30 @@ std::optional<GameEvent> readWeaponReload(ByteReader& r) {
         return std::nullopt;
     }
     return WeaponReload{*player, *item, *ticks};
+}
+
+std::optional<GameEvent> readWorldSky(ByteReader& r) {
+    const auto tick = r.readU16();
+    const auto day = r.readU16();
+    const auto weather = r.readU8();
+    const auto leap = r.readU8();
+    if (!tick || *tick >= sim::kTicksPerDay || !day || !weather || *weather >= kWeatherCount ||
+        !leap || *leap > 1) {
+        return std::nullopt;
+    }
+    return WorldSky{*tick, *day, static_cast<Weather>(*weather), *leap == 1};
+}
+
+std::optional<GameEvent> readSurvivalNote(ByteReader& r) {
+    const auto kind = r.readU8();
+    const auto subject = r.readU16();
+    const auto fresh = r.readU8();
+    const bool known = kind && *kind >= static_cast<std::uint8_t>(NoteKind::Harvested) &&
+                       *kind <= static_cast<std::uint8_t>(NoteKind::Hunted);
+    if (!known || !subject || !fresh || *fresh > 1) {
+        return std::nullopt;
+    }
+    return SurvivalNote{static_cast<NoteKind>(*kind), *subject, *fresh == 1};
 }
 
 std::optional<GameEvent> readMapChunks(ByteReader& r) {
@@ -449,6 +519,12 @@ std::optional<GameEvent> readBody(GameEventType type, ByteReader& r) {
         return readWeaponReload(r);
     case GameEventType::AnimalHit:
         return readAnimalHit(r);
+    case GameEventType::WorldSky:
+        return readWorldSky(r);
+    case GameEventType::SurvivalNote:
+        return readSurvivalNote(r);
+    case GameEventType::ArenaState:
+        return readArenaState(r);
     }
     return std::nullopt;
 }

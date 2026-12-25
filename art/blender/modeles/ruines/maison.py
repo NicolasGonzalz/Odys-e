@@ -111,10 +111,11 @@ def _roof():
              box("pan_reste", (LENGTH * 0.36, slope, 0.18), tiles,
                  location=(-LENGTH * 0.32 - 0.12, middle, z), rotation_deg=(-pitch, 0, 0))]
     for i, x in enumerate((-0.7, 0.5, 1.7, 2.9)):
-        sag = 0.12 * i  # les chevrons du bout pendent de plus en plus
-        parts.append(box(f"chevron_{i}", (0.14, slope * (0.95 - sag), 0.14), rafters,
-                         location=(x, middle * (0.95 - sag), z - 0.1 - sag),
-                         rotation_deg=(-pitch + 8 * i, 0, 0)))
+        length, drop = slope * (0.95 - 0.12 * i), pitch + 8 * i  # pendus au faîtage, de plus en plus bas
+        reach = length / 2 * math.cos(math.radians(drop))
+        parts.append(box(f"chevron_{i}", (0.14, length, 0.14), rafters,
+                         location=(x, reach, RIDGE_H - length / 2 * math.sin(math.radians(drop))),
+                         rotation_deg=(-drop, 0, 0)))
     parts.append(box("faitage", (LENGTH + 0.6, 0.2, 0.2), rafters, location=(0, 0, RIDGE_H + 0.05)))
     return parts + _rubble(tiles)
 
@@ -143,7 +144,7 @@ def _details():
     moss = flat_material("mousse")
     _, middle, z = _slope_frame()
     return [box("sol_interieur", (LENGTH - 0.4, DEPTH - 0.4, 0.05), dark, location=(0, 0, 0.02)),
-            box("volet", (0.55, 0.06, 1.0), wood, location=(-2.75, -DEPTH / 2 - 0.08, 1.4),
+            box("volet", (0.55, 0.06, 1.0), wood, location=(-2.75, -DEPTH / 2 - 0.03, 1.4),
                 rotation_deg=(0, 18, 0)),
             blob("mousse_toit", 0.5, moss, scale=(2.0, 1.2, 0.2), location=(-1.2, -middle, z + 0.12),
                  rotation_deg=(math.degrees(PITCH), 0, 0)),

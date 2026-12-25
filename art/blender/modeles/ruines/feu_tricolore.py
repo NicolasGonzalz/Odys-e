@@ -23,7 +23,7 @@ def build():
     quads.beam((0, 0, 0), top, 0.17, steel)
     quads.beam(top, end, 0.12, steel)
     quads.beam((LEAN * 0.75, 0, 3.9), (1.7, 0, 4.87), 0.07, rust)
-    _lights(quads, end + Vector((-0.15, 0, -0.62)), case, lenses)
+    _lights(quads, end + Vector((-0.15, 0, -0.55)), case, lenses)
     _lights(quads, Vector((0.32, 0, 2.7)), case, lenses)
     greens = shades("lierre", (0.10, 0.24, 0.10), (0.42, 0.58, 0.22))
     cards = []

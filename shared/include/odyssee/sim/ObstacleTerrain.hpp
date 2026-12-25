@@ -2,7 +2,9 @@
 
 #include "odyssee/sim/Terrain.hpp"
 
+#include <array>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace odyssee::sim {
@@ -34,11 +36,16 @@ class ObstacleTerrain final : public Terrain {
     void setObstacles(std::vector<Obstacle> obstacles) { _obstacles = std::move(obstacles); }
     [[nodiscard]] const std::vector<Obstacle>& obstacles() const { return _obstacles; }
 
+    /// Les arènes fermées en ce moment (docs/BOSS.md).
+    void setEnclosures(std::vector<Enclosure> enclosures) { _enclosures = std::move(enclosures); }
+
     [[nodiscard]] std::int32_t groundHeight(std::int32_t x, std::int32_t y) const override;
     [[nodiscard]] std::int32_t groundBelow(std::int32_t x, std::int32_t y,
                                            std::int32_t z) const override;
     [[nodiscard]] bool isSolid(std::int32_t x, std::int32_t y, std::int32_t bottom,
                                std::int32_t top) const override;
+    [[nodiscard]] const Enclosure*
+    enclosureAround(const std::array<std::int32_t, 3>& feet) const override;
 
   private:
     [[nodiscard]] bool touches(const Obstacle& obstacle, std::int32_t x, std::int32_t y) const;
@@ -46,6 +53,7 @@ class ObstacleTerrain final : public Terrain {
     const Terrain* _base;
     std::int32_t _clearance;
     std::vector<Obstacle> _obstacles;
+    std::vector<Enclosure> _enclosures;
 };
 
 } // namespace odyssee::sim

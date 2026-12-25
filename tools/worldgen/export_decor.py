@@ -32,7 +32,7 @@ VERSION = 1
 STORM_M = 52  # un peu plus que l'arène (48 m, server/src/boss/)
 # Éléments nommés du plan qu'on dessine aussi (les « batiment » sont l'emprise entière d'un lieu,
 # les marqueurs de boss et d'artefacts servaient de repères dans l'éditeur).
-SHOWN_LABELED = {"maison", "cocon", "arbre_geant", "station_service", "ferme", "puits", "charrette",
+SHOWN_LABELED = {"barrage_fissure", "station_dispersion", "maison", "cocon", "arbre_geant", "station_service", "ferme", "puits", "charrette",
                  "maison_effondree", "pont_effondre", "metro", "entree_bunker", "cave_decontamination"}
 
 
@@ -49,7 +49,7 @@ def header(plan, layout_obj, terrain):
     layout = json.loads((HERE / "world_layout.json").read_text(encoding="utf-8"))
     return {"elements": elements, "lakes": lakes(layout), "tracks": tracks(layout),
             "caves": caves(layout, terrain), "lights": stasis_lights(layout_obj, terrain),
-            "stasis": stasis(layout_obj, terrain), "metros": metros(layout_obj, terrain), "zones": zones(layout),
+            "stasis": stasis(layout_obj, terrain), "metros": metros(layout_obj, terrain), "zones": zones(layout), "names": place_names(layout),
             "cellars": cellars(layout_obj, terrain), "storms": storms(layout),
             "floods": floods(layout_obj, terrain), "clouds": toxic_clouds(layout_obj)}
 
@@ -58,6 +58,11 @@ def zones(layout):
     """Les cinq zones, dans l'ordre : le client y accorde la lumière, la brume et le titre affiché."""
     return [{"id": zone_id, "name": zone["name"], "polygon": zone["polygon"]}
             for zone_id, zone in layout["zones"].items()]
+
+
+def place_names(layout):
+    """Le nom affiché de chaque lieu (le fichier monde ne garde que son identifiant)."""
+    return {place["id"]: place["name"].split(" (")[0] for place in layout["places"]}
 
 
 def metros(layout, terrain):
@@ -122,7 +127,8 @@ def tracks(layout):
 
 def lakes(layout):
     """Lacs et étangs (le client y pose la glace des lacs gelés ; l'eau est un plan à 0 m)."""
-    return [{"center": lake["center"], "radius_m": lake["radius_m"], "frozen": lake.get("frozen", False)}
+    return [{"center": lake["center"], "radius_m": lake["radius_m"], "frozen": lake.get("frozen", False),
+             "ice_radius_m": lake.get("ice_radius_m", 0), "ice_top_m": lake.get("ice_top_m", 0)}
             for lake in layout["water"]["lakes"]]
 
 

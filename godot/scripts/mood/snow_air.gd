@@ -10,7 +10,7 @@ const AROUND := Vector3(24.0, 11.0, 24.0)
 const FLAKES := 1500
 const FLAKE_M := 0.035
 const FLAKE_COLOR := Color(0.95, 0.98, 1.0)
-## Dans l'arène, la rafale : plus de flocons, plus gros, étirés par un vent fort.
+## Dans l'arène ou quand la météo se gâte, la rafale : plus de flocons, plus gros, étirés par un vent fort.
 const SQUALL_WIND := Vector3(15.0, -4.5, 5.0) # m/s
 const SQUALL_FLAKES := 3200
 const SQUALL_FLAKE_M := 0.045
@@ -22,12 +22,20 @@ const BANKS := 26
 const BANK_SIZE := Vector3(17.0, 22.0, 11.0)
 const STORM_WHITE := Color(0.86, 0.92, 1.0)
 const GUSTS := 900
+## Elle se bat : le mur s'épaissit, on n'y voit plus à travers.
+const SENTINEL := 0 # son espèce (net::kBossSpeciesShift)
+const BANK_DENSITY := 0.24
+const CLOSED_DENSITY := 0.6
+const CLOSED_GLOW := 0.9 # épais, il se fait de l'ombre à lui-même : sans cette lueur il vire au noir
+const BANK_GLOW := 0.10
+const CLOSING_SECONDS := 2.5
 
 var _flakes: GPUParticles3D
 var _squall: GPUParticles3D
 var _squall_reach := 0.0
 var _storms: Array[Node3D] = []
 var _until_listen := 0.0
+var _closed := false
 
 
 ## `storms` : voir DecorFile (en-tête « storms »).
@@ -39,6 +47,21 @@ static func build(storms: Array) -> SnowAir:
 	for storm: Dictionary in storms:
 		air._add_storm(Vector3(storm.pos[0], 0.0, storm.pos[1]), storm.radius_m)
 	return air
+
+
+func _ready() -> void:
+	Game.session.arena_changed.connect(_on_arena)
+
+
+func _on_arena(arena: Dictionary) -> void:
+	if arena.species != SENTINEL or arena.closed == _closed:
+		return
+	_closed = arena.closed
+	var tween := create_tween().set_parallel()
+	for storm in _storms:
+		for bank in storm.find_children("*", "FogVolume", true, false):
+			tween.tween_property(bank.material, "density", CLOSED_DENSITY if _closed else BANK_DENSITY, CLOSING_SECONDS)
+			tween.tween_property(bank.material, "emission", STORM_WHITE * (CLOSED_GLOW if _closed else BANK_GLOW), CLOSING_SECONDS)
 
 
 func _process(delta: float) -> void:
@@ -56,7 +79,9 @@ func _process(delta: float) -> void:
 		var away := Vector2(storm.position.x - feet.x, storm.position.z - feet.z).length()
 		storm.visible = away < STORM_SEEN_M
 		nearest = minf(nearest, away)
-	_squall.emitting = _flakes.emitting and nearest < _squall_reach
+	var in_arena := nearest < _squall_reach
+	_squall.emitting = _flakes.emitting and (in_arena or Game.sky.rain > 0.05)
+	_squall.amount_ratio = 1.0 if in_arena else clampf(Game.sky.rain, 0.05, 1.0)
 	_squall.visible = _flakes.visible # les derniers flocons finissent de tomber
 
 
@@ -109,9 +134,9 @@ func _add_storm(center: Vector3, radius: float) -> void:
 
 func _bank(at: Vector3, turn: float, wisps: Texture3D) -> FogVolume:
 	var fog := FogMaterial.new()
-	fog.density = 0.24
+	fog.density = BANK_DENSITY
 	fog.albedo = STORM_WHITE
-	fog.emission = STORM_WHITE * 0.10
+	fog.emission = STORM_WHITE * BANK_GLOW
 	fog.edge_fade = 0.6
 	fog.height_falloff = 0.0
 	fog.density_texture = wisps

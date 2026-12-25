@@ -40,6 +40,7 @@ def build():
     quads.box((0, 0, DECK + 3.1), AXES, (3.3, 3.3, 0.18), roof)
     quads.box((0, 0, DECK + 3.3), AXES, (2.2, 2.2, 0.28), roof)
     quads.box((2.0, 0, DECK + 1.6), AXES, (0.5, 0.7, 0.7), steel)
+    quads.beam((2.0, 0, DECK + 1.1), (2.0, 0, DECK + 1.3), 0.16, steel)  # posé sur la rambarde
     quads.box((2.27, 0, DECK + 1.6), AXES, (0.06, 0.55, 0.55), lamp)
     for k in range(18):
         z = 0.3 + 0.4 * k

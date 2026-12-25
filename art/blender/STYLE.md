@@ -66,3 +66,15 @@ nouveau modèle ; la plupart sont **déjà automatiques** via les modules de `lo
 3. Vérifier par des **mesures** quand l'œil hésite (épaisseurs, hauteurs, points d'un contour).
 4. Les objets d'inventaire déclarent `ICON = True` : icône transparente dans `exports/icones/`.
 5. Rien n'est commité avant la validation de Nicolas.
+
+## Vérifier un modèle
+
+Deux contrôles à lancer après avoir construit un modèle (sans nom : tous les modèles) :
+
+```sh
+blender -b -t 2 --python art/blender/check_loose.py -- camion_neige     # morceaux en l'air, qui ne touchent rien
+blender -b -t 2 --python art/blender/check_overlap.py -- camion_neige   # faces superposées, qui clignotent en jeu
+```
+
+`build.py` écarte de lui-même les faces superposées de quelques millimètres (`lowpoly/overlap.py`). Ce que le contrôle signale encore
+sur les petits objets vient de la coque du contour noir.

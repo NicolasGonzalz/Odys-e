@@ -62,9 +62,9 @@ std::size_t FaunaField::populate(data::CreatureCatalog kinds,
 }
 
 std::vector<FaunaField::Bite> FaunaField::step(std::span<const Fighter> fighters,
-                                               const sim::Terrain& terrain) {
+                                               const sim::Terrain& terrain, bool night) {
     std::vector<Bite> bites;
-    const Surroundings around{fighters, terrain, _dice};
+    const Surroundings around{fighters, terrain, _dice, night};
     for (Herd& herd : _herds) {
         renew(herd, fighters, terrain);
         const double nearest = nearestFighter(herd.home, fighters);

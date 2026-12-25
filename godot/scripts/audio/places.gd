@@ -49,7 +49,7 @@ static func is_wooden(feet: Vector3) -> bool:
 
 static func on_ice(feet: Vector3) -> bool:
 	for lake: Dictionary in _ice:
-		if Vector2(feet.x - lake.center[0], feet.z - lake.center[1]).length() < lake.radius_m:
+		if Vector2(feet.x - lake.center[0], feet.z - lake.center[1]).length() < lake.ice_radius_m:
 			return true
 	return false
 

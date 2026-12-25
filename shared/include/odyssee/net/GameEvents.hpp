@@ -169,6 +169,7 @@ struct PlayerLook {
     std::uint8_t player = 0;
     std::uint8_t survivor = kNoSurvivor;
     std::uint16_t held = kEmptyHands;
+    bool masked = false; ///< porte son masque à gaz
     std::string name;
 
     friend bool operator==(const PlayerLook&, const PlayerLook&) = default;
@@ -256,6 +257,8 @@ enum class StationOutcome : std::uint8_t {
     NotEmpty = 5, ///< coffre à vider avant de le reprendre
     BagFull = 6,  ///< pas de place dans le sac pour le reprendre
     RestSet = 7,  ///< on réapparaîtra ici
+    Waiting = 8,  ///< couché ; la nuit passera quand tous dormiront
+    Slept = 9,    ///< tout le monde a dormi : c'est le matin
 };
 
 /// Serveur → client : réponse à un geste du joueur sur un poste.
@@ -302,6 +305,60 @@ struct AnimalHit {
     friend bool operator==(const AnimalHit&, const AnimalHit&) = default;
 };
 
+/// Le temps qu'il fait. Valeurs figées (sauvegardées).
+enum class Weather : std::uint8_t {
+    Clear = 0,
+    Cloudy = 1,
+    Rain = 2,  ///< de la neige là où il gèle
+    Storm = 3, ///< orage ; blizzard là où il gèle
+    Fog = 4,
+};
+inline constexpr std::uint8_t kWeatherCount = 5;
+
+/// Serveur → client : l'heure du monde (sim/DayClock.hpp) et la météo. Envoyé à l'arrivée, à chaque
+/// changement, et de temps en temps pour que tous restent à la même heure.
+struct WorldSky {
+    std::uint16_t tick = 0; ///< depuis minuit
+    std::uint16_t day = 1;
+    Weather weather = Weather::Clear;
+    bool leap = false; ///< on vient de dormir : l'heure a sauté
+
+    friend bool operator==(const WorldSky&, const WorldSky&) = default;
+};
+
+/// De quoi parle une page du carnet de survie. Valeurs figées (sauvegardées).
+enum class NoteKind : std::uint8_t {
+    Harvested = 1, ///< rang dans data/resources.txt
+    Crafted = 2,   ///< rang dans data/recipes.txt
+    Consumed = 3,  ///< rang dans data/items.txt
+    Hunted = 4,    ///< rang dans data/creatures.txt
+};
+
+/// Serveur → client : une première fois du joueur (docs/BRACELET.md § 5). `fresh` : à l'instant ;
+/// sinon, une page déjà écrite, renvoyée à la connexion.
+struct SurvivalNote {
+    NoteKind kind = NoteKind::Harvested;
+    std::uint16_t subject = 0;
+    bool fresh = false;
+
+    friend bool operator==(const SurvivalNote&, const SurvivalNote&) = default;
+};
+
+/// Serveur → client : l'arène d'un boss se ferme ou se rouvre (docs/BOSS.md). Fermée, on y entre mais on n'en
+/// sort pas : la prédiction du client bute sur le même bord que le serveur (sim::Enclosure). 1/256 m.
+struct ArenaState {
+    std::uint8_t species = 0; ///< à qui elle est (kBossSpeciesShift) : ronces, barrières, éboulement…
+    bool closed = false;
+    std::array<std::int32_t, 3> center{}; ///< z : le bas
+    std::uint16_t yaw = 0;
+    std::uint16_t halfLength = 0; ///< rayon si `halfWidth` est nul
+    std::uint16_t halfWidth = 0;
+    std::uint16_t height = 0;
+
+    friend bool operator==(const ArenaState&, const ArenaState&) = default;
+};
+inline constexpr std::uint8_t kMaxBossSpecies = 7; ///< trois bits
+
 enum class GameEventType : std::uint8_t {
     InventoryContents = 1,
     MoveItem = 2,
@@ -326,13 +383,17 @@ enum class GameEventType : std::uint8_t {
     PlayerCrafting = 21,
     WeaponReload = 22,
     AnimalHit = 23,
+    WorldSky = 24,
+    SurvivalNote = 25,
+    ArenaState = 26,
 };
 
 using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftStatus, PlayerDied,
                                ChooseSurvivor, SurvivorStatus, JournalEntry, ClueLocked, MapChunks,
                                ResourceStruck, PlayerLook, BossStatus, BossHit, PlayerHurt,
                                WeaponFired, UseStation, MoveChestItem, ChestContents,
-                               StationNotice, PlayerCrafting, WeaponReload, AnimalHit>;
+                               StationNotice, PlayerCrafting, WeaponReload, AnimalHit, WorldSky,
+                               SurvivalNote, ArenaState>;
 
 [[nodiscard]] std::vector<std::byte> encodeGameEvent(const GameEvent& message);
 

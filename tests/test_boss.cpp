@@ -2,7 +2,7 @@
 #include "GameWorld.hpp"
 #include "boss/SentinelAttacks.hpp"
 #include "boss/SentinelBrain.hpp"
-#include "boss/WaitingBoss.hpp"
+#include "boss/BossLair.hpp"
 #include "boss/WeaponStrike.hpp"
 
 #include "odyssee/sim/ObstacleTerrain.hpp"
@@ -274,7 +274,7 @@ TEST_CASE("Boss : au pistolet, elle finit par tomber et laisse un sac") {
         world.setVitals(0, Vitals{}); // increvable, le temps de l'essai
         const Spot feet = toSpot(world.motionOf(0)->position);
         net::InputCommand aim;
-        aim.yaw = toYawUnits(headingTo(feet, world.bosses().front().boss.at));
+        aim.yaw = toYawUnits(headingTo(feet, bodyOf(world.bosses().front()).at));
         aim.buttons = static_cast<std::uint16_t>(net::InputButton::Primary);
         world.receiveInputs(0, net::InputBatch{tick, {aim}});
         world.step();
@@ -290,23 +290,8 @@ TEST_CASE("Boss : au pistolet, elle finit par tomber et laisse un sac") {
     for (std::uint32_t i = 0; i <= lengthOf(SentinelMove::Death); ++i) {
         world.step();
     }
-    CHECK(world.bags().size() == 1);
+    const auto ingot = world.catalog().findItem("ingot"); // le sac peut tomber à ses pieds : déjà ramassé
+    REQUIRE(ingot);
+    CHECK((world.bags().size() == 1 || countItem(*world.inventoryOf(0), *ingot) > 0));
     CHECK(seesBoss(world)); // sa carcasse reste un moment
-}
-
-TEST_CASE("Boss en attente : seuls ceux qui ont un corps sans combat sont posés, et vus de près") {
-    CHECK_FALSE(waitingBossOf("sentinelle_portes").has_value()); // elle se combat déjà
-    CHECK_FALSE(waitingBossOf("coeur_originel").has_value());    // pas encore de corps
-
-    auto boss = waitingBossOf("decontamineur");
-    REQUIRE(boss.has_value());
-    boss->at = {100.0, 100.0, 0.0};
-
-    std::vector<net::EntityState> entities;
-    appendWaitingBoss(*boss, toUnits({120.0, 100.0, 0.0}), entities);
-    REQUIRE(entities.size() == 1);
-    CHECK((entities[0].flags >> net::kBossSpeciesShift) == 2);
-
-    appendWaitingBoss(*boss, toUnits({900.0, 100.0, 0.0}), entities);
-    CHECK(entities.size() == 1);
 }

@@ -1,14 +1,12 @@
 #include "boss/SentinelBrain.hpp"
 
 #include "boss/BossMotion.hpp"
+#include "boss/BossSenses.hpp"
 #include "boss/SentinelAttacks.hpp"
-#include "boss/Sight.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstddef>
-#include <vector>
 
 namespace odyssee::server {
 
@@ -28,61 +26,13 @@ constexpr std::uint32_t kLostTicks = toTicks(1.5);
 constexpr std::uint32_t kAloneTicks = toTicks(6.0);
 constexpr std::uint32_t kReturnTicks = toTicks(60.0);
 
-const Fighter* find(std::span<const Fighter> fighters, std::optional<net::PlayerId> id) {
-    const auto found = std::ranges::find_if(fighters, [&](const Fighter& f) { return f.id == id; });
-    return found == fighters.end() ? nullptr : &*found;
-}
-
 double distanceTo(const Sentinel& boss, const Spot& spot) {
     return flatDistance(boss.at, spot);
 }
 
-bool isFurious(const Sentinel& boss) {
-    return boss.health * 5 < boss.maxHealth * 2;
-}
-
 void rest(Sentinel& boss) {
     boss.play(SentinelMove::Idle);
-    boss.pauseTicks = toTicks(isFurious(boss) ? kFuriousPauseSeconds : kPauseSeconds);
-}
-
-// --- Qui viser ----------------------------------------------------------------------------------
-
-/// Parmi ceux qu'elle voit, le plus proche a le plus de chances : elle change de cible, pour que
-/// personne ne soit tranquille en coop.
-std::optional<net::PlayerId> chooseTarget(Sentinel& boss, std::span<const Fighter> fighters,
-                                          const sim::Terrain& terrain) {
-    std::vector<net::PlayerId> seen;
-    std::vector<double> weights;
-    for (const Fighter& fighter : fighters) {
-        if (canSee(boss, fighter, terrain)) {
-            seen.push_back(fighter.id);
-            weights.push_back(1.0 / (5.0 + distanceTo(boss, fighter.feet)));
-        }
-    }
-    if (seen.empty()) {
-        return std::nullopt;
-    }
-    std::discrete_distribution<std::size_t> pick(weights.begin(), weights.end());
-    return seen[pick(boss.dice)];
-}
-
-void watchTarget(Sentinel& boss, std::span<const Fighter> fighters, const sim::Terrain& terrain) {
-    const Fighter* target = find(fighters, boss.target);
-    if (target != nullptr && canSee(boss, *target, terrain)) {
-        boss.lastSeen = target->feet;
-        boss.unseenTicks = 0;
-        return;
-    }
-    ++boss.unseenTicks;
-}
-
-/// Une cible vue, ou celle d'avant dont elle garde la dernière position.
-void lookForTarget(Sentinel& boss, std::span<const Fighter> fighters, const sim::Terrain& terrain) {
-    if (const auto seen = chooseTarget(boss, fighters, terrain)) {
-        boss.target = seen;
-        watchTarget(boss, fighters, terrain);
-    }
+    boss.pauseTicks = toTicks(boss.isFurious() ? kFuriousPauseSeconds : kPauseSeconds);
 }
 
 // --- Quoi faire ensuite -------------------------------------------------------------------------
@@ -155,11 +105,7 @@ bool isFacing(const Sentinel& boss, const Spot& spot) {
 // --- Chaque mouvement ---------------------------------------------------------------------------
 
 void sleep(Sentinel& boss, std::span<const Fighter> fighters) {
-    const bool disturbed = std::ranges::any_of(fighters, [&](const Fighter& fighter) {
-        return distanceTo(boss, fighter.feet) < kWakeDistance &&
-               std::abs(fighter.feet.z - boss.at.z) < 8.0;
-    });
-    if (!disturbed && !boss.disturbed) {
+    if (!isDisturbed(boss, fighters, kWakeDistance)) {
         return;
     }
     const auto extra = static_cast<std::int32_t>(fighters.size()) - 1;
@@ -182,18 +128,26 @@ void idle(Sentinel& boss, std::span<const Fighter> fighters, const sim::Terrain&
     decide(boss);
 }
 
-bool leavesArena(const Sentinel& boss) {
-    const Spot next = moved(boss.at, boss.yaw, 1.0);
+bool leavesArena(const Sentinel& boss, const Spot& next) {
     return flatDistance(boss.home, next) > kArenaRadius &&
            flatDistance(boss.home, next) > flatDistance(boss.home, boss.at);
 }
 
+bool goToward(Sentinel& boss, const Spot& goal, const sim::Terrain& terrain) {
+    return walkToward(boss, goal, kWalkSpeed, kWalkTurn, terrain,
+                      [&boss](const Spot& at, double) { return leavesArena(boss, at); });
+}
+
 /// Marche vers la dernière position connue ; dès qu'elle est en face, elle peut attaquer.
 void walk(Sentinel& boss, std::span<const Fighter> fighters, const sim::Terrain& terrain) {
-    const double left = turnToward(boss, headingTo(boss.at, boss.lastSeen), kWalkTurn);
     const double distance = distanceTo(boss, boss.lastSeen);
-    const bool ahead = left < 40.0 * kDegree && distance > 6.0 && !leavesArena(boss);
-    const bool stuck = ahead && !stepForward(boss, kWalkSpeed, terrain);
+    bool stuck = false;
+    if (distance > 6.0) {
+        stuck = !goToward(boss, boss.lastSeen, terrain);
+    } else {
+        turnToward(boss, headingTo(boss.at, boss.lastSeen), kWalkTurn);
+    }
+    const double left = std::abs(turnBetween(boss.yaw, headingTo(boss.at, boss.lastSeen)));
     if ((left < kFacing && boss.ticks >= toTicks(1.0)) || stuck || boss.ticks > toTicks(4.0)) {
         if (boss.unseenTicks > kLostTicks && distance < 7.0) {
             boss.lastAttack = SentinelMove::Idle; // arrivée, personne : elle peut chercher encore
@@ -220,7 +174,7 @@ void charge(Sentinel& boss, const sim::Terrain& terrain) {
     if (blocked) {
         boss.stunned = true; // lancée contre un mur : elle surchauffe
     }
-    if (blocked || boss.chargeLeft <= 0.0 || leavesArena(boss) || boss.alreadyHit != 0) {
+    if (blocked || boss.chargeLeft <= 0.0 || leavesArena(boss, moved(boss.at, boss.yaw, 1.0)) || boss.alreadyHit != 0) {
         boss.play(SentinelMove::ChargeCrash);
     }
 }
@@ -243,12 +197,6 @@ void search(Sentinel& boss, std::span<const Fighter> fighters, const sim::Terrai
 
 // --- Retour au calme ----------------------------------------------------------------------------
 
-bool isAlone(const Sentinel& boss, std::span<const Fighter> fighters) {
-    return std::ranges::none_of(fighters, [&](const Fighter& fighter) {
-        return flatDistance(boss.home, fighter.feet) < kGiveUpRadius;
-    });
-}
-
 void fallAsleep(Sentinel& boss) {
     const auto dice = boss.dice;
     boss = sleepingSentinel(boss.home, boss.homeYaw, boss.id);
@@ -264,8 +212,7 @@ void goHome(Sentinel& boss, const sim::Terrain& terrain) {
         fallAsleep(boss);
         return;
     }
-    turnToward(boss, headingTo(boss.at, boss.home), kWalkTurn);
-    (void)stepForward(boss, kWalkSpeed, terrain);
+    (void)goToward(boss, boss.home, terrain);
 }
 
 /// Fin des mouvements qui se jouent d'un bout à l'autre.
@@ -339,7 +286,7 @@ void thinkSentinel(Sentinel& boss, std::span<const Fighter> fighters, const sim:
         sleep(boss, fighters);
         return;
     }
-    boss.aloneTicks = isAlone(boss, fighters) ? boss.aloneTicks + 1 : 0;
+    boss.aloneTicks = isAlone(boss, fighters, kGiveUpRadius) ? boss.aloneTicks + 1 : 0;
     const bool calm = boss.move == SentinelMove::Idle || boss.move == SentinelMove::Walk;
     if (calm && boss.aloneTicks > kAloneTicks) {
         goHome(boss, terrain);
@@ -347,6 +294,7 @@ void thinkSentinel(Sentinel& boss, std::span<const Fighter> fighters, const sim:
     }
     watchTarget(boss, fighters, terrain);
     act(boss, fighters, terrain);
+    makeRoom(boss, terrain);
 }
 
 void hurtSentinel(Sentinel& boss, std::int32_t damage, net::PlayerId player) {

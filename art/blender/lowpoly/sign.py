@@ -53,7 +53,7 @@ def shop_sign(text, icon, board, ink, front_x, z, width, y=0.0):
 def _flag(icon, plate, edge, ink, x, y, z):
     """Caisson perpendiculaire à la façade, lisible des deux sens de la rue."""
     center = x + 0.95
-    return [box("potence", (0.9, 0.07, 0.07), edge, location=(x + 0.4, y, z + 0.72)),
+    return [box("potence", (1.75, 0.07, 0.07), edge, location=(x + 0.07, y, z + 0.72)),
             box("caisson_bord", (1.36, 0.20, 1.36), edge, location=(center, y, z)),
             box("caisson", (1.22, 0.26, 1.22), plate, location=(center, y, z)),
             *ICONS[icon](center, y, z, ink)]

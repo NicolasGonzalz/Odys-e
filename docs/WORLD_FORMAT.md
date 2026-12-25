@@ -102,6 +102,12 @@ lampes) et les éléments traversables (herbe, buissons, fleurs) n'y sont pas.
 Les autres marqueurs de gameplay (T038 : ressources, indices, portes de zone)
 s'y ajouteront comme nouveaux types, ce qui changera la version.
 
+### `CLIM` — le climat (T115)
+
+`colonnes u32`, `lignes u32`, `côté d'une case u32` (1/256 m ; 16 m aujourd'hui), puis `colonnes × lignes` températures
+(`i8`, °C, ligne par ligne depuis le nord-ouest), puis autant de parts de gaz (`u8`, 0 à 100). Écrit par
+`tools/worldgen/odyssee_world/climate.py`. Absent : 18 °C partout, air pur.
+
 ## Pas encore dans le fichier
 
 - Les formes provisoires des lieux (bâtiments du village, ferme…) : ce sont des repères visuels,

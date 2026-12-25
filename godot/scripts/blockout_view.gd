@@ -37,7 +37,8 @@ func dress_caves(caves: Array) -> void:
 				continue
 			var size: Vector3 = entry[1].size
 			var plug: bool = size.x <= 1.5 and local.y - size.y / 2.0 >= cave.tunnel[2] - 0.4
-			if plug and local.x < 0.0:
+			var in_chamber: bool = local.x - size.x / 2.0 <= -cave.tunnel[0] + 0.1 # il se verrait de dedans, dans une salle plus haute
+			if plug and local.x < 0.0 and not in_chamber:
 				entry[0].material_override = rock
 			else:
 				entry[0].visible = false

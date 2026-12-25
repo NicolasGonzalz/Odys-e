@@ -166,6 +166,7 @@ void OdysseeMotion::updateObstacles(const net::Snapshot& snapshot) {
     if (types != nullptr) {
         _movement->setObstacles(client::snapshotObstacles(snapshot, *types));
     }
+    _movement->setEnclosures(_connection->enclosures());
 }
 
 Vector3 OdysseeMotion::get_feet_position() const {
@@ -214,6 +215,7 @@ void OdysseeMotion::_bind_methods() {
     BIND_ENUM_CONSTANT(BUTTON_PRIMARY);
     BIND_ENUM_CONSTANT(BUTTON_SECONDARY);
     BIND_ENUM_CONSTANT(BUTTON_RELOAD);
+    BIND_ENUM_CONSTANT(BUTTON_MASK);
 
     ADD_SIGNAL(
         ::godot::MethodInfo("spawned", ::godot::PropertyInfo(::godot::Variant::FLOAT, "heading")));

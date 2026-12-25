@@ -1,7 +1,7 @@
 extends Control
 ## Les moments d'histoire par-dessus la partie : le réveil dans la capsule (texte d'introduction
 ## du survivant) et la lecture d'un indice (texte complet, version abîmée, ou souvenir). Le temps
-## continue : l'écran se referme seul, ou d'un clic, ou avec E.
+## continue : l'écran se referme seul, ou d'un clic, ou avec la touche d'interaction.
 
 const INTRO_SECONDS := 14.0
 const READING_SECONDS := 16.0
@@ -70,6 +70,6 @@ func _show(title: String, text: String, seconds: float) -> void:
 		child.queue_free()
 	_column.add_child(UiStyle.label(title, 22, UiStyle.ACCENT))
 	_column.add_child(OverlayPanel.paragraph(text, 16))
-	_column.add_child(UiStyle.label("E ou clic : fermer", 13, UiStyle.DIM))
+	_column.add_child(UiStyle.label("%s ou clic : fermer" % KeyBindings.text("use"), 13, UiStyle.DIM))
 	_left = seconds
 	visible = true

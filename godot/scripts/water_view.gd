@@ -4,7 +4,7 @@ class_name WaterView
 
 const WATER := preload("res://shaders/water.gdshader")
 const FACET_M := 24.0
-const ICE_COLOR := Color(0.82, 0.90, 0.95)
+const ICE_THICK_M := 0.3
 
 
 ## `world_size` : taille de la carte en mètres (x, z) ; `lakes` : voir DecorFile.
@@ -33,18 +33,18 @@ static func _surface(world_size: Vector2) -> MeshInstance3D:
 	return view
 
 
+## La glace qu'on voit suit celle qui porte (export_world.py, ice_boxes) : même rayon, même hauteur.
 static func _ice(lake: Dictionary) -> MeshInstance3D:
 	var disc := CylinderMesh.new()
-	disc.top_radius = lake.radius_m * 1.05
-	disc.bottom_radius = lake.radius_m * 1.05
-	disc.height = 0.3
-	disc.radial_segments = 14
+	disc.top_radius = lake.ice_radius_m
+	disc.bottom_radius = lake.ice_radius_m
+	disc.height = ICE_THICK_M
+	disc.radial_segments = 72
 	disc.rings = 1
 	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/flat.gdshader")
-	material.set_shader_parameter("albedo", ICE_COLOR)
+	material.shader = preload("res://shaders/ice.gdshader")
 	var view := MeshInstance3D.new()
 	view.mesh = disc
 	view.material_override = material
-	view.position = Vector3(lake.center[0], 0.1, lake.center[1])
+	view.position = Vector3(lake.center[0], lake.ice_top_m - ICE_THICK_M / 2.0, lake.center[1])
 	return view

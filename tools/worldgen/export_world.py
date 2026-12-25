@@ -25,6 +25,7 @@ OUTPUT = HERE / "output"
 from dry_run import build  # noqa: E402
 from export_decor import add_labeled  # noqa: E402
 from odyssee_world import blockout, blockout_plan  # noqa: E402
+from odyssee_world.climate import climate_section  # noqa: E402
 from odyssee_world.decor_colliders import decor_colliders, decor_loot  # noqa: E402
 from odyssee_world.fauna import territories  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
@@ -35,6 +36,7 @@ UNITS_PER_METER = 256
 CHUNK_QUADS = 64
 KIND_SPAWN, KIND_PLACE, KIND_CAVE, KIND_LOOT, KIND_BOSS, KIND_HERD = 0, 1, 2, 3, 4, 5
 SHAPES = {"cube": 0, "cylinder": 1}
+ICE_DEEP_M = 4.5  # sous le fond du lac : personne ne passe sous la glace
 
 
 # --- Unités de la simulation (comme net::quantizePosition et net::quantizeYaw) ----------------
@@ -120,6 +122,13 @@ def decor_boxes(instances, elements, ground):
     """Les volumes du décor solide, marqués « décor »."""
     return [([units(v) for v in center], [max(1, units(v / 2)) for v in size], yaw_units(yaw), SHAPES[shape], 1)
             for center, size, yaw, shape in decor_colliders(instances, elements, ground)]
+
+
+def ice_boxes(lakes):
+    """La glace des lacs gelés : un disque plein, du fond à la surface, sur lequel on marche."""
+    return [([units(lake["center"][0]), units(lake["center"][1]), units((lake["ice_top_m"] - ICE_DEEP_M) / 2)],
+             [units(lake["ice_radius_m"]), units(lake["ice_radius_m"]), units((lake["ice_top_m"] + ICE_DEEP_M) / 2)],
+             0, SHAPES["cylinder"], 1) for lake in lakes if lake.get("frozen")]
 
 
 def boxes_section(boxes):
@@ -229,12 +238,13 @@ def main():
 
     quads = hole_quads(plan.holes, raw.shape)
     instances, elements = decor_plan()
-    boxes = collision_boxes(plan) + decor_boxes(instances, elements, exact)
+    boxes = collision_boxes(plan) + decor_boxes(instances, elements, exact) + ice_boxes(layout.data["water"]["lakes"])
     found = markers(layout, plan, meta, exact)
     found += [(KIND_LOOT, *spot) for spot in decor_loot(instances, elements, exact)]
     found += herds(layout, exact)
     data = world_file([(b"TERR", terrain_section(raw)), (b"HOLE", holes_section(quads)),
-                       (b"BOXS", boxes_section(boxes)), (b"MARK", markers_section(found))])
+                       (b"BOXS", boxes_section(boxes)), (b"MARK", markers_section(found)),
+                       (b"CLIM", climate_section(layout, exact))])
     (OUTPUT / "odyssee.world").write_bytes(data)
     print(f"Fichier monde : {raw.shape[1] - 1} x {raw.shape[0] - 1} cases, {len(quads)} cases "
           f"percées, {len(boxes)} blocs, {len(found)} marqueurs ; "

@@ -160,6 +160,7 @@ def _barricade(side):
             parts.append(box(f"barriere_{side}_{z}_{k}", (0.07, 0.6, 0.25), red if k % 2 else white,
                              location=(x, y0 - 1.5 + k * 0.6, DECK + z)))
     for y in (-1.3, 1.3):
+        parts.append(box(f"entretoise_{side}_{y}", (0.5, 0.07, 0.07), flat_material("metal_sombre"), location=(x, y0 + y, DECK + 0.6)))
         for lean in (-18, 18):
             parts.append(box(f"pied_{side}_{y}_{lean}", (0.07, 0.07, 1.3), flat_material("metal_sombre"),
                              location=(x + lean / 90, y0 + y, DECK + 0.65), rotation_deg=(0, -lean, 0)))
@@ -188,7 +189,9 @@ def _rubble():
         for turn in (0, 180):
             piece = rock(f"bloc_{i}_{turn}", size, stone, count=12, base=0.8, facets=0.2, seed=i)
             piece.location = at
-            parts += posed([piece], (0, 0, turn), (0, 0, 0))
+            heap = rock(f"tas_{i}_{turn}", (size[0] * 1.5, size[1] * 1.5, at[2] * 0.62), stone, count=12, base=0.8, facets=0.2, seed=50 + i)
+            heap.location = (at[0], at[1], at[2] / 2)  # le tas noyé qui le porte
+            parts += posed([piece, heap], (0, 0, turn), (0, 0, 0))
     return parts
 
 
@@ -201,10 +204,10 @@ def _ivy():
     for i in range(14):
         side, y = rng.choice((-1, 1)), rng.choice((-1, 1))
         x, drop = side * rng.uniform(8.5, 20.0), rng.uniform(0.6, 2.2)
-        for k in range(int(drop / 0.35)):
-            parts.append(blob(f"lierre_{i}_{k}", rng.uniform(0.2, 0.34) * (1 - k * 0.09), leaves[rng.randrange(3)],
-                              scale=(1.1, 0.4, 0.9), location=(x + rng.uniform(-0.15, 0.15), y * (WIDTH / 2 + 0.06),
-                                                              DECK + 0.1 - k * 0.35)))
+        for k in range(int(drop / 0.28)):
+            parts.append(blob(f"lierre_{i}_{k}", rng.uniform(0.2, 0.34) * (1 - k * 0.07), leaves[rng.randrange(3)],
+                              scale=(1.1, 0.4, 0.9), location=(x + rng.uniform(-0.08, 0.08), y * (WIDTH / 2 + 0.06),
+                                                              DECK + 0.1 - k * 0.28)))
     for i in range(16):
         side, y = rng.choice((-1, 1)), rng.choice((-1, 1))
         parts.append(blob(f"mousse_{i}", rng.uniform(0.25, 0.55), moss[i % 2], scale=(1.5, 0.8, 0.07),

@@ -19,21 +19,33 @@ add_library(odyssee_server_core STATIC
     src/GameWorldStory.cpp
     src/GameWorldMap.cpp
     src/GameWorldStations.cpp
+    src/GameWorldSky.cpp
+    src/GameWorldNotes.cpp
     src/StoryLoading.cpp
     src/InputQueue.cpp
     src/Inventory.cpp
     src/ItemUse.cpp
     src/Magazines.cpp
     src/IpRateLimiter.cpp
+    src/HostOrders.cpp
     src/ShutdownSignals.cpp
     src/SipHash.cpp
     src/TokenBucket.cpp
     src/Vitals.cpp
+    src/boss/BossLair.cpp
+    src/boss/BossBody.cpp
     src/boss/BossMotion.cpp
+    src/boss/BossSenses.cpp
+    src/boss/BrawlerBlows.cpp
+    src/boss/BrawlerBrain.cpp
+    src/boss/sheets/BrawlerSheets.cpp
+    src/boss/sheets/Decontamineur.cpp
+    src/boss/sheets/Foreur.cpp
+    src/boss/sheets/Fourgon.cpp
+    src/boss/sheets/Mere.cpp
     src/boss/SentinelAttacks.cpp
     src/boss/SentinelBrain.cpp
     src/boss/Sight.cpp
-    src/boss/WaitingBoss.cpp
     src/boss/WeaponReach.cpp
     src/boss/WeaponStrike.cpp
     src/death/Death.cpp
@@ -50,6 +62,9 @@ add_library(odyssee_server_core STATIC
     src/exploration/WorldMap.cpp
     src/persistence/SaveStore.cpp
     src/persistence/Sqlite.cpp
+    src/sky/Sky.cpp
+    src/survival/Exposure.cpp
+    src/survival/GasMask.cpp
     src/stations/StationField.cpp
     src/story/ClueField.cpp
     src/story/ClueReading.cpp

@@ -57,8 +57,13 @@ if(ODYSSEE_BUILD_SERVER)
     test_story_world.cpp
     test_exploration.cpp
         test_boss.cpp
+        test_brawlers.cpp
+    test_boss_ground.cpp
         test_fauna.cpp
         test_stations.cpp
+        test_sky.cpp
+        test_exposure.cpp
+        test_notebook.cpp
         test_ecs.cpp
         test_vitals.cpp
     test_water.cpp

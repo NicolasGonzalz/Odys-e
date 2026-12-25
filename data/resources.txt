@@ -100,6 +100,7 @@ shape = crate
 item = cloth 2
 hits = 3
 hit_ticks = 10
+bonus = mask_filter 1 15
 regrow = 36000
 abundance = 0
 
@@ -122,6 +123,7 @@ shape = cabinet
 item = bandage 1
 hits = 3
 hit_ticks = 15
+bonus = mask_filter 1 25
 regrow = 36000
 abundance = 0
 
@@ -170,6 +172,7 @@ hits = 2
 hit_ticks = 40
 tool = crowbar 12 20
 bonus = pistol 1 4
+bonus = mask_filter 1 20
 regrow = 36000
 abundance = 0
 
@@ -182,5 +185,6 @@ hit_ticks = 50
 tool = crowbar 8 25
 bonus = pistol 1 15
 bonus = shotgun 1 10
+bonus = gas_mask 1 10
 regrow = 36000
 abundance = 0

@@ -34,8 +34,11 @@ net::PlayerLook GameWorld::lookOf(const PlayerControl& control) const {
     const Inventory* inventory = inventoryOf(control.id);
     const std::size_t slot = control.lastCommand.heldSlot;
     const bool holds = inventory && slot < inventory->slots.size() && inventory->slots[slot].count > 0;
+    const auto exposure = exposureOf(control.id);
+    const bool masked = exposure && exposure->mask.worn;
     return net::PlayerLook{control.id, control.survivor ? control.survivor->value : net::kNoSurvivor,
-                           holds ? inventory->slots[slot].item : net::kEmptyHands, control.name};
+                           holds ? inventory->slots[slot].item : net::kEmptyHands,
+                           masked, control.name};
 }
 
 } // namespace odyssee::server

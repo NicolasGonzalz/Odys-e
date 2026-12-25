@@ -1,5 +1,8 @@
 #pragma once
 
+#include "odyssee/sim/Enclosure.hpp"
+
+#include <array>
 #include <cstdint>
 
 namespace odyssee::sim {
@@ -34,6 +37,13 @@ class Terrain {
     [[nodiscard]] virtual bool isSolid(std::int32_t /*x*/, std::int32_t /*y*/,
                                        std::int32_t /*bottom*/, std::int32_t /*top*/) const {
         return false;
+    }
+
+    /// L'arène fermée où se tiennent ces pieds : son bord est un mur pour qui est dedans, pas pour qui y
+    /// entre. nullptr le reste du temps.
+    [[nodiscard]] virtual const Enclosure*
+    enclosureAround(const std::array<std::int32_t, 3>& /*feet*/) const {
+        return nullptr;
     }
 };
 

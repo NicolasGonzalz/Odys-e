@@ -443,3 +443,36 @@ stack = 10
 category = consumable
 model = ressources/viande_gibier_cuite
 eat = 45
+
+# --- Froid et gaz toxique (docs/GAMEPLAY.md § 8) ------------------------------------------------
+# Ajouté en fin de fichier : le rang d'un objet est son numéro sur le réseau.
+#   warmth : vêtement chaud : degrés gagnés dès qu'il est dans le sac (0 à 40)
+#   mask   : 1 pour un masque à gaz, mis et enlevé avec G
+#   filter : charge rendue au masque, en points de %, quand la cartouche en place est vide
+
+[item charcoal]
+name = Charbon de bois
+stack = 40
+category = resource
+model = ressources/charbon
+
+[item gas_mask]
+name = Masque à gaz
+stack = 1
+category = equipment
+model = objets/masque_gaz
+mask = 1
+
+[item mask_filter]
+name = Cartouche filtrante
+stack = 10
+category = consumable
+model = objets/cartouche_filtrante
+filter = 100
+
+[item warm_coat]
+name = Manteau de peau
+stack = 1
+category = equipment
+model = objets/manteau
+warmth = 16

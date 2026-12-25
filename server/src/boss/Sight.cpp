@@ -10,9 +10,11 @@ namespace {
 constexpr double kSampleStep = 0.5;  ///< mètres entre deux points testés
 constexpr double kIgnoredEnd = 0.75; ///< autour de la cible : ce qu'elle touche ne la cache pas
 
+/// Ni dans un volume, ni dans la terre. Sous le relief, on n'est à l'air libre que dans une grotte ou une cave : là, il y a un
+/// sol en dessous.
 bool isFree(const sim::Terrain& terrain, const Spot& spot) {
     const auto at = toUnits(spot);
-    return terrain.groundHeight(at[0], at[1]) <= at[2] &&
+    return terrain.groundBelow(at[0], at[1], at[2] + 8) != sim::kNoGround &&
            !terrain.isSolid(at[0], at[1], at[2] - 8, at[2] + 8);
 }
 
@@ -35,8 +37,8 @@ Spot chestOf(const Fighter& fighter) {
     return {fighter.feet.x, fighter.feet.y, fighter.feet.z + (fighter.crouched ? 0.6 : 1.3)};
 }
 
-bool canSee(const Sentinel& boss, const Fighter& fighter, const sim::Terrain& terrain) {
-    const Spot eye{boss.at.x, boss.at.y, boss.at.z + kEyeHeight};
+bool canSee(const Boss& boss, const Fighter& fighter, const sim::Terrain& terrain) {
+    const Spot eye{boss.at.x, boss.at.y, boss.at.z + boss.shape.eye};
     return isClear(terrain, eye, chestOf(fighter));
 }
 

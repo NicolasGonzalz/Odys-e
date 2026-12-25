@@ -166,10 +166,10 @@ def _totem():
     x, y = 11.5, -7.5
     lean = (6, -4, 0)
     return [box("totem_pied", (0.35, 0.35, 6.0), steel, location=(x, y, 3.0), rotation_deg=lean),
-            box("totem_panneau", (0.3, 1.8, 2.2), white, location=(x + 0.3, y - 0.2, 6.2), rotation_deg=lean),
-            box("totem_logo", (0.32, 1.5, 0.7), red, location=(x + 0.35, y - 0.2, 6.8), rotation_deg=lean),
+            box("totem_panneau", (0.3, 1.8, 2.2), white, location=(x + 0.02, y - 0.3, 6.2), rotation_deg=lean),
+            box("totem_logo", (0.32, 1.5, 0.7), red, location=(x + 0.04, y - 0.36, 6.8), rotation_deg=lean),
             *[box(f"totem_prix_{i}", (0.32, 1.4, 0.22), flat_material("metal_sombre"),
-                  location=(x + 0.32, y - 0.25, 5.9 - 0.35 * i), rotation_deg=lean) for i in range(3)]]
+                  location=(x + 0.05, y - 0.27, 5.9 - 0.35 * i), rotation_deg=lean) for i in range(3)]]
 
 
 def _junk():

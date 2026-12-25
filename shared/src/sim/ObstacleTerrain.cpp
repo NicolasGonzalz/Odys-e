@@ -28,6 +28,12 @@ bool ObstacleTerrain::isSolid(std::int32_t x, std::int32_t y, std::int32_t botto
     });
 }
 
+const Enclosure* ObstacleTerrain::enclosureAround(const std::array<std::int32_t, 3>& feet) const {
+    const auto found = std::ranges::find_if(
+        _enclosures, [&](const Enclosure& enclosure) { return enclosure.holds(feet); });
+    return found == _enclosures.end() ? nullptr : &*found;
+}
+
 bool ObstacleTerrain::touches(const Obstacle& obstacle, std::int32_t x, std::int32_t y) const {
     const std::int64_t reach = std::int64_t{obstacle.radius} + _clearance;
     const std::int64_t dx = std::int64_t{x} - obstacle.x;

@@ -29,6 +29,8 @@ GAP_M = (0.6, 5.0)    # passage entre deux immeubles
 SIDE_CHANCE = 0.75    # immeuble sur les petits côtés de l'îlot
 MAX_SLOPE_DEG = 12
 
+MAX_DROP_M = 2.7  # les immeubles descendent à 3 m sous leur centre
+
 
 def generate_buildings(layout, terrain, seed, zone_id="ville"):
     x0, y0, x1, y1 = bounds(layout.zones[zone_id]["polygon"])
@@ -112,6 +114,8 @@ def _fits(building, layout, terrain, zone_id):
                                            for sx in (-1, 1) for sy in (-1, 1)]
     if building.element in SHOPS and any(abs(terrain.height(x, y) - building.z) > SHOP_FLAT_M for x, y in points):
         return False
+    if any(building.z - terrain.height(x, y) > MAX_DROP_M for x, y in points):
+        return False  # un coin flotterait au-dessus de la pente
     return (terrain.slope_deg(building.x, building.y) <= MAX_SLOPE_DEG
             and all(_buildable(x, y, layout, terrain, zone_id) for x, y in points)
             and not layout.inside_place(building.x, building.y, math.hypot(width, depth) / 2))

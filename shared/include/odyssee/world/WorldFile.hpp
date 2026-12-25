@@ -1,5 +1,7 @@
 #pragma once
 
+#include "odyssee/world/Climate.hpp"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -107,6 +109,7 @@ struct WorldFile {
     std::vector<QuadCoord> holes;
     std::vector<CollisionBox> boxes;
     std::vector<Marker> markers;
+    Climate climate;
     /// Empreinte du fichier lu (fingerprintOf ; rempli par decodeWorldFile, pas écrit dans le
     /// fichier). Le serveur l'annonce, le client vérifie qu'il a la même carte.
     std::uint64_t fingerprint = 0;
@@ -126,6 +129,7 @@ enum class WorldFileError : std::uint8_t {
     BadHoles,
     BadBoxes,
     BadMarkers,
+    BadClimate,
 };
 
 [[nodiscard]] const char* describe(WorldFileError error);

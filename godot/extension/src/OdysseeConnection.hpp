@@ -4,6 +4,8 @@
 
 #include "OdysseeWorld.hpp"
 
+#include "odyssee/net/GameEvents.hpp"
+#include "odyssee/sim/Enclosure.hpp"
 #include "odyssee/client/Interpolation.hpp"
 #include "odyssee/client/ServerLink.hpp"
 #include "odyssee/net/GameEvents.hpp"
@@ -16,6 +18,7 @@
 #include <godot_cpp/variant/string.hpp>
 
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <vector>
 
@@ -67,6 +70,9 @@ class OdysseeConnection : public ::godot::RefCounted {
     [[nodiscard]] std::uint64_t snapshotVersion() const { return _snapshotVersion; }
     /// Change à chaque connexion : la prédiction repart de zéro.
     [[nodiscard]] std::uint32_t sessionId() const { return _sessionId; }
+    /// Les arènes de boss fermées en ce moment, par espèce : la prédiction bute sur leur bord comme le serveur.
+    void setArena(const net::ArenaState& arena);
+    [[nodiscard]] std::vector<sim::Enclosure> enclosures() const;
     void sendInputs(const net::InputBatch& batch);
     bool sendEvent(const net::GameEvent& event);
     [[nodiscard]] std::vector<net::GameEvent> takeEvents();
@@ -90,6 +96,7 @@ class OdysseeConnection : public ::godot::RefCounted {
     client::Interpolation _remote;
     std::uint64_t _snapshotVersion = 0;
     std::uint32_t _sessionId = 0;
+    std::map<std::uint8_t, sim::Enclosure> _enclosures;
     State _state = OFFLINE;
     ::godot::String _status;
 };

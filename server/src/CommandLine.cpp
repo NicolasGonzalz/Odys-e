@@ -79,14 +79,22 @@ bool isTextOption(std::string_view arg) {
            arg == "--trial";
 }
 
-/// Lit « x,y » (mètres entiers) : où commence une partie d'essai.
+/// Lit « x,y » (mètres entiers) : où commence une partie d'essai ; « x,y,h » : et à quelle heure.
 bool applyTrial(std::string_view value, Options& options) {
     const std::size_t comma = value.find(',');
     if (comma == std::string_view::npos) {
         return false;
     }
     const auto x = parseUnsigned(value.substr(0, comma));
-    const auto y = parseUnsigned(value.substr(comma + 1));
+    std::string_view rest = value.substr(comma + 1);
+    if (const std::size_t second = rest.find(','); second != std::string_view::npos) {
+        options.trialHour = parseUnsigned(rest.substr(second + 1));
+        rest = rest.substr(0, second);
+        if (!options.trialHour || *options.trialHour > 23) {
+            return false;
+        }
+    }
+    const auto y = parseUnsigned(rest);
     if (!x || !y) {
         return false;
     }
@@ -160,14 +168,14 @@ std::optional<Options> parseCommandLine(std::span<const std::string_view> args) 
 
 std::string usage(std::string_view programName) {
     return std::format(
-        "Usage : {} [--verbose] [--world fichier] [--data dossier] [--trial x,y] [--invite code] "
+        "Usage : {} [--verbose] [--world fichier] [--data dossier] [--trial x,y[,heure]] [--invite code] "
         "[--save fichier | --no-save] [--stop-on-stdin-close] [--lag ms] [--jitter ms] [--loss %] [--dup %] [port]\n"
         "  --verbose      affiche les messages de debug\n"
         "  --world f      carte à charger (fichier .world) ; sans elle, sol plat\n"
         "  --data d       dossier des données (items, recettes, ressources) ; défaut :\n"
         "                 data/ à côté du serveur, sinon celui du dossier courant\n"
         "  --trial x,y    partie d'essai : les joueurs apparaissent là (en mètres), armés ;\n"
-        "                 rien n'est sauvegardé\n"
+        "                 x,y,22 : à 22 h ; rien n'est sauvegardé\n"
         "  --invite code  code d'invitation exigé des joueurs (lettres et chiffres,\n"
         "                 32 au plus) ; sans lui, le serveur est ouvert à tous\n"
         "  --save f       base où le monde est sauvegardé (défaut : odyssee_monde.sqlite,\n"

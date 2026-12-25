@@ -3,6 +3,7 @@
 // et reçoivent l'état du monde (T026).
 #include "ConnectionService.hpp"
 #include "GameStep.hpp"
+#include "HostOrders.hpp"
 #include "GameWorld.hpp"
 #include "Server.hpp"
 #include "persistence/SaveStore.hpp"
@@ -90,6 +91,7 @@ struct Match {
     ConnectionService service;
     GameWorld world;
     Tick serverTick = 0;
+    bool paused = false;
     Clock::time_point now = Clock::now();
 
     explicit Match(NetworkConditions network = {}, ConnectionService::Limits limits = {})
@@ -101,7 +103,7 @@ struct Match {
                 client->step(now);
             }
             std::this_thread::sleep_for(1ms); // laisse les paquets arriver
-            server::stepGame(service, world, ++serverTick, now);
+            server::stepGame(service, world, ++serverTick, now, paused);
             std::this_thread::sleep_for(1ms);
             now += kTickDuration;
         }
@@ -168,6 +170,39 @@ TEST_CASE("Partie : le serveur déplace le joueur selon ses inputs (simulation p
     CHECK(now->position[2] == start[2]);
     CHECK(ana.latest->self.velocity[1] == sim::kDefaultTuning.walkSpeed);
     CHECK(ana.latest->self.stamina == sim::kDefaultTuning.maxStamina);
+}
+
+TEST_CASE("Partie : en pause, le monde s'arrête mais le joueur reste connecté, puis tout reprend") {
+    Match match;
+    GameClient ana("Ana", match.service.port());
+    ana.yawDegrees = 90.0f;
+    match.connect(ana);
+    const auto id = *ana.link.playerId();
+    match.runUntil({&ana}, [&] { return ana.latest && ana.latest->lastProcessedInput > 10; });
+
+    match.paused = true;
+    const Tick pausedAt = match.serverTick;
+    match.runUntil({&ana}, [&] { return match.serverTick > pausedAt + 5; }); // les paquets en route arrivent
+    const auto held = ana.entity(id)->position;
+    match.runUntil({&ana}, [&] { return match.serverTick > pausedAt + 60; });
+    CHECK(ana.link.connected());
+    CHECK(ana.latest->serverTick > pausedAt + 40);
+    CHECK(ana.entity(id)->position == held);
+
+    match.paused = false;
+    match.runUntil({&ana}, [&] { return match.serverTick > pausedAt + 90; });
+    CHECK(ana.entity(id)->position[1] > held[1]);
+}
+
+TEST_CASE("Partie : le jeu qui a lancé le serveur le met en pause et demande une sauvegarde") {
+    server::Server hosted(0);
+    CHECK(server::applyHostOrder(hosted, "pause"));
+    CHECK(hosted.isPaused());
+    CHECK(server::applyHostOrder(hosted, "resume"));
+    CHECK_FALSE(hosted.isPaused());
+    CHECK(server::applyHostOrder(hosted, "save"));
+    CHECK(hosted.isSaveAsked());
+    CHECK_FALSE(server::applyHostOrder(hosted, "effacer"));
 }
 
 TEST_CASE("Partie : un joueur qui part disparaît des snapshots des autres") {

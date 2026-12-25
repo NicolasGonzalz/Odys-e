@@ -1,6 +1,6 @@
 #pragma once
 
-#include "boss/Boss.hpp"
+#include "boss/Brawler.hpp"
 
 #include "odyssee/data/AttackDef.hpp"
 #include "odyssee/net/GameEvents.hpp"
@@ -12,7 +12,7 @@
 
 namespace odyssee::server {
 
-/// Un coup de joueur qui atteint la Sentinelle.
+/// Un coup de joueur qui atteint un boss.
 struct BossStrike {
     std::int32_t damage = 0;
     net::BossHitKind kind = net::BossHitKind::Armor;
@@ -26,5 +26,12 @@ struct BossStrike {
                                                        const sim::PlayerState& player,
                                                        const data::AttackDef& attack,
                                                        const sim::Terrain& terrain);
+
+/// Le même coup contre un boss à fiche : selon sa peau (BrawlerSheet::armor, resistances) et l'endroit d'où il
+/// vient. Dans son point faible ouvert, tout passe ; un point faible toujours exposé en laisse passer un peu moins.
+[[nodiscard]] std::optional<BossStrike> strikeBrawler(const Brawler& boss,
+                                                      const sim::PlayerState& player,
+                                                      const data::AttackDef& attack,
+                                                      const sim::Terrain& terrain);
 
 } // namespace odyssee::server

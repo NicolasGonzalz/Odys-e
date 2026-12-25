@@ -17,5 +17,5 @@ def build():
                     rotation_deg=(0, TILT_DEG, 0), radius_top=0.06)
     arm = tube("crosse", [(0.86, 0, 5.6), (1.2, 0, 6.0), (1.8, 0, 5.9)], [0.05, 0.045, 0.04], metal,
                sides=5)
-    head = box("tete", (0.7, 0.28, 0.14), rust, location=(2.0, 0, 5.8), rotation_deg=(0, -12, 0))
+    head = box("tete", (0.7, 0.28, 0.14), rust, location=(2.0, 0, 5.9), rotation_deg=(0, -12, 0))
     return [base, mast, arm, head]

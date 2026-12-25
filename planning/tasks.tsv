@@ -6,7 +6,7 @@ T004	1	M0	nicolas	tech,shared	2	Logger commun	Module odyssee::log (niveaux, horo
 T005	1	M0	nicolas	infra	1	Vérifier la CI et le badge	CI verte sur main, badge dans le README.	fait
 T006	2	M0	nicolas	design,figma	4	Plan des zones (Figma)	Carte macro des 5 zones (docs/ZONES.md) : départ, zones dangereuses, emplacements des boss et artefacts.	a_faire
 T007	2	M0	nicolas	design,figma	3	Guide de style visuel (Figma)	Moodboard « retour à l'état sauvage », palette par zone, références de silhouettes low-poly.	a_faire
-T008	2	M0	nicolas	doc,gameplay	2	Construction, jour/nuit et météo	Choix documentés : type de construction, durée d'une journée, impact de la nuit.	a_faire
+T008	2	M0	nicolas	doc,gameplay	2	Construction, jour/nuit et météo	Choix documentés : type de construction, durée d'une journée, impact de la nuit.	fait
 T009	2	M0	both	doc,lore	3	Fiche détaillée de chaque zone	Pour chaque zone : ambiance, ressources, faune, ruines, indices, gardien, artefact.	fait
 T010	3	M0.5	ami	client,unreal,infra	3	Projet Unreal, version figée et Git LFS	Projet dans UnrealEngine/Odysse/, version d'Unreal notée dans le README, Git LFS et verrouillage fonctionnels pour les deux.	fait
 T011	3	M0.5	nicolas	client,unreal,shared	5	Plugin OdysseeNet embarquant odyssee_shared	Le plugin compile sous Windows ; un Blueprint appelle une fonction C++ qui utilise ByteWriter/ByteReader de shared.	fait
@@ -62,7 +62,7 @@ T051	20	M5	both	gameplay	6	Santé, faim, soif, endurance	Stats simulées par le 
 T052	20	M5	nicolas	gameplay	6	Mort, sac au sol et réapparition	Inventaire laissé sur place, récupérable ; réapparition au point de repos.	fait
 T053	21	M5	nicolas	server,data	10	Persistance SQLite	Joueurs, inventaires et modifications du monde sauvegardés et rechargés.	fait
 T054	21	M5	nicolas	tests	2	Test de redémarrage du serveur	Arrêt/redémarrage sans perte, automatisé.	fait
-T055	22	M5	nicolas	client,ui	8	Menu principal et serveur local intégré	Solo (serveur en arrière-plan), Rejoindre, Favoris, Héberger ; choix du survivant.	a_faire
+T055	22	M5	nicolas	client,ui	8	Menu principal et serveur local intégré	Solo (serveur en arrière-plan), Rejoindre, Favoris, Héberger ; choix du survivant.	fait
 T056	22	M5	nicolas	net,server	4	Codes d'invitation V1	Connexion refusée sans le bon code.	fait
 T057	23	M5	nicolas	tests,devlog	12	Playtest, corrections et sortie du MVP	Session de jeu avec des amis sur le homelab, bugs bloquants corrigés, post MVP.	a_faire
 T067	2	M0	both	site,devlog	4	Site de présentation (Vercel)	Site public sur odyssee-sage.vercel.app : accueil, univers et survivants, sans spoiler du mystère ; images reprises de art/.	fait
@@ -71,14 +71,14 @@ T069	2	M0	both	doc,gameplay	3	Conception des systèmes de jeu	docs/GAMEPLAY.md :
 T070	16	M4	ami	art,blender	2	Objet carte (Blender)	Carte vierge (seule la zone de départ dessinée) : .blend, .fbx et icône d'inventaire.	fait
 T071	15	M4	ami	art,blender	6	Postes d'artisanat (Blender)	Établi, forge et table de cartographie : modèles posables, .fbx et icônes.	fait
 T072	17	M4	nicolas	art,blender	8	Animations de combat	Animations de docs/GAMEPLAY.md § 7 (bras FPS + corps entier), intégrées dans Unreal.	a_faire
-T073	21	M4	nicolas	client,ui	3	Notifications du HUD	Messages courts de docs/GAMEPLAY.md § 6 : 3 au maximum, regroupés, sans interrompre le jeu.	a_faire
+T073	21	M4	nicolas	client,ui	3	Notifications du HUD	Messages courts de docs/GAMEPLAY.md § 6 : 3 au maximum, regroupés, sans interrompre le jeu.	fait
 T074	18	M4	nicolas	gameplay,net	6	Exploration et carte commune (serveur)	Chunks vus par joueur, report à une table de cartographie, carte commune sauvegardée avec le monde.	fait
-T075	21	M4	nicolas	client,ui,godot	6	Grande carte plein écran	Touche M : biomes dévoilés, chemins, points d'intérêt, position des joueurs ; pas de mini-carte.	a_faire
-T076	20	M5	nicolas	gameplay,client	4	Boussole du bracelet (ancien GPS)	Flèche vers le prochain point d'intérêt et détecteur de cocons, dans l'onglet Carte du bracelet ; recharge solaire (BRACELET.md).	a_faire
-T077	22	M5	nicolas	client,ui,server	6	Menu pause, touches et sauvegardes	Pause réelle en solo, touches modifiables, sauvegarder, charger, nouvelle partie ; sauvegarde automatique.	a_faire
-T078	21	M5	nicolas	gameplay,server,data	4	Carnet de survie	Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5).	a_faire
+T075	21	M4	nicolas	client,ui,godot	6	Grande carte plein écran	Touche M : biomes dévoilés, chemins, points d'intérêt, position des joueurs ; pas de mini-carte.	fait
+T076	20	M5	nicolas	gameplay,client	4	Boussole du bracelet (ancien GPS)	Flèche vers le prochain point d'intérêt et détecteur de cocons, dans l'onglet Carte du bracelet ; recharge solaire (BRACELET.md).	en_cours
+T077	22	M5	nicolas	client,ui,server	6	Menu pause, touches et sauvegardes	Pause réelle en solo, touches modifiables, sauvegarder, charger, nouvelle partie ; sauvegarde automatique.	fait
+T078	21	M5	nicolas	gameplay,server,data	4	Carnet de survie	Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5).	fait
 T079	21	M5	nicolas	art,blender,godot	6	Bracelet de stase : modèle et geste	Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi.	a_faire
-T080	22	M5	nicolas	client,ui,godot	10	Bracelet de stase : les cinq onglets	Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés.	a_faire
+T080	22	M5	nicolas	client,ui,godot	10	Bracelet de stase : les cinq onglets	Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés.	fait
 T082	6	M0.5	nicolas	doc,godot	2	Décision : client Godot en solo (ADR 0005)	ADR 0005 écrite ; docs et planning mis à jour pour le travail en solo sous Godot.	fait
 T083	6	M0.5	nicolas	client,godot,shared	6	Projet Godot et GDExtension	godot/ s'ouvre dans Godot 4 ; une GDExtension C++ compile shared/ sous Linux et Windows et répond depuis GDScript.	fait
 T084	7	M0.5	nicolas	client,godot,net	8	Connexion, déplacement et prédiction	Le client Godot se connecte au serveur, construit le terrain du fichier monde et y déplace le joueur avec la prédiction de shared/.	fait
@@ -104,5 +104,13 @@ T104	23	M5	nicolas	godot,art,data	8	Ville d'après l'image de référence	Rues i
 T105	23	M5	nicolas	godot,art,data	8	Terres noyées : décor et ambiance	Cinq grandes serres, village sur pilotis, marais et nénuphars, flore lumineuse, brume violette, nuages chimiques et spores (affichage) ; collisions exportées.	fait
 T106	23	M5	nicolas	godot,art,server	6	Boss des zones 2 et 3 à leur place	Mère des marais, Décontamineur et fourgon exportés en couleurs simples, posés par le serveur et visibles en jeu ; pas encore de combat.	fait
 T107	24	M5	nicolas	godot,art,server,data	10	Arènes des boss et accès à la neige	Cinq arènes en place avec leur boss (racines, place, cave, mine de glace, Grande Porte), neige et blizzard en zone 4 ; un joueur simulé atteint chaque arène et entre dans chaque grotte ; on ne tombe plus à travers les pentes.	fait
-T108	24	M5	nicolas	godot,server,art	10	Fermeture des arènes	Chaque arène se ferme quand le combat commence, avec son animation et ses sons (ronces, éboulement, barrières, blizzard) ; elle se rouvre à la victoire ou si tous meurent.	a_faire
+T108	24	M5	nicolas	godot,server,art	10	Fermeture des arènes	Chaque arène se ferme quand le combat commence, avec son animation et ses sons (ronces, éboulement, barrières, blizzard) ; elle se rouvre à la victoire ou si tous meurent.	fait
 T109	24	M5	nicolas	godot,art,data	8	Ville fluide et rues finies	Grands modèles remplacés au loin par des images plates (photographiées au chargement), soleil moins éblouissant, mares et flaques au lieu d’une nappe partout, bitume fissuré, bus, feux tricolores et caisses dans les rues.	fait
+T110	24	M5	nicolas	art,godot,data	8	Décor du Site des Portes	Avant-poste, hangars à fouiller, pylônes, camions et épaves enneigés posés d’après la planche ; la glace du lac porte les joueurs et se fissure ; un joueur simulé atteint l’avant-poste et les hangars.	fait
+T111	24	M5	nicolas	art	4	Modèles sans pièce en l’air ni face qui clignote	check_loose.py cherche les morceaux qui ne touchent rien, check_overlap.py les faces superposées ; une vingtaine de décors réparés, faces écartées à l’export, peau de la Mère fondue, camion refait, plus d’immeuble ni d’épave en l’air sur une pente.	fait
+T112	25	M5	nicolas	art,data,server,godot	14	Grand bunker de la montagne	Un très grand bunker creusé dans la montagne, suite de la trame après la zone 4 ; on y active un mécanisme (docs/ZONES.md). Indices et lore ensuite.	a_faire
+T113	25	M5	nicolas	server,data,godot,art	10	Muraille de la zone 5	La muraille est infranchissable, montagne comprise, puis tombe quand le mécanisme du bunker est activé ; état sauvegardé ; les bêtes de la zone 5 apparaissent alors dans tout le monde.	a_faire
+T114	25	M5	nicolas	art,data,godot	8	Décor des Terres noyées	Barrage fissuré et station de dispersion où l’on monte et entre, voitures noyées, racines géantes à lianes, parabole, pneus, lames rouges, nuages de spores jaune-vert, plus de bitume fissuré hors des rues ; un joueur simulé atteint la crête et les deux postes.	fait
+T115	25	M5	nicolas	server,data,net,gameplay	10	Ciel et air : jour, nuit, météo, froid, gaz	Journée de 40 min, cinq météos, sommeil à plusieurs, température ressentie, manteau, toxine, masque et cartouches ; sauvegardés, testés (docs/GAMEPLAY.md § 8).	fait
+T116	25	M5	nicolas	godot,art,ui	10	Ciel et air à l’écran	Soleil, lune et étoiles, pluie arrêtée par les toits, orage, blizzard ; givre, voile de gaz et masque sur la vue ; jauges, conseils et sons ; masque visible sur les autres ; torche et lampe éclairent.	fait
+T117	25	M5	nicolas	server,godot,art	16	Combat des quatre autres boss	Mère des marais, Décontamineur, fourgon et Foreur se battent : attaques, point faible, animations, effets et sons ; corps allongé, contournement des obstacles, vue et tirs sous terre ; dix minutes simulées dans chaque arène sans se coincer.	fait

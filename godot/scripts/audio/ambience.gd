@@ -63,9 +63,24 @@ func _outdoors(feet: Vector3, indoors: bool) -> Dictionary:
 	var cold := clampf((feet.y - COLD_FROM_M) / (COLD_AT_M - COLD_FROM_M), 0.0, 1.0)
 	mix["vent_froid"] = maxf(mix.get("vent_froid", 0.0), cold)
 	mix["oiseaux"] = mix.get("oiseaux", 0.0) * (1.0 - cold)
+	_add_sky(mix, cold, indoors)
 	for name: String in mix:
-		mix[name] *= INDOORS if indoors else 1.0
+		mix[name] *= INDOORS if indoors and name != "pluie_toit" else 1.0
 	return mix
+
+
+## La nuit, les grillons remplacent les oiseaux ; la pluie couvre tout, le vent se lève avec l'orage.
+func _add_sky(mix: Dictionary, cold: float, indoors: bool) -> void:
+	var dark := Game.sky.darkness()
+	var freezing: float = Zones.shares(Game.motion.get_feet_position(), 60.0).get(SnowAir.ZONE, 0.0)
+	var rain := Game.sky.rain * (1.0 - freezing)
+	mix["oiseaux"] *= (1.0 - dark) * (1.0 - 0.8 * Game.sky.rain)
+	mix["foret"] = mix.get("foret", 0.0) * (1.0 - 0.6 * dark)
+	mix["nuit"] = dark * (1.0 - cold) * (1.0 - rain) * 0.8
+	mix["pluie"] = rain * (0.6 if indoors else 1.0)
+	mix["pluie_toit"] = rain if indoors else 0.0
+	mix["vent"] = minf(1.0, mix.get("vent", 0.0) + 0.5 * Game.sky.storm)
+	mix["vent_froid"] = maxf(mix["vent_froid"], freezing * maxf(Game.sky.rain, Game.sky.storm))
 
 
 ## La boucle démarre à un endroit au hasard, en silence, la première fois qu'on en a besoin.

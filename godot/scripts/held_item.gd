@@ -274,6 +274,7 @@ func _show_item(key: String) -> void:
 		_left_arm.shape(_grip.left_hand, Transform3D.IDENTITY)
 	if model:
 		_tool = _grip.object
+		HeldLight.add_to(_tool, key)
 		_hand.add_child(_tool)
 		Sounds.play_self("sort_objet", -4.0)
 	for part: GeometryInstance3D in _hand.find_children("*", "GeometryInstance3D", true, false):

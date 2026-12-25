@@ -1,6 +1,6 @@
 class_name InputActions
 ## Les touches du jeu. Déplacements en touches physiques (ZQSD sur un clavier AZERTY, WASD sur un
-## QWERTY, sans rien changer) ; raccourcis du bracelet et R (recharger) d'après la lettre écrite sur la touche.
+## QWERTY, sans rien changer) ; le joueur peut les changer (KeyBindings) ; raccourcis du bracelet et R (recharger) d'après la lettre écrite sur la touche.
 
 const KEYS := {
 	"move_forward": [KEY_W],
@@ -28,6 +28,7 @@ const LETTERS := {
 	"bracelet_story": KEY_J,
 	"bracelet_map": KEY_M,
 	"reload": KEY_R,
+	"mask": KEY_G,
 }
 
 const MOUSE_BUTTONS := {
@@ -37,24 +38,21 @@ const MOUSE_BUTTONS := {
 
 
 static func install() -> void:
-	for action: String in KEYS:
-		_add_action(action)
-		for key: Key in KEYS[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = key
-			InputMap.action_add_event(action, event)
-	for action: String in LETTERS:
-		_add_action(action)
-		var letter := InputEventKey.new()
-		letter.keycode = LETTERS[action]
-		InputMap.action_add_event(action, letter)
-	for action: String in MOUSE_BUTTONS:
-		_add_action(action)
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTONS[action]
-		InputMap.action_add_event(action, event)
+	for action: String in KEYS.keys() + LETTERS.keys() + MOUSE_BUTTONS.keys():
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		InputMap.action_add_event(action, default_event(action))
+	KeyBindings.restore()
 
 
-static func _add_action(action: String) -> void:
-	if not InputMap.has_action(action):
-		InputMap.add_action(action)
+static func default_event(action: String) -> InputEvent:
+	if MOUSE_BUTTONS.has(action):
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTONS[action]
+		return click
+	var key := InputEventKey.new()
+	if LETTERS.has(action):
+		key.keycode = LETTERS[action]
+	else:
+		key.physical_keycode = KEYS[action][0]
+	return key

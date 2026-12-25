@@ -3,10 +3,10 @@
 > Fichier généré par `scripts/planning.py render` depuis `planning/tasks.tsv` et `planning/milestones.tsv`.
 > Pour modifier le planning : éditer les TSV, puis relancer le script.
 
-- **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 24 (2 mai 2027)
+- **Début :** lundi 16 nov. 2026 · **Fin prévue du MVP :** semaine 25 (9 mai 2027)
 - **Équipe :** Nicolas, seul depuis décembre 2026 (code, art, carte) — voir [TEAM.md](TEAM.md)
 - **Rythme :** ~12 h/semaine pour Nicolas (10–15 h), objectifs fixés semaine par semaine
-- **Charge totale :** 540 h, 107 tâches
+- **Charge totale :** 620 h, 115 tâches
 - **Suivi au quotidien :** GitHub Issues + Project (une issue par tâche)
 
 ## Règles du jeu
@@ -33,13 +33,13 @@
 
 | Jalon | Tâches faites | Heures faites | En cours |
 |---|---|---|---|
-| M0 — Conception & fondations | 8 / 11 | 22 / 31 h | — |
+| M0 — Conception & fondations | 9 / 11 | 24 / 31 h | — |
 | M0.5 — Passage à Godot | 13 / 18 | 60 / 78 h | T090 |
 | M1 — Premier contact réseau | 12 / 16 | 51 / 70 h | — |
 | M2 — Mouvement fluide | 6 / 9 | 24 / 39 h | — |
 | M3 — Zone de départ | 3 / 8 | 16 / 42 h | T039 |
-| M4 — Récolter, fabriquer, enquêter | 12 / 17 | 67 / 98 h | — |
-| M5 — Survivre & persister (MVP) | 20 / 28 | 122 / 182 h | — |
+| M4 — Récolter, fabriquer, enquêter | 14 / 17 | 76 / 98 h | — |
+| M5 — Survivre & persister (MVP) | 31 / 36 | 216 / 262 h | T076 |
 
 ☑ fait · ◐ en cours · ☐ à faire. L'état vient de la colonne `etat` de `planning/tasks.tsv`.
 
@@ -61,7 +61,7 @@
 |---|---|---|---|---|---|
 | ☐ | T006 | Nicolas | Plan des zones (Figma) | 4 | Carte macro des 5 zones (docs/ZONES.md) : départ, zones dangereuses, emplacements des boss et artefacts. |
 | ☐ | T007 | Nicolas | Guide de style visuel (Figma) | 3 | Moodboard « retour à l'état sauvage », palette par zone, références de silhouettes low-poly. |
-| ☐ | T008 | Nicolas | Construction, jour/nuit et météo | 2 | Choix documentés : type de construction, durée d'une journée, impact de la nuit. |
+| ☑ | T008 | Nicolas | Construction, jour/nuit et météo | 2 | Choix documentés : type de construction, durée d'une journée, impact de la nuit. |
 | ☑ | T009 | Les deux | Fiche détaillée de chaque zone | 3 | Pour chaque zone : ambiance, ressources, faune, ruines, indices, gardien, artefact. |
 | ☑ | T067 | Les deux | Site de présentation (Vercel) | 4 | Site public sur odyssee-sage.vercel.app : accueil, univers et survivants, sans spoiler du mystère ; images reprises de art/. |
 | ☑ | T069 | Les deux | Conception des systèmes de jeu | 3 | docs/GAMEPLAY.md : déplacement, artisanat (main, établi, forge), carte, GPS, menus, notifications, animations de combat. |
@@ -223,7 +223,7 @@
 |---|---|---|---|---|---|
 | ☑ | T051 | Les deux | Santé, faim, soif, endurance | 6 | Stats simulées par le serveur (Nicolas), HUD côté client (coéquipier). |
 | ☑ | T052 | Nicolas | Mort, sac au sol et réapparition | 6 | Inventaire laissé sur place, récupérable ; réapparition au point de repos. |
-| ☐ | T076 | Nicolas | Boussole du bracelet (ancien GPS) | 4 | Flèche vers le prochain point d'intérêt et détecteur de cocons, dans l'onglet Carte du bracelet ; recharge solaire (BRACELET.md). |
+| ◐ | T076 | Nicolas | Boussole du bracelet (ancien GPS) | 4 | Flèche vers le prochain point d'intérêt et détecteur de cocons, dans l'onglet Carte du bracelet ; recharge solaire (BRACELET.md). |
 
 ### Semaine 21 — du 5 avr. 2027 · M4, M5 · Nicolas 31 h · Coéquipier 0 h
 
@@ -231,19 +231,19 @@
 |---|---|---|---|---|---|
 | ☑ | T053 | Nicolas | Persistance SQLite | 10 | Joueurs, inventaires et modifications du monde sauvegardés et rechargés. |
 | ☑ | T054 | Nicolas | Test de redémarrage du serveur | 2 | Arrêt/redémarrage sans perte, automatisé. |
-| ☐ | T073 | Nicolas | Notifications du HUD | 3 | Messages courts de docs/GAMEPLAY.md § 6 : 3 au maximum, regroupés, sans interrompre le jeu. |
-| ☐ | T075 | Nicolas | Grande carte plein écran | 6 | Touche M : biomes dévoilés, chemins, points d'intérêt, position des joueurs ; pas de mini-carte. |
-| ☐ | T078 | Nicolas | Carnet de survie | 4 | Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5). |
+| ☑ | T073 | Nicolas | Notifications du HUD | 3 | Messages courts de docs/GAMEPLAY.md § 6 : 3 au maximum, regroupés, sans interrompre le jeu. |
+| ☑ | T075 | Nicolas | Grande carte plein écran | 6 | Touche M : biomes dévoilés, chemins, points d'intérêt, position des joueurs ; pas de mini-carte. |
+| ☑ | T078 | Nicolas | Carnet de survie | 4 | Premières fois de chaque joueur (récolte, fabrication, repas) retenues, envoyées et sauvegardées ; onglet Survie du bracelet (BRACELET.md § 5). |
 | ☐ | T079 | Nicolas | Bracelet de stase : modèle et geste | 6 | Modèle du bracelet, animation « lever le poignet » en vue 1re personne, écran ou hologramme choisi. |
 
 ### Semaine 22 — du 12 avr. 2027 · M5 · Nicolas 82 h · Coéquipier 0 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
-| ☐ | T055 | Nicolas | Menu principal et serveur local intégré | 8 | Solo (serveur en arrière-plan), Rejoindre, Favoris, Héberger ; choix du survivant. |
+| ☑ | T055 | Nicolas | Menu principal et serveur local intégré | 8 | Solo (serveur en arrière-plan), Rejoindre, Favoris, Héberger ; choix du survivant. |
 | ☑ | T056 | Nicolas | Codes d'invitation V1 | 4 | Connexion refusée sans le bon code. |
-| ☐ | T077 | Nicolas | Menu pause, touches et sauvegardes | 6 | Pause réelle en solo, touches modifiables, sauvegarder, charger, nouvelle partie ; sauvegarde automatique. |
-| ☐ | T080 | Nicolas | Bracelet de stase : les cinq onglets | 10 | Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés. |
+| ☑ | T077 | Nicolas | Menu pause, touches et sauvegardes | 6 | Pause réelle en solo, touches modifiables, sauvegarder, charger, nouvelle partie ; sauvegarde automatique. |
+| ☑ | T080 | Nicolas | Bracelet de stase : les cinq onglets | 10 | Sac, Fabrication, Survie, Histoire (frise chronologique à trous), Carte, sur le bracelet ; le temps continue ; raccourcis décidés. |
 | ☑ | T081 | Nicolas | Dégâts des armes et vie des survivants | 3 | Chaque arme et outil a ses dégâts, son type (contondant, tranchant, perçant, balle), sa portée et sa cadence dans data/items.txt ; un survivant a 100 PV (docs/COMBAT.md). |
 | ☑ | T095 | Nicolas | La Sentinelle des Portes : combat | 12 | Modèle animé et sonorisé ; le serveur la fait vivre (réveil, déplacements, quatre attaques, surchauffe, mort) ; coups des joueurs avec leurs armes, barre de vie, coups reçus visibles (docs/BOSS.md). |
 | ☑ | T096 | Nicolas | Postes posés dans le monde | 8 | Établi, forge, feu, coffres et sac de couchage se posent avec un aperçu, se reprennent, servent à tous et sont sauvegardés ; les recettes d'établi et de forge marchent ; coffres ouverts à côté du sac. |
@@ -264,10 +264,23 @@
 | ☑ | T105 | Nicolas | Terres noyées : décor et ambiance | 8 | Cinq grandes serres, village sur pilotis, marais et nénuphars, flore lumineuse, brume violette, nuages chimiques et spores (affichage) ; collisions exportées. |
 | ☑ | T106 | Nicolas | Boss des zones 2 et 3 à leur place | 6 | Mère des marais, Décontamineur et fourgon exportés en couleurs simples, posés par le serveur et visibles en jeu ; pas encore de combat. |
 
-### Semaine 24 — du 26 avr. 2027 · M5 · Nicolas 28 h · Coéquipier 0 h
+### Semaine 24 — du 26 avr. 2027 · M5 · Nicolas 40 h · Coéquipier 0 h
 
 | | ID | Qui | Tâche | h | Fini quand |
 |---|---|---|---|---|---|
 | ☑ | T107 | Nicolas | Arènes des boss et accès à la neige | 10 | Cinq arènes en place avec leur boss (racines, place, cave, mine de glace, Grande Porte), neige et blizzard en zone 4 ; un joueur simulé atteint chaque arène et entre dans chaque grotte ; on ne tombe plus à travers les pentes. |
-| ☐ | T108 | Nicolas | Fermeture des arènes | 10 | Chaque arène se ferme quand le combat commence, avec son animation et ses sons (ronces, éboulement, barrières, blizzard) ; elle se rouvre à la victoire ou si tous meurent. |
+| ☑ | T108 | Nicolas | Fermeture des arènes | 10 | Chaque arène se ferme quand le combat commence, avec son animation et ses sons (ronces, éboulement, barrières, blizzard) ; elle se rouvre à la victoire ou si tous meurent. |
 | ☑ | T109 | Nicolas | Ville fluide et rues finies | 8 | Grands modèles remplacés au loin par des images plates (photographiées au chargement), soleil moins éblouissant, mares et flaques au lieu d’une nappe partout, bitume fissuré, bus, feux tricolores et caisses dans les rues. |
+| ☑ | T110 | Nicolas | Décor du Site des Portes | 8 | Avant-poste, hangars à fouiller, pylônes, camions et épaves enneigés posés d’après la planche ; la glace du lac porte les joueurs et se fissure ; un joueur simulé atteint l’avant-poste et les hangars. |
+| ☑ | T111 | Nicolas | Modèles sans pièce en l’air ni face qui clignote | 4 | check_loose.py cherche les morceaux qui ne touchent rien, check_overlap.py les faces superposées ; une vingtaine de décors réparés, faces écartées à l’export, peau de la Mère fondue, camion refait, plus d’immeuble ni d’épave en l’air sur une pente. |
+
+### Semaine 25 — du 3 mai 2027 · M5 · Nicolas 68 h · Coéquipier 0 h
+
+| | ID | Qui | Tâche | h | Fini quand |
+|---|---|---|---|---|---|
+| ☐ | T112 | Nicolas | Grand bunker de la montagne | 14 | Un très grand bunker creusé dans la montagne, suite de la trame après la zone 4 ; on y active un mécanisme (docs/ZONES.md). Indices et lore ensuite. |
+| ☐ | T113 | Nicolas | Muraille de la zone 5 | 10 | La muraille est infranchissable, montagne comprise, puis tombe quand le mécanisme du bunker est activé ; état sauvegardé ; les bêtes de la zone 5 apparaissent alors dans tout le monde. |
+| ☑ | T114 | Nicolas | Décor des Terres noyées | 8 | Barrage fissuré et station de dispersion où l’on monte et entre, voitures noyées, racines géantes à lianes, parabole, pneus, lames rouges, nuages de spores jaune-vert, plus de bitume fissuré hors des rues ; un joueur simulé atteint la crête et les deux postes. |
+| ☑ | T115 | Nicolas | Ciel et air : jour, nuit, météo, froid, gaz | 10 | Journée de 40 min, cinq météos, sommeil à plusieurs, température ressentie, manteau, toxine, masque et cartouches ; sauvegardés, testés (docs/GAMEPLAY.md § 8). |
+| ☑ | T116 | Nicolas | Ciel et air à l’écran | 10 | Soleil, lune et étoiles, pluie arrêtée par les toits, orage, blizzard ; givre, voile de gaz et masque sur la vue ; jauges, conseils et sons ; masque visible sur les autres ; torche et lampe éclairent. |
+| ☑ | T117 | Nicolas | Combat des quatre autres boss | 16 | Mère des marais, Décontamineur, fourgon et Foreur se battent : attaques, point faible, animations, effets et sons ; corps allongé, contournement des obstacles, vue et tirs sous terre ; dix minutes simulées dans chaque arène sans se coincer. |

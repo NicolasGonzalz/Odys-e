@@ -25,8 +25,9 @@ sys.path.insert(0, str(HERE))
 from lowpoly.export import export_figure, export_model, save_blend, save_palette  # noqa: E402
 from lowpoly.palette import bake  # noqa: E402
 from lowpoly.finish import dimensions, join, origin_at_base, smooth_by_angle, soften  # noqa: E402
-from lowpoly.foliage import apply_soft_normals, has_foliage, split_leaves  # noqa: E402
+from lowpoly.foliage import apply_soft_normals, face_soft_side, has_foliage, split_leaves  # noqa: E402
 from lowpoly.outline import ink_outline  # noqa: E402
+from lowpoly.overlap import separate_overlaps  # noqa: E402
 from lowpoly.preview import DEFAULT_VIEW, render_icon, render_preview  # noqa: E402
 from lowpoly.scene import reset_scene  # noqa: E402
 
@@ -69,6 +70,9 @@ def build_one(path):
     reset_scene()
     module = load_module(path)
     model = origin_at_base(join(module.build(), name), centered=getattr(module, "CENTERED", True))
+    if has_foliage(model):
+        face_soft_side(model.data)  # le sens des faces d'abord : seules celles qui regardent du même côté se gênent
+    separate_overlaps(model)
     if hasattr(module, "SOFT_DEG"):  # formes rondes : pans adoucis
         soften(model, module.SOFT_DEG)
     if hasattr(module, "SMOOTH_DEG"):  # plis légers fondus, arêtes franches gardées

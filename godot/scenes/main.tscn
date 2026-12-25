@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/terrain_view.gd" id="2"]
@@ -27,6 +27,14 @@
 [ext_resource type="Script" path="res://scripts/stations/station_hands.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/ui/station_prompt.gd" id="23"]
 [ext_resource type="Script" path="res://scripts/ui/craft_bar.gd" id="24"]
+[ext_resource type="Script" path="res://scripts/ui/notifications.gd" id="28"]
+[ext_resource type="Script" path="res://scripts/ui/compass.gd" id="29"]
+[ext_resource type="Script" path="res://scripts/ui/big_map.gd" id="30"]
+[ext_resource type="Script" path="res://scripts/ui/air_overlay.gd" id="31"]
+[ext_resource type="Script" path="res://scripts/audio/air_sounds.gd" id="32"]
+[ext_resource type="Script" path="res://scripts/ui/air_notices.gd" id="33"]
+[ext_resource type="Script" path="res://scripts/ui/sleep_overlay.gd" id="34"]
+[ext_resource type="Script" path="res://scripts/boss/arena_gates.gd" id="35"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.25, 0.47, 0.78, 1)
@@ -88,6 +96,9 @@ script = ExtResource("7")
 [node name="RemotePlayers" type="Node3D" parent="."]
 script = ExtResource("4")
 
+[node name="ArenaGates" type="Node3D" parent="."]
+script = ExtResource("35")
+
 [node name="Bosses" type="Node3D" parent="."]
 script = ExtResource("19")
 
@@ -108,7 +119,16 @@ script = ExtResource("17")
 [node name="EventSounds" type="Node" parent="."]
 script = ExtResource("18")
 
+[node name="AirSounds" type="Node" parent="."]
+script = ExtResource("32")
+
+[node name="AirNotices" type="Node" parent="."]
+script = ExtResource("33")
+
 [node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="AirOverlay" type="ColorRect" parent="Hud"]
+script = ExtResource("31")
 
 [node name="Hud" type="Control" parent="Hud"]
 script = ExtResource("8")
@@ -128,17 +148,29 @@ script = ExtResource("23")
 [node name="CraftBar" type="Control" parent="Hud"]
 script = ExtResource("24")
 
-[node name="PauseMenu" type="Control" parent="Hud"]
-script = ExtResource("10")
+[node name="Compass" type="Control" parent="Hud"]
+script = ExtResource("29")
 
 [node name="Bracelet" type="Control" parent="Hud"]
 script = ExtResource("9")
 
+[node name="BigMap" type="Control" parent="Hud"]
+script = ExtResource("30")
+
 [node name="StoryOverlay" type="Control" parent="Hud"]
 script = ExtResource("11")
 
+[node name="SleepOverlay" type="ColorRect" parent="Hud"]
+script = ExtResource("34")
+
 [node name="SurvivorChoice" type="Control" parent="Hud"]
 script = ExtResource("12")
+
+[node name="PauseMenu" type="Control" parent="Hud"]
+script = ExtResource("10")
+
+[node name="Notifications" type="VBoxContainer" parent="Hud"]
+script = ExtResource("28")
 
 [node name="ConnectionOverlay" type="Control" parent="Hud"]
 script = ExtResource("13")

@@ -34,6 +34,9 @@ ODYSSÉE
 
 Un monde solo peut être ouvert plus tard en coop : c'est le même format de sauvegarde.
 
+En place (T055, T077) : Solo avec ses mondes (nouvelle partie, charger), Rejoindre avec favoris,
+Héberger (code et adresses affichés), Options (commandes, image, son, jeu), et le menu pause.
+
 ## Serveur dédié sur le homelab (Proxmox)
 
 - **Conteneur LXC** Debian dédié (plus léger qu'une VM), IP fixe, nom `odyssee.lan`, service systemd `odyssee-server`.

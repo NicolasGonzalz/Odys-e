@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "mouvements")]
+sys.path[:0] = [str(HERE), str(HERE.parent / "mouvements"), str(HERE.parent)]
 EXPORTS = HERE.parents[1] / "exports" / "boss"
 
 import bpy  # noqa: E402
@@ -20,6 +20,8 @@ import bpy  # noqa: E402
 from clip import FPS  # noqa: E402
 from courbes import write_action  # noqa: E402
 from pose import Body  # noqa: E402
+from lowpoly.overlap import separate_overlaps  # noqa: E402
+from recoller import attach_loose  # noqa: E402
 from couleurs import SNOW, paint, simple_materials  # noqa: E402
 
 
@@ -30,6 +32,7 @@ def load(boss):
     add_bones(rig, boss.EXTRA_BONES)
     parts = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render and any(m.type == "ARMATURE" for m in o.modifiers)]
     model = join(parts)
+    print(f"pièces recollées : {attach_loose(model)}, faces écartées : {separate_overlaps(model)}")
     keep = {model, rig}
     for obj in [o for o in bpy.data.objects if o not in keep]:
         bpy.data.objects.remove(obj)
@@ -106,7 +109,7 @@ def main():
     model, rig = load(boss)
     print(f"modèle réuni : {time.monotonic() - started:.0f} s, {len(model.data.polygons)} faces", flush=True)
     simple_materials(boss.COLORS)
-    paint(model, boss.COLORS, max(v.co.z for v in model.data.vertices), getattr(boss, "TOP", (SNOW, 0.75)))
+    paint(model, boss.COLORS, max(v.co.z for v in model.data.vertices), getattr(boss, "TOP", (SNOW, 0.75)), getattr(boss, "MELTED", ()))
     animate(rig, boss.CLIPS, getattr(boss, "BODY", Body))
     print(f"mouvements : {time.monotonic() - started:.0f} s", flush=True)
     export(boss, name)

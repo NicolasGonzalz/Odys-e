@@ -39,6 +39,9 @@ category = tool
 | `drink` | non | consommable ou équipement : soif rendue, en points de % (0 à 100) |
 | `heal` | non | consommable ou équipement : vie rendue, en points de % (0 à 100) |
 | `hurt` | non | consommable ou équipement : vie perdue (cru, sale), en points de % (0 à 100) ; ne tue pas |
+| `warmth` | non | vêtement porté dans le sac : °C gagnés, 0 à 40 (le plus chaud seul compte) |
+| `mask` | non | `1` : masque à gaz |
+| `filter` | non | cartouche filtrante : ce qu'elle rend au masque, en % (0 à 100) |
 | `leaves` | non | récipient (`stack = 1`) : l'objet qui reste une fois consommé |
 | `fill` | non | récipient (`stack = 1`) : l'objet qu'il devient, rempli face à l'eau |
 

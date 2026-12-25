@@ -26,5 +26,5 @@ def build():
                 parts[-1].location = (x + width / 2, rng.uniform(-0.04, 0.04), course * 0.3)
             x += width + 0.03
     moss = flat_material("mousse")
-    parts.append(blob("mousse", 0.4, moss, scale=(2.2, 0.7, 0.3), location=(-0.6, 0.0, 0.95)))
+    parts.append(blob("mousse", 0.4, moss, scale=(2.2, 0.7, 0.3), location=(-0.6, 0.0, 0.78)))
     return parts

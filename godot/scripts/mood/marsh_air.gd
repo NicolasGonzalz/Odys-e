@@ -8,6 +8,8 @@ const LISTEN_SECONDS := 0.4
 const SEEN_M := 130.0 # la brume volumétrique ne va pas plus loin
 const VIOLET := Color(0.80, 0.52, 1.0)
 const GLOW := Color(0.62, 0.24, 0.84) # ils luisent un peu d'eux-mêmes
+const SPORES := Color(0.86, 0.95, 0.42) # les nuages de spores, autour des serres et de la station
+const SPORES_GLOW := Color(0.36, 0.48, 0.10)
 const DENSITY := 0.16
 ## [couleur, nombre, taille (m)]
 const FLECKS := [[Color(0.80, 1.0, 0.36), 170, 0.05], [Color(0.86, 0.52, 1.0), 110, 0.04]]
@@ -46,8 +48,9 @@ func _process(delta: float) -> void:
 func _add_cloud(cloud: Array, wisps: Texture3D) -> void:
 	var fog := FogMaterial.new()
 	fog.density = DENSITY
-	fog.albedo = VIOLET
-	fog.emission = GLOW
+	var spores: bool = cloud.size() > 3 and cloud[3] > 0
+	fog.albedo = SPORES if spores else VIOLET
+	fog.emission = SPORES_GLOW if spores else GLOW
 	fog.edge_fade = 0.55
 	fog.height_falloff = 0.0
 	fog.density_texture = wisps

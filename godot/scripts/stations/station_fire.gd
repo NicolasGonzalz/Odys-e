@@ -9,8 +9,10 @@ var _light := OmniLight3D.new()
 var _time := randf() * 100.0
 
 
-func _init(width: float, reach: float) -> void:
-	add_child(_flames(width))
+## `flames` : faux si le modèle a déjà sa flamme (la torche).
+func _init(width: float, reach: float, flames := true) -> void:
+	if flames:
+		add_child(_flames(width))
 	add_child(_embers(width))
 	_light.light_color = WARM
 	_light.omni_range = reach

@@ -26,6 +26,8 @@ var _drop := 0.0
 var _pack := Vector2.ZERO # inclinaison du sac (°) et sa vitesse
 var _tool: Node3D
 var _tool_key := ""
+var _mask: Node3D
+var _look := ""
 
 
 static func create(look: String) -> SurvivorBody:
@@ -35,6 +37,7 @@ static func create(look: String) -> SurvivorBody:
 	var body := SurvivorBody.new()
 	var model: Node = load(file).instantiate()
 	body.add_child(model)
+	body._look = look
 	body._rig = SurvivorRig.new(model.find_children("*", "Skeleton3D", true, false)[0])
 	return body
 
@@ -71,7 +74,20 @@ func hold(key: String, model_path: String) -> void:
 		_tool = null
 	var model := Models.instantiate(model_path) if model_path != "" else null
 	if model:
-		_tool = _in_fist(ToolGrip.hold(key, model))
+		var held := ToolGrip.hold(key, model)
+		HeldLight.add_to(held, key)
+		_tool = _in_fist(held)
+
+
+## Le masque à gaz sur le visage.
+func wear_mask(worn: bool) -> void:
+	if worn == (_mask != null):
+		return
+	if _mask:
+		_mask.queue_free()
+		_mask = null
+	else:
+		_mask = FaceMask.put_on(_rig.skeleton, _look)
 
 
 ## Le manche traverse le poing d'arrière en avant, le fer vers le bas.

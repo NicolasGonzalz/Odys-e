@@ -13,18 +13,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from atelier.dsp import RATE, fade, level, write  # noqa: E402
-from recettes import ambiances, armes, betes, interface, pas, recolte, robot, survie  # noqa: E402
+from recettes import ambiances, arenes, armes, betes, ciel, interface, monstres, pas, recolte, robot, survie  # noqa: E402
 
 TARGET = Path(__file__).resolve().parent.parent / "exports" / "audio"
 FAMILIES = {"pas": pas, "recolte": recolte, "interface": interface, "ambiances": ambiances, "robot": robot, "survie": survie,
-            "armes": armes, "betes": betes}
-WORKERS = 6
+            "armes": armes, "betes": betes, "ciel": ciel, "monstres": monstres, "arenes": arenes}
+WORKERS = 4
 
 
 def build(family, name, variant):
     recipe, _count, db = FAMILIES[family].SOUNDS[name]
     sound = level(recipe(variant), db)
-    if family != "ambiances" and name not in robot.LOOPS:  # une boucle se raccorde à elle-même, sans fondu
+    if family != "ambiances" and name not in robot.LOOPS | ciel.LOOPS | monstres.LOOPS:  # une boucle se raccorde à elle-même, sans fondu
         sound = fade(sound)
     write(sound, TARGET / family / f"{name}_{variant + 1}.ogg")
     return f"{family}/{name}_{variant + 1}  {len(sound) / RATE:.2f} s"

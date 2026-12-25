@@ -15,6 +15,8 @@ from lowpoly.shapes import box, cylinder
 RADIUS, RIM_H = 0.95, 0.85
 POST_H = 2.3
 
+PITCH_DEG = 38  # pente du toit
+
 
 def build():
     return [*_rim(), *_frame(), *_roof(), *_winch()]
@@ -43,14 +45,15 @@ def _rim():
 
 def _frame():
     wood = flat_material("bois_sombre")
-    return [box(f"montant_{side}", (0.16, 0.16, POST_H), wood, location=(0, side * (RADIUS + 0.05), POST_H / 2))
+    height = POST_H + (RADIUS + 0.4) * math.tan(math.radians(PITCH_DEG))  # jusqu'au faîtage
+    return [box(f"montant_{side}", (0.16, 0.16, height), wood, location=(0, side * (RADIUS + 0.05), height / 2))
             for side in (-1, 1)]
 
 
 def _roof():
     tiles = flat_material("tuiles", (0.58, 0.27, 0.18))
     wood = flat_material("bois_sombre")
-    pitch = 38
+    pitch = PITCH_DEG
     run = RADIUS + 0.4
     slope = run / math.cos(math.radians(pitch))
     z = POST_H + run * math.tan(math.radians(pitch)) / 2 - 0.05

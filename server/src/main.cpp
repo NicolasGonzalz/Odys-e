@@ -2,6 +2,7 @@
 #include "CatalogLoading.hpp"
 #include "CommandLine.hpp"
 #include "CreatureLoading.hpp"
+#include "HostOrders.hpp"
 #include "ResourceLoading.hpp"
 #include "Server.hpp"
 #include "StoryLoading.hpp"
@@ -72,6 +73,11 @@ int main(int argc, char** argv) {
     }
     if (options->trial) {
         world->startTrialAt((*options->trial)[0], (*options->trial)[1]);
+        if (options->trialHour) {
+            auto sky = world->sky();
+            sky.clock.tick = *options->trialHour * odyssee::sim::kTicksPerHour;
+            world->setSky(sky);
+        }
     }
 
     // T053 : la sauvegarde du monde, reprise avant d'accueillir les joueurs.
@@ -91,7 +97,7 @@ int main(int argc, char** argv) {
     }
     server::stopOnShutdownSignals(gameServer);
     if (options->stopOnStdinClose) {
-        server::stopWhenStdinCloses(gameServer);
+        server::obeyHostOnStdin(gameServer);
     }
     return gameServer.run() ? EXIT_SUCCESS : EXIT_FAILURE;
 }

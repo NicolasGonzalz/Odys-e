@@ -11,12 +11,17 @@ const USES := {
 	"workbench": "Fabriquer", "forge": "Forger", "campfire": "Cuire", "chest": "Ouvrir", "metal_chest": "Ouvrir",
 	"sleeping_bag": "Se reposer ici", "cartography_table": "Voir la carte",
 }
+const NIGHT_USES := {
+	"workbench": "Fabriquer", "forge": "Forger", "campfire": "Cuire", "chest": "Ouvrir", "metal_chest": "Ouvrir",
+	"sleeping_bag": "Dormir jusqu'au matin", "cartography_table": "Voir la carte",
+}
 const NOTICES := {
 	OdysseeSession.STATION_NO_SPOT: "Pas de place ici",
 	OdysseeSession.STATION_TOO_MANY: "Trop de postes dans ce monde",
 	OdysseeSession.STATION_NOT_EMPTY: "Videz le coffre avant de le reprendre",
 	OdysseeSession.STATION_BAG_FULL: "Votre sac est plein",
 	OdysseeSession.STATION_REST_SET: "Vous réapparaîtrez ici",
+	OdysseeSession.STATION_WAITING: "Vous dormez : il manque les autres",
 }
 
 var _ghost := StationGhost.new()
@@ -49,7 +54,7 @@ func _process(delta: float) -> void:
 	if Game.crafting and _held_seconds == 0.0:
 		_prompt.hide_all() # la vue reste libre sur ses mains
 	else:
-		_prompt.show_station(Game.aimed_station, USES, _held_seconds / HOLD_SECONDS)
+		_prompt.show_station(Game.aimed_station, NIGHT_USES if Game.sky.is_night() else USES, _held_seconds / HOLD_SECONDS)
 		if Game.aimed_station.is_empty() and not _show_carcass():
 			_show_water(held)
 
@@ -70,7 +75,7 @@ func _show_carcass() -> bool:
 	if get_node("../Player").is_carving():
 		_prompt.hide_all() # la vue reste libre sur ses mains
 	elif name != "":
-		_prompt.show_use(name, "Dépecer", "Clic gauche")
+		_prompt.show_use(name, "Dépecer", "primary")
 	return name != ""
 
 
@@ -129,8 +134,7 @@ func _on_changed(item: String, outcome: int) -> void:
 			pass # le bruit et la poussière viennent du poste (StationFx)
 		OdysseeSession.STATION_PICKED_UP:
 			Sounds.play_self("ramasse")
-			Game.notify("Repris : %s" % StationLooks.name_of(item))
-		OdysseeSession.STATION_REST_SET:
+		OdysseeSession.STATION_REST_SET, OdysseeSession.STATION_WAITING, OdysseeSession.STATION_SLEPT:
 			Sounds.play_ui("message")
 		_:
 			Sounds.play_ui("refus")

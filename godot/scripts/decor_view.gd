@@ -26,6 +26,7 @@ func _process(_delta: float) -> void:
 	var decor := DecorFile.read(GamePaths.decor_file())
 	Places.learn(decor)
 	Zones.learn(decor)
+	PlacesKnown.learn(decor)
 	for element: Dictionary in decor.get("elements", []):
 		_add_element(element)
 	add_child(WaterView.build(Game.world.get_size(), decor.get("lakes", [])))

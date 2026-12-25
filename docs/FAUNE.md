@@ -35,6 +35,7 @@ après 8 minutes, hors de vue. Rien n'est sauvegardé.
 | Oiseau | corbeau, aigle | s'envole, plane, revient se poser quand on est parti |
 
 - **Approcher** : accroupi, on est remarqué 2,5 fois moins loin ; de dos, deux fois moins ; en courant, un tiers de plus.
+- **La nuit**, loups et chiens remarquent les joueurs 1,4 fois plus loin.
 - **Bruit** : un coup de feu fait fuir les craintifs à 75 m et attire les chasseurs à 55 m. L'arc et l'arbalète sont muets.
 
 ## Chasser

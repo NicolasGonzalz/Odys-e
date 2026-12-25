@@ -130,7 +130,7 @@ def has_foliage(model):
 def apply_soft_normals(model):
     """Éclairage doux : normales imposées sur le feuillage, lissées (hors arêtes vives) ailleurs."""
     mesh = model.data
-    _face_soft_side(mesh)
+    face_soft_side(mesh)
     mesh.shade_smooth()
     mesh.set_sharp_from_angle(angle=math.radians(SHARP_ANGLE_DEG))
     soft = [Vector(item.vector) for item in mesh.attributes[SOFT].data]
@@ -139,7 +139,7 @@ def apply_soft_normals(model):
                                    else usual[loop.index] for loop in mesh.loops])
 
 
-def _face_soft_side(mesh):
+def face_soft_side(mesh):
     """Retourne les feuilles dont la face visible regarde à l'opposé de leur éclairage."""
     bm = bmesh.new()
     bm.from_mesh(mesh)

@@ -7,6 +7,8 @@ const EASE := 1.2 # par seconde
 const BLEND_M := 90.0
 
 const FAR_M := 4000.0
+const SUN_STEP_SECONDS := 2.0 # le soleil avance par petits pas : le bouger oblige à refaire les reflets du ciel
+const FLASH := Color(0.78, 0.86, 1.0)
 
 const CLEAR := {
 	"sky_top": Color(0.25, 0.47, 0.78), "sky_horizon": Color(0.70, 0.80, 0.86), "sun": Color(1.0, 0.94, 0.84), "sun_energy": 1.35,
@@ -45,6 +47,7 @@ var _now := CLEAR.duplicate()
 var _wanted := CLEAR.duplicate()
 var _until_listen := 0.0
 var _started := false
+var _until_step := 0.0
 
 
 func _ready() -> void:
@@ -54,6 +57,10 @@ func _ready() -> void:
 	_environment.volumetric_fog_ambient_inject = 0.05
 	_environment.glow_bloom = 0.04
 	_environment.glow_hdr_threshold = 0.95
+	var sky: ProceduralSkyMaterial = _environment.sky.sky_material
+	sky.sky_cover = NightStars.build()
+	sky.sun_angle_max = 12.0
+	add_child(RainAir.new())
 
 
 func _process(delta: float) -> void:
@@ -65,7 +72,17 @@ func _process(delta: float) -> void:
 	_started = true
 	for key: String in _now:
 		_now[key] = lerp(_now[key], _wanted[key], follow)
-	_show()
+	_move_sun(delta)
+	_show(DayLight.apply(_now, Game.sky))
+
+
+## Le soleil, puis la lune.
+func _move_sun(delta: float) -> void:
+	_until_step -= delta
+	if _until_step > 0.0:
+		return
+	_until_step = SUN_STEP_SECONDS
+	_sun.look_at_from_position(Vector3.ZERO, -DayLight.direction(Game.sky))
 
 
 func _mood_at(feet: Vector3) -> Dictionary:
@@ -81,32 +98,51 @@ func _mood_at(feet: Vector3) -> Dictionary:
 	return mood
 
 
-func _show() -> void:
-	var sky: ProceduralSkyMaterial = _environment.sky.sky_material
-	if not sky.sky_top_color.is_equal_approx(_now.sky_top): # changer le ciel recalcule ses reflets
-		sky.sky_top_color = _now.sky_top
-		sky.sky_horizon_color = _now.sky_horizon
-		sky.ground_horizon_color = _now.sky_horizon
-	_sun.light_color = _now.sun
-	_sun.light_energy = _now.sun_energy
-	_sun.light_volumetric_fog_energy = _now.shafts
-	_environment.ambient_light_color = _now.ambient
-	_environment.ambient_light_energy = _now.ambient_energy
-	_environment.ambient_light_sky_contribution = _now.ambient_sky
-	_environment.fog_light_color = _now.fog
-	_environment.fog_density = _now.fog_density
-	_environment.fog_sky_affect = _now.fog_sky
-	_environment.volumetric_fog_enabled = _now.mist_density > 0.0005
-	_environment.volumetric_fog_density = _now.mist_density
-	_environment.volumetric_fog_albedo = _now.mist
-	_environment.adjustment_saturation = _now.saturation
-	_environment.adjustment_contrast = _now.contrast
-	_environment.glow_enabled = _now.glow > 0.01
-	_environment.glow_intensity = _now.glow
-	_sun.directional_shadow_max_distance = _now.shadows
-	_sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if _now.shadows < 150.0
+func _show(lit: Dictionary) -> void:
+	_paint_sky(lit)
+	_light(lit)
+	_environment.fog_light_color = lit.fog
+	_environment.fog_density = lit.fog_density
+	_environment.fog_sky_affect = lit.fog_sky
+	var image := ImageSettings.preset()
+	_environment.ssao_enabled = image.ssao
+	_environment.volumetric_fog_enabled = image.mist and lit.mist_density > 0.0005
+	_environment.volumetric_fog_density = lit.mist_density
+	_environment.volumetric_fog_albedo = lit.mist
+	_environment.adjustment_saturation = lit.saturation
+	_environment.adjustment_contrast = lit.contrast
+	_environment.glow_enabled = lit.glow > 0.01
+	_environment.glow_intensity = lit.glow
+	_sun.directional_shadow_max_distance = lit.shadows * image.shadows
+	_sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if lit.shadows < 150.0
 		else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
 	var camera := get_viewport().get_camera_3d()
 	if camera:
-		camera.far = _now.far
-	FloodView.reflect_mist(_now.fog)
+		camera.far = lit.far
+	FloodView.reflect_mist(lit.fog)
+
+
+## Changer le ciel recalcule ses reflets : seulement quand la couleur a vraiment bougé.
+func _paint_sky(lit: Dictionary) -> void:
+	var sky: ProceduralSkyMaterial = _environment.sky.sky_material
+	var stars := Color(1.0, 1.0, 1.0) * NightStars.seen(Game.sky)
+	if (_is_far(sky.sky_top_color, lit.sky_top) or _is_far(sky.sky_horizon_color, lit.sky_horizon)
+			or _is_far(sky.sky_cover_modulate, stars)):
+		sky.sky_top_color = lit.sky_top
+		sky.sky_horizon_color = lit.sky_horizon
+		sky.ground_horizon_color = lit.sky_horizon
+		sky.sky_cover_modulate = stars
+
+
+func _is_far(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.008
+
+
+func _light(lit: Dictionary) -> void:
+	var flash := RainAir.flash
+	_sun.light_color = lit.sun.lerp(FLASH, flash)
+	_sun.light_energy = lit.sun_energy * DayLight.strength(Game.sky) + 1.6 * flash
+	_sun.light_volumetric_fog_energy = lit.shafts
+	_environment.ambient_light_color = lit.ambient.lerp(FLASH, flash * 0.8)
+	_environment.ambient_light_energy = lit.ambient_energy + 0.9 * flash
+	_environment.ambient_light_sky_contribution = lit.ambient_sky

@@ -69,8 +69,8 @@ def _shafts():
 
 def _load():
     sack = flat_material("toile", (0.62, 0.54, 0.40))
-    return [blob("sac_0", 0.3, sack, scale=(1.4, 0.9, 0.6), location=(-0.5, 0.2, DECK_Z + 0.25)),
-            blob("sac_1", 0.28, sack, scale=(1.3, 0.9, 0.6), location=(-0.4, -0.35, DECK_Z + 0.2)),
+    return [blob("sac_0", 0.3, sack, scale=(1.4, 0.9, 0.6), location=(-0.5, 0.2, DECK_Z + 0.16)),
+            blob("sac_1", 0.28, sack, scale=(1.3, 0.9, 0.6), location=(-0.4, -0.35, DECK_Z + 0.13)),
             cylinder("tonneau", 0.3, 0.7, flat_material("bois"), vertices=10, location=(0.6, 0.0, DECK_Z + 0.35),
                      radius_top=0.27),
             cylinder("tonneau_cercle", 0.31, 0.06, flat_material("rouille"), vertices=10,

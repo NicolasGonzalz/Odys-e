@@ -108,6 +108,7 @@ func _dress(id: int) -> void:
 	var body := view.get_node("Body") as SurvivorBody
 	if body:
 		body.drop_reload(look.get("item", ""))
+		body.wear_mask(look.get("masked", false))
 	if body and not body.is_crafting():
 		body.hold(look.get("item", ""), look.get("item_model", ""))
 

@@ -46,6 +46,7 @@ add_library(odyssee_shared STATIC
     src/net/ReliableReceiver.cpp
     src/net/ReliableSender.cpp
     src/net/Session.cpp
+    src/sim/Enclosure.cpp
     src/sim/FixedMath.cpp
     src/sim/Movement.cpp
     src/sim/ObstacleTerrain.cpp
@@ -53,6 +54,7 @@ add_library(odyssee_shared STATIC
     src/sim/Replication.cpp
     src/sim/Water.cpp
     src/world/BoxGrid.cpp
+    src/world/Climate.cpp
     src/world/CollisionShape.cpp
     src/world/HeightField.cpp
     src/world/WorldFileReader.cpp

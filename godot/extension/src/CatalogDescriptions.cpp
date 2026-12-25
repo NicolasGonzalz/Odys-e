@@ -59,6 +59,9 @@ Dictionary describeItem(const data::ItemDef& item, const data::Catalog& catalog)
     shown["drink"] = static_cast<int>(item.drink);
     shown["heal"] = static_cast<int>(item.heal);
     shown["hurt"] = static_cast<int>(item.hurt);
+    shown["warmth"] = static_cast<int>(item.warmth);
+    shown["filter"] = static_cast<int>(item.filter);
+    shown["mask"] = item.mask;
     shown["fillable"] = item.fill.has_value();
     shown["magazine"] = item.attack ? static_cast<int>(item.attack->magazine) : 0;
     const data::ItemDef* ammo = item.attack && item.attack->ammo ? catalog.item(*item.attack->ammo) : nullptr;

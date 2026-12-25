@@ -103,6 +103,9 @@ TEST_CASE("Ligne de commande : partie d'essai") {
     CHECK((*options->trial)[0] == 588.0);
     CHECK((*options->trial)[1] == 650.0);
     CHECK(options->savePath.empty()); // jamais dans une vraie partie
+    CHECK_FALSE(options->trialHour.has_value());
+    CHECK(parse({"--trial", "588,650,22"})->trialHour == 22U);
+    CHECK_FALSE(parse({"--trial", "588,650,24"}).has_value());
     CHECK_FALSE(parse({"--trial", "588"}).has_value());
     CHECK_FALSE(parse({"--trial", "a,b"}).has_value());
 }

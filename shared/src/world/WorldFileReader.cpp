@@ -237,6 +237,33 @@ std::optional<std::vector<Marker>> readMarkers(std::span<const std::byte> bytes)
     return in.remaining() == 0 ? std::optional(std::move(markers)) : std::nullopt;
 }
 
+std::optional<Climate> readClimate(std::span<const std::byte> bytes) {
+    constexpr std::uint32_t kMost = detail::kMaxClimatePointsPerSide;
+    net::ByteReader in(bytes);
+    const auto columns = in.readU32();
+    const auto rows = in.readU32();
+    const auto cell = in.readU32();
+    if (!columns || !rows || !cell || *cell == 0 || *columns > kMost || *rows > kMost) {
+        return std::nullopt;
+    }
+    Climate climate{*columns, *rows, *cell, {}, {}};
+    if (in.remaining() != climate.points() * 2) {
+        return std::nullopt;
+    }
+    climate.temperatures.resize(climate.points());
+    climate.gas.resize(climate.points());
+    for (std::int8_t& degrees : climate.temperatures) {
+        degrees = *in.readI8(); // taille vérifiée juste au-dessus
+    }
+    for (std::uint8_t& share : climate.gas) {
+        share = *in.readU8();
+        if (share > 100) {
+            return std::nullopt;
+        }
+    }
+    return climate;
+}
+
 /// Sections facultatives : absentes, elles sont vides.
 template <typename T, typename Reader>
 WorldFileError readOptional(const std::vector<Section>& sections, const SectionTag& tag,
@@ -287,6 +314,10 @@ WorldFileError readSections(const std::vector<Section>& sections, WorldFile& wor
         error = readOptional(sections, detail::kMarkersTag, WorldFileError::BadMarkers,
                              world.markers, readMarkers);
     }
+    if (error == WorldFileError::None) {
+        error = readOptional(sections, detail::kClimateTag, WorldFileError::BadClimate,
+                             world.climate, readClimate);
+    }
     return error;
 }
 
@@ -328,6 +359,8 @@ const char* describe(WorldFileError error) {
         return "section des trous (HOLE) invalide";
     case WorldFileError::BadBoxes:
         return "section des collisions (BOXS) invalide";
+    case WorldFileError::BadClimate:
+        return "climat invalide";
     case WorldFileError::BadMarkers:
         return "section des marqueurs (MARK) invalide";
     }

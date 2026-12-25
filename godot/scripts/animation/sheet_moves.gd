@@ -10,7 +10,8 @@ var current := ""
 var rate := 1.0: # 1 : la vitesse à laquelle le mouvement a été dessiné
 	set(value):
 		rate = value
-		_player.speed_scale = value
+		if _player:
+			_player.speed_scale = value
 var _moves := {}
 var _player: AnimationPlayer
 var _time := 0.0
@@ -18,8 +19,10 @@ var _time := 0.0
 
 func _init(name: String, player: AnimationPlayer) -> void:
 	_player = player
-	_player.playback_default_blend_time = 0.2
 	_moves = (load("res://assets/%s.json" % name) as JSON).data
+	if _player == null: # un engin en pièces, que son corps anime lui-même (boss/truck_body.gd)
+		return
+	_player.playback_default_blend_time = 0.2
 	for move: String in _moves:
 		_player.get_animation(move).loop_mode = Animation.LOOP_LINEAR if _moves[move].loop else Animation.LOOP_NONE
 
@@ -27,7 +30,8 @@ func _init(name: String, player: AnimationPlayer) -> void:
 func play(move: String) -> void:
 	current = move
 	_time = 0.0
-	_player.play(move)
+	if _player:
+		_player.play(move)
 	_announce(-0.001, 0.0)
 
 
@@ -39,7 +43,17 @@ func at_rank(rank: int) -> String:
 ## Saute à la fin du mouvement en cours, sans annoncer ses événements.
 func skip_to_end() -> void:
 	_time = seconds(current)
-	_player.seek(_time, true)
+	if _player:
+		_player.seek(_time, true)
+
+
+## Où en est le mouvement en cours (s).
+func time() -> float:
+	return _time
+
+
+func names() -> Array:
+	return _moves.keys()
 
 
 func has(move: String) -> bool:

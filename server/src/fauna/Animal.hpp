@@ -86,6 +86,7 @@ struct Surroundings {
     std::span<const Fighter> fighters;
     const sim::Terrain& terrain;
     std::minstd_rand& dice;
+    bool night = false; ///< les chasseurs en profitent
 
     [[nodiscard]] double draw(double least, double most) const {
         return std::uniform_real_distribution<double>(least, most)(dice);
