@@ -1,0 +1,56 @@
+"""Couleurs simples pour le jeu : une teinte par matière, usée en douceur, écrite dans les sommets."""
+import bpy
+from mathutils import Vector, noise
+
+RUST = Vector((0.23, 0.105, 0.05))
+SNOW = Vector((0.80, 0.85, 0.92))
+
+
+def paint(obj, colors, height):
+    """Rouille par larges taches, bas du corps sali, givre sur ce qui regarde le ciel."""
+    mesh = obj.data
+    names = [slot.material.name for slot in obj.material_slots]
+    points = [(v.co.copy(), v.normal.copy()) for v in mesh.vertices]
+    corners = [loop.vertex_index for loop in mesh.loops]
+    known, values = {}, [0.0] * (4 * len(corners))
+    for face in mesh.polygons:
+        base, wear, *_ = colors[names[face.material_index]]
+        for corner in face.loop_indices:
+            key = (corners[corner], face.material_index)
+            if key not in known:
+                known[key] = (*_worn(Vector(base), wear, *points[key[0]], height), 1.0)
+            values[4 * corner:4 * corner + 4] = known[key]
+    mesh.color_attributes.new("Couleur", "FLOAT_COLOR", "CORNER").data.foreach_set("color", values)
+
+
+def _worn(color, wear, at, normal, height):
+    if wear <= 0:
+        return color
+    patches = noise.noise(at * 0.9) * 0.5 + noise.noise(at * 2.3) * 0.25
+    color = color * (1.0 + 0.35 * patches * wear)
+    rust = max(0.0, min(1.0, (noise.noise(at * 1.4 + Vector((7, 3, 1))) - 0.18) * 3.0))
+    color = color.lerp(RUST, 0.55 * rust * wear)
+    color = color * (0.72 + 0.28 * min(1.0, at.z / (0.35 * height)))
+    frost = max(0.0, normal.z - 0.72) / 0.28 * min(1.0, max(0.0, at.z / height - 0.35) * 2.5)
+    return color.lerp(SNOW, 0.75 * frost)
+
+
+def simple_materials(colors):
+    """Remplace les matières procédurales de Blender, que le jeu ne sait pas lire."""
+    for name, (color, _wear, rough, metal, light) in colors.items():
+        material = bpy.data.materials.get(name)
+        if material is None:
+            continue
+        material.use_nodes = True
+        tree = material.node_tree
+        tree.nodes.clear()
+        out, shader = tree.nodes.new("ShaderNodeOutputMaterial"), tree.nodes.new("ShaderNodeBsdfPrincipled")
+        tree.links.new(shader.outputs[0], out.inputs[0])
+        shader.inputs["Roughness"].default_value, shader.inputs["Metallic"].default_value = rough, metal
+        shader.inputs["Base Color"].default_value = (*color, 1)
+        if light > 0:
+            shader.inputs["Emission Color"].default_value, shader.inputs["Emission Strength"].default_value = (*color, 1), light
+        else:
+            vertex = tree.nodes.new("ShaderNodeVertexColor")
+            vertex.layer_name = "Couleur"
+            tree.links.new(vertex.outputs[0], shader.inputs["Base Color"])

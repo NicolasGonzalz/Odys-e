@@ -28,6 +28,8 @@ func _ready() -> void:
 		_player.auto_buttons |= button[1] if options.has(button[0]) else 0
 	if options.has("bracelet"):
 		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))
+	if options.has("boss"):
+		_rehearse_boss.call_deferred(options.boss)
 	if options.has("record"):
 		var recorder := preload("res://scripts/audio/sound_recorder.gd").new()
 		recorder.path = options.record
@@ -39,3 +41,11 @@ func _ready() -> void:
 		capture.every_seconds = float(options.get("every", "0"))
 		capture.wait_seconds = float(options.get("wait", "4"))
 		add_child(capture)
+
+
+## La Sentinelle devant le joueur, pour voir ses mouvements (`--boss`).
+func _rehearse_boss(move: String) -> void:
+	var demo := preload("res://scripts/boss/boss_demo.gd").new()
+	demo.only = move
+	add_child(demo)
+	demo.place(Game.motion.get_feet_position(), _player.heading())

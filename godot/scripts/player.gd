@@ -23,7 +23,8 @@ var _held := HeldItem.new()
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not LaunchOptions.all().has("screenshot"): # une capture automatique laisse la souris tranquille
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Game.motion.spawned.connect(_face)
 	Game.shake.connect(_feel)
 	_camera.add_child(_held)
@@ -39,6 +40,10 @@ func place_at(feet: Vector3, heading: float) -> void:
 func look(heading: float, pitch: float) -> void:
 	_heading = heading
 	_pitch = clampf(pitch, -MAX_PITCH, MAX_PITCH)
+
+
+func heading() -> float:
+	return _heading
 
 
 func _face(heading: float) -> void:

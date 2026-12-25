@@ -9,7 +9,7 @@ scripts/godot_assets.py                                  # -> godot/assets
 godot --headless --path godot --import
 ```
 
-- `recettes/` : un fichier par famille (pas, récolte, interface, ambiances). Chaque ligne de `SOUNDS` donne le
+- `recettes/` : un fichier par famille (pas, récolte, interface, ambiances, robot). Chaque ligne de `SOUNDS` donne le
   nom, la recette, le nombre de variantes et le niveau (dB).
 - `atelier/` : découper, filtrer, mélanger, mettre en boucle, synthétiser.
 - Un nom avec plusieurs variantes est tiré au hasard en jeu, sans répéter la dernière (`SoundBank`).
@@ -29,7 +29,7 @@ n'oblige pas à citer les auteurs ; on le fait quand même. Ne rien ajouter ici 
 | `feuilles/` | `20-rustles-dry-leaves` |
 | `bois/`, `metal/` | `100-cc0-metal-and-wood-sfx` |
 | `pierre/`, `objets/item_*`, `objets/book_*` | `80-cc0-rpg-sfx` |
-| `objets/hit_*` | `100-cc0-sfx` |
+| `objets/hit_*`, `metal/explosion`, `metal/gong_*`, `metal/metal_0*`, `metal/metal_12`, `metal/slam_*` | `100-cc0-sfx` |
 | `eau/` | `40-cc0-water-splash-slime-sfx` |
 | `interface/` | `interface-sounds` (Kenney) |
 | `nature/birds-isaiah658` | `ambient-bird-sounds` (isaiah658) |

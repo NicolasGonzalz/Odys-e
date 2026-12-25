@@ -22,7 +22,7 @@ SOURCES = [
     (ROOT / "art" / "exports", TARGET, "*"),
     (ROOT / "art" / "ui", TARGET / "ui", "icone_*.png"),  # vie, faim, soif, endurance
 ]
-SUFFIXES = {".fbx", ".png", ".glb", ".gltf", ".ogg"}
+SUFFIXES = {".fbx", ".png", ".glb", ".gltf", ".ogg", ".json"}
 
 
 def stale_files() -> list[tuple[Path, Path]]:
