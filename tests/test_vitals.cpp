@@ -8,7 +8,10 @@
 using namespace odyssee;
 using odyssee::server::ConnectedPlayer;
 using odyssee::server::GameWorld;
+using odyssee::server::kSurvivorHealth;
+using odyssee::server::kUnitsPerHealthPoint;
 using odyssee::server::stepVitals;
+using odyssee::server::takeDamage;
 using odyssee::server::toOwnVitals;
 using odyssee::server::Vitals;
 using odyssee::server::VitalsTuning;
@@ -84,4 +87,16 @@ TEST_CASE("GameWorld : les joueurs ont faim et soif, et le snapshot le dit") {
     CHECK(snapshot.vitals == toOwnVitals(*vitals));
     CHECK(snapshot.vitals.hunger < 100);
     CHECK(snapshot.vitals.health == 100);
+}
+
+TEST_CASE("Vitals : un survivant a 100 PV, les dégâts en retirent sans passer sous zéro") {
+    CHECK(kSurvivorHealth * kUnitsPerHealthPoint == VitalsTuning::kVitalScale);
+    Vitals vitals;
+    vitals = takeDamage(vitals, 12); // un coup de hache de pierre
+    CHECK(toOwnVitals(vitals).health == 88);
+    vitals = takeDamage(vitals, 0);
+    CHECK(toOwnVitals(vitals).health == 88);
+    vitals = takeDamage(vitals, 1000);
+    CHECK(vitals.health == 0);
+    CHECK(takeDamage(vitals, 4'000'000'000u).health == 0);
 }

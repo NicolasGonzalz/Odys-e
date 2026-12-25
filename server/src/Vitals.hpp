@@ -23,6 +23,11 @@ struct VitalsTuning {
 
 inline constexpr VitalsTuning kDefaultVitalsTuning{};
 
+/// Vie d'un survivant, en PV : la base de tous les dégâts (docs/COMBAT.md). Une créature ou un boss
+/// en a un multiple (boss : 500 à 600). Le HUD montre ces PV en % : 1 PV = 1 %.
+inline constexpr std::int32_t kSurvivorHealth = 100;
+inline constexpr std::int32_t kUnitsPerHealthPoint = VitalsTuning::kVitalScale / kSurvivorHealth;
+
 /// Composant : vie, faim et soif d'une entité vivante (les joueurs ; les créatures plus tard).
 struct Vitals {
     std::int32_t health = VitalsTuning::kVitalScale;
@@ -36,6 +41,9 @@ struct Vitals {
 /// baisse ; bien nourri, elle remonte. Tout reste entre 0 et kVitalScale. Déterministe.
 [[nodiscard]] Vitals stepVitals(Vitals vitals, bool sprinting,
                                 const VitalsTuning& tuning = kDefaultVitalsTuning);
+
+/// Retire `points` PV (jamais en dessous de 0) ; à 0, le survivant meurt (docs/GAMEPLAY.md).
+[[nodiscard]] Vitals takeDamage(Vitals vitals, std::uint32_t points);
 
 /// Ce que le joueur voit, en pourcentage (arrondi vers le haut : 0 % veut dire vraiment vide).
 [[nodiscard]] net::OwnVitals toOwnVitals(const Vitals& vitals);

@@ -23,6 +23,10 @@ std::optional<ItemCategory> parseItemCategory(std::string_view text) {
     return std::nullopt;
 }
 
+const AttackDef& attackWith(const ItemDef* item) {
+    return item != nullptr && item->attack ? *item->attack : kBareHands;
+}
+
 std::string_view itemCategoryName(ItemCategory category) {
     const auto index = static_cast<std::size_t>(category);
     return index < kCategoryNames.size() ? kCategoryNames[index] : std::string_view{};
