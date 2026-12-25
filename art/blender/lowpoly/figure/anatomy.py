@@ -1,4 +1,5 @@
 """Proportions communes (m) et pièces du corps partagées : cou, bras nus, jambes de pantalon."""
+import math
 from dataclasses import dataclass
 
 from mathutils import Vector
@@ -43,13 +44,38 @@ def bare_forearm(build, side, skin, start=0.0, girth=1.0):
 def sleeve(build, side, slices, color, name="manche", torn=(0, 0), seed=0, fold=0.06):
     """Manche : `slices` = [(position le long du bras : -1 buste, 0 épaule, 1 coude, 2 poignet ; rayon)…]."""
     joints = [Vector(side_of(p, side)) for p in (build.shoulder, build.elbow, build.wrist)]
-    root = Vector((side * 0.050, joints[0].y, joints[0].z - 0.030))  # sous l'emmanchure, caché dans le buste
     points = []
-    for t, radius in slices:
+    for t, radius in _rounded(slices):
         k = min(1, max(0, int(t)))
-        at = joints[k] + (joints[k + 1] - joints[k]) * (t - k) if t >= 0 else joints[0].lerp(root, -t)
+        at = _shoulder_curve(joints, side, t) if t < ROUND_END else joints[k] + (joints[k + 1] - joints[k]) * (t - k)
         points.append((tuple(at), radius, radius * 1.04))
     return cloth(name, points, color, across=(0.8 * side, 0, 0.6), torn=torn, seed=seed, fold=fold, sides=12)
+
+
+ROUND_START, ROUND_END = -0.90, 0.40  # la part de la manche qui forme l'épaule
+ROUND_STEPS = 6
+
+
+def _rounded(slices):
+    """Remplace les tranches de l'épaule par une suite régulière, un peu resserrée au sommet du bras."""
+    if slices[0][0] >= 0:
+        return slices
+    rest = [s for s in slices if s[0] >= ROUND_END]
+    first, last = slices[0][1], rest[0][1]
+    shoulder = []
+    for i in range(ROUND_STEPS):
+        k = i / ROUND_STEPS
+        shoulder.append((ROUND_START + (ROUND_END - ROUND_START) * k, (first + (last - first) * k) * (1 + 0.06 * math.sin(math.pi * k))))
+    return shoulder + rest
+
+
+def _shoulder_curve(joints, side, t):
+    """Du creux du cou au haut du bras, en arc : ni palier, ni angle."""
+    k = (t - ROUND_START) / (ROUND_END - ROUND_START)
+    root = Vector((side * 0.055, joints[0].y, joints[0].z - 0.002))
+    top = joints[0] + Vector((-side * 0.012, 0, 0.004))
+    end = joints[0].lerp(joints[1], ROUND_END)
+    return root * (1 - k) ** 2 + top * (2 * k * (1 - k)) + end * k ** 2
 
 
 def trouser(build, side, slices, color, name="pantalon", torn=(0, 0), seed=0, fold=0.05):

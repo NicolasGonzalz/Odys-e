@@ -27,11 +27,11 @@ def paint(obj, outline, color, toward=(0, -1, 0), up=(0, 0, 1), origin=(0, 0, 0)
     bm.free()
 
 
-def paint_where(obj, wanted, color, name="pli"):
-    """Recolore les faces entières dont le centre satisfait `wanted`."""
+def paint_where(obj, wanted, color, name="pli", bare=False):
+    """Recolore les faces entières dont le centre satisfait `wanted` ; `bare` : seulement celles que rien n'a encore peintes."""
     slot = _slot(obj, flat_material(name, color))
     for face in obj.data.polygons:
-        if wanted(face.center):
+        if wanted(face.center) and not (bare and face.material_index):
             face.material_index = slot
 
 

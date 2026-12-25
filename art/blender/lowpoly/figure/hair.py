@@ -12,14 +12,18 @@ def tones(color):
     return [flat_material(f"cheveux_{i}", tint(color, k)) for i, k in enumerate((0.72, 1.0, 1.35))]
 
 
-def cap(look, hairline, puff=0.7):
-    """Calotte : `hairline` = hauteur (cm) du bord des cheveux pour chacune des sept colonnes, du front à la nuque."""
+def cap(look, hairline, puff=0.7, dome=False):
+    """Calotte : `hairline` = hauteur (cm) du bord des cheveux pour chacune des sept colonnes, du front à la nuque.
+    `dome` : sommet bien rond, pour un crâne que rien d'autre ne recouvre."""
     bm = bmesh.new()
     columns = [[shaped(look, RINGS[r][c]) for r in range(len(RINGS))] for c in range(7)]
     grid = [_column(points, low, puff) for points, low in zip(columns, hairline)]
     full = grid + [[Vector((-p.x, p.y, p.z)) for p in column] for column in grid[5:0:-1]]
+    peak = Vector(CROWN) + Vector((0, 0, puff * (0.7 if dome else 1.4)))
+    if dome:
+        full = [[*column, column[-1].lerp(peak, 0.48) + Vector((0, 0, 0.75))] for column in full]
     rows = [[bm.verts.new(p) for p in column] for column in full]
-    top = bm.verts.new(Vector(CROWN) + Vector((0, 0, puff * 1.4)))
+    top = bm.verts.new(peak)
     for k, column in enumerate(rows):
         following = rows[(k + 1) % len(rows)]
         for i in range(len(column) - 1):

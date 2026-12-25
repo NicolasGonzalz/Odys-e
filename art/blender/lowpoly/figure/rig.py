@@ -13,7 +13,7 @@ REFERENCE_CHIN = 1.525  # hauteurs du bassin et du dos données pour cette taill
 
 
 def tag(group, parts):
-    """`group` : head, chest et pack (rigides), torso, arm ou leg (le côté se lit sur x)."""
+    """`group` : head, chest, pack, hips et thigh (rigides), coat, torso, arm ou leg (le côté se lit sur x)."""
     for obj in parts:
         if obj.get("os") != "finger":
             obj["os"] = group
@@ -24,7 +24,7 @@ def bind(parts, build):
     """Pose les groupes de sommets, avant l'assemblage des pièces."""
     for obj in parts:
         group = obj.get("os", "torso")
-        weigh = {"head": _head, "chest": _chest, "pack": _pack, "finger": _finger, "torso": _torso, "arm": _arm, "leg": _leg}[group]
+        weigh = {"head": _head, "chest": _chest, "pack": _pack, "hips": _hips, "thigh": _thigh, "coat": _coat, "finger": _finger, "torso": _torso, "arm": _arm, "leg": _leg}[group]
         middle = sum((v.co.x for v in obj.data.vertices), 0.0) / len(obj.data.vertices)
         for v in obj.data.vertices:
             for bone, weight in weigh(v.co, build, 1 if middle >= 0 else -1).items():
@@ -99,6 +99,24 @@ def _head(p, b, side):
 
 def _chest(p, b, side):
     return {"chest": 1.0}
+
+
+def _hips(p, b, side):
+    return {"hips": 1.0}
+
+
+def _thigh(p, b, side):
+    return {"thigh_r" if side > 0 else "thigh_l": 1.0}
+
+
+def _coat(p, b, side):
+    """Manteau long : le bas suit les cuisses en partie, et passe d'une jambe à l'autre en douceur."""
+    up = _torso(p, b, side)
+    follow = 0.75 * (1 - _ramp(p.z, 0.70 * b.chin / REFERENCE_CHIN, 0.92 * b.chin / REFERENCE_CHIN))
+    right = _ramp(p.x, -0.14, 0.14)
+    kept = {bone: weight for bone, weight in up.items() if not bone.startswith("thigh")}
+    total = sum(kept.values())
+    return {**{bone: weight / total * (1 - follow) for bone, weight in kept.items()}, "thigh_r": follow * right, "thigh_l": follow * (1 - right)}
 
 
 def _pack(p, b, side):

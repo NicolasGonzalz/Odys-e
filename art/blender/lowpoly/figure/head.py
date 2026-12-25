@@ -11,7 +11,7 @@ from mathutils import Vector
 from ..limb import Slice, limb, link
 from ..materials import flat_material
 from .cloth import tint
-from .decal import decal
+from .paint import paint
 
 CM = 0.01
 # Une ligne par hauteur ; sept points du milieu du visage (x = 0) au milieu de la nuque.
@@ -52,7 +52,7 @@ def head(look, at, scale=1.0):
     parts = [skull, _nose(look)]
     for side in (-1, 1):
         parts += [_ear(look, side), *_eye(look, side), _brow(look, side)]
-    parts += _mouth(look, skull)
+    _mouth(look, skull)
     place(parts, at, scale)
     return parts
 
@@ -147,10 +147,11 @@ def _brow(look, side):
 
 
 def _mouth(look, skull):
+    """Lèvres et trait de la bouche, peints dans la peau : un contour d'encre dessinerait des dents."""
     lip = look.lip_color or (look.skin[0] * 0.86, look.skin[1] * 0.70, look.skin[2] * 0.68)
     k, f = look.lips, look.frown
-    upper = [(-2.3, 4.45 - f), (-0.9, 4.75 + 0.35 * k), (0, 4.65 + 0.30 * k), (0.9, 4.75 + 0.35 * k), (2.3, 4.45 - f), (0, 4.45)]
-    lower = [(-2.0, 4.35 - f * 0.8), (0, 4.4), (2.0, 4.35 - f * 0.8), (1.0, 3.85 - 0.45 * k), (-1.0, 3.85 - 0.45 * k)]
-    line = [(-2.6, 4.32 - f * 1.3), (-1.0, 4.52), (1.0, 4.52), (2.6, 4.32 - f * 1.3), (1.0, 4.34), (-1.0, 4.34)]
-    return [decal("levre_haut", [skull], upper, tint(lip, 0.92), 0.12, grid=9), decal("levre_bas", [skull], lower, lip, 0.18, grid=9),
-            decal("bouche", [skull], line, (0.20, 0.10, 0.09), 0.24, grid=9)]
+    paint(skull, [(-2.0, 4.35 - f * 0.8), (2.0, 4.35 - f * 0.8), (1.0, 3.85 - 0.45 * k), (-1.0, 3.85 - 0.45 * k)], lip, name="levre_bas")
+    for s in (-1, 1):
+        paint(skull, [(0, 4.40), (0, 4.65 + 0.30 * k), (s * 0.9, 4.75 + 0.35 * k), (s * 2.3, 4.45 - f)], tint(lip, 0.90), name="levre_haut")
+    for s in (-1, 1):
+        paint(skull, [(0, 4.34), (0, 4.54), (s * 1.0, 4.52), (s * 2.6, 4.30 - f * 1.3), (s * 1.0, 4.32 - f * 0.2)], tint(look.skin, 0.32), name="bouche")

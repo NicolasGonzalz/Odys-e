@@ -8,6 +8,7 @@ import random
 from lowpoly.figure.anatomy import Build, bare_forearm, block, neck, side_of, sleeve, strap, trouser
 from lowpoly.figure.cloth import cloth, tint
 from lowpoly.figure.decal import decal
+from lowpoly.figure.folds import leg_folds, sleeve_folds
 from lowpoly.figure.hair import cap, lock
 from lowpoly.figure.hands import hand_axis, open_hand
 from lowpoly.figure.head import HeadLook, head, place
@@ -142,20 +143,9 @@ def _arms():
               for i, (a, k) in enumerate(((1.64, 0.92), (1.75, 1.05), (1.86, 0.96))))]
     patch = decal("coudiere", [right[0]], [(-0.030, 0.045), (0.018, 0.052), (0.034, 0.010), (0.022, -0.048), (-0.026, -0.040)], (0.42, 0.37, 0.35), 0.005,
                   toward=(-1, -0.25, 0), origin=(0.34, -0.02, 1.16), grid=0.02)
-    _sleeve_folds(right[0], 1)
-    _sleeve_folds(left[0], -1)
+    sleeve_folds(BODY, right[0], 1, HOODIE)
+    sleeve_folds(BODY, left[0], -1, HOODIE)
     return right + left + [patch, *_shoulder_tear(right[0])]
-
-
-def _sleeve_folds(sleeve_, side):
-    """Plis en dents de scie au creux du coude, ombre sous le bras, usure plus claire."""
-    dark, light = tint(HOODIE, 0.74), tint(HOODIE, 1.12)
-    x = lambda z: side * (BODY.shoulder[0] + (BODY.shoulder[2] - z) * 0.55)
-    for toward in ((0, -1, 0), (0, 1, 0)):
-        for z, shape, color in ((1.330, [(-0.070, 0.030), (0.004, -0.050), (-0.070, -0.070)], dark), (1.235, [(-0.075, 0.020), (0.030, -0.008), (-0.070, -0.022)], dark),
-                                (1.165, [(0.080, 0.026), (-0.028, 0.002), (0.080, -0.014)], dark), (1.105, [(-0.080, 0.018), (0.024, -0.006), (-0.076, -0.026)], dark),
-                                (1.040, [(0.080, 0.020), (-0.020, -0.004), (0.080, -0.020)], dark), (1.290, [(0.010, 0.030), (0.058, 0.004), (0.030, -0.040)], light)):
-            paint(sleeve_, [(side * a, b) for a, b in shape], color, toward=toward, origin=(x(z), 0, z))
 
 
 def _shoulder_tear(sleeve_):
@@ -173,29 +163,13 @@ def _legs():
                                 (0.475, 0.076, 0.084, 0.008), (0.425, 0.066, 0.078, -0.004), (0.350, 0.073, 0.088, -0.016), (0.270, 0.062, 0.076, -0.020), (0.215, 0.070, 0.082, -0.018),
                                 (0.170, 0.058, 0.070, -0.020), (0.128, 0.066, 0.078, -0.016)],
                       JEANS, torn=(0, 0.014), seed=20 + s, fold=0.045)
-        _leg_folds(leg, s)
+        leg_folds(BODY, leg, s, JEANS, mud=(0.33, 0.26, 0.21))
         parts.append(leg)
         parts += _wear(leg, s)
         x = s * 0.150  # les bretelles tombées, en boucle
         parts.append(strap("bretelle_tombee", [(x * 0.80, 0.108, 0.935), (x * 0.95, 0.122, 0.830), (x * 1.12, 0.112, 0.730), (x * 1.32, 0.040, 0.690), (x * 1.36, -0.040, 0.740), (x * 1.22, -0.070, 0.900)],
                            0.013, 0.005, (0.33, 0.35, 0.36)))
     return parts
-
-
-def _leg_folds(leg, s):
-    """Plis du jean : éventail à l'entrejambe, cassures du genou et de la cheville ; boue en bas."""
-    dark, deep, light, mud = tint(JEANS, 0.78), tint(JEANS, 0.64), tint(JEANS, 1.22), (0.33, 0.26, 0.21)
-    x = s * BODY.hip * 1.04
-    front = ((0.800, [(-0.090, 0.040), (0.060, 0.000), (-0.080, -0.010)], dark), (0.745, [(-0.095, 0.020), (0.020, -0.030), (-0.090, -0.100)], deep),
-             (0.450, [(-0.080, 0.016), (0.040, -0.004), (-0.080, -0.026)], dark), (0.545, [(0.090, 0.022), (-0.004, 0.004), (0.090, -0.012)], dark),
-             (0.350, [(0.090, 0.060), (0.010, -0.070), (0.090, -0.100)], dark), (0.225, [(-0.080, 0.022), (0.036, 0.000), (-0.080, -0.016)], deep),
-             (0.180, [(0.080, 0.018), (-0.020, -0.002), (0.080, -0.018)], dark), (0.700, [(0.010, 0.050), (0.044, 0.010), (0.022, -0.060), (-0.006, -0.020)], light),
-             (0.390, [(-0.010, 0.030), (0.026, 0.020), (0.012, -0.050), (-0.022, -0.030)], light), (0.135, [(-0.080, 0.006), (0.000, 0.022), (0.080, 0.002), (0.080, -0.040), (-0.080, -0.040)], mud))
-    back = ((0.520, [(-0.090, 0.018), (0.050, 0.000), (-0.090, -0.018)], dark), (0.460, [(0.090, 0.018), (-0.040, -0.002), (0.090, -0.020)], deep),
-            (0.300, [(-0.080, 0.050), (0.020, -0.020), (-0.080, -0.060)], dark), (0.135, [(-0.080, 0.010), (0.010, 0.018), (0.080, 0.004), (0.080, -0.040), (-0.080, -0.040)], mud))
-    for toward, folds in (((0, -1, 0), front), ((0, 1, 0), back)):
-        for z, shape, color in folds:
-            paint(leg, [(s * a, b) for a, b in shape], color, toward=toward, origin=(x, 0, z))
 
 
 def _wear(leg, s):
