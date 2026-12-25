@@ -11,6 +11,7 @@ const RESUME_AT := 0.62 # premier coup : l'outil est déjà presque levé
 
 ## Le geste d'un coup, de l'impact (0) au suivant (1) : [instant, inclinaison (°, avant < 0), avancée (m)].
 const SWING := [[0.0, -66.0, 0.16], [0.10, -58.0, 0.12], [0.35, -18.0, 0.02], [0.68, 34.0, -0.06], [0.86, 40.0, -0.07], [1.0, -66.0, 0.16]]
+const WHOOSH_AT := 0.86 # l'outil redescend : on entend l'air
 const REST_DEG := -14.0
 const ROLL_DEG := -28.0 # le plan du geste penche : du haut à droite vers le centre de la vue
 const AIM_DEG := 20.0
@@ -41,7 +42,7 @@ func _ready() -> void:
 
 ## `striking` : le bouton est tenu ; `speed` : vitesse au sol (m/s).
 func animate(delta: float, striking: bool, speed: float) -> void:
-	_show_item(_held_key())
+	_show_item(Game.held_key())
 	_since_strike += delta
 	_advance(delta, striking)
 	var pose := _pose() if ToolGrip.has_handle(_key) else _reach_out()
@@ -73,7 +74,10 @@ func _advance(delta: float, striking: bool) -> void:
 		if striking:
 			_clock = RESUME_AT
 		return
+	var before := _clock
 	_clock += delta / _period
+	if before < WHOOSH_AT and _clock >= WHOOSH_AT and ToolGrip.has_handle(_key):
+		Sounds.play_self("souffle_outil", -4.0)
 	if _clock >= 1.0:
 		_clock = fmod(_clock, 1.0) if striking else -1.0
 	elif not striking and _clock > 0.3 and _clock < RESUME_AT:
@@ -103,14 +107,6 @@ func _on_struck(_entity: int, player: int) -> void:
 	_clock = 0.0
 
 
-func _held_key() -> String:
-	var inventory := Game.session.get_inventory()
-	if Game.held_slot >= inventory.size():
-		return ""
-	var slot: Dictionary = inventory[Game.held_slot]
-	return slot.get("key", "") if slot.get("count", 0) > 0 else ""
-
-
 func _show_item(key: String) -> void:
 	if key == _key:
 		return
@@ -123,5 +119,6 @@ func _show_item(key: String) -> void:
 	if model:
 		_tool = ToolGrip.hold(key, model)
 		_hand.add_child(_tool)
+		Sounds.play_self("sort_objet", -4.0)
 	for part: GeometryInstance3D in _hand.find_children("*", "GeometryInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

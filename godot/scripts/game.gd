@@ -32,6 +32,7 @@ var _local_server: LocalServer
 
 func _ready() -> void:
 	InputActions.install()
+	SoundBuses.install()
 	world.load(GamePaths.world_file())
 	catalog.load(GamePaths.data_dir())
 	colormap = _load_colormap()
@@ -54,6 +55,15 @@ func _exit_tree() -> void:
 
 func notify(text: String) -> void:
 	notice.emit(text)
+
+
+## La clé de l'objet tenu en main, ou « ».
+func held_key() -> String:
+	var inventory := session.get_inventory()
+	if held_slot >= inventory.size():
+		return ""
+	var slot: Dictionary = inventory[held_slot]
+	return slot.get("key", "") if slot.get("count", 0) > 0 else ""
 
 
 ## Partie seule : le serveur local, puis la connexion à lui.

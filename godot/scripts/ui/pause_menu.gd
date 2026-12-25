@@ -9,6 +9,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	column.add_child(_entry("Reprendre", close))
+	column.add_child(VolumeSliders.new())
 	column.add_child(_entry("Retour au menu", func() -> void: Game.leave_game()))
 	column.add_child(_entry("Quitter le jeu", func() -> void: get_tree().quit()))
 	visible = false

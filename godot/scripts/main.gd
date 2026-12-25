@@ -28,6 +28,11 @@ func _ready() -> void:
 		_player.auto_buttons |= button[1] if options.has(button[0]) else 0
 	if options.has("bracelet"):
 		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))
+	if options.has("record"):
+		var recorder := preload("res://scripts/audio/sound_recorder.gd").new()
+		recorder.path = options.record
+		recorder.wait_seconds = 0.0 if options.has("screenshot") else float(options.get("wait", "8"))
+		add_child(recorder)
 	if options.has("screenshot"):
 		var capture := preload("res://scripts/screenshot.gd").new()
 		capture.path = options.screenshot

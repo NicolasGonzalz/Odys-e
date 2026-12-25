@@ -17,7 +17,7 @@ La première compilation de godot-cpp prend quelques minutes ; les suivantes, qu
 ## Modèles et icônes
 
 Godot ne lit que les fichiers de son projet : `scripts/godot_assets.py` recopie `art/exports`
-(modèles FBX, palettes, icônes) dans `godot/assets/`, non versionné. À relancer après une
+(modèles, palettes, icônes, sons) dans `godot/assets/`, non versionné. À relancer après une
 reconstruction dans Blender.
 
 ## Lancer
@@ -33,7 +33,8 @@ godot --path godot --editor                                # l'éditeur
 
 Essais automatiques : `--walk` (avance tout droit), `--screenshot fichier.png` (capture après
 `--wait` secondes, 4 par défaut, puis quitte), `--bracelet N` (ouvre l'onglet N du bracelet),
-`--survivor N` (incarne le survivant N sans passer par l'écran du choix).
+`--survivor N` (incarne le survivant N sans passer par l'écran du choix), `--record fichier.wav`
+(enregistre tout ce qu'on entend ; avec `godot --headless`, se ferme après `--wait` secondes).
 
 Touches : ZQSD (touches physiques : WASD en QWERTY), espace, Maj (courir), Ctrl
 (s'accroupir), E (utiliser), clic gauche, 1 à 5 et molette (barre d'outils), Tab (bracelet ;
@@ -43,6 +44,8 @@ I sac, C fabrication, J histoire, M carte), Échap (libère la souris ou ferme l
 
 - `extension/src/` : classes C++ exposées à GDScript (préfixe `Odyssee`), une notion par fichier.
 - `scripts/` : comportement des scènes, en GDScript.
+- `scripts/audio/` : sons (voir `art/audio/README.md`) : ambiance du lieu, pas selon le sol, récolte, corps,
+  événements ; volumes dans le menu pause.
 - `scenes/` : scènes Godot (texte, versionnées sans verrou LFS).
 
 ## Exporter le jeu (Linux, Windows)

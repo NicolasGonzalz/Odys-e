@@ -72,6 +72,7 @@ static func button(text: String) -> Button:
 	shown.add_theme_stylebox_override("pressed", box(GLASS, ACCENT))
 	shown.add_theme_stylebox_override("disabled", box(Color(SLOT, 0.3), Color(SLOT_EDGE, 0.15)))
 	shown.focus_mode = Control.FOCUS_NONE
+	shown.pressed.connect(func() -> void: Sounds.play_ui("clic"))
 	return shown
 
 

@@ -77,7 +77,9 @@ func _on_struck(id: int, player: int) -> void:
 	var hand := _hand_of(player)
 	_striker_from[id] = hand.call()
 	if not type.is_empty():
-		ResourceFx.strike(view, type.shape, hand.call())
+		ResourceFx.strike(view, type.shape, hand.call(), _tool_of(player))
+		if player == Game.connection.get_player_id():
+			HarvestSounds.pick_up()
 		ResourceFx.fly_to(self, type.item_model, view.position + Vector3.UP * 0.6, hand)
 
 
@@ -90,6 +92,13 @@ func _hand_of(player: int) -> Callable:
 			if other.id == player:
 				return other.position + Vector3.UP * 1.1
 		return Vector3.ZERO
+
+
+## Ce que ce joueur tient en main (clé d'objet, ou « »).
+func _tool_of(player: int) -> String:
+	if player == Game.connection.get_player_id():
+		return Game.held_key()
+	return Game.session.get_player_look(player).get("item", "")
 
 
 func _type_of(flags: int) -> Dictionary:

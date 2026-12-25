@@ -11,6 +11,7 @@ const FIST_AT := Vector3(-0.030, -0.092, 0.0) # creux de la main droite qui pend
 
 var _rig: SurvivorRig
 var _gait := SurvivorGait.new()
+var _steps := Footsteps.new()
 var _velocity := Vector3.ZERO # au sol, dans le repère du corps
 var _crouch := 0.0
 var _air := 0.0
@@ -78,6 +79,7 @@ func animate(delta: float, velocity: Vector3, crouched: bool, grounded: bool) ->
 	_strike += delta
 	_breath += delta * 1.6
 	_gait.advance(delta, _velocity.length())
+	_steps.follow(self, delta, _gait.phase, _velocity.length(), grounded, crouched, global_position)
 	var amount := clampf(_velocity.length() / 1.2, 0.0, 1.0) * (1.0 - _air)
 	_trunk(amount)
 	_legs(delta, amount)

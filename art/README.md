@@ -109,3 +109,6 @@ d'inventaire), `EXPORT = False` (repère gardé dans Blender, sans .fbx), `OUTLI
 
 Pour vérifier un modèle : `python3 art/blender/references/compare.py <nom>` → `blender/apercus/<nom>_comparaison.png`.
 
+## Sons (`audio/`)
+
+Fabriqués par script à partir d'enregistrements CC0 et de synthèse : voir [audio/README.md](audio/README.md).

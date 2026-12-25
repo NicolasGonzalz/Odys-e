@@ -24,14 +24,15 @@ const HITS := {
 }
 
 
-## Un coup porté depuis `from` (monde) : éclats vers le joueur, et la ressource vacille.
-static func strike(view: Node3D, shape: String, from: Vector3) -> void:
+## Un coup porté depuis `from` (monde) avec l'objet `tool` : éclats vers le joueur, et la ressource vacille.
+static func strike(view: Node3D, shape: String, from: Vector3, tool := "") -> void:
 	var hit: Array = HITS.get(shape, ["dust", 0.5, 0.3, 1.0])
 	var toward := _flat(from - view.global_position)
 	var at: Vector3 = view.global_position + toward * hit[2] + Vector3.UP * hit[1]
 	Burst.spawn(view.get_parent(), hit[0], at, (toward + Vector3.UP * 0.6).normalized(), 0.06, 0.35 if hit[0] == "dust" else 1.0)
 	if shape == "tree":
 		Burst.spawn(view.get_parent(), "leaves", view.global_position + Vector3.UP * TREE_CROWN_M, Vector3.DOWN, 1.6, 0.6)
+	HarvestSounds.strike(view.get_parent(), shape, tool, at)
 	var body: Node3D = view.get_node("Body")
 	if FurnitureLooks.has(shape):
 		FurnitureLooks.open(body)
@@ -40,6 +41,7 @@ static func strike(view: Node3D, shape: String, from: Vector3) -> void:
 
 ## La ressource vient d'être épuisée : `view`, encore entière, joue sa fin puis disparaît.
 static func finish(view: Node3D, shape: String, from: Vector3) -> void:
+	HarvestSounds.finish(view.get_parent(), shape, view.global_position)
 	match shape:
 		"tree":
 			_fell(view, _flat(view.global_position - from))
@@ -137,6 +139,7 @@ static func _land(world: Node3D, at: Vector3, away: Vector3) -> void:
 	for k in 4:
 		Burst.spawn(world, "dust", at + away * (1.2 + k * 1.3) + Vector3.UP * 0.2, Vector3.UP, 0.7, 0.8)
 	Burst.spawn(world, "leaves", at + away * 4.6 + Vector3.UP * 0.8, Vector3.UP, 1.6, 3.0)
+	HarvestSounds.trunk_lands(world, at + away * 3.0)
 	Game.shake.emit(at + away * 3.0, 1.0)
 
 

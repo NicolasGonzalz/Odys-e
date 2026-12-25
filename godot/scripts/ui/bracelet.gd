@@ -60,12 +60,15 @@ func open_tab(tab: int) -> void:
 		_pages[i].visible = i == tab
 		_tabs[i].active = i == tab
 	_pages[tab].refresh()
+	if not visible:
+		Sounds.play_ui("bracelet_ouvre")
 	visible = true
 	Game.menu_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _close() -> void:
+	Sounds.play_ui("bracelet_ferme")
 	visible = false
 	Game.menu_open = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

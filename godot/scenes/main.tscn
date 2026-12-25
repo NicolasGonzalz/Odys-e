@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/terrain_view.gd" id="2"]
@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://scripts/ui/connection_overlay.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/decor_view.gd" id="14"]
 [ext_resource type="Script" path="res://scripts/grass_field.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/audio/ambience.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/audio/body_sounds.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/audio/event_sounds.gd" id="18"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.25, 0.47, 0.78, 1)
@@ -74,6 +77,15 @@ script = ExtResource("7")
 script = ExtResource("4")
 
 [node name="Player" parent="." instance=ExtResource("6")]
+
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("16")
+
+[node name="BodySounds" type="Node" parent="."]
+script = ExtResource("17")
+
+[node name="EventSounds" type="Node" parent="."]
+script = ExtResource("18")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

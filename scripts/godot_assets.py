@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copie les modèles, palettes et icônes de art/exports (et les icônes du HUD de art/ui) dans godot/assets (ADR 0005).
+"""Copie les modèles, palettes, sons et icônes de art/exports (et les icônes du HUD de art/ui) dans godot/assets (ADR 0005).
 
 Godot ne lit que les fichiers de son projet : on y recopie les exports de Blender, sans les
 versionner une seconde fois (godot/assets est ignoré par Git). À relancer après une
@@ -22,7 +22,7 @@ SOURCES = [
     (ROOT / "art" / "exports", TARGET, "*"),
     (ROOT / "art" / "ui", TARGET / "ui", "icone_*.png"),  # vie, faim, soif, endurance
 ]
-SUFFIXES = {".fbx", ".png", ".glb", ".gltf"}
+SUFFIXES = {".fbx", ".png", ".glb", ".gltf", ".ogg"}
 
 
 def stale_files() -> list[tuple[Path, Path]]:

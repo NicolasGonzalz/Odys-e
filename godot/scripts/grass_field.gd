@@ -11,8 +11,7 @@ const BLADES := 7
 const MATERIAL := preload("res://shaders/grass.gdshader")
 
 var _cells := {} # Vector2i -> MultiMeshInstance3D
-var _ground: Image
-var _pixels_per_meter := 1.0
+var _ground: GroundColors
 var _mesh: ArrayMesh
 var _material := ShaderMaterial.new()
 
@@ -24,12 +23,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
-	if camera == null or not Game.world.is_loaded() or Game.colormap == null:
+	_ground = GroundColors.shared()
+	if camera == null or _ground == null:
 		return
-	if _ground == null:
-		_ground = Game.colormap.get_image()
-		_ground.clear_mipmaps()
-		_pixels_per_meter = _ground.get_width() / Game.world.get_size().x
 	var center := Vector2i(floori(camera.global_position.x / CELL), floori(camera.global_position.z / CELL))
 	_drop_far_cells(center)
 	var built := 0
@@ -86,9 +82,7 @@ func _build_cell(cell: Vector2i) -> MultiMeshInstance3D:
 
 ## Couleur du sol, alpha 0 là où l'herbe ne pousse pas (chemins, terre nue, sable, roche).
 func _ground_color(x: float, z: float) -> Color:
-	var pixel := Vector2i(clampi(int(x * _pixels_per_meter), 0, _ground.get_width() - 1),
-		clampi(int(z * _pixels_per_meter), 0, _ground.get_height() - 1))
-	var color := _ground.get_pixelv(pixel)
+	var color := _ground.at(x, z)
 	if color.r > color.g * 0.95 or color.g < color.b * 1.1:
 		return Color(0, 0, 0, 0)
 	return color
