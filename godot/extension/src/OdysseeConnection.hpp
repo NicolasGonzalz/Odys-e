@@ -28,6 +28,8 @@ class OdysseeConnection : public ::godot::RefCounted {
 
   public:
     enum State { OFFLINE, CONNECTING, CONNECTED, FAILED };
+    /// La table de l'abri, posée au démarrage du monde : toujours le premier poste.
+    enum FixedEntity { SHELTER_TABLE = net::kFirstStationEntity };
 
     /// La carte chargée ici : refus si le serveur en annonce une autre.
     void set_world(const ::godot::Ref<OdysseeWorld>& world) { _world = world; }
@@ -51,7 +53,8 @@ class OdysseeConnection : public ::godot::RefCounted {
     [[nodiscard]] ::godot::Array get_remote_players() const;
     /// Boss à l'instant affiché : {id, position, heading, species, move}.
     [[nodiscard]] ::godot::Array get_bosses() const;
-    /// Entités fixes du dernier snapshot : {id, kind, position, heading, flags}.
+    /// Entités fixes du dernier snapshot : {id, kind, position, heading, flags}, et pour un
+    /// poste, `station` : la clé de son objet.
     [[nodiscard]] ::godot::Array get_fixed_entities() const;
 
     // --- C++ seulement ---------------------------------------------------------------------------
@@ -91,3 +94,4 @@ class OdysseeConnection : public ::godot::RefCounted {
 } // namespace odyssee::godot
 
 VARIANT_ENUM_CAST(odyssee::godot::OdysseeConnection::State);
+VARIANT_ENUM_CAST(odyssee::godot::OdysseeConnection::FixedEntity);

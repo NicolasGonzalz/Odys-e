@@ -56,12 +56,15 @@ if(ODYSSEE_BUILD_SERVER)
     test_story_world.cpp
     test_exploration.cpp
         test_boss.cpp
+        test_stations.cpp
         test_ecs.cpp
         test_vitals.cpp
         test_inventory.cpp
         test_crafting.cpp
         test_game_session.cpp
         test_resources.cpp
+        test_harvest_balance.cpp
+        test_city_loot.cpp
     )
     target_link_libraries(odyssee_tests PRIVATE odyssee_server_core)
 endif()

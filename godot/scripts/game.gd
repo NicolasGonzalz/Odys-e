@@ -10,6 +10,8 @@ signal shake(at: Vector3, strength: float)
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"
+## On fabrique à un poste à moins de cette distance (StationField::kReach).
+const STATION_REACH_M := 3.0
 ## Couleurs du relief, réduites si besoin pour tenir en mémoire. La carte fait 4 × 3 km : à 4096 px,
 ## elle garde son mètre par pixel (~50 Mo avec les mipmaps), et les bords des chemins restent nets.
 const COLORMAP_WIDTH := 4096
@@ -24,6 +26,11 @@ var colormap: Texture2D
 
 ## Case de la barre d'outils tenue en main (0 à 4).
 var held_slot := 0
+## Le poste que le joueur regarde (voir OdysseeConnection.get_fixed_entities), ou vide. Tenu à jour par
+## StationHands.
+var aimed_station := {}
+## Les mains du joueur fabriquent quelque chose (CraftHands).
+var crafting := false
 ## Un menu ou le bracelet est ouvert : souris libre, pas de geste.
 var menu_open := false
 
@@ -31,6 +38,8 @@ var _local_server: LocalServer
 
 
 func _ready() -> void:
+	get_window().size_changed.connect(_fit_interface)
+	_fit_interface()
 	InputActions.install()
 	SoundBuses.install()
 	world.load(GamePaths.world_file())
@@ -64,6 +73,17 @@ func held_key() -> String:
 		return ""
 	var slot: Dictionary = inventory[held_slot]
 	return slot.get("key", "") if slot.get("count", 0) > 0 else ""
+
+
+## Les sortes de postes (clés d'objet) à portée du joueur, comme StationField::isNear.
+func nearby_stations() -> Array[String]:
+	var found: Array[String] = []
+	var feet := motion.get_feet_position()
+	for entity: Dictionary in connection.get_fixed_entities():
+		var away: Vector3 = entity.position - feet
+		if entity.has("station") and Vector2(away.x, away.z).length() <= STATION_REACH_M and absf(away.y) <= 2.0:
+			found.append(entity.station)
+	return found
 
 
 ## Partie seule : le serveur local, puis la connexion à lui. `trial` : voir LocalServer.start.
@@ -115,3 +135,8 @@ func _load_colormap() -> Texture2D:
 		image.resize(COLORMAP_WIDTH, COLORMAP_WIDTH * image.get_height() / image.get_width())
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
+
+
+## L'interface est dessinée pour 720 pixels de haut au moins : dans une fenêtre plus petite, elle rétrécit.
+func _fit_interface() -> void:
+	get_window().content_scale_factor = clampf(get_window().size.y / 720.0, 0.5, 1.0)

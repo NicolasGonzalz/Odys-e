@@ -32,11 +32,13 @@ class SaveStore {
     bool loadPlayers(WorldSave& save);
     bool loadResources(WorldSave& save);
     bool loadBags(WorldSave& save);
+    bool loadStations(WorldSave& save);
     bool loadStory(WorldSave& save);
     bool loadMap(WorldSave& save);
     bool storePlayers(const WorldSave& save);
     bool storeResources(const WorldSave& save);
     bool storeBags(const WorldSave& save);
+    bool storeStations(const WorldSave& save);
     bool storeStory(const WorldSave& save);
     bool storeMap(const WorldSave& save);
     bool storeMeta(const WorldSave& save);

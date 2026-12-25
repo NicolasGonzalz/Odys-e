@@ -51,6 +51,7 @@ Dictionary describeItem(const data::ItemDef& item) {
     shown["index"] = static_cast<int>(item.id.value);
     shown["key"] = toGodot(item.key);
     shown["name"] = toGodot(item.name);
+    shown["stack"] = static_cast<int>(item.maxStack);
     shown["category"] = toGodot(data::itemCategoryName(item.category));
     shown["model"] = toGodot(item.model);
     shown["icon"] = iconOf(item);

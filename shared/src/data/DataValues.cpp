@@ -67,6 +67,18 @@ std::optional<std::uint32_t> parseHundredths(std::string_view text, std::uint32_
     return value;
 }
 
+std::vector<std::string_view> splitWords(std::string_view text) {
+    constexpr std::string_view kBlanks = " \t";
+    std::vector<std::string_view> words;
+    std::size_t start = text.find_first_not_of(kBlanks);
+    while (start != std::string_view::npos) {
+        const std::size_t end = text.find_first_of(kBlanks, start);
+        words.push_back(text.substr(start, end - start));
+        start = text.find_first_not_of(kBlanks, end);
+    }
+    return words;
+}
+
 bool isValidKey(std::string_view text) {
     if (text.empty() || text.size() > kMaxKeyLength || !isKeyStart(text.front())) {
         return false;

@@ -218,6 +218,63 @@ struct WeaponFired {
     friend bool operator==(const WeaponFired&, const WeaponFired&) = default;
 };
 
+/// Client → serveur : se servir d'un poste à portée : ouvrir un coffre, dormir dans un sac de couchage.
+/// `station` à 0 : refermer le coffre ouvert.
+struct UseStation {
+    std::uint16_t station = 0; ///< numéro d'entité (GameMessages.hpp, kFirstStationEntity)
+
+    friend bool operator==(const UseStation&, const UseStation&) = default;
+};
+
+/// Client → serveur : déplacer une case entre l'inventaire et le coffre ouvert. Cases numérotées à la
+/// suite : l'inventaire (0 à kInventorySlots - 1), puis le coffre.
+struct MoveChestItem {
+    std::uint8_t from = 0;
+    std::uint8_t to = 0;
+
+    friend bool operator==(const MoveChestItem&, const MoveChestItem&) = default;
+};
+
+/// Cases d'un coffre au plus (égal à data::kMaxChestSlots, vérifié côté serveur).
+inline constexpr std::size_t kMaxChestEventSlots = 30;
+
+/// Serveur → client : le contenu du coffre ouvert, à l'ouverture puis à chaque changement.
+/// `station` à 0 (et aucune case) : le coffre s'est refermé.
+struct ChestContents {
+    std::uint16_t station = 0;
+    std::vector<InventorySlot> slots; ///< au plus kMaxChestEventSlots
+
+    friend bool operator==(const ChestContents&, const ChestContents&) = default;
+};
+
+/// Ce qui arrive à un poste. Valeurs figées.
+enum class StationOutcome : std::uint8_t {
+    Placed = 1,
+    PickedUp = 2,
+    NoSpot = 3,   ///< pas de place ici
+    TooMany = 4,  ///< le monde a déjà son plafond de postes
+    NotEmpty = 5, ///< coffre à vider avant de le reprendre
+    BagFull = 6,  ///< pas de place dans le sac pour le reprendre
+    RestSet = 7,  ///< on réapparaîtra ici
+};
+
+/// Serveur → client : réponse à un geste du joueur sur un poste.
+struct StationNotice {
+    std::uint8_t kind = 0; ///< data::StationKind
+    StationOutcome outcome = StationOutcome::Placed;
+
+    friend bool operator==(const StationNotice&, const StationNotice&) = default;
+};
+
+/// Serveur → client : un autre joueur, tout près, commence cette fabrication (geste, bruit).
+struct PlayerCrafting {
+    std::uint8_t player = 0;
+    std::uint16_t recipe = 0; ///< rang dans data/recipes.txt
+    std::uint16_t ticks = 0;  ///< durée
+
+    friend bool operator==(const PlayerCrafting&, const PlayerCrafting&) = default;
+};
+
 enum class GameEventType : std::uint8_t {
     InventoryContents = 1,
     MoveItem = 2,
@@ -235,12 +292,18 @@ enum class GameEventType : std::uint8_t {
     BossHit = 14,
     PlayerHurt = 15,
     WeaponFired = 16,
+    UseStation = 17,
+    MoveChestItem = 18,
+    ChestContents = 19,
+    StationNotice = 20,
+    PlayerCrafting = 21,
 };
 
 using GameEvent = std::variant<InventoryContents, MoveItem, CraftRequest, CraftStatus, PlayerDied,
                                ChooseSurvivor, SurvivorStatus, JournalEntry, ClueLocked, MapChunks,
                                ResourceStruck, PlayerLook, BossStatus, BossHit, PlayerHurt,
-                               WeaponFired>;
+                               WeaponFired, UseStation, MoveChestItem, ChestContents,
+                               StationNotice, PlayerCrafting>;
 
 [[nodiscard]] std::vector<std::byte> encodeGameEvent(const GameEvent& message);
 

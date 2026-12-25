@@ -10,10 +10,10 @@
 #include "death/DroppedBags.hpp"
 #include "ecs/Registry.hpp"
 #include "exploration/Explorer.hpp"
-#include "exploration/MapTables.hpp"
 #include "exploration/WorldMap.hpp"
 #include "persistence/WorldSave.hpp"
 #include "resources/ResourceField.hpp"
+#include "stations/StationField.hpp"
 #include "story/ClueField.hpp"
 #include "story/ClueReading.hpp"
 #include "story/Journal.hpp"
@@ -129,6 +129,9 @@ class GameWorld {
     /// Même chose à des places données (tests ; plus tard, les marqueurs de la carte).
     std::size_t addResources(data::ResourceCatalog types, std::span<const PlacedResource> placed);
 
+    /// Graine du tirage des bonus de récolte (ResourceField::seedLoot).
+    void seedLoot(std::uint64_t seed) { _resources.seedLoot(seed); }
+
     [[nodiscard]] const ResourceField& resources() const { return _resources; }
     /// État d'une ressource par son numéro réseau (tests, outils), si elle existe.
     [[nodiscard]] std::optional<ResourceNode> resourceNode(net::EntityId id) const;
@@ -164,7 +167,11 @@ class GameWorld {
     [[nodiscard]] const WorldMap& worldMap() const { return _worldMap; }
     [[nodiscard]] std::optional<std::set<net::MapChunk>> pendingMapOf(net::PlayerId player) const;
     /// Pose la table de cartographie de l'abri (T074), près du point d'apparition. Au démarrage.
-    void addShelterMapTable() { _tables.placeShelterTable(_registry, *_terrain, _spawn.position); }
+    void addShelterMapTable() { _stations.placeShelterTable(_registry, *_terrain, _spawn.position); }
+    /// Les postes posés (tests, outils), et le contenu du coffre qu'un joueur a ouvert.
+    [[nodiscard]] std::vector<data::PlacedStation> placedStations() const {
+        return _stations.placed(_registry);
+    }
     /// Zone de départ dessinée d'emblée : les carrés à moins de kStartZoneChunks du point
     /// d'apparition (5 × 5 carrés, 320 m de côté).
     static constexpr std::int16_t kStartZoneChunks = 2;
@@ -218,6 +225,26 @@ class GameWorld {
     void sendAround(const Spot& center, double radius, const net::GameEvent& event);
     [[nodiscard]] static bool isHoldingPrimary(const PlayerControl& control);
     void giveTrialKit(net::PlayerId player);
+    // Postes posés par les joueurs (GameWorldStations.cpp).
+    void stepStations();
+    void buildWith(net::PlayerId player);
+    [[nodiscard]] std::optional<data::StationKind> heldStation(const PlayerControl& control,
+                                                               const Inventory& inventory) const;
+    net::StationOutcome placeStation(net::PlayerId player, data::StationKind kind);
+    [[nodiscard]] bool isOnSomeone(const data::PlacedStation& station, net::PlayerId builder) const;
+    void pickUpStation(net::PlayerId player);
+    void useStation(net::PlayerId player, net::EntityId id);
+    void forgetRestAt(const std::array<std::int32_t, 3>& bag);
+    [[nodiscard]] ChestSlots* openChestOf(net::PlayerId player);
+    void moveChestItem(net::PlayerId player, const net::MoveChestItem& move);
+    void sendChest(net::PlayerId player);
+    void closeChest(net::PlayerId player);
+    [[nodiscard]] bool isNearStation(net::PlayerId player, data::Station station) const;
+    void saveStations(WorldSave& save) const;
+    void loadStations(const std::vector<SavedStation>& saved);
+    void startCraftFor(net::PlayerId player, std::uint16_t recipe);
+    void announceCraft(const net::PlayerCrafting& craft);
+    void refreshObstacles();
     void explore(const PlayerControl& control, const Motion& motion, Explorer& explorer);
     void reportMap(const PlayerControl& control, Explorer& explorer);
     void greetMap(net::PlayerId player);
@@ -273,7 +300,9 @@ class GameWorld {
     Journal _journal;       ///< journal commun du monde
     SurvivorRoster _roster; ///< qui incarne quel survivant
     WorldMap _worldMap;     ///< carte commune (T074)
-    MapTables _tables;      ///< tables de cartographie (T074)
+    StationField _stations; ///< établis, coffres, table de l'abri…
+    /// Le coffre ouvert par chaque joueur (numéro réseau).
+    std::array<std::optional<net::EntityId>, kMaxPlayers> _openChests;
     /// Joueurs sauvegardés qui ne sont pas connectés, par nom (T053).
     std::map<std::string, SavedPlayer, std::less<>> _absent;
 };

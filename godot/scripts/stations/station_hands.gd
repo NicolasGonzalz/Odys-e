@@ -1,0 +1,115 @@
+extends Node3D
+## Ce que le joueur fait des postes : l'aperçu de celui qu'il tient, celui qu'il regarde, E pour s'en servir,
+## clic droit tenu pour le reprendre. Le serveur décide ; ici, on montre et on demande.
+
+const REACH_M := 2.5 # comme isWithinReach (HarvestReach.hpp)
+const CONE_COS := 0.707
+const POINT_BLANK_M := 0.4
+const HOLD_SECONDS := 1.0
+## Postes dont on se sert : clé -> ce que dit l'invite.
+const USES := {
+	"workbench": "Fabriquer", "forge": "Forger", "chest": "Ouvrir", "metal_chest": "Ouvrir",
+	"sleeping_bag": "Se reposer ici", "cartography_table": "Voir la carte",
+}
+const NOTICES := {
+	OdysseeSession.STATION_NO_SPOT: "Pas de place ici",
+	OdysseeSession.STATION_TOO_MANY: "Trop de postes dans ce monde",
+	OdysseeSession.STATION_NOT_EMPTY: "Videz le coffre avant de le reprendre",
+	OdysseeSession.STATION_BAG_FULL: "Votre sac est plein",
+	OdysseeSession.STATION_REST_SET: "Vous réapparaîtrez ici",
+}
+
+var _ghost := StationGhost.new()
+var _held_seconds := 0.0
+var _spent := false # ce clic droit a déjà servi
+
+@onready var _prompt: Control = get_node("../Hud/StationPrompt")
+@onready var _bracelet: Control = get_node("../Hud/Bracelet")
+
+
+func _ready() -> void:
+	add_child(_ghost)
+	Game.session.station_changed.connect(_on_changed)
+
+
+func _process(delta: float) -> void:
+	if Game.menu_open:
+		_ghost.visible = false
+		Game.aimed_station = {}
+		_prompt.hide_all()
+		return
+	var held := Game.held_key()
+	if _ghost.follow(held):
+		Game.aimed_station = {}
+		_spent = true
+		_prompt.show_placing(StationLooks.name_of(held))
+		return
+	Game.aimed_station = _aimed()
+	_hold(delta)
+	if Game.crafting and _held_seconds == 0.0:
+		_prompt.hide_all() # la vue reste libre sur ses mains
+	else:
+		_prompt.show_station(Game.aimed_station, USES, _held_seconds / HOLD_SECONDS)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("use") and not Game.menu_open and not Game.aimed_station.is_empty():
+		_use(Game.aimed_station)
+		get_viewport().set_input_as_handled()
+
+
+func _use(station: Dictionary) -> void:
+	match station.station:
+		"workbench", "forge":
+			_bracelet.open_crafting(station.station)
+		"cartography_table":
+			_bracelet.open_tab(_bracelet.MAP_TAB)
+		"chest", "metal_chest", "sleeping_bag":
+			Game.session.request_use_station(station.id)
+
+
+## Le temps passé à tenir le clic droit sur un poste (le serveur compte de son côté).
+func _hold(delta: float) -> void:
+	if not Input.is_action_pressed("secondary"):
+		_spent = false
+		_held_seconds = 0.0
+	elif Game.aimed_station.is_empty() or Game.aimed_station.id == OdysseeConnection.SHELTER_TABLE or _spent:
+		_held_seconds = 0.0
+	else:
+		_held_seconds = minf(_held_seconds + delta, HOLD_SECONDS)
+
+
+## Le poste le plus proche devant le joueur.
+func _aimed() -> Dictionary:
+	var feet := Game.motion.get_feet_position()
+	var heading: float = get_node("../Player").heading()
+	var ahead := Vector2(-sin(heading), -cos(heading))
+	var best := {}
+	var nearest := REACH_M
+	for entity: Dictionary in Game.connection.get_fixed_entities():
+		if not entity.has("station") or absf(entity.position.y - feet.y) > REACH_M:
+			continue
+		var toward := Vector2(entity.position.x - feet.x, entity.position.z - feet.z)
+		var distance := toward.length()
+		var in_front := distance < POINT_BLANK_M or toward.normalized().dot(ahead) > CONE_COS
+		if distance < nearest and in_front:
+			nearest = distance
+			best = entity
+	return best
+
+
+func _on_changed(item: String, outcome: int) -> void:
+	_held_seconds = 0.0
+	_spent = true
+	match outcome:
+		OdysseeSession.STATION_PLACED:
+			pass # le bruit et la poussière viennent du poste (StationFx)
+		OdysseeSession.STATION_PICKED_UP:
+			Sounds.play_self("ramasse")
+			Game.notify("Repris : %s" % StationLooks.name_of(item))
+		OdysseeSession.STATION_REST_SET:
+			Sounds.play_ui("message")
+		_:
+			Sounds.play_ui("refus")
+	if NOTICES.has(outcome):
+		Game.notify(NOTICES[outcome])

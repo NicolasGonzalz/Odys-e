@@ -45,8 +45,14 @@ struct WeaponArm {
     std::uint32_t cooldownTicks = 0;
 };
 
-/// Où le joueur réapparaît après sa mort (T052) : son point d'apparition pour l'instant, plus tard
-/// le dernier sac de couchage où il a dormi. En 1/256 m, cap quantifié.
+/// Le geste en cours d'un joueur sur un poste (clic droit) : le reprendre demande de tenir le bouton.
+struct Builder {
+    std::uint32_t heldTicks = 0;
+    bool spent = false; ///< ce clic a déjà servi : attendre qu'il soit relâché
+};
+
+/// Où le joueur réapparaît après sa mort (T052) : son point d'apparition, ou le
+/// dernier sac de couchage où il a dormi. En 1/256 m, cap quantifié.
 struct RestPoint {
     std::array<std::int32_t, 3> position{};
     std::uint16_t yaw = 0;

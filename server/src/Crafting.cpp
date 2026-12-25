@@ -16,7 +16,8 @@ bool hasIngredients(const Inventory& inventory, const data::RecipeDef& recipe) {
 } // namespace
 
 net::CraftOutcome startCraft(Crafting& crafting, Inventory& inventory, std::uint16_t recipe,
-                             const data::Catalog& catalog) {
+                             const data::Catalog& catalog,
+                             const std::function<bool(data::Station)>& isNear) {
     if (recipe >= catalog.recipes().size()) {
         return net::CraftOutcome::UnknownRecipe;
     }
@@ -24,7 +25,7 @@ net::CraftOutcome startCraft(Crafting& crafting, Inventory& inventory, std::uint
     if (crafting.ticksLeft > 0) {
         return net::CraftOutcome::Busy;
     }
-    if (def.station != data::Station::Hand) {
+    if (!isNear(def.station)) {
         return net::CraftOutcome::NeedStation;
     }
     if (!hasIngredients(inventory, def)) {

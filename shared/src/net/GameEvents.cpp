@@ -90,6 +90,35 @@ void writeBody(ByteWriter& w, const WeaponFired& m) {
     w.writeU16(m.item);
 }
 
+void writeBody(ByteWriter& w, const UseStation& m) {
+    w.writeU16(m.station);
+}
+
+void writeBody(ByteWriter& w, const MoveChestItem& m) {
+    w.writeU8(m.from);
+    w.writeU8(m.to);
+}
+
+void writeBody(ByteWriter& w, const ChestContents& m) {
+    w.writeU16(m.station);
+    w.writeU8(static_cast<std::uint8_t>(m.slots.size()));
+    for (const InventorySlot& slot : m.slots) {
+        w.writeU16(slot.item);
+        w.writeU16(slot.count);
+    }
+}
+
+void writeBody(ByteWriter& w, const StationNotice& m) {
+    w.writeU8(m.kind);
+    w.writeU8(static_cast<std::uint8_t>(m.outcome));
+}
+
+void writeBody(ByteWriter& w, const PlayerCrafting& m) {
+    w.writeU8(m.player);
+    w.writeU16(m.recipe);
+    w.writeU16(m.ticks);
+}
+
 void writeBody(ByteWriter& w, const MapChunks& m) {
     w.writeU8(static_cast<std::uint8_t>(m.layer));
     w.writeU8(m.reset ? 1 : 0);
@@ -105,15 +134,23 @@ GameEventType typeOf(const GameEvent& message) {
     return static_cast<GameEventType>(message.index() + 1);
 }
 
+std::optional<InventorySlot> readSlot(ByteReader& r) {
+    const auto item = r.readU16();
+    const auto count = r.readU16();
+    if (!item || !count || (*count == 0 && *item != 0)) {
+        return std::nullopt; // case vide : objet à 0 aussi (une seule écriture possible)
+    }
+    return InventorySlot{*item, *count};
+}
+
 std::optional<GameEvent> readInventory(ByteReader& r) {
     InventoryContents contents;
     for (InventorySlot& slot : contents.slots) {
-        const auto item = r.readU16();
-        const auto count = r.readU16();
-        if (!item || !count || (*count == 0 && *item != 0)) {
-            return std::nullopt; // case vide : objet à 0 aussi (une seule écriture possible)
+        const auto read = readSlot(r);
+        if (!read) {
+            return std::nullopt;
         }
-        slot = {*item, *count};
+        slot = *read;
     }
     return contents;
 }
@@ -254,6 +291,59 @@ std::optional<GameEvent> readWeaponFired(ByteReader& r) {
     return WeaponFired{*player, *item};
 }
 
+std::optional<GameEvent> readUseStation(ByteReader& r) {
+    const auto station = r.readU16();
+    return station ? std::optional<GameEvent>(UseStation{*station}) : std::nullopt;
+}
+
+std::optional<GameEvent> readMoveChestItem(ByteReader& r) {
+    constexpr std::size_t kSlots = kInventorySlots + kMaxChestEventSlots;
+    const auto from = r.readU8();
+    const auto to = r.readU8();
+    if (!from || !to || *from >= kSlots || *to >= kSlots) {
+        return std::nullopt;
+    }
+    return MoveChestItem{*from, *to};
+}
+
+std::optional<GameEvent> readChestContents(ByteReader& r) {
+    const auto station = r.readU16();
+    const auto count = r.readU8();
+    if (!station || !count || *count > kMaxChestEventSlots || (*station == 0) != (*count == 0)) {
+        return std::nullopt;
+    }
+    ChestContents contents{*station, {}};
+    for (std::uint8_t i = 0; i < *count; ++i) {
+        const auto slot = readSlot(r);
+        if (!slot) {
+            return std::nullopt;
+        }
+        contents.slots.push_back(*slot);
+    }
+    return contents;
+}
+
+std::optional<GameEvent> readStationNotice(ByteReader& r) {
+    const auto kind = r.readU8();
+    const auto outcome = r.readU8();
+    const bool known = outcome && *outcome >= static_cast<std::uint8_t>(StationOutcome::Placed) &&
+                       *outcome <= static_cast<std::uint8_t>(StationOutcome::RestSet);
+    if (!kind || !known) {
+        return std::nullopt;
+    }
+    return StationNotice{*kind, static_cast<StationOutcome>(*outcome)};
+}
+
+std::optional<GameEvent> readPlayerCrafting(ByteReader& r) {
+    const auto player = r.readU8();
+    const auto recipe = r.readU16();
+    const auto ticks = r.readU16();
+    if (!player || *player >= kMaxPlayers || !recipe || !ticks) {
+        return std::nullopt;
+    }
+    return PlayerCrafting{*player, *recipe, *ticks};
+}
+
 std::optional<GameEvent> readMapChunks(ByteReader& r) {
     const auto layer = r.readU8();
     const auto reset = r.readU8();
@@ -309,6 +399,16 @@ std::optional<GameEvent> readBody(GameEventType type, ByteReader& r) {
         return readPlayerHurt(r);
     case GameEventType::WeaponFired:
         return readWeaponFired(r);
+    case GameEventType::UseStation:
+        return readUseStation(r);
+    case GameEventType::MoveChestItem:
+        return readMoveChestItem(r);
+    case GameEventType::ChestContents:
+        return readChestContents(r);
+    case GameEventType::StationNotice:
+        return readStationNotice(r);
+    case GameEventType::PlayerCrafting:
+        return readPlayerCrafting(r);
     }
     return std::nullopt;
 }

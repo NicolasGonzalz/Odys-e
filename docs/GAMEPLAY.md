@@ -44,22 +44,41 @@ Trois niveaux, chacun ouvre le suivant. Pour utiliser un poste, il faut être **
   pierre** (main). Les munitions d'armes à feu se **trouvent** dans les ruines (rares) ; en fabriquer reste à décider.
 - Établi, forge et table de cartographie sont des **objets posés dans le monde** : ils restent (persistance) et,
   en coop, servent à tous.
+- **Poser** : poste en main, un aperçu montre où il ira (turquoise s'il tient, rouge sinon) ; clic droit le pose, dans
+  un nuage de poussière. **Reprendre** : clic droit tenu une seconde (un coffre doit être vide). **S'en servir** : E.
+- **Coffre** : 15 cases en bois, 30 en métal, ouvert à côté du sac ; Maj + clic envoie toute une case de l'autre côté. Il se
+  referme quand on s'éloigne à plus de 3 m.
+- **Sac de couchage** : E en fait son point de réapparition ; s'il est repris, on réapparaît à l'abri.
+- **Pendant la fabrication**, on voit ses mains travailler : elles nouent à la main, elles martèlent à l'établi et à la
+  forge. Les autres joueurs voient et entendent le geste.
 - Recettes décrites dans des fichiers de données (T046), fabrication validée par le serveur (T047).
 
 ### Récolte (T044)
 
 - **Arbres, rochers, buissons de fibres, filons de minerai** : types décrits dans `data/resources.txt`
-  (objet gagné par coup, nombre de coups, cadence, outils, repousse ; format dans [DATA_FORMAT.md](DATA_FORMAT.md)).
+  (objet gagné, nombre de coups, cadence, effet des outils, bonus, repousse ; format dans [DATA_FORMAT.md](DATA_FORMAT.md)).
 - On récolte en **maintenant le clic gauche** (`Primary`) face à une ressource : à **2,5 m** au plus, dans un
   cône de **45°** de part et d'autre du regard (la hauteur du regard ne compte pas). Collé à elle (< 40 cm), le
   cap ne compte plus. Plusieurs à portée : la plus proche.
-- **Cadence** : un coup toutes les `hit_ticks` avec un des outils indiqués (hache pour l'arbre, pioche pour
-  le rocher), **deux fois plus lent à la main**. Certaines ressources (filon) ne se récoltent pas à la main.
+- **L'outil change la durée et la quantité** ; le nombre de coups, lui, reste le même. Ressource entière :
+
+  | | Main | Outil de pierre | Outil de métal |
+  |---|---|---|---|
+  | Arbre (hache) | 4 bûches, 12 s | 8 bûches, 6 s | 10 bûches, 3 s |
+  | Rocher (pioche) | 5 pierres, 12 s | 10 pierres, 6 s | 15 pierres, 3 s |
+  | Filon (pioche) | impossible | 6 minerais, 8 s | 10 minerais, 4 s |
+
+  Un autre outil que ceux indiqués vaut la main. À plusieurs, avec des outils différents, on obtient une
+  quantité comprise entre celles des outils utilisés.
+- **Butin rare** : en finissant de fouiller un meuble de la ville, on trouve parfois mieux que son contenu
+  habituel. Pied-de-biche en quincaillerie (20 % par rayon d'outils), pistolet (15 %) et fusil à pompe (10 %)
+  dans les casiers d'armes, pistolet (4 %) dans les casiers à munitions. Tout s'ouvre à la main ; le
+  pied-de-biche ouvre les casiers et les caisses de matériel deux fois plus vite. Chaque meuble se remplit au
+  bout de 30 min et redonne alors sa chance.
 - Après son dernier coup, la ressource est **épuisée** (affichée pâle) et **repousse** entière au bout de
   `regrow` ticks (5 min pour un arbre). Pas de repousse partielle : entamée, elle le reste.
 - Le serveur décide de tout (portée, cadence, gain) ; le client ne fait que montrer. Le gain va dans
-  l'**inventaire** (T045) ; plein, le reste est perdu. L'outil tenu (case active de la barre d'outils)
-  viendra ensuite : en attendant, tout le monde récolte à la main.
+  l'**inventaire** (T045) ; plein, le reste est perdu (le butin rare passe en premier).
 - **Placement provisoire** : tant que la carte n'a pas de marqueurs de ressources (T038), le serveur les tire
   au hasard **avec une graine fixe** (toujours les mêmes) : ~160 entre 15 et 130 m du point d'apparition, sur
   le relief à découvert (ni trou, ni mur, ni toit, pente douce), 4 m d'écart au moins ; sans carte, une
@@ -81,12 +100,12 @@ Trois niveaux, chacun ouvre le suivant. Pour utiliser un poste, il faut être **
 ### Outil tenu, artisanat, nourriture (T047)
 
 - **Touches 1 à 5** : la case tenue de la barre d'outils part dans chaque input. Un **outil** tenu (hache,
-  pioche) récolte à pleine vitesse ; sinon, mains nues (deux fois plus lent, filon impossible).
+  pioche) récolte plus vite et davantage ; sinon, mains nues (filon impossible). Voir § Récolte.
 - **E** : mange ou boit le consommable tenu (`eat` / `drink` dans `data/items.txt`), une fois par appui.
   Pour l'instant : les **baies** (buissons de baies). Une source d'eau reste à concevoir.
 - **Artisanat** : le joueur demande une recette ; le serveur vérifie poste et ingrédients, les prend au
-  début, et ajoute le résultat après `ticks`. Une fabrication à la fois. Seules les recettes « à la main »
-  marchent tant que les établis et forges ne sont pas posés dans le monde.
+  début, et ajoute le résultat après `ticks`. Une fabrication à la fois. Le poste doit être
+  à moins de 3 m au moment de commencer ; on peut s'éloigner ensuite.
 
 ## 3. Carte et exploration
 

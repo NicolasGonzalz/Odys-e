@@ -1,6 +1,6 @@
 extends Node3D
 ## Les entités fixes du monde, telles que le dernier snapshot les donne : ressources, sacs laissés
-## à la mort, indices à lire, postes (table de cartographie). Rien à interpoler : elles ne
+## à la mort, indices à lire, postes posés (établi, coffre…). Rien à interpoler : elles ne
 ## bougent pas, on ne relit le snapshot que quand il change.
 
 enum Kind { PLAYER = 1, RESOURCE = 2, BAG = 3, CLUE = 4, STATION = 5 }
@@ -8,11 +8,12 @@ enum Kind { PLAYER = 1, RESOURCE = 2, BAG = 3, CLUE = 4, STATION = 5 }
 const RESOURCE_TYPE_MASK := 0x7F
 const RESOURCE_DEPLETED := 0x80
 const CLUE_READ := 0x01
+## Un poste qui apparaît ou disparaît plus près que ça vient d'être posé ou repris (sinon, on approche).
+const HANDLED_WITHIN_M := 25.0
 
 const MODELS := {
 	Kind.BAG: "objets/sac_a_dos",
 	Kind.CLUE: "objets/journal",
-	Kind.STATION: "postes/table_cartographie",
 }
 
 var _views := {} # id d'entité -> Node3D
@@ -32,11 +33,15 @@ func _process(_delta: float) -> void:
 	var version := Game.connection.get_snapshot_version()
 	if version == _shown_version:
 		return
+	var arriving := _views.is_empty() # premier snapshot : tout est déjà là
 	_shown_version = version
 	var seen := {}
 	for entity: Dictionary in Game.connection.get_fixed_entities():
 		seen[entity.id] = true
+		var is_new := not _views.has(entity.id)
 		_show(entity)
+		if is_new and not arriving and _was_handled(entity.id):
+			StationFx.settle(_views[entity.id], entity.station)
 	for id: int in _views.keys():
 		if not seen.has(id):
 			_remove(id)
@@ -110,8 +115,15 @@ func _shape_of(flags: int) -> String:
 	return _type_of(flags).get("shape", "")
 
 
+## Un poste, tout près du joueur.
+func _was_handled(id: int) -> bool:
+	return _views[id].has_meta("station") and _views[id].position.distance_to(Game.motion.get_feet_position()) < HANDLED_WITHIN_M
+
+
 func _remove(id: int) -> void:
 	if _views.has(id):
+		if _was_handled(id):
+			StationFx.vanish(_views[id], _views[id].get_meta("station"))
 		_views[id].queue_free()
 		_views.erase(id)
 		_looks.erase(id)
@@ -121,6 +133,10 @@ func _remove(id: int) -> void:
 func _build(entity: Dictionary) -> Node3D:
 	if entity.kind == Kind.RESOURCE:
 		return ResourceLooks.build(_shape_of(entity.flags), entity.flags & RESOURCE_DEPLETED != 0)
+	if entity.kind == Kind.STATION:
+		var station := StationLooks.build(entity.get("station", ""))
+		station.set_meta("station", entity.get("station", ""))
+		return station
 	var view := Models.instantiate(MODELS.get(entity.kind, ""))
 	if view == null:
 		view = Models.shape("box", Vector3(0.5, 0.5, 0.5), Color8(200, 122, 255))

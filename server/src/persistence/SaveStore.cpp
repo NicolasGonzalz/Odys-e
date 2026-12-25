@@ -18,7 +18,8 @@ constexpr log::Logger kLog{"sauvegarde"};
 /// changé depuis : data/resources.txt modifié, le tirage ne donne plus les mêmes ressources).
 /// 3 : survivants et journal (T049), tables ajoutées sans toucher au reste.
 /// 4 : carte commune et souvenirs d'exploration (T074), tables ajoutées.
-constexpr std::int64_t kSchemaVersion = 4;
+/// 5 : postes posés et contenu des coffres, table ajoutée.
+constexpr std::int64_t kSchemaVersion = 5;
 
 constexpr std::string_view kResourcesTable = R"(
 CREATE TABLE IF NOT EXISTS resources(
@@ -36,6 +37,9 @@ CREATE TABLE IF NOT EXISTS players(
 CREATE TABLE IF NOT EXISTS bags(
     rank INTEGER PRIMARY KEY, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL,
     owner INTEGER NOT NULL, contents BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS stations(
+    rank INTEGER PRIMARY KEY, kind INTEGER NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL,
+    z INTEGER NOT NULL, yaw INTEGER NOT NULL, slots BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS survivors(survivor TEXT PRIMARY KEY, player TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS journal(
     rank INTEGER PRIMARY KEY, clue TEXT NOT NULL, version INTEGER NOT NULL,
@@ -55,7 +59,7 @@ std::int32_t vital(std::int64_t value) {
     return static_cast<std::int32_t>(std::clamp<std::int64_t>(value, 0, VitalsTuning::kVitalScale));
 }
 
-std::vector<std::byte> encodeSlots(const DroppedSlots& slots) {
+std::vector<std::byte> encodeSlots(std::span<const net::InventorySlot> slots) {
     net::ByteWriter w;
     for (const net::InventorySlot& slot : slots) {
         w.writeU16(slot.item);
@@ -65,8 +69,7 @@ std::vector<std::byte> encodeSlots(const DroppedSlots& slots) {
 }
 
 /// Cases relues ; une case incohérente (objet sans quantité) est vidée.
-DroppedSlots decodeSlots(std::span<const std::byte> bytes) {
-    DroppedSlots slots{};
+void decodeSlots(std::span<const std::byte> bytes, std::span<net::InventorySlot> slots) {
     net::ByteReader r(bytes);
     for (net::InventorySlot& slot : slots) {
         const auto item = r.readU16();
@@ -75,7 +78,6 @@ DroppedSlots decodeSlots(std::span<const std::byte> bytes) {
             slot = {*item, *count};
         }
     }
-    return slots;
 }
 
 std::array<std::int32_t, 3> positionAt(const sqlite::Statement& row, int first) {
@@ -135,8 +137,8 @@ std::optional<WorldSave> SaveStore::load() {
     if (meta->step()) {
         save.worldFingerprint = static_cast<std::uint64_t>(meta->integer(0));
     }
-    if (!loadPlayers(save) || !loadResources(save) || !loadBags(save) || !loadStory(save) ||
-        !loadMap(save)) {
+    if (!loadPlayers(save) || !loadResources(save) || !loadBags(save) ||
+        !loadStations(save) || !loadStory(save) || !loadMap(save)) {
         return std::nullopt;
     }
     return save;
@@ -155,7 +157,7 @@ bool SaveStore::loadPlayers(WorldSave& save) {
         player.yaw = clamped<std::uint16_t>(rows->integer(4));
         player.vitals = {vital(rows->integer(5)), vital(rows->integer(6)), vital(rows->integer(7))};
         player.rest = {positionAt(*rows, 8), clamped<std::uint16_t>(rows->integer(11))};
-        player.inventory = decodeSlots(rows->blob(12));
+        decodeSlots(rows->blob(12), player.inventory);
         save.players.push_back(std::move(player));
     }
     return !rows->failed();
@@ -183,10 +185,48 @@ bool SaveStore::loadBags(WorldSave& save) {
         SavedBag bag;
         bag.position = positionAt(*rows, 0);
         bag.contents.owner = clamped<net::PlayerId>(rows->integer(3));
-        bag.contents.slots = decodeSlots(rows->blob(4));
+        decodeSlots(rows->blob(4), bag.contents.slots);
         save.bags.push_back(bag);
     }
     return !rows->failed();
+}
+
+bool SaveStore::loadStations(WorldSave& save) {
+    auto rows = _db.prepare("SELECT kind, x, y, z, yaw, slots FROM stations ORDER BY rank");
+    if (!rows) {
+        return false;
+    }
+    while (rows->step()) {
+        const auto kind = data::stationKindFrom(clamped<std::uint8_t>(rows->integer(0)));
+        if (!kind) {
+            continue; // base abîmée
+        }
+        SavedStation station;
+        station.where = {*kind, positionAt(*rows, 1), clamped<std::uint16_t>(rows->integer(4))};
+        station.slots.resize(data::chestSlotsOf(*kind));
+        decodeSlots(rows->blob(5), station.slots);
+        save.stations.push_back(std::move(station));
+    }
+    return !rows->failed();
+}
+
+bool SaveStore::storeStations(const WorldSave& save) {
+    auto insert = _db.prepare("INSERT INTO stations VALUES (?, ?, ?, ?, ?, ?, ?)");
+    if (!insert) {
+        return false;
+    }
+    for (std::size_t rank = 0; rank < save.stations.size(); ++rank) {
+        const SavedStation& station = save.stations[rank];
+        insert->bind(1, static_cast<std::int64_t>(rank));
+        insert->bind(2, static_cast<std::int64_t>(station.where.kind));
+        bindPosition(*insert, 3, station.where.position);
+        insert->bind(6, std::int64_t{station.where.yaw});
+        insert->bind(7, encodeSlots(station.slots));
+        if (!insert->run()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool SaveStore::store(const WorldSave& save) {
@@ -194,10 +234,10 @@ bool SaveStore::store(const WorldSave& save) {
         return false;
     }
     const bool written = _db.exec("DELETE FROM players; DELETE FROM resources; DELETE FROM bags; "
-                                  "DELETE FROM survivors; DELETE FROM journal; "
+                                  "DELETE FROM stations; DELETE FROM survivors; DELETE FROM journal; "
                                   "DELETE FROM map_chunks; DELETE FROM pending_chunks") &&
                          storePlayers(save) && storeResources(save) && storeBags(save) &&
-                         storeStory(save) && storeMap(save) && storeMeta(save);
+                         storeStations(save) && storeStory(save) && storeMap(save) && storeMeta(save);
     if (!written) {
         (void)_db.exec("ROLLBACK");
         return false;

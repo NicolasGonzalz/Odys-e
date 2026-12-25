@@ -48,6 +48,7 @@ WorldSave GameWorld::save() const {
                   : SavedResource{});
     }
     saveStory(save);
+    saveStations(save);
     save.map = {_worldMap.chunks().begin(), _worldMap.chunks().end()};
     for (const ecs::Entity bag : _bags.bags()) {
         const Placement* placement = _registry.get<Placement>(bag);
@@ -61,7 +62,8 @@ WorldSave GameWorld::save() const {
 
 void GameWorld::load(const WorldSave& save) {
     if (save.players.empty() && save.resources.empty() && save.bags.empty() &&
-        save.journal.empty() && save.survivors.empty() && save.map.empty()) {
+        save.journal.empty() && save.survivors.empty() && save.map.empty() &&
+        save.stations.empty()) {
         kLog.info("aucune sauvegarde : nouveau monde");
         return;
     }
@@ -78,16 +80,17 @@ void GameWorld::load(const WorldSave& save) {
     }
     if (!sameMap) {
         kLog.warn("la carte a changé depuis la sauvegarde : joueurs remis au point d'apparition, "
-                  "ressources et sacs repartent de zéro");
+                  "ressources, sacs et postes repartent de zéro");
         return;
     }
     (void)_worldMap.reveal(save.map); // T074 : la carte commune
     loadResources(save.resources);
+    loadStations(save.stations);
     for (const SavedBag& bag : save.bags) {
         (void)_bags.drop(_registry, bag.position, bag.contents);
     }
-    kLog.info("sauvegarde reprise : {} joueur(s), {} ressource(s), {} sac(s)", save.players.size(),
-              save.resources.size(), save.bags.size());
+    kLog.info("sauvegarde reprise : {} joueur(s), {} ressource(s), {} sac(s), {} poste(s)",
+              save.players.size(), save.resources.size(), save.bags.size(), save.stations.size());
 }
 
 void GameWorld::loadResources(const std::vector<SavedResource>& saved) {
@@ -101,7 +104,8 @@ void GameWorld::loadResources(const std::vector<SavedResource>& saved) {
     }
     for (std::size_t i = 0; i < nodes.size(); ++i) {
         if (ResourceNode* node = _registry.get<ResourceNode>(nodes[i])) {
-            node->hitsLeft = saved[i].hitsLeft;
+            // Le nœud est neuf : si le type demande moins de coups qu'avant, on s'y tient.
+            node->hitsLeft = std::min(node->hitsLeft, saved[i].hitsLeft);
             node->regrowTicksLeft = saved[i].regrowTicksLeft;
         }
     }

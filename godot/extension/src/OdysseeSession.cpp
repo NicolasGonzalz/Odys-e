@@ -5,6 +5,7 @@
 #include "Units.hpp"
 
 #include "odyssee/core/Config.hpp"
+#include "odyssee/data/StationKind.hpp"
 #include "odyssee/data/StoryDef.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
@@ -46,6 +47,7 @@ void OdysseeSession::poll() {
 
 void OdysseeSession::forgetSession() {
     _inventory.reset();
+    _chest = {};
     _survivors.reset();
     _looks.fill(std::nullopt);
     _journal.clear();
@@ -118,6 +120,22 @@ void OdysseeSession::operator()(const net::WeaponFired& fired) {
     emit_signal("weapon_fired", static_cast<int>(fired.player), item ? toGodot(item->key) : String());
 }
 
+void OdysseeSession::operator()(const net::ChestContents& contents) {
+    _chest = contents;
+    emit_signal("chest_changed");
+}
+
+void OdysseeSession::operator()(const net::StationNotice& notice) {
+    const auto kind = data::stationKindFrom(notice.kind);
+    const std::string key(kind ? data::stationItemKey(*kind) : std::string_view{});
+    emit_signal("station_changed", toGodot(key), static_cast<int>(notice.outcome));
+}
+
+void OdysseeSession::operator()(const net::PlayerCrafting& craft) {
+    const float seconds = static_cast<float>(craft.ticks) / static_cast<float>(kTickRate);
+    emit_signal("player_crafting", static_cast<int>(craft.player), recipeKey(craft.recipe), seconds);
+}
+
 Dictionary OdysseeSession::get_player_look(int player) const {
     Dictionary shown;
     if (player < 0 || player >= static_cast<int>(kMaxPlayers) || !_looks[static_cast<std::size_t>(player)]) {
@@ -142,12 +160,17 @@ String OdysseeSession::recipeKey(std::uint16_t recipe) const {
 }
 
 Array OdysseeSession::get_inventory() const {
+    return _inventory ? describeSlots(_inventory->slots) : Array();
+}
+
+Array OdysseeSession::get_chest() const {
+    return describeSlots(_chest.slots);
+}
+
+Array OdysseeSession::describeSlots(std::span<const net::InventorySlot> cells) const {
     Array slots;
     const data::Catalog* items = _catalog.is_valid() ? _catalog->items() : nullptr;
-    if (!_inventory) {
-        return slots;
-    }
-    for (const net::InventorySlot& cell : _inventory->slots) {
+    for (const net::InventorySlot& cell : cells) {
         const data::ItemDef* item = items && cell.count > 0 ? items->item(data::ItemId{cell.item}) : nullptr;
         Dictionary shown = item ? describeItem(*item) : Dictionary();
         shown["count"] = static_cast<int>(cell.count);
@@ -160,6 +183,19 @@ void OdysseeSession::request_move_item(int from, int to) {
     const int count = static_cast<int>(net::kInventorySlots);
     if (_connection.is_valid() && from >= 0 && to >= 0 && from < count && to < count) {
         _connection->sendEvent(net::MoveItem{static_cast<std::uint8_t>(from), static_cast<std::uint8_t>(to)});
+    }
+}
+
+void OdysseeSession::request_use_station(int entity) {
+    if (_connection.is_valid() && entity >= 0 && entity <= 0xFFFF) {
+        _connection->sendEvent(net::UseStation{static_cast<std::uint16_t>(entity)});
+    }
+}
+
+void OdysseeSession::request_move_chest_item(int from, int to) {
+    const int count = static_cast<int>(net::kInventorySlots + _chest.slots.size());
+    if (_connection.is_valid() && from >= 0 && to >= 0 && from < count && to < count) {
+        _connection->sendEvent(net::MoveChestItem{static_cast<std::uint8_t>(from), static_cast<std::uint8_t>(to)});
     }
 }
 
@@ -257,6 +293,9 @@ void OdysseeSession::_bind_methods() {
     ClassDB::bind_method(D_METHOD("poll"), &OdysseeSession::poll);
     ClassDB::bind_method(D_METHOD("get_inventory"), &OdysseeSession::get_inventory);
     ClassDB::bind_method(D_METHOD("request_move_item", "from", "to"), &OdysseeSession::request_move_item);
+    ClassDB::bind_method(D_METHOD("get_chest"), &OdysseeSession::get_chest);
+    ClassDB::bind_method(D_METHOD("request_use_station", "entity"), &OdysseeSession::request_use_station);
+    ClassDB::bind_method(D_METHOD("request_move_chest_item", "from", "to"), &OdysseeSession::request_move_chest_item);
     ClassDB::bind_method(D_METHOD("request_craft", "recipe_key"), &OdysseeSession::request_craft);
     ClassDB::bind_method(D_METHOD("get_survivors"), &OdysseeSession::get_survivors);
     ClassDB::bind_method(D_METHOD("get_my_survivor"), &OdysseeSession::get_my_survivor);
@@ -275,11 +314,22 @@ void OdysseeSession::_bind_methods() {
     BIND_ENUM_CONSTANT(CRAFT_NEED_STATION);
     BIND_ENUM_CONSTANT(CRAFT_MISSING_INGREDIENTS);
     BIND_ENUM_CONSTANT(CRAFT_UNKNOWN_RECIPE);
+    BIND_ENUM_CONSTANT(STATION_PLACED);
+    BIND_ENUM_CONSTANT(STATION_PICKED_UP);
+    BIND_ENUM_CONSTANT(STATION_NO_SPOT);
+    BIND_ENUM_CONSTANT(STATION_TOO_MANY);
+    BIND_ENUM_CONSTANT(STATION_NOT_EMPTY);
+    BIND_ENUM_CONSTANT(STATION_BAG_FULL);
+    BIND_ENUM_CONSTANT(STATION_REST_SET);
 
     using ::godot::MethodInfo;
     using ::godot::PropertyInfo;
     using ::godot::Variant;
     ADD_SIGNAL(MethodInfo("inventory_changed"));
+    ADD_SIGNAL(MethodInfo("chest_changed"));
+    ADD_SIGNAL(MethodInfo("player_crafting", PropertyInfo(Variant::INT, "player"),
+                          PropertyInfo(Variant::STRING, "recipe_key"), PropertyInfo(Variant::FLOAT, "seconds")));
+    ADD_SIGNAL(MethodInfo("station_changed", PropertyInfo(Variant::STRING, "item"), PropertyInfo(Variant::INT, "outcome")));
     ADD_SIGNAL(MethodInfo("craft_changed", PropertyInfo(Variant::STRING, "recipe_key"),
                           PropertyInfo(Variant::INT, "outcome"), PropertyInfo(Variant::FLOAT, "seconds")));
     ADD_SIGNAL(MethodInfo("player_died", PropertyInfo(Variant::BOOL, "left_bag")));

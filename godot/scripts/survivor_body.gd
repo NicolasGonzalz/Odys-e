@@ -18,6 +18,10 @@ var _air := 0.0
 var _landing := 0.0
 var _breath := randf() * TAU
 var _strike := STRIKE_SECONDS # temps depuis le dernier impact
+var _craft := {} # style de la fabrication en cours (CraftStyle)
+var _craft_left := 0.0
+var _craft_beat := 0.0 # d'un coup (0) au suivant (1)
+var _craft_weight := 0.0
 var _drop := 0.0
 var _pack := Vector2.ZERO # inclinaison du sac (°) et sa vitesse
 var _tool: Node3D
@@ -38,6 +42,17 @@ static func create(look: String) -> SurvivorBody:
 ## Un coup vient de porter.
 func strike() -> void:
 	_strike = 0.0
+
+
+## Il fabrique quelque chose pendant `seconds`, avec ce geste (CraftStyle).
+func craft(style: Dictionary, seconds: float) -> void:
+	_craft = style
+	_craft_left = seconds
+	_craft_beat = 0.4
+
+
+func is_crafting() -> bool:
+	return _craft_left > 0.0
 
 
 ## L'objet dans sa main droite ; `key` vide : mains vides.
@@ -77,6 +92,7 @@ func animate(delta: float, velocity: Vector3, crouched: bool, grounded: bool) ->
 	_air = lerpf(_air, 0.0 if grounded else 1.0, minf(1.0, delta * (14.0 if grounded else 10.0)))
 	_landing = move_toward(_landing, 0.0, delta * 3.2)
 	_strike += delta
+	_work(delta)
 	_breath += delta * 1.6
 	_gait.advance(delta, _velocity.length())
 	_steps.follow(self, delta, _gait.phase, _velocity.length(), grounded, crouched, global_position)
@@ -84,6 +100,7 @@ func animate(delta: float, velocity: Vector3, crouched: bool, grounded: bool) ->
 	_trunk(amount)
 	_legs(delta, amount)
 	_arms(amount)
+	_craft_arms()
 	_fingers()
 	_sway_pack(delta, amount)
 
@@ -158,13 +175,43 @@ func _arms(amount: float) -> void:
 	_rig.turn("hand_r", Vector3(lerpf(-8.0 - 30.0 * run if _tool else 0.0, -26.0 - _hit() * 28.0, _busy()), 0.0, 0.0))
 
 
+## Avance le geste de fabrication ; à chaque coup, le bruit et les éclats.
+func _work(delta: float) -> void:
+	_craft_left -= delta
+	_craft_weight = move_toward(_craft_weight, 1.0 if _craft_left > 0.0 else 0.0, delta * 4.0)
+	if _craft_left <= 0.0:
+		return
+	_craft_beat += delta / float(_craft.period)
+	if _craft_beat >= 1.0:
+		_craft_beat = fmod(_craft_beat, 1.0)
+		var at := global_transform * Vector3(0.0, 1.05 - CROUCH_M * _crouch, -0.42)
+		Sounds.play_at(get_parent(), _craft.sound, at, 25.0, _craft.db)
+		Burst.spawn(get_parent(), _craft.burst, at, Vector3.UP, 0.05, _craft.amount * 0.6)
+
+
+## Les deux avant-bras devant soi ; la main droite martèle, ou noue.
+func _craft_arms() -> void:
+	if _craft_weight <= 0.0:
+		return
+	var lifted := sin(clampf(_craft_beat, 0.0, 1.0) * PI) # 0 : le coup porte, 1 : bras levé
+	var reach := 46.0 if _craft.tool != "" else 10.0
+	var weight := smoothstep(0.0, 1.0, _craft_weight)
+	for side: String in SurvivorRig.SIDES:
+		var out: float = SurvivorRig.SIDES[side]
+		var up := lifted if side == "r" else 0.0
+		_rig.blend("upper_arm_" + side, Vector3(16.0 + up * reach * 0.6, 0.0, -out * (ARMS_DOWN_DEG + 4.0)), weight)
+		_rig.blend("forearm_" + side, Vector3(46.0 + up * reach, out * 26.0, 0.0), weight)
+	_rig.blend("head", Vector3(-20.0, 0.0, 0.0), weight)
+
+
 ## Le poing se ferme sur l'objet, ou pour courir.
 func _fingers() -> void:
 	var right := 1.0 if _tool else _gait.running * 0.7
 	_rig.turn("fingers_r", Vector3(0.0, 0.0, -62.0 * right))
 	_rig.turn("tips_r", Vector3(0.0, 0.0, -70.0 * right))
-	_rig.turn("fingers_l", Vector3(0.0, 0.0, 44.0 * _gait.running))
-	_rig.turn("tips_l", Vector3(0.0, 0.0, 50.0 * _gait.running))
+	var left := maxf(_gait.running * 0.7, _craft_weight * 0.8)
+	_rig.turn("fingers_l", Vector3(0.0, 0.0, 62.0 * left))
+	_rig.turn("tips_l", Vector3(0.0, 0.0, 70.0 * left))
 
 
 ## Le sac suit avec un temps de retard, comme au bout d'un ressort.

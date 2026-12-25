@@ -10,6 +10,9 @@ const TABS := [
 	["Histoire", "journal", "res://scripts/ui/story_page.gd", "bracelet_story", "J"],
 	["Carte", "carte", "res://scripts/ui/map_page.gd", "bracelet_map", "M"],
 ]
+const BAG_TAB := 0
+const CRAFT_TAB := 1
+const MAP_TAB := 4
 const PAGE_SIZE := Vector2(720, 380)
 const ABOVE_HOTBAR := 96
 
@@ -28,6 +31,8 @@ func _ready() -> void:
 	visible = false
 	Game.session.survivors_changed.connect(func(_awakening: bool) -> void: _show_survivor())
 	_show_survivor()
+	Game.session.chest_changed.connect(_on_chest)
+	Game.session.craft_changed.connect(_on_craft)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -54,6 +59,25 @@ func _toggle(tab: int) -> void:
 	open_tab(tab)
 
 
+## L'onglet Fabrication, sur les recettes de ce poste.
+func open_crafting(station: String) -> void:
+	_pages[CRAFT_TAB].focus_station(station)
+	open_tab(CRAFT_TAB)
+
+
+## Une fabrication commence : on baisse le bracelet pour voir ses mains travailler.
+func _on_craft(_recipe: String, outcome: int, _seconds: float) -> void:
+	if visible and outcome == OdysseeSession.CRAFT_STARTED:
+		_close()
+
+
+## Un coffre s'ouvre à côté du sac ; quand il se referme (trop loin), le sac reste.
+func _on_chest() -> void:
+	if not Game.session.get_chest().is_empty() and not (visible and _current == BAG_TAB):
+		Sounds.play_self("caisse")
+		open_tab(BAG_TAB)
+
+
 func open_tab(tab: int) -> void:
 	_current = tab
 	for i in _pages.size():
@@ -69,6 +93,8 @@ func open_tab(tab: int) -> void:
 
 func _close() -> void:
 	Sounds.play_ui("bracelet_ferme")
+	if not Game.session.get_chest().is_empty():
+		Game.session.request_use_station(0)
 	visible = false
 	Game.menu_open = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -4,6 +4,7 @@
 #include "Units.hpp"
 
 #include "odyssee/core/Config.hpp"
+#include "odyssee/data/StationKind.hpp"
 #include "odyssee/net/ControlMessages.hpp"
 #include "odyssee/sim/Movement.hpp"
 
@@ -41,6 +42,10 @@ Dictionary describeEntity(const net::EntityState& entity) {
     shown["position"] = units::toGodot(entity.position);
     shown["heading"] = units::headingToGodot(entity.yaw);
     shown["flags"] = static_cast<int>(entity.flags);
+    const auto station = entity.kind == net::EntityKind::Station ? data::stationKindFrom(entity.flags) : std::nullopt;
+    if (station) { // la clé de son objet (data/items.txt) : modèle, nom
+        shown["station"] = String(std::string(data::stationItemKey(*station)).c_str());
+    }
     return shown;
 }
 
@@ -285,6 +290,7 @@ void OdysseeConnection::_bind_methods() {
     BIND_ENUM_CONSTANT(CONNECTING);
     BIND_ENUM_CONSTANT(CONNECTED);
     BIND_ENUM_CONSTANT(FAILED);
+    BIND_ENUM_CONSTANT(SHELTER_TABLE);
 
     ADD_SIGNAL(::godot::MethodInfo("connection_changed",
                                    ::godot::PropertyInfo(::godot::Variant::INT, "state"),

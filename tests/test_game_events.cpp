@@ -129,3 +129,27 @@ TEST_CASE("GameEvents : combat contre un boss") {
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossHit{1, odyssee::kMaxPlayers, BossHitKind::Armor, 1})));
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponFired{odyssee::kMaxPlayers, 1})));
 }
+
+TEST_CASE("GameEvents : postes et coffres") {
+    const std::vector<GameEvent> events{
+        UseStation{10241}, UseStation{0}, MoveChestItem{3, 54},
+        ChestContents{10241, {{4, 12}, {0, 0}, {7, 1}}}, ChestContents{},
+        StationNotice{2, StationOutcome::Placed}, StationNotice{7, StationOutcome::RestSet},
+        PlayerCrafting{3, 12, 300}};
+    for (const GameEvent& event : events) {
+        auto bytes = encodeGameEvent(event);
+        const auto decoded = decodeGameEvent(bytes);
+        REQUIRE(decoded);
+        CHECK(*decoded == event);
+        bytes.pop_back(); // tronqué
+        CHECK_FALSE(decodeGameEvent(bytes));
+    }
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerCrafting{odyssee::kMaxPlayers, 0, 1})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(MoveChestItem{0, 55}))); // au-delà du coffre
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChestContents{10241, {}})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChestContents{0, {{1, 1}}})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChestContents{1, {{3, 0}}}))); // objet sans quantité
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(
+        ChestContents{1, std::vector<odyssee::net::InventorySlot>(31)})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(StationNotice{2, static_cast<StationOutcome>(8)})));
+}

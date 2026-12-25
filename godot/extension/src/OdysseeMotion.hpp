@@ -13,6 +13,8 @@
 
 #include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/vector2.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
@@ -49,6 +51,10 @@ class OdysseeMotion : public ::godot::RefCounted {
 
     /// Joue les pas de simulation dus depuis la dernière image.
     void update(double delta);
+
+    /// Où se poserait ce poste (clé d'objet) devant le joueur : {position, heading, fits}. Vide si
+    /// ce n'est pas un poste.
+    [[nodiscard]] ::godot::Dictionary preview_station(const ::godot::String& itemKey);
 
     /// Place les pieds ici (hors ligne : point de départ).
     void teleport(const ::godot::Vector3& feet);

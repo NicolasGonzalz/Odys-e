@@ -4,6 +4,7 @@
 
 #include "odyssee/client/SnapshotObstacles.hpp"
 #include "odyssee/core/Config.hpp"
+#include "odyssee/data/StationPlacement.hpp"
 #include "odyssee/net/Quantize.hpp"
 #include "odyssee/world/WorldTerrain.hpp"
 
@@ -61,6 +62,21 @@ void OdysseeMotion::update(double delta) {
     if (_accumulated >= kTickSeconds) {
         _accumulated = 0.0; // trop de retard : on repart du présent
     }
+}
+
+::godot::Dictionary OdysseeMotion::preview_station(const ::godot::String& itemKey) {
+    ::godot::Dictionary shown;
+    const auto kind = data::stationKindOf(itemKey.utf8().get_data());
+    if (!kind || _world.is_null() || _connection.is_null() || !_connection->latest()) {
+        return shown;
+    }
+    const auto others = client::snapshotStations(*_connection->latest());
+    const data::StationSpot spot = data::stationSpotBefore(movementTerrain(), _state.position,
+                                                           _input.yaw, *kind, others);
+    shown["position"] = units::toGodot(spot.station.position);
+    shown["heading"] = units::headingToGodot(spot.station.yaw);
+    shown["fits"] = spot.fits;
+    return shown;
 }
 
 void OdysseeMotion::teleport(const Vector3& feet) {
@@ -174,6 +190,7 @@ void OdysseeMotion::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_input", "move", "heading", "pitch", "buttons", "held_slot"),
                          &OdysseeMotion::set_input);
     ClassDB::bind_method(D_METHOD("update", "delta"), &OdysseeMotion::update);
+    ClassDB::bind_method(D_METHOD("preview_station", "item_key"), &OdysseeMotion::preview_station);
     ClassDB::bind_method(D_METHOD("teleport", "feet"), &OdysseeMotion::teleport);
     ClassDB::bind_method(D_METHOD("get_feet_position"), &OdysseeMotion::get_feet_position);
     ClassDB::bind_method(D_METHOD("get_velocity"), &OdysseeMotion::get_velocity);

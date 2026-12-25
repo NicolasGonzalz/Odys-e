@@ -21,6 +21,8 @@ add_library(odyssee_shared STATIC
     src/data/ResourceDef.cpp
     src/data/ResourceObstacle.cpp
     src/data/ResourceReader.cpp
+    src/data/StationKind.cpp
+    src/data/StationPlacement.cpp
     src/data/StoryCatalog.cpp
     src/data/StoryReader.cpp
     src/data/TextFile.cpp

@@ -21,6 +21,7 @@ inline constexpr std::uint32_t kMaxHitTicks = 20 * 10;              ///< 10 seco
 inline constexpr std::uint32_t kMaxRegrowTicks = 20 * 60 * 60 * 24; ///< 24 heures
 inline constexpr std::uint32_t kMaxAbundance = 1000;
 inline constexpr std::size_t kMaxResourceTools = 8;
+inline constexpr std::size_t kMaxResourceBonuses = 8;
 
 struct ResourcesRead {
     std::vector<ResourceDef> types; ///< indice = ResourceTypeId

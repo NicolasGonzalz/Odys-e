@@ -7,6 +7,7 @@ const REST := Vector3(0.30, -0.30, -0.52)
 const HIDDEN := Vector3(0.30, -0.75, -0.40)
 const EASE := 22.0
 const DEFAULT_PERIOD := 0.75
+const SLOWEST_HIT := 3.2 # secondes : un arbre à mains nues, un coup toutes les 3 s
 const RESUME_AT := 0.62 # premier coup : l'outil est déjà presque levé
 
 ## Le geste d'un coup, de l'impact (0) au suivant (1) : [instant, inclinaison (°, avant < 0), avancée (m)].
@@ -45,7 +46,8 @@ func _ready() -> void:
 
 
 ## `striking` : le bouton est tenu ; `speed` : vitesse au sol (m/s).
-func animate(delta: float, striking: bool, speed: float) -> void:
+## `busy` : les mains fabriquent, l'objet reste rangé.
+func animate(delta: float, striking: bool, speed: float, busy := false) -> void:
 	_show_item(Game.held_key())
 	_since_strike += delta
 	_recoil = move_toward(_recoil, 0.0, delta * 4.0)
@@ -58,11 +60,12 @@ func animate(delta: float, striking: bool, speed: float) -> void:
 	_reach = lerpf(_reach, pose.y, follow)
 	_bob += delta * speed * 2.2
 	var sway := Vector3(cos(_bob) * 0.008, -absf(sin(_bob)) * 0.012, 0.0) * minf(speed / 4.0, 1.5)
-	var place := HIDDEN if _tool == null and _clock < 0.0 else REST # mains vides : le bras ne sort que pour agir
+	var place := HIDDEN if busy or (_tool == null and _clock < 0.0) else REST # mains vides : le bras ne sort que pour agir
 	var goal := place + sway + Vector3(-_reach * 0.7, _reach * 0.35, -_reach)
 	_hand.position = _hand.position.lerp(goal, minf(1.0, delta * 14.0))
 	_hand.basis = _swing_basis(_angle)
 	_arm.follow(_hand)
+	visible = not (busy and _hand.position.distance_to(HIDDEN) < 0.05) # rien ne dépasse pendant l'ouvrage
 
 
 ## Sans outil, la main ne frappe pas : elle se tend puis revient.
@@ -113,8 +116,8 @@ func _on_fired(player: int, _item: String) -> void:
 func _on_struck(_entity: int, player: int) -> void:
 	if player != Game.connection.get_player_id() or RANGED.has(_key):
 		return
-	if _since_strike < 3.0:
-		_period = clampf(_since_strike, 0.25, 2.5) # la cadence du serveur, d'un coup à l'autre
+	if _since_strike < SLOWEST_HIT + 0.4:
+		_period = clampf(_since_strike, 0.25, SLOWEST_HIT) # la cadence du serveur, d'un coup à l'autre
 	_since_strike = 0.0
 	_clock = 0.0
 

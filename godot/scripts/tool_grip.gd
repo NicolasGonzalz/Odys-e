@@ -35,7 +35,7 @@ static func _grip_center(model: Node3D, height: float) -> Vector3:
 	var box := AABB()
 	var found := false
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		var to_model := _transform_in(part, model)
+		var to_model := transform_in(part, model)
 		for vertex in part.mesh.get_faces():
 			var at := to_model * vertex
 			if absf(at.y - height) > GRIP_SLICE_M:
@@ -46,7 +46,7 @@ static func _grip_center(model: Node3D, height: float) -> Vector3:
 	return Vector3(center.x, height, center.z)
 
 
-static func _transform_in(node: Node3D, root: Node3D) -> Transform3D:
+static func transform_in(node: Node3D, root: Node3D) -> Transform3D:
 	var total := Transform3D()
 	while node != null and node != root:
 		total = node.transform * total

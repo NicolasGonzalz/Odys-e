@@ -331,3 +331,11 @@ TEST_CASE("Monde : ressources sauvegardées d'autres types (données changées) 
     same.load(save);
     CHECK(same.resourceNode(net::kFirstResourceEntity)->hitsLeft == 1);
 }
+
+TEST_CASE("Monde : ressource sauvegardée quand elle demandait plus de coups ; pleine, sans plus") {
+    GameWorld world = freshWorld();
+    WorldSave save;
+    save.resources = {{0, 5, 0}}; // le rocher n'a plus que 2 coups
+    world.load(save);
+    CHECK(world.resourceNode(net::kFirstResourceEntity)->hitsLeft == 2);
+}

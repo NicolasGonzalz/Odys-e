@@ -3,10 +3,14 @@ extends HBoxContainer
 ## Le serveur vérifie tout (ingrédients, poste à côté) et répond par craft_changed.
 
 const STATIONS := {"hand": "À la main", "workbench": "Établi", "forge": "Forge"}
+const NEEDS := {"workbench": "Il faut un établi à côté de vous", "forge": "Il faut une forge à côté de vous"}
 
 var _recipes: Array = []
 var _chosen := 0
 var _list: VBoxContainer
+var _scroll: ScrollContainer
+var _headings := {} # poste -> son titre dans la liste
+var _entries: Array[Button] = []
 var _detail: VBoxContainer
 var _progress: ProgressBar
 var _craft_left := 0.0
@@ -23,6 +27,7 @@ func _ready() -> void:
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	add_child(scroll)
+	_scroll = scroll
 	_detail = VBoxContainer.new()
 	_detail.size_flags_horizontal = SIZE_EXPAND_FILL
 	_detail.add_theme_constant_override("separation", 8)
@@ -39,6 +44,16 @@ func _process(delta: float) -> void:
 	_progress.value = 1.0 - maxf(_craft_left, 0.0) / _craft_total
 
 
+## Choisit la première recette de ce poste et l'amène en vue.
+func focus_station(station: String) -> void:
+	for i in _recipes.size():
+		if _recipes[i].station == station:
+			_chosen = i
+			_scroll.ensure_control_visible.call_deferred(_entries.back())
+			_scroll.ensure_control_visible.call_deferred(_headings[station])
+			return
+
+
 func refresh() -> void:
 	for child in _detail.get_children():
 		child.queue_free()
@@ -52,6 +67,9 @@ func refresh() -> void:
 func _fill_list() -> void:
 	for i in _recipes.size():
 		var recipe: Dictionary = _recipes[i]
+		if not _headings.has(recipe.station):
+			_headings[recipe.station] = UiStyle.label(STATIONS.get(recipe.station, recipe.station), 14, UiStyle.DIM)
+			_list.add_child(_headings[recipe.station])
 		var entry := UiStyle.button(recipe.name)
 		entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		entry.icon = UiStyle.icon(recipe.output.get("icon", ""))
@@ -60,6 +78,7 @@ func _fill_list() -> void:
 		entry.pressed.connect(func() -> void:
 			_chosen = i
 			refresh())
+		_entries.append(entry)
 		_list.add_child(entry)
 
 
@@ -78,8 +97,11 @@ func _show_recipe(recipe: Dictionary) -> void:
 		ready = ready and have >= input.count
 		var color := UiStyle.TEXT if have >= input.count else UiStyle.WARNING
 		_detail.add_child(_ingredient_row(input, have, color))
+	var at_station: bool = recipe.station == "hand" or Game.nearby_stations().has(recipe.station)
+	if not at_station:
+		_detail.add_child(UiStyle.label(NEEDS[recipe.station], 15, UiStyle.WARNING))
 	var craft := UiStyle.button("Fabriquer")
-	craft.disabled = not ready
+	craft.disabled = not (ready and at_station)
 	craft.pressed.connect(func() -> void: Game.session.request_craft(recipe.key))
 	_detail.add_child(craft)
 	_progress = ProgressBar.new()

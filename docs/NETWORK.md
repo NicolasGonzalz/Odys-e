@@ -95,7 +95,7 @@ jeton = SipHash-2-4(secret du serveur, IP | port | sel | période | pseudo)
 - Il n'y a plus de table de poignées de main à saturer : un flot de fausses demandes ne consomme pas de
   mémoire et ne bloque pas les vrais joueurs.
 
-### Événements fiables (T045, T047, T052, T049, T074 ; protocole v12)
+### Événements fiables (T045, T047, T052, T049, T074, T096, T098 ; protocole v15)
 
 Le canal fiable ordonné transporte des **événements de jeu** (`net::GameEvent`, `GameEvents.hpp`) :
 un octet de type, puis le contenu ; un événement illisible est ignoré.
@@ -116,6 +116,11 @@ un octet de type, puis le contenu ; un événement illisible est ignoré.
 | `BossHit` = 14 | serveur → client | `boss` (u16), `player` (u8), `kind` (u8 : 1 blindage, 2 point faible, 3 bouclier), `damage` (u16) : un joueur a touché le boss ; à moins de 120 m |
 | `PlayerHurt` = 15 | serveur → client | `damage` (u8, PV), `from` (u16, cap vers l'attaquant) : le joueur a reçu un coup |
 | `WeaponFired` = 16 | serveur → client | `player` (u8), `item` (u16) : un joueur a tiré ; à moins de 120 m |
+| `UseStation` = 17 | client → serveur | `station` (u16, numéro d'entité) : ouvrir un coffre, dormir dans un sac de couchage ; 0 : refermer le coffre |
+| `MoveChestItem` = 18 | client → serveur | `from`, `to` (u8) : cases numérotées à la suite, l'inventaire (0 à 24) puis le coffre ouvert (25 et plus) |
+| `ChestContents` = 19 | serveur → client | `station` (u16), puis les cases du coffre (30 au plus) ; à l'ouverture, puis à chaque changement, pour tous ceux qui l'ont ouvert. `station` à 0 : refermé |
+| `StationNotice` = 20 | serveur → client | `kind` (u8, `data::StationKind`), issue (u8 : 1 posé, 2 repris, 3 pas de place ici, 4 trop de postes, 5 coffre à vider, 6 sac plein, 7 point de repos fixé) |
+| `PlayerCrafting` = 21 | serveur → client | `player` (u8), `recipe` (u16), `ticks` (u16) : un autre joueur, à moins de 30 m, commence une fabrication (geste, bruit) |
 | `ClueLocked` = 9 | serveur → client | `clue` (u16), `owner` (u8) : indice personnel d'un survivant joué par un autre |
 | `PlayerDied` = 5 | serveur → client | `bag` (u16) : numéro d'entité du sac laissé sur place, 0 si rien à laisser. Le joueur est déjà revenu au point de repos |
 
@@ -214,8 +219,10 @@ Canal fiable : l'émetteur n'envoie que les messages à moins de 512 numéros du
 - **Indices** (protocole v11, T049) : numéros à partir de `kFirstClueEntity` = 9216 (+ rang de l'indice), fixes,
   à moins de 40 m du destinataire ; `flags` bit 0 (`kClueRead`) = déjà dans son journal. Lus au clic gauche en les
   visant (même portée que la récolte).
-- **Postes** (protocole v12, T074) : numéros à partir de `kFirstStationEntity` = 10240, fixes ; `flags` = sorte
-  (1 : table de cartographie). Pour l'instant, une seule table, dans l'abri.
+- **Postes** (protocole v15, T074 et T096) : numéros à partir de `kFirstStationEntity` = 10240, 256 au plus ; `flags` =
+  sorte (`data::StationKind`). Le premier est la table de cartographie de l'abri, fixe. Poser (appui sur
+  `Secondary`, poste en main) et reprendre (`Secondary` tenu une seconde) passent par les inputs ; le client calcule
+  l'aperçu avec la même fonction que le serveur (`data::stationSpotBefore`).
 - **Choix des entités** : le snapshot d'un joueur contient d'abord **tous les joueurs**, puis les sacs, puis les
   ressources à moins de **60 m** de lui (à l'horizontale), des plus proches aux plus lointaines, jusqu'à 60 entités en tout.
   Une ressource qui sort du snapshot n'a pas disparu : elle est juste hors de portée (le client peut l'oublier).

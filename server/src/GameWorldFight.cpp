@@ -19,13 +19,24 @@ struct KitItem {
     std::uint16_t count;
 };
 /// De quoi essayer un combat : une arme de chaque sorte, des munitions, des soins.
-constexpr std::array<KitItem, 7> kTrialKit{{{"crowbar", 1},
+constexpr std::array<KitItem, 17> kTrialKit{{{"crowbar", 1},
                                             {"spear", 1},
                                             {"crossbow", 1},
                                             {"pistol", 1},
                                             {"bandage", 10},
                                             {"arrow", 40},
-                                            {"pistol_ammo", 60}}};
+                                            {"pistol_ammo", 60},
+                                             // De quoi bâtir un camp et essayer l'artisanat.
+                                             {"workbench", 1},
+                                             {"forge", 1},
+                                             {"campfire", 1},
+                                             {"chest", 1},
+                                             {"sleeping_bag", 1},
+                                             {"wood_log", 20},
+                                             {"stone", 40},
+                                             {"fiber", 60},
+                                             {"ore", 30},
+                                             {"plank", 40}}};
 
 std::uint32_t cooldownTicksOf(const data::AttackDef& attack) {
     return std::max<std::uint32_t>(1, (attack.cooldownMs * kTickRate + 500) / 1000);

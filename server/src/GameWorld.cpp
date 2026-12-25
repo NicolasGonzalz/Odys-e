@@ -90,7 +90,7 @@ void GameWorld::receiveInputs(net::PlayerId player, const net::InputBatch& batch
 void GameWorld::step() {
     // Système « joueurs » : chaque entité pilotée par un joueur avance d'un tick, en butant sur
     // la carte et sur les ressources pleines.
-    _movement.setObstacles(_resources.obstacles(_registry));
+    refreshObstacles();
     _registry.each<PlayerControl, Motion>([this](ecs::Entity, PlayerControl& control,
                                                  Motion& motion) { stepPlayer(control, motion); });
 
@@ -120,6 +120,9 @@ void GameWorld::step() {
         [this](ecs::Entity, const PlayerControl& control, Crafting& crafting,
                Inventory& inventory) { craftFor(control, crafting, inventory); });
 
+    // Système « postes » : poser, reprendre, coffres ouverts.
+    stepStations();
+
     // Systèmes « ressources » (T044) : repousse, puis coups des joueurs qui récoltent.
     _resources.stepRegrowth(_registry);
     _registry.each<PlayerControl, Motion, Harvester>(
@@ -138,6 +141,12 @@ void GameWorld::step() {
                Explorer& explorer) { explore(control, motion, explorer); });
 
     announceLooks();
+}
+
+void GameWorld::refreshObstacles() {
+    auto obstacles = _resources.obstacles(_registry);
+    _stations.appendObstacles(_registry, obstacles);
+    _movement.setObstacles(std::move(obstacles));
 }
 
 void GameWorld::useHeldItem(PlayerControl& control, Vitals& vitals, Inventory& inventory) {
@@ -170,7 +179,13 @@ void GameWorld::harvestWith(const PlayerControl& control, const Motion& motion,
     }
     harvester.cooldownTicks = strike->cooldownTicks;
     announceStrike(strike->node, control, motion);
-    // Le gain va dans l'inventaire (T045) ; plein, le reste est perdu.
+    // Le gain va dans l'inventaire (T045) ; plein, le reste est perdu. Les bonus d'abord : rares,
+    // ils passent avant le tout-venant.
+    for (const Harvest& bonus : strike->bonuses) {
+        const std::uint16_t missed = giveItem(control.id, bonus.item, bonus.count);
+        kLog.debug("joueur {} : trouvaille, {} objet n°{} (ressource {}, {} perdus)", control.id,
+                   bonus.count, bonus.item.value, strike->node, missed);
+    }
     const std::uint16_t lost = giveItem(control.id, strike->harvest.item, strike->harvest.count);
     kLog.debug("joueur {} : +{} objet n°{} (ressource {}, {} perdus)", control.id,
                strike->harvest.count, strike->harvest.item.value, strike->node, lost);
@@ -226,6 +241,7 @@ void GameWorld::die(ecs::Entity entity) {
     if (Harvester* harvester = _registry.get<Harvester>(entity)) {
         *harvester = Harvester{};
     }
+    closeChest(control->id);
     _outbox[control->id].push_back(net::PlayerDied{bag.value_or(0)});
     giveTrialKit(control->id); // partie d'essai : on revient armé
     kLog.info("joueur {} mort ; sac {} laissé sur place", control->id, bag.value_or(0));
@@ -322,7 +338,8 @@ net::Snapshot GameWorld::snapshotFor(net::PlayerId player, net::Tick serverTick)
         // Puis les sacs proches (T052), les indices (T049), et les ressources proches (T044) dans
         // la place qui reste.
         _bags.appendNearby(_registry, own->state.position, snapshot.entities, kMaxSnapshotEntities);
-        _tables.appendAll(_registry, snapshot.entities, kMaxSnapshotEntities);
+        _stations.appendNearby(_registry, own->state.position, snapshot.entities,
+                               kMaxSnapshotEntities);
         const auto reader = survivorOf(player);
         _clues.appendNearby(
             _registry, own->state.position,
@@ -339,17 +356,44 @@ std::optional<sim::PlayerState> GameWorld::motionOf(net::PlayerId player) const 
     return motion ? std::optional<sim::PlayerState>(motion->state) : std::nullopt;
 }
 
+void GameWorld::startCraftFor(net::PlayerId player, std::uint16_t recipe) {
+    Crafting& crafting = *_registry.get<Crafting>(*_players[player]);
+    const net::CraftOutcome outcome =
+        startCraft(crafting, *mutableInventoryOf(player), recipe, _catalog,
+                   [&](data::Station station) { return isNearStation(player, station); });
+    const auto ticks = outcome == net::CraftOutcome::Started
+                           ? static_cast<std::uint16_t>(crafting.ticksLeft)
+                           : std::uint16_t{0};
+    _outbox[player].push_back(net::CraftStatus{recipe, outcome, ticks});
+    if (outcome == net::CraftOutcome::Started) {
+        announceCraft(net::PlayerCrafting{player, recipe, ticks});
+    }
+}
+
+void GameWorld::announceCraft(const net::PlayerCrafting& craft) {
+    constexpr std::int64_t kRadius = 30 * 256; // au-delà, on ne distingue plus le geste
+    const auto& where = motionComponentOf(craft.player)->state.position;
+    for (net::PlayerId id = 0; id < kMaxPlayers; ++id) {
+        const Motion* witness = id != craft.player ? motionComponentOf(id) : nullptr;
+        if (witness && horizontalDistanceSquared(witness->state.position, where) <=
+                           kRadius * kRadius) {
+            _outbox[id].push_back(craft);
+        }
+    }
+}
+
 void GameWorld::receiveRequest(net::PlayerId player, const net::GameEvent& request) {
     Inventory* inventory = mutableInventoryOf(player);
     if (const auto* craft = std::get_if<net::CraftRequest>(&request); craft && inventory) {
-        Crafting* crafting = _registry.get<Crafting>(*_players[player]);
-        const net::CraftOutcome outcome =
-            crafting ? startCraft(*crafting, *inventory, craft->recipe, _catalog)
-                     : net::CraftOutcome::Busy;
-        const auto ticks = outcome == net::CraftOutcome::Started
-                               ? static_cast<std::uint16_t>(crafting->ticksLeft)
-                               : std::uint16_t{0};
-        _outbox[player].push_back(net::CraftStatus{craft->recipe, outcome, ticks});
+        startCraftFor(player, craft->recipe);
+        return;
+    }
+    if (const auto* use = std::get_if<net::UseStation>(&request); use && inventory) {
+        useStation(player, use->station);
+        return;
+    }
+    if (const auto* store = std::get_if<net::MoveChestItem>(&request)) {
+        moveChestItem(player, *store);
         return;
     }
     if (const auto* choose = std::get_if<net::ChooseSurvivor>(&request)) {
@@ -439,6 +483,8 @@ void GameWorld::spawn(const ConnectedPlayer& player) {
     _registry.add<WeaponArm>(entity);
     _registry.add<Inventory>(entity); // vide ; envoyé au joueur dès le premier tick
     _registry.add<Crafting>(entity);
+    _registry.add<Builder>(entity);
+    _openChests[player.id].reset();
     _registry.add<RestPoint>(entity, RestPoint{state.position, state.yaw});
     _registry.add<Explorer>(entity);
     _outbox[player.id].clear();
@@ -470,6 +516,7 @@ void GameWorld::despawn(net::PlayerId player) {
         _registry.destroy(*_players[player]);
         _players[player].reset();
         _looks[player].reset();
+        _openChests[player].reset();
     }
 }
 

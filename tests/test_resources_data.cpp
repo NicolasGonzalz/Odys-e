@@ -8,6 +8,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <random>
@@ -72,7 +73,7 @@ TEST_CASE("Ressources : le vrai data/resources.txt se charge") {
     CHECK(treeType->shape == ResourceShape::Tree);
     CHECK(treeType->yield.item == *items.catalog->findItem("wood_log"));
     CHECK(treeType->handAllowed);
-    CHECK(treeType->tools.front() == *items.catalog->findItem("stone_axe"));
+    CHECK(treeType->tools.front().item == *items.catalog->findItem("stone_axe"));
     CHECK(types.find("rock") != nullptr);
     CHECK(types.find("ore_vein") != nullptr);
     CHECK_FALSE(types.find("ore_vein")->handAllowed);
@@ -114,9 +115,26 @@ TEST_CASE("Ressources : le vrai data/resources.txt se charge") {
     CHECK(resourceShapeName(ResourceShape::Crate) == "crate");
 }
 
+TEST_CASE("Ressources : le pied-de-biche se trouve sans pied-de-biche") {
+    const Catalog items = *Catalog::fromDirectory(kDataDir).catalog;
+    const ResourceCatalog types = *ResourceCatalog::fromDirectory(kDataDir, items).catalog;
+    const auto gives = [&](std::string_view type, std::string_view item) {
+        const ResourceDef* def = types.find(type);
+        REQUIRE(def != nullptr);
+        CHECK(def->handAllowed);
+        return std::ranges::any_of(def->bonuses, [&](const ResourceBonus& bonus) {
+            return bonus.stack.item == *items.findItem(item) && bonus.chancePercent < 50;
+        });
+    };
+    CHECK(gives("hardware_shelf", "crowbar"));
+    CHECK(gives("gun_locker", "pistol"));
+    CHECK(gives("gun_locker", "shotgun"));
+    CHECK(gives("ammo_locker", "pistol"));
+}
+
 TEST_CASE("Ressources : un bloc complet est lu") {
     const Catalog items = testItems();
-    const auto result = ResourceCatalog::fromText(tree("wood_log 2", "tool = stone_axe\n"), items);
+    const auto result = ResourceCatalog::fromText(tree("wood_log 2", "tool = stone_axe 12  7\nbonus = stone_axe 1 5\n"), items);
     REQUIRE(result.catalog.has_value());
     const ResourceDef& type = result.catalog->types()[0];
     CHECK(type.id.value == 0);
@@ -128,7 +146,9 @@ TEST_CASE("Ressources : un bloc complet est lu") {
     CHECK(type.regrowTicks == 6000);
     CHECK(type.abundance == 3);
     REQUIRE(type.tools.size() == 1);
-    CHECK(type.tools[0] == *items.findItem("stone_axe"));
+    CHECK(type.tools[0] == ResourceTool{*items.findItem("stone_axe"), 12, 7});
+    REQUIRE(type.bonuses.size() == 1);
+    CHECK(type.bonuses[0] == ResourceBonus{{*items.findItem("stone_axe"), 1}, 5});
     CHECK(type.handAllowed);
     CHECK(result.catalog->type(ResourceTypeId{1}) == nullptr);
     CHECK(result.catalog->find("rock") == nullptr);
@@ -147,19 +167,43 @@ TEST_CASE("Ressources : erreurs, avec fichier et ligne") {
         CHECK(resourcesError(tree("wood_log")).line == 4);
     }
     SUBCASE("outil qui n'en est pas un") {
-        const DataError error = resourcesError(tree("wood_log 1", "tool = wood_log\n"));
+        const DataError error = resourcesError(tree("wood_log 1", "tool = wood_log 5 10\n"));
         CHECK(error.line == 9);
         CHECK(error.message == "l'objet « wood_log » n'est pas un outil");
     }
     SUBCASE("outil répété") {
-        CHECK(resourcesError(tree("wood_log 1", "tool = stone_axe\ntool = stone_axe\n")).line ==
+        CHECK(resourcesError(tree("wood_log 1", "tool = stone_axe 5 9\ntool = stone_axe 8 9\n")).line ==
               10);
+    }
+    SUBCASE("quantité ou cadence d'outil absente, ou hors bornes") {
+        // L'arbre a 5 coups et la bûche s'empile par 20 : de 5 à 100 au total.
+        for (const std::string_view tool :
+             {"stone_axe", "stone_axe 8", "stone_axe 8 9 1", "stone_axe 4 9", "stone_axe 101 9",
+              "stone_axe -8 9", "stone_axe huit 9", "stone_axe 8 0", "stone_axe 8 201",
+              "stone_axo 8 9"}) {
+            CAPTURE(tool);
+            CHECK(resourcesError(tree("wood_log 1", "tool = " + std::string(tool) + "\n")).line ==
+                  9);
+        }
+        CHECK(resourcesError(tree("wood_log 1", "tool = stone_axe 4 9\n")).message ==
+              "quantité totale « 4 » invalide : entier de 5 à 100 attendu");
+    }
+    SUBCASE("bonus incomplet, inconnu, hors bornes ou répété") {
+        for (const std::string_view bonus :
+             {"stone_axe", "stone_axe 1", "stone_axe 1 5 5", "stone_axo 1 5", "stone_axe 0 5",
+              "stone_axe 2 5", "stone_axe 1 0", "stone_axe 1 101", "stone_axe 1 5%"}) {
+            CAPTURE(bonus);
+            CHECK(resourcesError(tree("wood_log 1", "bonus = " + std::string(bonus) + "\n")).line ==
+                  9);
+        }
+        CHECK(resourcesError(tree("wood_log 1", "bonus = wood_log 1 5\nbonus = wood_log 2 9\n"))
+                  .line == 10);
     }
     SUBCASE("hand = no sans outil") {
         CHECK(resourcesError(tree("wood_log 1", "hand = no\n")).line == 9);
     }
     SUBCASE("hand ni yes ni no") {
-        CHECK(resourcesError(tree("wood_log 1", "tool = stone_axe\nhand = non\n")).line == 10);
+        CHECK(resourcesError(tree("wood_log 1", "tool = stone_axe 5 9\nhand = non\n")).line == 10);
     }
     SUBCASE("forme inconnue") {
         std::string text = tree();
@@ -200,7 +244,7 @@ TEST_CASE("Ressources : octets aléatoires dans le fichier") {
     using namespace std::string_view_literals;
     const std::string_view alphabet = "[]= \n#\tabz019_/\r\0\xC3"sv;
     const Catalog items = testItems();
-    const std::string valid = tree("wood_log 2", "tool = stone_axe\nhand = no\n");
+    const std::string valid = tree("wood_log 2", "tool = stone_axe 9 9\nhand = no\nbonus = stone_axe 1 5\n");
 
     for (int i = 0; i < 3'000; ++i) {
         std::string text = valid;
@@ -214,6 +258,9 @@ TEST_CASE("Ressources : octets aléatoires dans le fichier") {
                 CHECK(type.hits >= 1);
                 CHECK(type.yield.count >= 1);
                 CHECK((type.handAllowed || !type.tools.empty()));
+                for (const ResourceTool& tool : type.tools) {
+                    CHECK(tool.total >= type.hits);
+                }
             }
         }
     }

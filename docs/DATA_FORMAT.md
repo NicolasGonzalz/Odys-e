@@ -82,10 +82,10 @@ Les objets cités doivent exister dans `items.txt`. Quantités de 1 à 9999.
 name = Arbre
 shape = tree
 item = wood_log 1
-hits = 6
-hit_ticks = 15
-tool = stone_axe
-tool = metal_axe
+hits = 4
+hit_ticks = 60
+tool = stone_axe 8 30
+tool = metal_axe 10 15
 regrow = 6000
 abundance = 45
 ```
@@ -94,17 +94,28 @@ abundance = 45
 |---|---|---|
 | `name` | oui | nom affiché, en français |
 | `shape` | oui | forme provisoire tant qu'il n'y a pas de modèle : `tree`, `rock`, `bush`, `vein` |
-| `item` | oui | objet gagné à **chaque coup**, `identifiant quantité` (au plus la pile max de l'objet) |
-| `hits` | oui | coups avant épuisement, 1 à 1000 |
-| `hit_ticks` | oui | ticks entre deux coups **avec l'outil**, 1 à 200 (20 ticks = 1 s) |
-| `tool` | non, 0 à 8 fois | outil qui récolte à pleine vitesse (objet de catégorie `tool`), une ligne par outil |
+| `item` | oui | objet gagné à **chaque coup à la main**, `identifiant quantité` (au plus la pile max de l'objet) |
+| `hits` | oui | coups avant épuisement, quel que soit l'outil, 1 à 1000 |
+| `hit_ticks` | oui | ticks entre deux coups **à la main**, 1 à 200 (20 ticks = 1 s) |
+| `tool` | non, 0 à 8 fois | outil qui fait mieux que la main, `identifiant total ticks` : objet de catégorie `tool`, quantité donnée par la ressource **entière** (de `hits` à `hits` × pile max), ticks entre deux coups (1 à 200) |
+| `bonus` | non, 0 à 8 fois | butin en plus, `identifiant quantité chance` : objet, quantité (au plus sa pile max), chance en % (entier de 1 à 100) |
 | `hand` | non | `yes` (défaut) ou `no` : récoltable sans outil ? `no` exige au moins un `tool` |
 | `regrow` | oui | ticks avant que la ressource épuisée repousse, entière, 1 à 1 728 000 (24 h) |
 | `abundance` | oui | poids relatif au placement automatique, 0 à 1000 (0 : jamais placée d'office) |
 
-**Règle de récolte** : avec un des outils indiqués (ou si aucun n'est indiqué), un coup toutes les
-`hit_ticks` ; à la main, **deux fois plus lent** (`kBareHandSlowdown`), ou impossible si `hand = no`.
-Chaque coup rapporte `item` ; après `hits` coups, la ressource est épuisée jusqu'à sa repousse.
+**Règle de récolte** : `hits` coups épuisent la ressource, jusqu'à sa repousse. À la main (ou avec un outil
+non cité), chaque coup rapporte `item`, toutes les `hit_ticks` ; impossible si `hand = no`, et ces deux valeurs
+sont alors sans effet. Un outil cité a son propre total et sa propre cadence. Durée d'une ressource entière :
+`hits` × ticks entre deux coups. Dans l'exemple : 4 bûches en 12 s à la main, 8 en 6 s à la hache de pierre,
+10 en 3 s à la hache de métal.
+
+Si le total ne se divise pas par `hits`, le reste tombe sur les derniers coups (10 en 4 coups : 2, 2, 3, 3).
+Ce sont les mêmes coups pour tous les outils : une ressource entamée avec un outil et finie avec un autre
+donne toujours une quantité comprise entre leurs deux totaux. Rien de plus n'est gardé dans la sauvegarde que
+les coups restants ; si `hits` baisse, une ancienne sauvegarde est ramenée au nouveau maximum.
+
+**Bonus** : le serveur les tire une seule fois, au coup qui vide la ressource, chacun séparément, quel que
+soit l'outil. La graine change à chaque démarrage du serveur ; les tests la fixent (`GameWorld::seedLoot`).
 
 Chaque type reçoit un indice compact dans l'ordre du fichier (128 types au plus) : il circule sur le
 réseau, client et serveur doivent donc avoir le même fichier. Le serveur lit `data/` du dossier

@@ -30,6 +30,8 @@ func _ready() -> void:
 	Game.held_slot = int(options.get("slot", "0"))
 	if options.has("bracelet"):
 		$Hud/Bracelet.open_tab.call_deferred(int(options.bracelet))
+	if options.has("camp") or options.has("hold") or options.has("open") or options.has("craft"):
+		_rehearse_stations(options)
 	if options.has("boss"):
 		_rehearse_boss.call_deferred(options.boss)
 	if options.has("record"):
@@ -43,6 +45,17 @@ func _ready() -> void:
 		capture.every_seconds = float(options.get("every", "0"))
 		capture.wait_seconds = float(options.get("wait", "4"))
 		add_child(capture)
+
+
+## Un camp posé tout seul, un objet en main, un poste ouvert, une recette lancée (`--camp`, `--hold`, `--open`, `--craft`).
+func _rehearse_stations(options: Dictionary) -> void:
+	var rehearsal := preload("res://scripts/stations/station_rehearsal.gd").new()
+	rehearsal.player = _player
+	rehearsal.camp = options.get("camp", "-")
+	rehearsal.hold = options.get("hold", "")
+	rehearsal.open = options.get("open", "")
+	rehearsal.craft = options.get("craft", "")
+	add_child(rehearsal)
 
 
 ## La Sentinelle devant le joueur, pour voir ses mouvements (`--boss`).

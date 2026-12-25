@@ -21,23 +21,22 @@ struct Harvest {
     friend bool operator==(const Harvest&, const Harvest&) = default;
 };
 
-/// Outil tenu en main pour récolter ; std::nullopt : à mains nues. Tant qu'il n'y a pas
-/// d'inventaire (T045), les joueurs récoltent à la main.
+/// Outil tenu en main pour récolter ; std::nullopt : à mains nues.
 using HeldTool = std::optional<data::ItemId>;
 inline constexpr HeldTool kBareHands = std::nullopt;
 
 /// Une ressource pleine de ce type.
 [[nodiscard]] ResourceNode freshNode(const data::ResourceDef& type);
 
-/// Ticks entre deux coups avec cet outil : `hitTicks` avec un des outils du type (ou s'il n'en
-/// demande aucun), data::kBareHandSlowdown fois plus sinon. std::nullopt si ce type ne se récolte
-/// pas sans ses outils.
+/// Ticks entre deux coups avec cet outil : sa propre cadence s'il est cité par le type, celle de
+/// la main sinon. std::nullopt si ce type ne se récolte pas sans ses outils.
 [[nodiscard]] std::optional<std::uint32_t> hitInterval(const data::ResourceDef& type,
                                                        HeldTool tool);
 
 /// Un coup sur la ressource : ce qu'il rapporte, ou std::nullopt si elle est épuisée ou ne se
-/// récolte pas avec cet outil. Le dernier coup l'épuise et lance sa repousse. La cadence (un coup
-/// toutes les hitInterval) est à la charge de l'appelant.
+/// récolte pas avec cet outil. Tous les coups d'un outil réunis rapportent exactement son total ;
+/// avec plusieurs outils, on reste entre leurs totaux. Le dernier coup l'épuise et lance sa
+/// repousse. La cadence (un coup toutes les hitInterval) est à la charge de l'appelant.
 [[nodiscard]] std::optional<Harvest> tryHarvest(ResourceNode& node, const data::ResourceDef& type,
                                                 HeldTool tool);
 

@@ -4,10 +4,14 @@ class_name Burst
 ## Sorte -> couleurs, taille (m), nombre, vitesse (m/s), pesanteur, durée (s).
 const KINDS := {
 	"wood": {"colors": [Color(0.62, 0.42, 0.24), Color(0.80, 0.62, 0.40)], "size": Vector3(0.05, 0.02, 0.09), "count": 14, "speed": 3.2, "gravity": 9.8, "life": 0.8},
+	"chips": {"colors": [Color(0.62, 0.42, 0.24), Color(0.80, 0.62, 0.40)], "size": Vector3(0.012, 0.004, 0.022), "count": 14, "speed": 1.3, "gravity": 6.0, "life": 0.5},
+	"scraps": {"colors": [Color(0.50, 0.55, 0.30), Color(0.72, 0.66, 0.44)], "size": Vector3(0.003, 0.003, 0.020), "count": 10, "speed": 0.7, "gravity": 4.0, "life": 0.5},
 	"stone": {"colors": [Color(0.52, 0.52, 0.50), Color(0.70, 0.69, 0.66)], "size": Vector3(0.06, 0.05, 0.05), "count": 16, "speed": 3.4, "gravity": 9.8, "life": 0.8},
 	"ore": {"colors": [Color(0.45, 0.40, 0.38), Color(0.85, 0.52, 0.25)], "size": Vector3(0.05, 0.05, 0.05), "count": 16, "speed": 3.6, "gravity": 9.8, "life": 0.8},
 	"leaves": {"colors": [Color(0.27, 0.47, 0.16), Color(0.47, 0.62, 0.24)], "size": Vector3(0.12, 0.01, 0.08), "count": 18, "speed": 1.6, "gravity": 1.6, "life": 2.2},
 	"dust": {"colors": [Color(0.62, 0.59, 0.53, 0.45), Color(0.72, 0.70, 0.65, 0.3)], "size": Vector3(0.30, 0.30, 0.30), "count": 26, "speed": 2.4, "gravity": -0.3, "life": 1.3},
+	"ground_dust": {"colors": [Color(0.70, 0.63, 0.50, 1.0), Color(0.82, 0.76, 0.64, 0.75)], "size": Vector3(0.38, 0.38, 0.38), "count": 12, "speed": 1.9, "gravity": -0.35, "life": 1.3},
+	"spark": {"colors": [Color(1.0, 0.85, 0.45), Color(1.0, 0.45, 0.10)], "size": Vector3(0.008, 0.008, 0.035), "count": 26, "speed": 3.2, "gravity": 8.0, "life": 0.45},
 	"snow": {"colors": [Color(0.90, 0.94, 1.0, 0.75), Color(0.80, 0.86, 0.95, 0.45)], "size": Vector3(0.45, 0.45, 0.45), "count": 22, "speed": 4.6, "gravity": 4.5, "life": 1.2},
 	"steam": {"colors": [Color(0.95, 0.96, 0.98, 0.42), Color(0.85, 0.87, 0.90, 0.25)], "size": Vector3(0.70, 0.70, 0.70), "count": 40, "speed": 6.5, "gravity": -2.0, "life": 1.7},
 	"metal": {"colors": [Color(0.75, 0.76, 0.74), Color(0.95, 0.75, 0.40)], "size": Vector3(0.02, 0.02, 0.05), "count": 10, "speed": 3.0, "gravity": 9.8, "life": 0.5},
@@ -49,7 +53,7 @@ static func _shard(kind: String, size: Vector3) -> Mesh:
 	material.vertex_color_is_srgb = true
 	material.roughness = 1.0
 	var mesh: PrimitiveMesh
-	if kind in ["dust", "snow", "steam"]:
+	if kind in ["dust", "ground_dust", "snow", "steam"]:
 		var puff := QuadMesh.new()
 		puff.size = Vector2(size.x, size.x) * 1.7
 		mesh = puff
@@ -62,6 +66,8 @@ static func _shard(kind: String, size: Vector3) -> Mesh:
 		var chip := BoxMesh.new()
 		chip.size = size
 		mesh = chip
+		if kind == "spark":
+			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mesh.material = material
 	return mesh
 

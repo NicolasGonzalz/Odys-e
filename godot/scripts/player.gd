@@ -20,6 +20,7 @@ var _heading := 0.0
 var _pitch := 0.0
 var _shake := 0.0
 var _held := HeldItem.new()
+var _craft := CraftHands.new()
 
 @onready var _camera: Camera3D = $Camera
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 	Game.motion.spawned.connect(_face)
 	Game.shake.connect(_feel)
 	_camera.add_child(_held)
+	_camera.add_child(_craft)
 
 
 ## Démarre hors ligne à ce point (en ligne, le serveur choisit et `spawned` suit).
@@ -75,7 +77,10 @@ func _process(delta: float) -> void:
 	Game.motion.update(delta)
 	_show(delta)
 	var speed := Vector2(position.x - before.x, position.z - before.z).length() / maxf(delta, 0.001)
-	_held.animate(delta, buttons & OdysseeMotion.BUTTON_PRIMARY != 0, minf(speed, 8.0))
+	var striking := buttons & OdysseeMotion.BUTTON_PRIMARY != 0
+	_craft.animate(delta, striking)
+	Game.crafting = _craft.is_busy()
+	_held.animate(delta, striking, minf(speed, 8.0), Game.crafting and not striking)
 
 
 func _aim_at_boss() -> void:
@@ -112,7 +117,7 @@ func _buttons() -> int:
 		buttons |= OdysseeMotion.BUTTON_SPRINT
 	if Input.is_action_pressed("crouch"):
 		buttons |= OdysseeMotion.BUTTON_CROUCH
-	if Input.is_action_pressed("use"):
+	if Input.is_action_pressed("use") and Game.aimed_station.is_empty(): # sinon E sert au poste
 		buttons |= OdysseeMotion.BUTTON_USE
 	if Input.is_action_pressed("primary"):
 		buttons |= OdysseeMotion.BUTTON_PRIMARY

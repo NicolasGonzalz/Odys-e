@@ -1,5 +1,7 @@
 #include "resources/ResourceScatter.hpp"
 
+#include "resources/SeededRandom.hpp"
+
 #include <algorithm>
 #include <cstdlib>
 #include <optional>
@@ -7,33 +9,6 @@
 namespace odyssee::server {
 
 namespace {
-
-/// Générateur pseudo-aléatoire SplitMix64 : entiers seulement, même suite sur tous les
-/// compilateurs (std::uniform_int_distribution, lui, varie d'une bibliothèque à l'autre).
-class ScatterRandom {
-  public:
-    explicit ScatterRandom(std::uint64_t seed) : _state(seed) {}
-
-    std::uint64_t next() {
-        _state += 0x9E3779B97F4A7C15ULL;
-        std::uint64_t z = _state;
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-        return z ^ (z >> 31);
-    }
-
-    /// Entier de [0, bound[ (bound > 0).
-    std::uint64_t below(std::uint64_t bound) { return next() % bound; }
-
-    /// Entier de [-half, half].
-    std::int32_t centered(std::int32_t half) {
-        const auto span = static_cast<std::uint64_t>(half) * 2 + 1;
-        return static_cast<std::int32_t>(static_cast<std::int64_t>(below(span)) - half);
-    }
-
-  private:
-    std::uint64_t _state;
-};
 
 /// Le sol en (x, y) s'il convient (voir ScatterSettings), sinon std::nullopt.
 std::optional<std::int32_t> openGroundAt(const sim::Terrain& terrain, std::int32_t x,
@@ -70,7 +45,7 @@ bool isTooClose(const std::vector<PlacedResource>& placed, std::int32_t x, std::
 }
 
 /// Un type au hasard, chacun avec une chance proportionnelle à son abondance (total > 0).
-data::ResourceTypeId pickType(ScatterRandom& random, std::span<const data::ResourceDef> types,
+data::ResourceTypeId pickType(SeededRandom& random, std::span<const data::ResourceDef> types,
                               std::uint64_t totalAbundance) {
     std::uint64_t roll = random.below(totalAbundance);
     for (const data::ResourceDef& type : types) {
@@ -102,7 +77,7 @@ std::vector<PlacedResource> scatterResources(const sim::Terrain& terrain,
         return placed;
     }
 
-    ScatterRandom random(settings.seed);
+    SeededRandom random(settings.seed);
     const std::uint64_t attempts = std::uint64_t{settings.count} * settings.attemptsPerNode;
     for (std::uint64_t i = 0; i < attempts && placed.size() < settings.count; ++i) {
         const std::int32_t dx = random.centered(settings.maxRadius);

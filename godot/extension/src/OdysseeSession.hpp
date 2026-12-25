@@ -18,6 +18,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <span>
 
 namespace odyssee::godot {
 
@@ -36,6 +37,17 @@ class OdysseeSession : public ::godot::RefCounted {
         CRAFT_UNKNOWN_RECIPE = 6,
     };
 
+    // Mêmes valeurs que net::StationOutcome.
+    enum StationOutcome {
+        STATION_PLACED = 1,
+        STATION_PICKED_UP = 2,
+        STATION_NO_SPOT = 3,
+        STATION_TOO_MANY = 4,
+        STATION_NOT_EMPTY = 5,
+        STATION_BAG_FULL = 6,
+        STATION_REST_SET = 7,
+    };
+
     void setup(const ::godot::Ref<OdysseeConnection>& connection,
                const ::godot::Ref<OdysseeCatalog>& catalog);
     void poll();
@@ -45,6 +57,13 @@ class OdysseeSession : public ::godot::RefCounted {
     [[nodiscard]] ::godot::Array get_inventory() const;
     void request_move_item(int from, int to);
     void request_craft(const ::godot::String& recipeKey);
+
+    /// Se servir d'un poste à portée (numéro d'entité) : ouvrir un coffre, dormir. 0 : fermer le coffre.
+    void request_use_station(int entity);
+    /// Le contenu du coffre ouvert, comme get_inventory ; vide si aucun ne l'est.
+    [[nodiscard]] ::godot::Array get_chest() const;
+    /// Cases à la suite : l'inventaire, puis le coffre.
+    void request_move_chest_item(int from, int to);
 
     /// Les survivants de data/story.txt, avec `taken` : déjà incarné par un autre joueur.
     [[nodiscard]] ::godot::Array get_survivors() const;
@@ -79,6 +98,9 @@ class OdysseeSession : public ::godot::RefCounted {
     void operator()(const net::BossHit& hit);
     void operator()(const net::PlayerHurt& hurt);
     void operator()(const net::WeaponFired& fired);
+    void operator()(const net::ChestContents& contents);
+    void operator()(const net::StationNotice& notice);
+    void operator()(const net::PlayerCrafting& craft);
     template <typename ClientRequest> void operator()(const ClientRequest& /*sent, not received*/) {}
 
   protected:
@@ -86,12 +108,14 @@ class OdysseeSession : public ::godot::RefCounted {
 
   private:
     void forgetSession();
+    [[nodiscard]] ::godot::Array describeSlots(std::span<const net::InventorySlot> slots) const;
     [[nodiscard]] ::godot::String recipeKey(std::uint16_t recipe) const;
 
     ::godot::Ref<OdysseeConnection> _connection;
     ::godot::Ref<OdysseeCatalog> _catalog;
     std::uint32_t _session = 0;
     std::optional<net::InventoryContents> _inventory;
+    net::ChestContents _chest; ///< aucune case : pas de coffre ouvert
     std::optional<net::SurvivorStatus> _survivors;
     std::array<std::optional<net::PlayerLook>, kMaxPlayers> _looks;
     Journal _journal;
@@ -102,3 +126,4 @@ class OdysseeSession : public ::godot::RefCounted {
 } // namespace odyssee::godot
 
 VARIANT_ENUM_CAST(odyssee::godot::OdysseeSession::CraftOutcome);
+VARIANT_ENUM_CAST(odyssee::godot::OdysseeSession::StationOutcome);

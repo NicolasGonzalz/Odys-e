@@ -1,5 +1,6 @@
 #include "resources/ResourceField.hpp"
 
+#include "resources/BonusLoot.hpp"
 #include "resources/HarvestReach.hpp"
 
 #include "odyssee/data/ResourceObstacle.hpp"
@@ -59,7 +60,7 @@ void ResourceField::stepRegrowth(ecs::Registry& registry) const {
 
 std::optional<ResourceField::Strike> ResourceField::strike(ecs::Registry& registry,
                                                            const std::array<std::int32_t, 3>& feet,
-                                                           std::uint16_t yaw, HeldTool tool) const {
+                                                           std::uint16_t yaw, HeldTool tool) {
     const auto target = findTarget(registry, feet, yaw, tool);
     if (!target) {
         return std::nullopt;
@@ -75,7 +76,11 @@ std::optional<ResourceField::Strike> ResourceField::strike(ecs::Registry& regist
     if (!harvest || !interval) {
         return std::nullopt; // exclu par findTarget : par prudence
     }
-    return Strike{*harvest, *interval, network->id};
+    std::vector<Harvest> bonuses;
+    if (node->depleted()) {
+        bonuses = rollBonuses(*type, _loot);
+    }
+    return Strike{*harvest, std::move(bonuses), *interval, network->id};
 }
 
 void ResourceField::appendNearby(const ecs::Registry& registry,

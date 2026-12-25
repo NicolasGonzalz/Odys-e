@@ -14,6 +14,7 @@ func _ready() -> void:
 	Game.session.resource_struck.connect(_on_struck)
 	Game.session.boss_hit.connect(func(_boss: int, player: int, _kind: int, _damage: int) -> void: _on_struck(0, player))
 	Game.session.player_look_changed.connect(_dress)
+	Game.session.player_crafting.connect(_on_crafting)
 
 
 ## Il frappe.
@@ -23,6 +24,19 @@ func _on_struck(_entity: int, player: int) -> void:
 	var body := _players[player].get_node_or_null("Body") as SurvivorBody
 	if body:
 		body.strike()
+
+
+## Il fabrique : à l'établi et à la forge, il prend un marteau le temps de l'ouvrage.
+func _on_crafting(player: int, recipe_key: String, seconds: float) -> void:
+	var body := _players[player].get_node_or_null("Body") as SurvivorBody if _players.has(player) else null
+	if body == null:
+		return
+	var style := CraftStyle.of(CraftStyle.recipe(recipe_key).get("station", "hand"))
+	body.craft(style, seconds)
+	body.hold(style.tool, "outils/marteau" if style.tool != "" else "")
+	await get_tree().create_timer(seconds + 0.2).timeout
+	if is_instance_valid(body) and not body.is_crafting():
+		_dress(player)
 
 
 func _process(delta: float) -> void:
@@ -73,7 +87,7 @@ func _dress(id: int) -> void:
 		view.set_meta("look", key)
 		_replace_body(view, key)
 	var body := view.get_node("Body") as SurvivorBody
-	if body:
+	if body and not body.is_crafting():
 		body.hold(look.get("item", ""), look.get("item_model", ""))
 
 

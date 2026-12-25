@@ -16,6 +16,7 @@ add_library(odyssee_server_core STATIC
     src/GameWorldLooks.cpp
     src/GameWorldStory.cpp
     src/GameWorldMap.cpp
+    src/GameWorldStations.cpp
     src/StoryLoading.cpp
     src/InputQueue.cpp
     src/Inventory.cpp
@@ -33,16 +34,17 @@ add_library(odyssee_server_core STATIC
     src/death/Death.cpp
     src/death/DroppedBags.cpp
     src/exploration/Explorer.cpp
-    src/exploration/MapTables.cpp
     src/exploration/WorldMap.cpp
     src/persistence/SaveStore.cpp
     src/persistence/Sqlite.cpp
+    src/stations/StationField.cpp
     src/story/ClueField.cpp
     src/story/ClueReading.cpp
     src/story/Journal.cpp
     src/story/SurvivorRoster.cpp
     src/ResourceLoading.cpp
     src/WorldLoading.cpp
+    src/resources/BonusLoot.cpp
     src/resources/HarvestReach.cpp
     src/resources/Harvesting.cpp
     src/resources/ResourceField.cpp

@@ -27,7 +27,8 @@ void GameWorld::explore(const PlayerControl& control, const Motion& motion, Expl
     if (!noted.empty()) {
         sendTo(control.id, toEvents(net::MapLayer::Pending, false, noted));
     }
-    if (!explorer.pending.empty() && _tables.isNear(_registry, motion.state.position)) {
+    if (!explorer.pending.empty() && _stations.isNear(_registry, motion.state.position,
+                                                      data::StationKind::CartographyTable)) {
         reportMap(control, explorer);
     }
 }

@@ -34,6 +34,16 @@ func turn(bone_name: String, degrees: Vector3) -> void:
 	skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion() * local.get_rotation_quaternion())
 
 
+## Glisse de la pose actuelle vers cette rotation (°), selon `weight` (0 à 1).
+func blend(bone_name: String, degrees: Vector3, weight: float) -> void:
+	var bone := skeleton.find_bone(bone_name)
+	if bone < 0:
+		return
+	var before := skeleton.get_bone_pose_rotation(bone)
+	turn(bone_name, degrees)
+	skeleton.set_bone_pose_rotation(bone, before.slerp(skeleton.get_bone_pose_rotation(bone), weight))
+
+
 func move_hips(offset: Vector3) -> void:
 	var hips := skeleton.find_bone("hips")
 	skeleton.set_bone_pose_position(hips, skeleton.get_bone_rest(hips).origin + offset)

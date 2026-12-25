@@ -17,7 +17,7 @@ namespace odyssee {
 /// 12 : carte commune et souvenirs d'exploration (événement MapChunks, entité Station, T074).
 /// 13 : coups sur les ressources et apparence des joueurs (ResourceStruck, PlayerLook).
 /// 14 : boss (entité Boss, événements BossStatus, BossHit, PlayerHurt, WeaponFired).
-inline constexpr std::uint16_t kProtocolVersion = 14;
+inline constexpr std::uint16_t kProtocolVersion = 15;
 
 /// Fréquence de simulation du serveur (ticks par seconde).
 inline constexpr std::uint32_t kTickRate = 20;
