@@ -1,6 +1,9 @@
 #include "resources/ResourceField.hpp"
 
+#include "resources/BonusLoot.hpp"
 #include "resources/HarvestReach.hpp"
+
+#include "odyssee/data/ResourceObstacle.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -25,6 +28,25 @@ std::size_t ResourceField::spawn(ecs::Registry& registry, std::span<const Placed
     return created;
 }
 
+std::vector<sim::Obstacle> ResourceField::obstacles(const ecs::Registry& registry) const {
+    std::vector<sim::Obstacle> found;
+    if (!_types) {
+        return found;
+    }
+    for (const ecs::Entity entity : _nodes) {
+        const ResourceNode& node = *registry.get<ResourceNode>(entity);
+        const data::ResourceDef* type = _types->type(node.type);
+        if (node.depleted() || type == nullptr) {
+            continue;
+        }
+        const Placement& placement = *registry.get<Placement>(entity);
+        if (const auto obstacle = data::resourceObstacle(type->shape, placement.position)) {
+            found.push_back(*obstacle);
+        }
+    }
+    return found;
+}
+
 void ResourceField::stepRegrowth(ecs::Registry& registry) const {
     if (!_types) {
         return;
@@ -38,7 +60,7 @@ void ResourceField::stepRegrowth(ecs::Registry& registry) const {
 
 std::optional<ResourceField::Strike> ResourceField::strike(ecs::Registry& registry,
                                                            const std::array<std::int32_t, 3>& feet,
-                                                           std::uint16_t yaw, HeldTool tool) const {
+                                                           std::uint16_t yaw, HeldTool tool) {
     const auto target = findTarget(registry, feet, yaw, tool);
     if (!target) {
         return std::nullopt;
@@ -54,7 +76,11 @@ std::optional<ResourceField::Strike> ResourceField::strike(ecs::Registry& regist
     if (!harvest || !interval) {
         return std::nullopt; // exclu par findTarget : par prudence
     }
-    return Strike{*harvest, *interval, network->id};
+    std::vector<Harvest> bonuses;
+    if (node->depleted()) {
+        bonuses = rollBonuses(*type, _loot);
+    }
+    return Strike{*harvest, std::move(bonuses), *interval, network->id};
 }
 
 void ResourceField::appendNearby(const ecs::Registry& registry,

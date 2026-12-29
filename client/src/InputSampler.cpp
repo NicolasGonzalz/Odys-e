@@ -29,6 +29,7 @@ std::uint16_t pressedButtons() {
     add(IsKeyDown(KEY_LEFT_SHIFT), net::InputButton::Sprint);
     add(IsKeyDown(KEY_LEFT_CONTROL), net::InputButton::Crouch);
     add(IsKeyDown(KEY_E), net::InputButton::Use);
+    add(IsKeyDown(KEY_R), net::InputButton::Reload);
     add(IsMouseButtonDown(MOUSE_BUTTON_LEFT), net::InputButton::Primary);
     add(IsMouseButtonDown(MOUSE_BUTTON_RIGHT), net::InputButton::Secondary);
     return buttons;

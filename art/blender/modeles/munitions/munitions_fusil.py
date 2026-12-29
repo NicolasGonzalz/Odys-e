@@ -6,6 +6,8 @@ fusil à pompe (armes/fusil_pompe). Tas de 3, environ 7 cm.
 """
 from lowpoly.cartridge import SHELL_RADIUS, heap, shotgun_shell
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.35, -1.0, 0.8)
 OUTLINE_THICKNESS = 0.0013   # petit objet : contour plus fin que sur les outils

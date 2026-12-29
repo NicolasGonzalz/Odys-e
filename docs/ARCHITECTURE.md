@@ -62,38 +62,42 @@
 
 ## Pipeline de la carte (monde fait main)
 
-Le serveur ne dépend pas d'Unreal ; il a pourtant besoin de connaître la carte. La carte a donc **une seule source**
-et deux formats dérivés :
+Le serveur ne dépend d'aucun moteur ; il a pourtant besoin de connaître la carte. La carte a donc **une seule source**,
+le plan de `tools/worldgen/` (relief, lieux, blockout, dispersion), et un format dérivé lu par tout le monde.
 
 ```
-Blender (props, ruines, modèles)  ─┐
-                                   ├─▶  Éditeur Unreal : carte (terrain, décors, acteurs marqueurs)
-Figma (plans de zones, concepts) ──┘                    │
-                                                        ├─▶ client : niveau Unreal (rendu)
-                                                        └─▶ outil d'export ─▶ fichier monde serveur
-                                                              (heightmap, volumes de collision,
-                                                               spawns de ressources/créatures,
-                                                               indices, boss, artefacts, déclencheurs de zone)
+tools/worldgen/world_layout.json ─┐
+elements.json, scatter_rules.json ┼─▶ generate_terrain.py + export_world.py ─▶ fichier monde
+Blender (modèles, art/exports) ───┘                                          (relief, cases percées,
+                                                                               volumes de collision,
+                                                                               marqueurs de gameplay)
+                                          ┌──────────────────────────────────────────┤
+                                          ▼                                          ▼
+                          serveur : collisions, spawns              client Godot : terrain en chunks,
+                                                                     blocs, décors (modèles Blender)
 ```
 
-Les **marqueurs** (acteurs Unreal dédiés, définis en C++ dans le plugin : `ResourceSpawn`, `ClueSpot`, `BossArena`, `ZoneGate`…) portent les données
-de gameplay. Le serveur charge le fichier exporté au démarrage ; ce fichier est versionné avec le reste du projet.
-
-En attendant les marqueurs Unreal, le fichier monde est écrit par `tools/worldgen/export_world.py` à partir des mêmes
-données que le niveau (relief, plan du blockout) ; son format est décrit dans [WORLD_FORMAT.md](WORLD_FORMAT.md).
+Les **marqueurs** (spawn, lieux, ressources, indices, arènes de boss, passages de zone) portent les données
+de gameplay. Le serveur charge le fichier au démarrage ; le client Godot construit son terrain et ses
+collisions de rendu à partir du **même** fichier, et vérifie son empreinte à la connexion. Son format est
+décrit dans [WORLD_FORMAT.md](WORLD_FORMAT.md).
 
 ## Rendu & performances (client)
 
 **Objectif : 60 FPS sur un PC moyen**, avec des préréglages graphiques (bas / moyen / haut / ultra) pour les portables.
 
+**Images au loin** (`godot/scripts/impostor_studio.gd`) : au chargement, chaque grand modèle du décor (arbre, immeuble) est
+photographié sous 8 angles, couleurs et normales. Au-delà de 125 m, le jeu dessine cette image plate, tournée vers le
+joueur, à la place du modèle. Godot ne dessine déjà que ce qui est dans le champ de vision, par carrés de 96 m.
+
 | Technique | Rôle |
 |---|---|
-| Frustum culling | Ne pas dessiner ce qui est hors du champ de vision (automatique dans Unreal) |
-| Occlusion culling | Ne pas dessiner ce qui est caché derrière un mur (automatique, à vérifier en ville) |
-| LOD | Modèles simplifiés au loin |
+| Frustum culling | Ne pas dessiner ce qui est hors du champ de vision (automatique dans Godot) |
+| Occlusion culling | Ne pas dessiner ce qui est caché derrière un mur (`OccluderInstance3D`, à poser en ville) |
+| LOD | Modèles simplifiés au loin ; terrain en chunks de 3 niveaux de détail (`terrain_view.gd`) |
 | Distances de visibilité | Herbe, cailloux et détails disparaissent au loin |
-| Instanced meshes (outil Foliage) | Végétation dessinée par milliers d'instances |
-| World Partition / HLOD | Découpage du niveau en cellules chargées selon la distance, versions simplifiées au loin |
+| Instances (`MultiMeshInstance3D`) | Végétation dessinée par milliers d'instances |
+| Distances de visibilité (`visibility_range`) | Versions simplifiées ou masquées au loin, par nœud |
 | Streaming par distance | Les chunks se chargent et se déchargent selon la **distance** (jamais selon la direction du regard, pour éviter les saccades) |
 
 Côté serveur, la zone d'intérêt se base aussi sur la **distance**, pas sur le regard : ce qui est dans le dos du joueur
@@ -107,7 +111,7 @@ végétation animée par le vent, oiseaux, insectes, particules (pollen, luciole
 `sim::step(état, input, terrain)` fait avancer un joueur d'un tick : marche, course (endurance), accroupi,
 saut, gravité, marches de 25 cm, murs et pentes de plus de 45°. Le serveur l'applique pour faire autorité,
 le client pour prédire (puis réconcilier) : **le résultat doit être identique au bit près** sur le serveur
-(Linux, GCC) et le client (Windows, MSVC dans Unreal).
+(Linux, GCC) et le client (Windows, MSVC pour l'export Windows).
 
 - **Que des entiers** : positions en 1/256 m (celles du réseau), vitesses en 1/256 m par tick, endurance
   de 0 à 1000. Pas de `float` : leurs résultats varient d'un compilateur à l'autre (contractions FMA,
@@ -118,52 +122,41 @@ le client pour prédire (puis réconcilier) : **le résultat doit être identiqu
 - **Terrain abstrait** (`sim::Terrain`) : le sol **sous une hauteur donnée** (`groundBelow` : sous le
   relief, on marche sur le sol du bunker ou de la grotte) et les volumes solides (`isSolid` : murs et
   plafonds). La vraie carte (`world::WorldTerrain`, T041) répond en entiers, identiquement des deux
-  côtés : relief interpolé sur les triangles du Landscape, cases percées, volumes tournés (pavés et
+  côtés : relief interpolé sur les triangles du relief, cases percées, volumes tournés (pavés et
   cylindres) élargis du rayon du joueur, rangés dans une grille de 16 m.
 - Réglages provisoires dans `sim::MovementTuning` (vitesses de docs/GAMEPLAY.md), à ajuster en jouant.
 - **Preuve du déterminisme (T030, `tests/test_determinism.cpp`)** : une partie scriptée de 2000 ticks
   (collines, falaises, course jusqu'à l'épuisement, sauts) produit une **empreinte de référence** figée.
-  La CI la vérifie sous Linux (GCC, sanitizers) et sous Windows (MSVC, le compilateur d'Unreal) : si
+  La CI la vérifie sous Linux (GCC, sanitizers) et sous Windows (MSVC, celui de l'export Windows) : si
   les deux passent, client et serveur calculent la même chose. Un changement voulu des règles ou des
   réglages change l'empreinte : la mettre à jour dans le même commit. D'autres tests vérifient que
   repartir d'un snapshot (`sim::restore`) puis rejouer retombe exactement sur l'état du serveur, et
   que le serveur (inputs en lots redondants) et la prédiction du client arrivent au même état.
 
-### Dans Unreal (T016)
+### Dans Godot (T083 à T087)
 
-- **`UOdysseeMovementComponent`** (plugin OdysseeNet) déplace le personnage avec `sim::step`, à 20 pas
-  par seconde comme le serveur, et interpole l'affichage entre deux pas. Le `CharacterMovementComponent`
-  du modèle First Person est coupé au lancement ; la capsule ne sert plus qu'aux requêtes (tirs, traces).
-- **`UOdysseeWorldSubsystem`** charge le même fichier monde que le serveur : `<Projet>/World/odyssee.world`
-  (jeu empaqueté) ou `tools/worldgen/output/odyssee.world` du dépôt (développement). Sans lui : sol plat.
-- **Repère** : identique à celui de la simulation (X est, Y sud, Z haut, cap de +X vers +Y) ; seule
-  l'échelle change (1/256 m ↔ cm, `OdysseeUnits.h`). La position de simulation est celle des pieds.
-- Le personnage transmet ses entrées (déplacement, saut, et `SprintAction` / `CrouchAction` si elles sont
-  renseignées) ; le cap vient de la rotation du contrôleur. Les animations et le HUD lisent l'état par
-  `GetVelocity`, `IsGrounded`, `IsCrouched`, `GetStamina`…
-- **En ligne (T027)** : `UOdysseeNetSubsystem` (sous-système du GameInstance, il survit aux changements
-  de carte) tient le `client::ServerLink`. À chaque image, il envoie et reçoit, et place les autres joueurs
-  (`AOdysseeRemotePlayer`, interpolés ; le Blueprint utilisé se choisit dans Paramètres du projet →
-  Odyssee → Réseau). Connecté, le composant de mouvement **prédit** avec `client::Prediction` (comme le
-  client de debug) : il apparaît où le serveur le dit, envoie ses inputs et se recale sur les snapshots.
-- **Ressources (T044)** : `UOdysseeCatalogSubsystem` charge aussi `resources.txt` (même dossier que
-  `items.txt`, même fichier que le serveur : le type circule par son rang). `UOdysseeResourceSync`
-  (tenu par `UOdysseeNetSubsystem`) crée, met à jour et détruit un `AOdysseeResourceActor` par entité
-  `Resource` du **dernier** snapshot, sans interpolation (elles sont fixes) ; tout est retiré à la
-  déconnexion. Forme provisoire selon `shape` (formes de base de l'Engine, plus petite et pâle une fois
-  épuisée) ; un Blueprint enfant, choisi dans Paramètres du projet → Odyssee → Réseau → Ressources, lit
-  `ResourceKey` / `bDepleted` et réagit à `OnResourceStateChanged` pour montrer de vrais modèles.
-- **Récolte** : `PrimaryAction` (clic gauche tenu, facultative) envoie `InputButton::Primary` ; le
-  serveur décide de tout (ressource visée, cadence, gain), l'inventaire revient par le canal fiable.
-- **Écrans** : `AOdyssePlayerController` affiche le menu principal au lancement (Multijoueur : adresse,
-  pseudo, code ; Solo → Nouvelle partie : hors ligne), le HUD en partie (endurance, ping, pertes) et le
-  menu pause sur Échap (Quitter = se déconnecter et revenir au menu).
+L'extension C++ (`godot/extension/`) embarque `shared/` et expose quelques classes à GDScript :
+
+- **`OdysseeWorld`** charge le même fichier monde que le serveur et fournit les maillages des chunks de
+  terrain (avec leurs niveaux de détail), les blocs, les marqueurs et le sol sous un point.
+- **`OdysseeMotion`** fait avancer le joueur avec `sim::step`, à 20 pas par seconde comme le serveur, et
+  interpole l'affichage entre deux pas. Connecté, il **prédit** avec `client::Prediction` et se recale sur
+  les snapshots.
+- **`OdysseeConnection`** tient le `client::ServerLink` : poignée de main, empreinte de la carte, snapshots,
+  autres joueurs interpolés, entités fixes (ressources, sacs, indices, postes).
+- **`OdysseeSession`** traduit les messages fiables du serveur en signaux (inventaire, fabrication, mort,
+  survivants, indices, carte explorée) et envoie les demandes du joueur.
+- **`OdysseeCatalog`** lit `data/` (objets, recettes, survivants, histoire) avec le même code que le serveur.
+
+**Repère** : la simulation compte en 1/256 m avec x est, y sud, z haut ; Godot a X est, Y haut, Z sud. La
+conversion est dans `extension/src/Units.*`. Le solo lance `odyssee_server` en local (`local_server.gd`),
+qui s'arrête quand le jeu se ferme (`--stop-on-stdin-close`).
 
 ## Modèle de threads (cible)
 
 - **Serveur** : un thread de simulation (pas de verrous dans la logique de jeu), un thread réseau I/O,
   un thread de persistance alimenté par une file. La génération de chunks pourra passer sur un pool de workers.
-- **Client** : thread de jeu Unreal (entrées + simulation locale), thread réseau dans le plugin OdysseeNet.
+- **Client** : thread principal de Godot (entrées + simulation locale), réseau dans la GDExtension.
 
 ## Conventions de code
 

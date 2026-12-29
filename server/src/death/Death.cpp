@@ -22,7 +22,8 @@ DroppedSlots takeDroppedItems(Inventory& inventory, const data::Catalog& catalog
 }
 
 Vitals respawnVitals(const DeathTuning& tuning) {
-    return Vitals{VitalsTuning::kVitalScale, tuning.respawnHunger, tuning.respawnThirst};
+    return Vitals{VitalsTuning::kVitalScale, tuning.respawnHunger, tuning.respawnThirst,
+                  VitalsTuning::kVitalScale, 0};
 }
 
 } // namespace odyssee::server

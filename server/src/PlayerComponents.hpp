@@ -2,6 +2,7 @@
 
 #include "ConnectedPlayer.hpp"
 #include "InputQueue.hpp"
+#include "Magazines.hpp"
 
 #include "odyssee/data/StoryDef.hpp"
 #include "odyssee/net/ControlMessages.hpp"
@@ -40,8 +41,20 @@ struct PlayerControl {
     std::uint16_t pressedThisTick = 0;
 };
 
-/// Où le joueur réapparaît après sa mort (T052) : son point d'apparition pour l'instant, plus tard
-/// le dernier sac de couchage où il a dormi. En 1/256 m, cap quantifié.
+/// Le bras armé d'un joueur (docs/COMBAT.md) : ticks avant de pouvoir refrapper, et ses chargeurs.
+struct WeaponArm {
+    std::uint32_t cooldownTicks = 0;
+    Magazines magazines;
+};
+
+/// Le geste en cours d'un joueur sur un poste (clic droit) : le reprendre demande de tenir le bouton.
+struct Builder {
+    std::uint32_t heldTicks = 0;
+    bool spent = false; ///< ce clic a déjà servi : attendre qu'il soit relâché
+};
+
+/// Où le joueur réapparaît après sa mort (T052) : son point d'apparition, ou le
+/// dernier sac de couchage où il a dormi. En 1/256 m, cap quantifié.
 struct RestPoint {
     std::array<std::int32_t, 3> position{};
     std::uint16_t yaw = 0;

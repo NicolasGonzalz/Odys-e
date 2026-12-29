@@ -17,6 +17,8 @@ from lowpoly.carpentry import stain
 from lowpoly.outline import without_outline
 from lowpoly.shapes import bevel, box
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.5, -1.0, 0.8)
 

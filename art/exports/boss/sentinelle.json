@@ -1,0 +1,144 @@
+{
+ "eteinte": {
+  "seconds": 4.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "reveil": {
+  "seconds": 6.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "oeil": 0.95,
+   "verins": 2.7,
+   "pas": [
+    4.35
+   ],
+   "rugit": 4.6
+  }
+ },
+ "repos": {
+  "seconds": 4.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "marche": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 2.167,
+  "events": {
+   "pas": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "rafale": {
+  "seconds": 5.8,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "canon_elan": 0.35,
+   "tir_debut": 1.3,
+   "tir_fin": 4.3
+  }
+ },
+ "charge_elan": {
+  "seconds": 1.5,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "alarme": 0.1,
+   "racle": 0.8
+  }
+ },
+ "charge": {
+  "seconds": 1.0,
+  "loop": true,
+  "speed": 7.5,
+  "events": {
+   "pas": [
+    0.0,
+    0.5
+   ]
+  }
+ },
+ "charge_choc": {
+  "seconds": 1.9,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "choc": 0.1
+  }
+ },
+ "coup_bouclier": {
+  "seconds": 3.6,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "leve": 0.2,
+   "impact": 1.52,
+   "libere": 2.3
+  }
+ },
+ "balayage": {
+  "seconds": 6.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "faisceau_debut": 1.0,
+   "faisceau_fin": 4.5
+  }
+ },
+ "surchauffe_debut": {
+  "seconds": 1.6,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "alarme": 0.05,
+   "ouvre": 1.0
+  }
+ },
+ "surchauffe": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "vapeur": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "surchauffe_fin": {
+  "seconds": 1.5,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "ferme": 0.35
+  }
+ },
+ "touchee": {
+  "seconds": 0.9,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "pas": [
+    0.14
+   ]
+  }
+ },
+ "mort": {
+  "seconds": 7.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "explose": 0.1,
+   "genoux": 2.0,
+   "s_effondre": 5.1,
+   "oeil_eteint": 5.1
+  }
+ }
+}

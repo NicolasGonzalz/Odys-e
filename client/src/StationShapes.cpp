@@ -2,6 +2,8 @@
 
 #include "Scene.hpp"
 
+#include "odyssee/data/StationKind.hpp"
+
 #include <raylib.h>
 
 namespace odyssee::debugclient {
@@ -28,7 +30,7 @@ void drawMapTable(Vector3 base) {
 void drawStations(std::span<const net::EntityState> entities) {
     for (const net::EntityState& entity : entities) {
         if (entity.kind == net::EntityKind::Station &&
-            entity.flags == net::kStationCartographyTable) {
+            entity.flags == static_cast<std::uint8_t>(data::StationKind::CartographyTable)) {
             drawMapTable(toWorld(entity.position));
         }
     }

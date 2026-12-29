@@ -70,6 +70,13 @@ void drawShape(Vector3 base, std::optional<data::ResourceShape> shape, bool depl
     case data::ResourceShape::Log:
         drawLog(base, Color{120, 80, 45, 255});
         return;
+    case data::ResourceShape::Cabinet:
+    case data::ResourceShape::Shelf:
+        drawBlock(base, {0.9f, 2.0f * scale, 0.9f}, tint(Color{150, 160, 165, 255}));
+        return;
+    case data::ResourceShape::Crate:
+        drawBlock(base, {1.2f * scale, 0.8f * scale, 0.8f * scale}, tint(Color{125, 95, 55, 255}));
+        return;
     }
 }
 

@@ -9,6 +9,8 @@ from lowpoly.organic import loft, tube
 from lowpoly.shading import blotches, two_tone
 from lowpoly.shapes import blob, roughen
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.35, -1.0, 0.8)
 

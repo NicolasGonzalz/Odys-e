@@ -65,7 +65,7 @@ TEST_CASE("Histoire : le vrai data/story.txt se charge, cohérent avec docs/HIST
 
     CHECK(story.survivors().size() == 4);
     CHECK(story.steps().size() == kStepCount);
-    CHECK(story.clues().size() == 27);
+    CHECK(story.clues().size() == 40);
     for (const ClueDef& clue : story.clues()) {
         CHECK(story.clue(clue.id) == &clue); // indice = rang dans le fichier
         CHECK(story.step(clue.step) != nullptr);
@@ -96,7 +96,7 @@ TEST_CASE("Histoire : un fichier minimal est lu entièrement") {
     const ClueDef* note = story.findClue("z1_note");
     REQUIRE(note != nullptr);
     CHECK(note->text == "Première ligne.\nDeuxième ligne.");
-    CHECK(note->offset == std::array<std::int32_t, 2>{3, -4});
+    CHECK(note->offset == std::array<std::int32_t, 3>{3, -4, 0});
     CHECK_FALSE(note->personal());
     CHECK(note->reveals);
     CHECK(note->support == ClueSupport::Letter);

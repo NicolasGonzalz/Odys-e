@@ -1,21 +1,14 @@
 #pragma once
 
-#include <compare>
+#include "odyssee/data/AttackDef.hpp"
+#include "odyssee/data/ItemId.hpp"
+
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
 
 namespace odyssee::data {
-
-/// Objet du jeu, désigné par un indice compact attribué au chargement (ordre du fichier) : c'est
-/// lui qui circulera dans la simulation et sur le réseau. L'identifiant texte (`wood_log`) reste
-/// la référence stable entre fichiers, sauvegardes et client Unreal.
-struct ItemId {
-    std::uint16_t value = 0;
-
-    friend auto operator<=>(const ItemId&, const ItemId&) = default;
-};
 
 enum class ItemCategory : std::uint8_t {
     Resource,   ///< matière première ou intermédiaire (bûche, planches, lingot…)
@@ -39,9 +32,24 @@ struct ItemDef {
     std::uint16_t maxStack = 1; ///< taille de pile maximale (≥ 1)
     ItemCategory category = ItemCategory::Resource;
     std::string model; ///< modèle 3D, relatif à art/exports, sans extension (vide si aucun)
-    /// Consommable : ce qu'il rend de faim et de soif, en points de % (0 à 100 ; T047).
+    /// Consommable ou équipement (gourde) : ce qu'il rend de faim et de soif, en points de %
+    /// (0 à 100 ; T047).
     std::uint8_t eat = 0;
     std::uint8_t drink = 0;
+    std::uint8_t heal = 0; ///< consommable : vie rendue, en points de % (0 à 100)
+    std::uint8_t hurt = 0; ///< vie perdue (viande crue, eau sale), en points de % ; ne tue pas
+    /// Ce qu'il apporte dans le sac ou sur soi (docs/GAMEPLAY.md § 8).
+    std::uint8_t warmth = 0; ///< vêtement chaud : degrés gagnés (0 à 40)
+    std::uint8_t filter = 0; ///< charge qu'il rend au masque à gaz, en points de %
+    bool mask = false;       ///< masque à gaz
+    /// Récipient (une pile = un objet) : ce qu'il devient une fois vidé, ou rempli à l'eau.
+    std::optional<ItemId> leaves;
+    std::optional<ItemId> fill;
+    /// Outil ou arme qui frappe : son coup (docs/COMBAT.md). Absent : il frappe comme le poing.
+    std::optional<AttackDef> attack;
 };
+
+/// Le coup donné avec cet objet en main (`item` nul : main vide).
+[[nodiscard]] const AttackDef& attackWith(const ItemDef* item);
 
 } // namespace odyssee::data

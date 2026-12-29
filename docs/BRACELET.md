@@ -1,8 +1,8 @@
 # Le bracelet de stase
 
 > **Statut : concept validé (2026-11-16).** Remplace les écrans séparés d'inventaire, d'artisanat, de journal et
-> de carte (GAMEPLAY.md §§ 2 à 4). Décidé : **hologramme** et raccourcis du § 6. Interface en place (T080) : Sac et
-> Fabrication fonctionnent ; Survie, Histoire et Carte attendent leurs données (T078, plugin).
+> de carte (GAMEPLAY.md §§ 2 à 4). Décidé : **hologramme** et raccourcis du § 6. Interface en place (T080) : les cinq
+> onglets fonctionnent ; manque le geste du poignet (T079).
 
 ## 1. L'idée
 
@@ -51,14 +51,14 @@ Chaque indice porte une **date** (clé `date`, « 2073-10 » ou « 2074-10-17 »
 |---|---|---|
 | **Sac** | Inventaire (25 cases) et barre d'outils ; fiche de l'objet survolé ; glisser pour ranger | Serveur fait (T045) |
 | **Fabrication** | Recettes possibles ici (à la main, ou au poste près duquel on se tient), ingrédients, durée | Serveur fait (T047) |
-| **Survie** | Le **carnet de survie** : ce que le survivant a *appris* en faisant. Une entrée s'ajoute la première fois qu'on récolte, chasse, fabrique ou mange quelque chose (« Oiseau : plumes, viande d'oiseau », « Peau : se travaille en tissu à l'établi »). Et ses besoins vitaux en détail | À faire (T078) |
-| **Histoire** | La **frise chronologique à trous** (2071 → 2074 → réveil en 2201) : chaque indice se place à sa date, les périodes encore vides se voient. Les indices lus, et les souvenirs du survivant | Serveur fait (T049) ; frise à faire (T080) |
-| **Carte** | La carte commune et ses souvenirs à décharger (T074), sa position et celle des coéquipiers, la **boussole** vers le prochain point d'intérêt (ancien GPS, T076) | Serveur fait (T074) |
+| **Survie** | Le **carnet de survie** : ce que le survivant a *appris* en faisant. Une entrée s'ajoute la première fois qu'on récolte, chasse, fabrique ou mange quelque chose (« Oiseau : plumes, viande d'oiseau », « Peau : se travaille en tissu à l'établi »). Et l'heure, le temps qu'il fait, ses besoins vitaux en détail | Fait (T078) |
+| **Histoire** | La **frise chronologique à trous** (2071 → 2074 → réveil en 2201) : chaque indice se place à sa date, les périodes encore vides se voient. Les indices lus, et les souvenirs du survivant | Fait (T049, T080) |
+| **Carte** | La carte commune et ses souvenirs à décharger (T074), sa position et celle des coéquipiers, la **boussole** vers le prochain point d'intérêt (ancien GPS, T076) | Fait (T074, T075, T076) ; détecteur de cocons à faire |
 
 ## 5. Le carnet de survie (T078)
 
 - Le serveur retient, par joueur, ses **premières fois** : chaque ressource récoltée, objet fabriqué, objet mangé,
-  et (plus tard) chaque animal chassé ou dépecé. Il les envoie au client et les sauvegarde avec le joueur.
+  animal dépecé. Il les envoie au client et les sauvegarde avec le joueur.
 - Le client affiche l'entrée correspondante, écrite à partir des données (`data/resources.txt`,
   `data/recipes.txt`, `data/items.txt`) : rien à rédiger à la main pour l'essentiel.
 - Chaque survivant tient **son** carnet (pas de synchronisation) : apprendre fait partie de son histoire.
@@ -70,4 +70,4 @@ onglet (**I** sac, **C** fabrication, **J** histoire, **M** carte). La même tou
 du poignet est le même dans tous les cas.
 
 L'onglet Fabrication montre ce qui se fait à la main ; près d'un établi ou d'une forge, leurs recettes s'y
-ajoutent (en attendant qu'ils soient posés dans le monde : console « OdysseeStation etabli | forge »).
+ajoutent (3 m au plus).

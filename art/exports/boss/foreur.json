@@ -1,0 +1,150 @@
+{
+ "endormi": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "reveil": {
+  "seconds": 4.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "allume": 0.4,
+   "verins": 1.2,
+   "rugit": 2.4
+  }
+ },
+ "repos": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "marche": {
+  "seconds": 1.2,
+  "loop": true,
+  "speed": 2.4,
+  "events": {
+   "pas": [
+    0.0,
+    0.6
+   ]
+  }
+ },
+ "ouvre_debut": {
+  "seconds": 1.2,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "cale": 0.1,
+   "s_affaisse": 0.8
+  }
+ },
+ "ouvert": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "vapeur": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "ouvre_fin": {
+  "seconds": 1.2,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "allume": 0.1,
+   "verins": 0.3
+  }
+ },
+ "touche": {
+  "seconds": 0.8,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "choc": 0.06
+  }
+ },
+ "mort": {
+  "seconds": 6.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "cale": 0.1,
+   "explose": 1.4,
+   "s_effondre": 2.9,
+   "s_eteint": 3.6
+  }
+ },
+ "foreuse": {
+  "seconds": 3.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "elan": 0.2,
+   "impact": 1.3
+  }
+ },
+ "queue": {
+  "seconds": 2.8,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "leve": 0.2,
+   "fauche": 1.05
+  }
+ },
+ "seisme": {
+  "seconds": 4.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "elan": 0.3,
+   "impact": 1.6
+  }
+ },
+ "charge_elan": {
+  "seconds": 1.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "alarme": 0.1,
+   "racle": 0.85
+  }
+ },
+ "charge": {
+  "seconds": 0.8,
+  "loop": true,
+  "speed": 8.5,
+  "events": {
+   "pas": [
+    0.0,
+    0.4
+   ]
+  }
+ },
+ "charge_choc": {
+  "seconds": 1.8,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "choc": 0.1
+  }
+ },
+ "eboulis": {
+  "seconds": 4.8,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "leve": 0.2,
+   "cogne": [
+    1.0,
+    1.45
+   ]
+  }
+ }
+}

@@ -5,7 +5,7 @@
 namespace odyssee::sim {
 
 /// Calculs entiers de la simulation. Pas de flottant : un même calcul doit donner le même
-/// résultat sur le serveur (Linux, GCC) et sur le client (Windows, MSVC dans Unreal), au bit
+/// résultat sur le serveur (Linux, GCC) et sur le client (Windows, MSVC pour l'export Windows), au bit
 /// près, sinon la prédiction du client diverge de la vérité du serveur.
 
 /// 1,0 en virgule fixe Q15.

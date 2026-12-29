@@ -1,9 +1,9 @@
 {
   "_doc": [
-    "Plan du monde d'Odyssée : SOURCE UNIQUE de la géographie (relief, Unreal, et plus tard le serveur).",
+    "Plan du monde d'Odyssée : SOURCE UNIQUE de la géographie (relief, fichier monde du serveur et du client).",
     "Relevé sur art/concepts/monde/carte-du-monde-plan.png (1600 x 1200 px = 4 x 3 km, 1 px = 2,5 m).",
     "Repère : x vers l'est, y vers le sud, origine au coin nord-ouest, en mètres.",
-    "Dans Unreal : X = x, Y = y (en cm x 100), Z vers le haut. Niveau de l'eau = 0 m."
+    "Fichier monde : x est, y sud, z vers le haut. Niveau de l'eau = 0 m."
   ],
   "world": { "width_m": 4032, "height_m": 3024, "water_level_m": 0 },
 
@@ -22,7 +22,7 @@
                   [2050, 1925], [1500, 1850], [1250, 1600], [1000, 1625], [1175, 1400], [1250, 825]]
     },
     "centrale": {
-      "name": "Zone 3 — La Centrale noyée",
+      "name": "Zone 3 — Les Terres noyées",
       "terrain": "marais",
       "polygon": [[2800, 900], [3700, 888], [4032, 850], [4032, 2625], [3625, 2500], [3250, 2650],
                   [2875, 2300], [2750, 2075], [2725, 1750], [2825, 1250]]
@@ -60,46 +60,66 @@
                [4032, 2200]]
     },
     "lakes": [
-      { "id": "lac_gele", "name": "Lac gelé", "center": [875, 1250], "radius_m": 150, "frozen": true }
+      { "id": "lac_gele", "name": "Lac gelé", "center": [875, 1250], "radius_m": 150, "frozen": true, "ice_radius_m": 166.5, "ice_top_m": 0.25 },
+      { "id": "etang_ferme", "name": "Étang de la ferme", "center": [1290, 2420], "radius_m": 38, "shore_falloff_m": 35, "depth_m": 2.5 },
+      { "id": "etang_village", "name": "Mare du village", "center": [2520, 2470], "radius_m": 28, "shore_falloff_m": 30, "depth_m": 2 },
+      { "id": "etang_sud", "name": "Étang des saules", "center": [2180, 2880], "radius_m": 50, "shore_falloff_m": 40, "depth_m": 3 }
     ]
   },
 
   "paths": [
     { "id": "route_pont", "kind": "route", "width_m": 8,
-      "points": [[1900, 2552], [1975, 2250], [1975, 2000]] },
+      "points": [[1900, 2552], [1975, 2250], [1975, 1900]] },
     { "id": "route_est", "kind": "route", "width_m": 8,
       "points": [[1900, 2552], [2250, 2400], [2500, 2700], [2875, 2750], [3625, 2500]] },
     { "id": "chemin_ferme", "kind": "chemin", "width_m": 5,
       "points": [[1975, 2200], [1500, 2200]] },
     { "id": "col_du_plateau", "kind": "chemin", "width_m": 6,
       "points": [[1300, 1388], [1125, 1300], [1050, 1050], [825, 825], [670, 730]] },
+    { "id": "chemin_mine", "name": "Chemin de la mine", "kind": "chemin", "width_m": 5,
+      "points": [[670, 730], [700, 600], [690, 470], [668, 340], [650, 225], [622, 212]] },
     { "id": "voie_ferree", "kind": "rails", "width_m": 4,
-      "points": [[2050, 2525], [2500, 2650], [2950, 2900], [3400, 2725], [4032, 2500]] }
+      "points": [[1150, 2880], [1600, 2820], [2000, 2730], [2250, 2620], [2500, 2650], [2950, 2900], [3400, 2725], [4032, 2500]] },
+    { "id": "route_ouest", "name": "Route de l'ouest", "kind": "route", "width_m": 7, "points": [[1900, 2552], [1650, 2600], [1400, 2620], [1170, 2660]] },
+    { "id": "chemin_stase_ferme", "name": "Chemin de la ferme", "kind": "chemin", "width_m": 4, "points": [[1820, 2560], [1700, 2440], [1560, 2290], [1500, 2200]] },
+    { "id": "chemin_ferme_ouest", "name": "Chemin des prés", "kind": "chemin", "width_m": 4, "points": [[1500, 2200], [1380, 2330], [1340, 2480], [1240, 2560], [1170, 2660]] },
+    { "id": "chemin_village_station", "name": "Chemin du village", "kind": "chemin", "width_m": 4, "points": [[2325, 2325], [2420, 2420], [2600, 2560], [2650, 2758]] },
+    { "id": "chemin_village_nord", "name": "Chemin de la rivière", "kind": "chemin", "width_m": 4, "points": [[2325, 2325], [2420, 2220], [2560, 2120], [2700, 2090]] },
+    { "id": "chemin_sud", "name": "Chemin des saules", "kind": "chemin", "width_m": 4, "points": [[1940, 2660], [2020, 2800], [2260, 2830], [2400, 2860], [2620, 2950]] },
+    { "id": "chemin_est", "name": "Chemin de la butte", "kind": "chemin", "width_m": 4, "points": [[2650, 2758], [2900, 2840], [3150, 2860], [3330, 2800]] }
   ],
 
   "places": [
     { "id": "centre_stase", "name": "Centre de stase (départ)", "zone": "abri", "pos": [1900, 2600],
       "radius_m": 40, "kind": "batiment", "spawn": true, "yaw_deg": -90,
+      "entrance": { "model": "entree_bunker", "pos": [1900, 2560] },
       "ground": { "pos": [1900, 2556], "radius_m": 18 } },
-    { "id": "ferme", "name": "Ferme", "zone": "abri", "pos": [1500, 2200], "radius_m": 60, "kind": "batiment" },
+    { "id": "ferme", "name": "Ferme", "zone": "abri", "pos": [1500, 2200], "radius_m": 60, "kind": "batiment",
+      "model": "ferme", "yaw_deg": 0 },
     { "id": "pont_effondre", "name": "Pont effondré", "zone": "abri", "pos": [1975, 1975], "radius_m": 20,
-      "kind": "pont" },
+      "kind": "pont", "model": "pont_effondre", "yaw_deg": 90, "deck_m": 4 },
     { "id": "village", "name": "Village — 1er cocon", "zone": "abri", "pos": [2325, 2325], "radius_m": 70,
       "kind": "village" },
-    { "id": "station_service", "name": "Station-service", "zone": "abri", "pos": [2650, 2750],
-      "radius_m": 30, "kind": "batiment" },
-    { "id": "metro_inonde", "name": "Métro inondé", "zone": "ville", "pos": [1600, 1725], "radius_m": 40,
-      "kind": "entree" },
+    { "id": "station_service", "name": "Station-service", "zone": "abri", "pos": [2650, 2758],
+      "radius_m": 30, "kind": "batiment", "model": "station_service", "yaw_deg": -82 },
+    { "id": "metro_inonde", "name": "Métro inondé", "zone": "ville", "pos": [1590, 1715], "radius_m": 32,
+      "kind": "entree", "model": "metro", "street_m": 5.4,
+      "holes": [[1615, 1719, 4.2, 2.2], [1565, 1719, 4.2, 2.2]] },
     { "id": "centre_recrutement", "name": "Centre de recrutement", "zone": "ville", "pos": [2025, 1300],
       "radius_m": 60, "kind": "batiment" },
-    { "id": "centrale_gaia", "name": "Centrale chimique Gaïa", "zone": "centrale", "pos": [3412, 1450],
-      "radius_m": 120, "kind": "batiment" },
-    { "id": "barrage_fissure", "name": "Barrage fissuré", "zone": "centrale", "pos": [2925, 2080],
-      "radius_m": 40, "kind": "barrage" },
+    { "id": "centrale_gaia", "name": "Grandes serres de Gaïa", "zone": "centrale", "pos": [3412, 1450],
+      "radius_m": 120, "kind": "serres" },
+    { "id": "cave_decontamination", "name": "Cave de décontamination", "zone": "centrale", "pos": [3351.1, 1469.8],
+      "radius_m": 18, "kind": "cave", "model": "cave_decontamination", "yaw_deg": 162, "street_m": 6.6,
+      "holes": [[3351.1, 1469.8, 8.6, 7.6, 162], [3329.7, 1476.7, 6.5, 3.2, 162]] },
+    { "id": "barrage_fissure", "name": "Barrage fissuré", "zone": "centrale", "pos": [2925, 1987],
+      "radius_m": 44, "kind": "barrage", "model": "barrage_fissure", "yaw_deg": 11.3 },
+    { "id": "station_dispersion", "name": "Station de dispersion", "zone": "centrale", "pos": [3055, 1895],
+      "radius_m": 24, "kind": "station", "model": "station_dispersion", "yaw_deg": 0 },
     { "id": "villages_pilotis", "name": "Villages sur pilotis", "zone": "centrale", "pos": [3500, 2325],
-      "radius_m": 80, "kind": "village" },
+      "radius_m": 80, "kind": "pilotis" },
     { "id": "grande_porte", "name": "La Grande Porte", "zone": "portes", "pos": [588, 600],
-      "radius_m": 120, "kind": "batiment", "height_m": 180 },
+      "radius_m": 120, "kind": "batiment", "height_m": 180, "holes": [[588, 542.5, 9.2, 25], [1402, 509, 9, 5]] },
     { "id": "col_du_plateau", "name": "Col du plateau", "zone": "portes", "pos": [975, 875],
       "radius_m": 30, "kind": "repere" },
     { "id": "arbre_coeur", "name": "L'Arbre-Cœur", "zone": "coeur", "pos": [2375, 425], "radius_m": 90,
@@ -108,13 +128,18 @@
 
   "barriers": [
     { "id": "muraille_ronces", "name": "Muraille de ronces", "width_m": 25,
-      "points": [[1350, 825], [2050, 925], [2800, 900], [3700, 888], [4032, 850]] }
+      "points": [[1440, 0], [1400, 120], [1345, 300], [1320, 520], [1275, 640], [1290, 740], [1350, 825], [2050, 925], [2800, 900], [3700, 888], [4032, 850]] }
   ],
 
   "bosses": [
     { "id": "gardien_recrutement", "name": "Le Gardien du recrutement", "zone": "ville", "pos": [2025, 1300] },
-    { "id": "mere_des_marais", "name": "La Mère des marais", "zone": "centrale", "pos": [3412, 1462] },
-    { "id": "sentinelle_portes", "name": "La Sentinelle des Portes", "zone": "portes", "pos": [588, 750] },
+    { "id": "mere_des_marais", "name": "La Mère des marais", "zone": "centrale", "pos": [3412, 1452],
+      "yaw_deg": 198 },
+    { "id": "decontamineur", "name": "Le Décontamineur", "zone": "centrale", "pos": [3359.5, 1467.1],
+      "yaw_deg": 162, "below_m": 6.6 },
+    { "id": "foreur", "name": "Le Foreur", "zone": "portes", "in_cave": "grotte_07", "yaw_deg": 10 },
+    { "id": "sentinelle_portes", "name": "La Sentinelle des Portes", "zone": "portes", "pos": [588, 610],
+      "yaw_deg": 90 },
     { "id": "coeur_originel", "name": "Le Cœur originel", "zone": "coeur", "pos": [2375, 655] }
   ],
 
@@ -125,7 +150,7 @@
   ],
 
   "cocoons": [
-    [2150, 625], [2250, 750], [2525, 725], [1600, 1550], [2475, 1250], [2325, 2338],
+    [2150, 625], [2250, 750], [2525, 725], [1600, 1550], [2475, 1250], [2253.6, 2381.1],
     [3250, 1925], [3200, 1975], [3300, 2025]
   ],
 
@@ -134,7 +159,7 @@
     "hills : collines douces (bruit de cellule cell_m), amplitude par type de terrain.",
     "ravines : ravins en gradins le long d'une ligne (largeur au fond, profondeur) ; le fond reste au sec (>= 1 m).",
     "buttes : buttes à deux étages et flancs raides (rayon, hauteur au-dessus du sol local).",
-    "outcrops : rochers affleurants tirés au hasard (graine fixe), densité par km² et par type de terrain,",
+    "outcrops : mamelons arrondis tirés au hasard (graine fixe), densité par km² et par type de terrain,",
     "  jamais sur les chemins, les lieux, l'eau, les grottes ni près du point de départ.",
     "facet_m : le relief final est fait de triangles plans de cette taille (style low-poly), sommets décalés de ± facet_jitter_m ;",
     "  pas autour des grottes, dont l'entrée doit rester une falaise nette."
@@ -142,7 +167,7 @@
   "relief": {
     "stasis_hill": { "top_m": 7.5, "slope_m": 18, "footprint_m": [-11, 29, 9], "mouth_m": 29,
                      "notch_m": 5, "notch_flare": 0.9, "front_m": 15 },
-    "hills": { "cell_m": 240, "amplitude_m": { "plaine": 14, "collines": 16, "foret_coeur": 10, "marais": 1, "ville": 0, "montagne": 0 } },
+    "hills": { "cell_m": 300, "amplitude_m": { "plaine": 22, "collines": 28, "foret_coeur": 16, "marais": 1, "ville": 0, "montagne": 0 } },
     "ravines": [
       { "id": "ravin_ouest", "points": [[900, 2960], [1000, 2700], [950, 2460], [1060, 2260]], "width_m": 14, "depth_m": 9 },
       { "id": "ravin_est", "points": [[2920, 3000], [2860, 2830], [3000, 2730]], "width_m": 12, "depth_m": 7 },
@@ -156,9 +181,9 @@
     ],
     "outcrops": {
       "seed": 77,
-      "per_km2": { "plaine": 45, "collines": 90, "montagne": 60, "foret_coeur": 55, "marais": 6, "ville": 0 },
-      "radius_m": [8, 18],
-      "height_m": [2, 7],
+      "per_km2": { "plaine": 35, "collines": 60, "montagne": 40, "foret_coeur": 30, "marais": 4, "ville": 0 },
+      "radius_m": [18, 42],
+      "height_m": [2, 6],
       "spawn_clearance_m": 150
     },
     "facet_m": 8,
@@ -168,8 +193,8 @@
   "_caves_doc": [
     "Grottes. pos = centre de l'entrée ; yaw_deg = direction vers laquelle l'entrée s'ouvre.",
     "Toutes sont cachées dans le relief : l'entrée s'ouvre dans une petite falaise (generate_terrain.py),",
-    "  encadrée de rochers, avec un replat devant ; tunnel et salle en roche SOUS le relief (Unreal),",
-    "  Landscape percé seulement sur la face de la falaise.",
+    "  encadrée de rochers, avec un replat devant ; tunnel et salle en roche SOUS le relief,",
+    "  relief percé seulement sur la face de la falaise.",
     "type montagne : sur un flanc naturel (pente ~27°, le relief monte d'au moins 10 m derrière).",
     "type butte : en terrain plat ; generate_terrain.py élève d'abord une butte qui contient la grotte.",
     "Dimensions intérieures dans cave_shapes : [longueur, largeur, hauteur] en mètres. Loot : plus tard."
@@ -178,19 +203,21 @@
     "wall_m": 1.0,
     "apron_m": 10,
     "montagne": { "tunnel": [18, 5, 4], "chamber": [14, 12, 5] },
-    "butte": { "tunnel": [7, 4, 3.5], "chamber": [10, 9, 5] }
+    "butte": { "tunnel": [7, 4, 3.5], "chamber": [10, 9, 5] },
+    "mine": { "tunnel": [18, 5, 4], "chamber": [34, 30, 11], "corner_m": 8,
+              "pillars": [[-28, -7, 1.5], [-28, 7, 1.5], [-42, -8, 1.5], [-42, 8, 1.5]] }
   },
   "caves": [
     { "id": "grotte_01", "type": "montagne", "zone": "abri", "pos": [370, 1858], "yaw_deg": 97 },
-    { "id": "grotte_02", "type": "montagne", "zone": "abri", "pos": [1058, 1650], "yaw_deg": 108 },
+    { "id": "grotte_02", "type": "montagne", "bunker": true, "zone": "abri", "pos": [1058, 1650], "yaw_deg": 108 },
     { "id": "grotte_03", "type": "montagne", "zone": "ville", "pos": [1282, 1250], "yaw_deg": 53 },
-    { "id": "grotte_04", "type": "montagne", "zone": "coeur", "pos": [1362, 722], "yaw_deg": -12 },
+    { "id": "grotte_04", "type": "montagne", "bunker": true, "zone": "coeur", "pos": [1362, 722], "yaw_deg": -12 },
     { "id": "grotte_05", "type": "montagne", "zone": "coeur", "pos": [3570, 418], "yaw_deg": 11 },
-    { "id": "grotte_06", "type": "montagne", "zone": "portes", "pos": [482, 1218], "yaw_deg": 84 },
-    { "id": "grotte_07", "type": "montagne", "zone": "portes", "pos": [610, 210], "yaw_deg": 10 },
-    { "id": "grotte_08", "type": "montagne", "zone": "portes", "pos": [306, 642], "yaw_deg": 114 },
+    { "id": "grotte_06", "type": "montagne", "bunker": true, "zone": "portes", "pos": [482, 1218], "yaw_deg": 84 },
+    { "id": "grotte_07", "type": "mine", "zone": "portes", "pos": [610, 210], "yaw_deg": 10 },
+    { "id": "grotte_08", "type": "montagne", "bunker": true, "zone": "portes", "pos": [306, 642], "yaw_deg": 114 },
     { "id": "butte_01", "type": "butte", "zone": "abri", "pos": [1430, 2430], "yaw_deg": 20 },
-    { "id": "butte_02", "type": "butte", "zone": "ville", "pos": [1550, 1470], "yaw_deg": 90 },
+    { "id": "butte_02", "type": "butte", "bunker": true, "zone": "ville", "pos": [1550, 1470], "yaw_deg": 90 },
     { "id": "butte_03", "type": "butte", "zone": "centrale", "pos": [3390, 990], "yaw_deg": 90 }
   ],
 

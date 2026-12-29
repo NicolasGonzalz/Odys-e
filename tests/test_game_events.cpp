@@ -79,6 +79,26 @@ TEST_CASE("GameEvents : survivants et journal (T049)") {
     CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChooseSurvivor{kNoSurvivor})));
 }
 
+TEST_CASE("GameEvents : ressource frappée") {
+    const GameEvent event{ResourceStruck{4100, 3}};
+    const auto decoded = decodeGameEvent(encodeGameEvent(event));
+    REQUIRE(decoded);
+    CHECK(*decoded == event);
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ResourceStruck{4100, odyssee::kMaxPlayers}))); // joueur inconnu
+    auto bytes = encodeGameEvent(event);
+    bytes.pop_back(); // tronqué
+    CHECK_FALSE(decodeGameEvent(bytes));
+}
+
+TEST_CASE("GameEvents : apparence d'un joueur") {
+    const GameEvent event{PlayerLook{2, 1, 11, true, "Mara"}};
+    const auto decoded = decodeGameEvent(encodeGameEvent(event));
+    REQUIRE(decoded);
+    CHECK(*decoded == event);
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{odyssee::kMaxPlayers, 1, 0, false, "x"})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerLook{0, 1, 0, false, std::string(200, 'x')}))); // pseudo trop long
+}
+
 TEST_CASE("GameEvents : carte (T074)") {
     const MapChunks chunks{MapLayer::Pending, true, {{-3, 7}, {120, -40}}};
     const auto decoded = decodeGameEvent(encodeGameEvent(chunks));
@@ -91,4 +111,73 @@ TEST_CASE("GameEvents : carte (T074)") {
     bytes = encodeGameEvent(MapChunks{MapLayer::Shared, false, {{1, 2}}});
     bytes[3] = std::byte{2}; // deux carrés annoncés, un seul présent
     CHECK_FALSE(decodeGameEvent(bytes));
+}
+
+TEST_CASE("GameEvents : trame principale") {
+    const std::vector<GameEvent> events{QuestState{0x03, 1, 2}, QuestState{0, odyssee::net::kNoMilestone, 0},
+                                        RelicState{1, true, {-5, 600, 7}}, RelicState{0, false, {}}, UseMechanism{4},
+                                        RideStarted{10}, EnterCode{12, 4172}, CodeRefused{16}};
+    for (const GameEvent& event : events) {
+        const auto decoded = decodeGameEvent(encodeGameEvent(event));
+        REQUIRE(decoded);
+        CHECK(*decoded == event);
+        auto bytes = encodeGameEvent(event);
+        bytes.pop_back(); // tronqué
+        CHECK_FALSE(decodeGameEvent(bytes));
+    }
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(QuestState{0, 99, 0})));   // étape inconnue
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(UseMechanism{200})));      // mécanisme inconnu
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(RideStarted{4})));         // pas un wagon
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(EnterCode{4, 1000})));     // pas un pavé
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(EnterCode{12, 10000})));   // cinq chiffres
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(RelicState{200, true, {}})));
+}
+
+TEST_CASE("GameEvents : combat contre un boss") {
+    const std::vector<GameEvent> events{BossStatus{10752, 420, 600}, BossStatus{10752, 0, 0},
+                                        BossHit{10752, 3, BossHitKind::Weak, 30},
+                                        PlayerHurt{50, 16384}, WeaponFired{1, 24},
+                                        WeaponReload{1, 24, 48}, WeaponReload{0, 24, 0},
+                                        AnimalHit{11264, 2, AnimalHitKind::Kill, 40},
+                                        ArenaState{4, true, {1000, -2000, 300}, 512, 4096, 3000, 2560},
+                                        ArenaState{1, false, {5, 6, 7}, 0, 11000, 0, 9000}};
+    for (const GameEvent& event : events) {
+        const auto decoded = decodeGameEvent(encodeGameEvent(event));
+        REQUIRE(decoded);
+        CHECK(*decoded == event);
+        auto bytes = encodeGameEvent(event);
+        bytes.pop_back(); // tronqué
+        CHECK_FALSE(decodeGameEvent(bytes));
+    }
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossStatus{10752, 601, 600}))); // trop de vie
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(BossHit{1, odyssee::kMaxPlayers, BossHitKind::Armor, 1})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ArenaState{odyssee::net::kMaxBossSpecies + 1, true, {}, 0, 1, 0, 1})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponFired{odyssee::kMaxPlayers, 1})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(WeaponReload{odyssee::kMaxPlayers, 1, 1})));
+    CHECK_FALSE(decodeGameEvent(
+        encodeGameEvent(AnimalHit{11264, 0, static_cast<AnimalHitKind>(9), 1})));
+}
+
+TEST_CASE("GameEvents : postes et coffres") {
+    const std::vector<GameEvent> events{
+        UseStation{10241}, UseStation{0}, MoveChestItem{3, 54},
+        ChestContents{10241, {{4, 12}, {0, 0}, {7, 1}}}, ChestContents{},
+        StationNotice{2, StationOutcome::Placed}, StationNotice{7, StationOutcome::RestSet},
+        PlayerCrafting{3, 12, 300}};
+    for (const GameEvent& event : events) {
+        auto bytes = encodeGameEvent(event);
+        const auto decoded = decodeGameEvent(bytes);
+        REQUIRE(decoded);
+        CHECK(*decoded == event);
+        bytes.pop_back(); // tronqué
+        CHECK_FALSE(decodeGameEvent(bytes));
+    }
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(PlayerCrafting{odyssee::kMaxPlayers, 0, 1})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(MoveChestItem{0, 55}))); // au-delà du coffre
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChestContents{10241, {}})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChestContents{0, {{1, 1}}})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(ChestContents{1, {{3, 0}}}))); // objet sans quantité
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(
+        ChestContents{1, std::vector<odyssee::net::InventorySlot>(31)})));
+    CHECK_FALSE(decodeGameEvent(encodeGameEvent(StationNotice{2, static_cast<StationOutcome>(10)})));
 }

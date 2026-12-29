@@ -12,9 +12,9 @@ namespace odyssee::data {
 
 namespace {
 
-constexpr std::array<std::string_view, 9> kAllowedKeys{
-    "name", "shape", "item", "hits", "hit_ticks", "tool", "hand", "regrow", "abundance"};
-constexpr std::array<std::string_view, 1> kRepeatableKeys{"tool"};
+constexpr std::array<std::string_view, 10> kAllowedKeys{
+    "name", "shape", "item", "hits", "hit_ticks", "tool", "hand", "bonus", "regrow", "abundance"};
+constexpr std::array<std::string_view, 2> kRepeatableKeys{"tool", "bonus"};
 constexpr std::array<std::string_view, 7> kRequiredKeys{"name",      "shape",  "item",     "hits",
                                                         "hit_ticks", "regrow", "abundance"};
 
@@ -40,6 +40,9 @@ class ResourceBlockReader {
             return error;
         }
         if (auto error = readTools(resource)) {
+            return error;
+        }
+        if (auto error = readBonuses(resource)) {
             return error;
         }
         return readHand(resource);
@@ -114,31 +117,103 @@ class ResourceBlockReader {
         return std::nullopt;
     }
 
-    /// Lignes `tool = identifiant` : outils connus, de catégorie `tool`, sans doublon.
+    /// Lignes `tool = identifiant total ticks` : outils sans doublon. À lire après `hits`.
     std::optional<DataError> readTools(ResourceDef& resource) const {
         for (const DataField& field : _block.fields) {
             if (field.key != "tool") {
                 continue;
             }
-            const auto tool = _items.findItem(field.value);
-            if (!tool) {
-                return fail(field,
-                            "objet inconnu " + quoted(field.value) + " (absent de items.txt)");
-            }
-            if (_items.item(*tool)->category != ItemCategory::Tool) {
-                return fail(field, "l'objet " + quoted(field.value) + " n'est pas un outil");
-            }
-            if (std::find(resource.tools.begin(), resource.tools.end(), *tool) !=
-                resource.tools.end()) {
-                return fail(field, "outil " + quoted(field.value) + " répété");
-            }
             if (resource.tools.size() >= kMaxResourceTools) {
                 return fail(field,
                             "trop d'outils (maximum " + std::to_string(kMaxResourceTools) + ")");
             }
-            resource.tools.push_back(*tool);
+            ResourceTool tool;
+            if (auto error = readTool(field, resource, tool)) {
+                return error;
+            }
+            if (std::ranges::find(resource.tools, tool.item, &ResourceTool::item) !=
+                resource.tools.end()) {
+                return fail(field, "outil répété dans " + quoted(field.value));
+            }
+            resource.tools.push_back(tool);
         }
         return std::nullopt;
+    }
+
+    std::optional<DataError> readTool(const DataField& field, const ResourceDef& resource,
+                                      ResourceTool& tool) const {
+        const auto words = splitWords(field.value);
+        if (words.size() != 3) {
+            return fail(field, "« outil total ticks » attendu (ex. « stone_axe 8 30 »)");
+        }
+        if (auto error = readToolItem(field, words[0], tool)) {
+            return error;
+        }
+        // Chaque coup rapporte au moins 1, et au plus une pile.
+        const std::uint32_t most =
+            std::uint32_t{resource.hits} * _items.item(resource.yield.item)->maxStack;
+        if (auto error =
+                readWord(field, words[1], resource.hits, most, "quantité totale", tool.total)) {
+            return error;
+        }
+        return readWord(field, words[2], 1, kMaxHitTicks, "durée d'un coup", tool.hitTicks);
+    }
+
+    std::optional<DataError> readToolItem(const DataField& field, std::string_view key,
+                                          ResourceTool& tool) const {
+        const auto item = _items.findItem(key);
+        if (!item) {
+            return fail(field, "objet inconnu " + quoted(key) + " (absent de items.txt)");
+        }
+        if (_items.item(*item)->category != ItemCategory::Tool) {
+            return fail(field, "l'objet " + quoted(key) + " n'est pas un outil");
+        }
+        tool.item = *item;
+        return std::nullopt;
+    }
+
+    /// Lignes `bonus = identifiant quantité chance` : objets sans doublon.
+    std::optional<DataError> readBonuses(ResourceDef& resource) const {
+        for (const DataField& field : _block.fields) {
+            if (field.key != "bonus") {
+                continue;
+            }
+            if (resource.bonuses.size() >= kMaxResourceBonuses) {
+                return fail(field,
+                            "trop de bonus (maximum " + std::to_string(kMaxResourceBonuses) + ")");
+            }
+            ResourceBonus bonus;
+            if (auto error = readBonus(field, bonus)) {
+                return error;
+            }
+            const bool repeated =
+                std::ranges::any_of(resource.bonuses, [&bonus](const ResourceBonus& other) {
+                    return other.stack.item == bonus.stack.item;
+                });
+            if (repeated) {
+                return fail(field, "objet répété dans " + quoted(field.value));
+            }
+            resource.bonuses.push_back(bonus);
+        }
+        return std::nullopt;
+    }
+
+    std::optional<DataError> readBonus(const DataField& field, ResourceBonus& bonus) const {
+        const auto words = splitWords(field.value);
+        if (words.size() != 3) {
+            return fail(field, "« identifiant quantité chance » attendu (ex. « crowbar 1 20 »)");
+        }
+        const auto item = _items.findItem(words[0]);
+        if (!item) {
+            return fail(field, "objet inconnu " + quoted(words[0]) + " (absent de items.txt)");
+        }
+        std::uint32_t count = 0;
+        if (auto error =
+                readWord(field, words[1], 1, _items.item(*item)->maxStack, "quantité", count)) {
+            return error;
+        }
+        bonus.stack = ItemStack{*item, static_cast<std::uint16_t>(count)};
+        return readWord(field, words[2], 1, 100, "chance (en %)", bonus.chancePercent);
     }
 
     /// `hand = yes | no` (facultatif, oui par défaut) ; « no » n'a de sens qu'avec un outil.
@@ -160,9 +235,16 @@ class ResourceBlockReader {
     std::optional<DataError> readNumber(std::string_view key, std::uint32_t min, std::uint32_t max,
                                         std::string_view what, std::uint32_t& out) const {
         const DataField& field = *findField(_block, key);
-        const auto value = parseNumber(field.value, min, max);
+        return readWord(field, field.value, min, max, what, out);
+    }
+
+    /// Un nombre écrit seul ou parmi d'autres mots dans la valeur de `field`.
+    std::optional<DataError> readWord(const DataField& field, std::string_view word,
+                                      std::uint32_t min, std::uint32_t max, std::string_view what,
+                                      std::uint32_t& out) const {
+        const auto value = parseNumber(word, min, max);
         if (!value) {
-            return fail(field, std::string(what) + " " + quoted(field.value) +
+            return fail(field, std::string(what) + " " + quoted(word) +
                                    " invalide : entier de " + std::to_string(min) + " à " +
                                    std::to_string(max) + " attendu");
         }

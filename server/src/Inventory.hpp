@@ -31,6 +31,9 @@ bool removeItem(Inventory& inventory, data::ItemId item, std::uint32_t count);
 /// sinon échange. Faux (rien ne change) si une case est hors limites ou si `from` est vide.
 bool moveItem(Inventory& inventory, std::size_t from, std::size_t to, const data::Catalog& catalog);
 
+/// Même chose entre deux cases distinctes, où qu'elles soient (sac, coffre). Faux si `source` est vide.
+bool moveSlot(net::InventorySlot& source, net::InventorySlot& target, const data::Catalog& catalog);
+
 /// La copie envoyée au joueur.
 [[nodiscard]] net::InventoryContents toContents(const Inventory& inventory);
 

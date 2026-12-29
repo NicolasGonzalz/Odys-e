@@ -1,0 +1,25 @@
+Odyssée — version d'essai (Linux et Windows)
+============================================
+
+Lancer
+------
+Windows : double-cliquer sur odyssee.exe.
+Linux   : ./odyssee.x86_64 (rendre exécutable au besoin : chmod +x odyssee.x86_64 odyssee_server).
+
+Menu principal :
+  - Jouer seul : le jeu lance son propre serveur (odyssee_server) et s'y connecte. Le monde est
+    sauvegardé sur ce PC et repris à la partie suivante.
+  - Rejoindre une partie : l'adresse donnée par l'hôte (exemple : 82.64.10.20, ou 82.64.10.20:58121
+    si le port n'est pas 27015) et son code d'invitation.
+Votre nom et le dernier serveur sont retenus.
+
+Garder les dossiers data et world, et odyssee_server, à côté du jeu.
+
+Touches
+-------
+ZQSD (ou WASD) : bouger     Maj : courir     Espace : sauter     Ctrl : s'accroupir
+E : utiliser / récolter     Clic gauche : frapper     1 à 5 ou molette : objet en main
+Tab : bracelet (I sac, C fabrication, J histoire, M carte)     Échap : pause
+
+Windows peut afficher « Windows a protégé votre ordinateur » : « Informations complémentaires »,
+puis « Exécuter quand même » (le jeu n'est pas signé).

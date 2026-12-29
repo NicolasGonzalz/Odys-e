@@ -1,0 +1,94 @@
+{
+ "repos": {
+  "seconds": 5.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "alerte": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "broute": {
+  "seconds": 2.4,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "picore": [
+    0.5,
+    0.72,
+    0.94
+   ]
+  }
+ },
+ "marche": {
+  "seconds": 0.42,
+  "loop": true,
+  "speed": 1.087,
+  "events": {
+   "pas": [
+    0.0
+   ]
+  }
+ },
+ "envol": {
+  "seconds": 1.648,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "envol": 0.14
+  },
+  "wings": "ouvertes"
+ },
+ "vol": {
+  "seconds": 0.62,
+  "loop": true,
+  "speed": 12.0,
+  "events": {
+   "aile": [
+    0.186
+   ]
+  },
+  "wings": "ouvertes"
+ },
+ "plane": {
+  "seconds": 4.0,
+  "loop": true,
+  "speed": 10.8,
+  "events": {},
+  "wings": "ouvertes"
+ },
+ "atterrit": {
+  "seconds": 1.538,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "aile": [
+    0.158,
+    0.685
+   ],
+   "pas": [
+    1.23
+   ]
+  },
+  "wings": "ouvertes"
+ },
+ "tombe": {
+  "seconds": 0.7,
+  "loop": true,
+  "speed": 0.0,
+  "events": {},
+  "wings": "ouvertes"
+ },
+ "mort": {
+  "seconds": 1.2,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "touche": 0.0,
+   "tombe": 0.45
+  }
+ }
+}

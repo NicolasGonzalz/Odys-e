@@ -56,7 +56,7 @@ une agente de sécurité. Chacun possède des **indices personnels** que les aut
 | 1 | **L'Abri** (campagne, lisière) | On s'est réveillé dans une capsule. Le monde est vide | — (tutoriel) | — |
 | 2 | **La Ville engloutie** | Odyssée existait ; tout le monde n'a pas été choisi | Gardien mécanique du centre de recrutement | Clé d'accès → ouvre les sites blindés |
 | 3 | **Les Terres noyées** | Gaïa existait ; c'est elle qui a tout recouvert | Premier Cœur de Gaïa | Souche → résister aux spores |
-| 4 | **Le Site des Portes** | Les Portes ont fonctionné : une partie de l'humanité est **partie** | Gardien principal d'Odyssée | Clé de Porte → réactive le réseau |
+| 4 | **Le Site des Portes** | Les Portes ont fonctionné : une partie de l'humanité est **partie** | Gardien principal d'Odyssée | Troisième morceau de la Grande Clé → la Grande Porte |
 | 5 | **Le Cœur** (forêt primordiale) | **La vérité finale** : les humains sont vivants, conservés par Gaïa | Cœur originel de Gaïa | — |
 
 Les artefacts alternent technologie (Odyssée) et biologie (Gaïa) : le joueur avance sur les deux fils en même temps.

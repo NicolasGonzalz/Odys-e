@@ -19,7 +19,7 @@ namespace odyssee::client {
 
 /// Le lien du client avec le serveur : socket UDP, poignée de main (net::ClientConnection), puis
 /// session de jeu (net::Session) une fois connecté. Utilisé par le client de debug et, demain,
-/// par le plugin Unreal : ils n'ont plus qu'à envoyer des inputs et lire des snapshots.
+/// par l'extension Godot : ils n'ont plus qu'à envoyer des inputs et lire des snapshots.
 ///
 /// Rien ne bloque : poll() lit ce qui est arrivé et envoie ce qui est dû, à appeler à chaque tick.
 class ServerLink {

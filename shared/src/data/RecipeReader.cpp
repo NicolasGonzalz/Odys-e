@@ -12,7 +12,7 @@ namespace odyssee::data {
 
 namespace {
 
-constexpr std::array<std::string_view, 4> kAllowedKeys{"station", "input", "output", "ticks"};
+constexpr std::array<std::string_view, 5> kAllowedKeys{"station", "input", "output", "ticks", "milestone"};
 constexpr std::array<std::string_view, 1> kRepeatableKeys{"input"};
 constexpr std::array<std::string_view, 4> kRequiredKeys{"station", "input", "output", "ticks"};
 
@@ -34,7 +34,10 @@ class RecipeBlockReader {
         if (auto error = readOutput(recipe)) {
             return error;
         }
-        return readTicks(recipe);
+        if (auto error = readTicks(recipe)) {
+            return error;
+        }
+        return readMilestone(recipe);
     }
 
   private:
@@ -102,6 +105,18 @@ class RecipeBlockReader {
                                    std::to_string(kMaxCraftTicks) + " ticks attendu");
         }
         recipe.ticks = *ticks;
+        return std::nullopt;
+    }
+
+    std::optional<DataError> readMilestone(RecipeDef& recipe) const {
+        const DataField* field = findField(_block, "milestone");
+        if (field == nullptr) {
+            return std::nullopt;
+        }
+        recipe.milestone = quest::milestoneFrom(field->value);
+        if (!recipe.milestone) {
+            return fail(*field, "étape de la trame inconnue " + quoted(field->value) + " (quest/Milestone.cpp)");
+        }
         return std::nullopt;
     }
 

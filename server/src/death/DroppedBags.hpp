@@ -46,6 +46,11 @@ class DroppedBags {
                                       const std::array<std::int32_t, 3>& feet,
                                       const BagContents& contents);
 
+    /// Laisse au sol ce qui n'a pas tenu dans un inventaire : dans un sac déjà à portée s'il y reste
+    /// de la place, sinon dans un nouveau. Le reste, s'il y en a, est perdu.
+    void leave(ecs::Registry& registry, const std::array<std::int32_t, 3>& feet,
+               const data::ItemStack& spare, net::PlayerId owner, const data::Catalog& catalog);
+
     /// Le joueur aux pieds `feet` ramasse ce qui tient dans son inventaire, dans les sacs à sa
     /// portée. Un sac vidé disparaît. Renvoie vrai si quelque chose a été pris.
     bool pickUp(ecs::Registry& registry, const std::array<std::int32_t, 3>& feet,

@@ -60,7 +60,7 @@ std::vector<std::byte> boxesSection(const std::vector<CollisionBox>& boxes) {
         }
         out.writeU16(box.yaw);
         out.writeU8(static_cast<std::uint8_t>(box.shape));
-        out.writeU8(0); // réservé
+        out.writeU8(box.decor ? 1 : 0);
     }
     return toBytes(out);
 }
@@ -79,6 +79,21 @@ std::vector<std::byte> markersSection(const std::vector<Marker>& markers) {
     return toBytes(out);
 }
 
+/// Dimensions, puis toutes les températures, puis tout le gaz.
+std::vector<std::byte> climateSection(const Climate& climate) {
+    net::ByteWriter out;
+    out.writeU32(climate.columns);
+    out.writeU32(climate.rows);
+    out.writeU32(climate.cell);
+    for (const std::int8_t degrees : climate.temperatures) {
+        out.writeI8(degrees);
+    }
+    for (const std::uint8_t share : climate.gas) {
+        out.writeU8(share);
+    }
+    return toBytes(out);
+}
+
 } // namespace
 
 std::vector<std::byte> encodeWorldFile(const WorldFile& world) {
@@ -87,6 +102,7 @@ std::vector<std::byte> encodeWorldFile(const WorldFile& world) {
         {detail::kHolesTag, holesSection(world.holes)},
         {detail::kBoxesTag, boxesSection(world.boxes)},
         {detail::kMarkersTag, markersSection(world.markers)},
+        {detail::kClimateTag, climateSection(world.climate)},
     };
     const auto count = static_cast<std::uint16_t>(std::size(sections));
 

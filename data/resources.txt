@@ -2,12 +2,16 @@
 #
 # Un bloc par type : [resource identifiant], puis ses lignes « clé = valeur ».
 #   name      : nom affiché (français)
-#   shape     : forme provisoire tant qu'il n'y a pas de modèle : tree, rock, bush ou vein
-#   item      : objet gagné à chaque coup, « identifiant quantité » (objet de items.txt)
-#   hits      : coups avant épuisement (1 à 1000)
-#   hit_ticks : ticks entre deux coups avec l'outil (20 ticks = 1 s ; à la main : 2 fois plus)
-#   tool      : outil qui récolte à pleine vitesse (facultatif, une ligne par outil)
-#   hand      : yes (défaut) ou no : récoltable sans outil ?
+#   shape     : forme provisoire tant qu'il n'y a pas de modèle : tree, rock, bush, vein, pebble, log, crate,
+#               cabinet ou shelf
+#   item      : objet gagné à chaque coup à la main, « identifiant quantité » (objet de items.txt)
+#   hits      : coups avant épuisement, quel que soit l'outil (1 à 1000)
+#   hit_ticks : ticks entre deux coups à la main (20 ticks = 1 s) ; durée totale = hits × hit_ticks
+#   tool      : outil qui fait mieux que la main, « identifiant total ticks » : quantité donnée par la
+#               ressource ENTIÈRE et ticks entre deux coups (facultatif, une ligne par outil)
+#   bonus     : butin en plus, « identifiant quantité chance » (chance en %, 1 à 100), tiré une fois, quand
+#               la ressource vient d'être vidée (facultatif, une ligne par objet)
+#   hand      : yes (défaut) ou no : récoltable sans outil ? (no : quantité et hit_ticks de la main ignorés)
 #   regrow    : ticks avant la repousse, une fois épuisée
 #   abundance : poids relatif au placement dans le monde (0 : jamais placée d'office)
 #
@@ -17,22 +21,22 @@
 [resource tree]
 name = Arbre
 shape = tree
-item = wood_log 2
-hits = 5
-hit_ticks = 15
-tool = stone_axe
-tool = metal_axe
+item = wood_log 1
+hits = 4
+hit_ticks = 60
+tool = stone_axe 8 30
+tool = metal_axe 10 15
 regrow = 6000
 abundance = 45
 
 [resource rock]
 name = Rocher
 shape = rock
-item = stone 3
+item = stone 1
 hits = 5
-hit_ticks = 15
-tool = stone_pickaxe
-tool = metal_pickaxe
+hit_ticks = 48
+tool = stone_pickaxe 10 24
+tool = metal_pickaxe 15 12
 regrow = 7200
 abundance = 25
 
@@ -48,11 +52,11 @@ abundance = 20
 [resource ore_vein]
 name = Filon de minerai
 shape = vein
-item = ore 2
+item = ore 1
 hits = 5
-hit_ticks = 20
-tool = stone_pickaxe
-tool = metal_pickaxe
+hit_ticks = 32
+tool = stone_pickaxe 6 32
+tool = metal_pickaxe 10 16
 hand = no
 regrow = 12000
 abundance = 10
@@ -86,3 +90,101 @@ hits = 1
 hit_ticks = 5
 regrow = 7200
 abundance = 15
+
+# --- Loot des grottes : posées par le serveur aux marqueurs de la carte, jamais dispersées. --------
+# Une caisse de survivant au fond de chaque salle, en alternance d'une grotte à l'autre.
+
+[resource supply_crate]
+name = Caisse de ravitaillement
+shape = crate
+item = cloth 2
+hits = 3
+hit_ticks = 10
+bonus = mask_filter 1 15
+regrow = 36000
+abundance = 0
+
+[resource tech_crate]
+name = Caisse de matériel
+shape = crate
+item = gun_part 1
+hits = 2
+hit_ticks = 30
+tool = crowbar 2 15
+regrow = 48000
+abundance = 0
+
+# --- Boutiques de la ville : meubles à fouiller, posés aux marqueurs de la carte. -----------------
+# L'enseigne dit ce qu'on y trouve. Ajoutés en fin de fichier (rang réseau).
+
+[resource pharmacy_cabinet]
+name = Armoire à pharmacie
+shape = cabinet
+item = bandage 1
+hits = 3
+hit_ticks = 15
+bonus = mask_filter 1 25
+regrow = 36000
+abundance = 0
+
+[resource grocery_shelf]
+name = Rayon d'épicerie
+shape = shelf
+item = canned_food 1
+hits = 3
+hit_ticks = 10
+regrow = 36000
+abundance = 0
+
+[resource grocery_fridge]
+name = Frigo
+shape = cabinet
+item = water_bottle 1
+hits = 3
+hit_ticks = 10
+regrow = 36000
+abundance = 0
+
+[resource hardware_shelf]
+name = Rayon de quincaillerie
+shape = shelf
+item = ingot 2
+hits = 3
+hit_ticks = 15
+bonus = crowbar 1 20
+regrow = 36000
+abundance = 0
+
+[resource battery_shelf]
+name = Rayon de piles
+shape = shelf
+item = battery 1
+hits = 3
+hit_ticks = 10
+regrow = 36000
+abundance = 0
+
+[resource ammo_locker]
+name = Casier à munitions
+shape = cabinet
+item = pistol_ammo 6
+hits = 2
+hit_ticks = 40
+tool = crowbar 12 20
+bonus = pistol 1 4
+bonus = mask_filter 1 20
+regrow = 36000
+abundance = 0
+
+[resource gun_locker]
+name = Casier d'armes
+shape = cabinet
+item = shotgun_ammo 4
+hits = 2
+hit_ticks = 50
+tool = crowbar 8 25
+bonus = pistol 1 15
+bonus = shotgun 1 10
+bonus = gas_mask 1 10
+regrow = 36000
+abundance = 0

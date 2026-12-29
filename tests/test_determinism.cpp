@@ -2,7 +2,7 @@
 //
 // Le test « valeur de référence » joue une longue partie scriptée et compare l'empreinte de tous
 // les états traversés à une valeur figée. La CI le lance sous Linux (GCC, sanitizers) et sous
-// Windows (MSVC, le compilateur du client Unreal) : s'il passe des deux côtés, la simulation donne
+// Windows (MSVC, le compilateur de l'export Windows) : s'il passe des deux côtés, la simulation donne
 // le même résultat au bit près sur le serveur et sur le client.
 //
 // Si un réglage ou une règle de mouvement change volontairement, la valeur change : la relever

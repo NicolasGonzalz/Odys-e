@@ -12,6 +12,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace odyssee::data {
 
@@ -28,6 +29,14 @@ inline constexpr std::size_t kMaxModelPathLength = 128; ///< chemin de modèle, 
 /// [min, max] ; nullopt sinon.
 [[nodiscard]] std::optional<std::uint32_t> parseNumber(std::string_view text, std::uint32_t min,
                                                        std::uint32_t max);
+
+/// Nombre décimal positif à deux chiffres après la virgule au plus, écrit avec un point
+/// (« 2 », « 2.8 », « 0.25 »), rendu en centièmes (280) et compris dans [min, max] centièmes.
+[[nodiscard]] std::optional<std::uint32_t> parseHundredths(std::string_view text, std::uint32_t min,
+                                                           std::uint32_t max);
+
+/// Les mots d'une valeur, séparés par des blancs (« stone_axe 8 30 » → trois mots).
+[[nodiscard]] std::vector<std::string_view> splitWords(std::string_view text);
 
 /// Identifiant texte : minuscule en tête, puis minuscules, chiffres ou « _ » (`stone_axe`).
 [[nodiscard]] bool isValidKey(std::string_view text);

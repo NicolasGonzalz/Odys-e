@@ -22,16 +22,19 @@ add_executable(odyssee_tests
     test_session.cpp
     test_fixed_math.cpp
     test_movement.cpp
+    test_obstacles.cpp
     test_determinism.cpp
     test_network_simulator.cpp
     test_fuzz_decoders.cpp
     test_world_file.cpp
     test_world_terrain.cpp
+    test_world_access.cpp
     test_input_history.cpp
     test_prediction.cpp
     test_interpolation.cpp
     test_traffic_meter.cpp
     test_catalog.cpp
+    test_attacks.cpp
     test_resources_data.cpp
 )
 target_link_libraries(odyssee_tests PRIVATE odyssee::shared doctest::doctest)
@@ -53,12 +56,26 @@ if(ODYSSEE_BUILD_SERVER)
     test_story.cpp
     test_story_world.cpp
     test_exploration.cpp
+        test_boss.cpp
+        test_brawlers.cpp
+    test_boss_ground.cpp
+        test_fauna.cpp
+        test_stations.cpp
+        test_sky.cpp
+        test_exposure.cpp
+        test_notebook.cpp
+        test_quest.cpp
         test_ecs.cpp
         test_vitals.cpp
+    test_water.cpp
+    test_magazines.cpp
         test_inventory.cpp
         test_crafting.cpp
         test_game_session.cpp
         test_resources.cpp
+        test_harvest_balance.cpp
+        test_city_loot.cpp
+        test_story_places.cpp
     )
     target_link_libraries(odyssee_tests PRIVATE odyssee_server_core)
 endif()

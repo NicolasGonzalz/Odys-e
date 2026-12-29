@@ -1,6 +1,7 @@
 #pragma once
 
 #include "odyssee/data/ItemDef.hpp"
+#include "odyssee/quest/Milestone.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -15,9 +16,10 @@ enum class Station : std::uint8_t {
     Hand,      ///< partout, sans poste
     Workbench, ///< établi
     Forge,
+    Campfire, ///< feu de camp : cuire, faire bouillir
 };
 
-/// « hand », « workbench », « forge » → poste (nullopt si inconnu).
+/// « hand », « workbench », « forge », « campfire » → poste (nullopt si inconnu).
 [[nodiscard]] std::optional<Station> parseStation(std::string_view text);
 [[nodiscard]] std::string_view stationName(Station station);
 
@@ -36,6 +38,8 @@ struct RecipeDef {
     std::vector<ItemStack> inputs; ///< ingrédients, tous différents, au moins un
     ItemStack output;
     std::uint32_t ticks = 0; ///< durée de fabrication (20 ticks = 1 s)
+    /// Étape de la trame que franchit cette fabrication ; `output` ne sert alors qu'à la montrer.
+    std::optional<quest::Milestone> milestone;
 };
 
 } // namespace odyssee::data

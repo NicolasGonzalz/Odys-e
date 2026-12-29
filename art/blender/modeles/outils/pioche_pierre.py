@@ -13,20 +13,20 @@ HEAD_Z = 0.70
 
 # Stations : (x, demi-épaisseur, demi-hauteur, centre z), d'une pointe à l'autre.
 STONE = [
-    (-0.265, 0.006, 0.008, HEAD_Z - 0.014),
-    (-0.180, 0.019, 0.023, HEAD_Z - 0.002),
-    (-0.080, 0.030, 0.034, HEAD_Z + 0.005),
-    (0.000, 0.034, 0.039, HEAD_Z + 0.005),
-    (0.080, 0.030, 0.034, HEAD_Z),
-    (0.170, 0.019, 0.023, HEAD_Z - 0.022),
-    (0.245, 0.006, 0.008, HEAD_Z - 0.055),
+    (-0.262, 0.007, 0.010, HEAD_Z - 0.030),
+    (-0.185, 0.024, 0.030, HEAD_Z - 0.010),
+    (-0.085, 0.037, 0.045, HEAD_Z + 0.004),
+    (0.000, 0.040, 0.050, HEAD_Z + 0.006),
+    (0.085, 0.036, 0.044, HEAD_Z - 0.002),
+    (0.165, 0.023, 0.029, HEAD_Z - 0.026),
+    (0.238, 0.007, 0.010, HEAD_Z - 0.064),
 ]
 
 
 def build():
     parts, center_x, radius_at = haft("manche", LENGTH, 0.030, 0.025, seed=2, bare=(0.26, 0.66))
     head = knapped("tete", STONE, seed=5)
-    tie = lashing("ligature", center_x, radius_at, HEAD_Z - 0.06, HEAD_Z + 0.055, extra=0.012)
-    band = cloth_band("bande", center_x, radius_at, HEAD_Z - 0.16, HEAD_Z - 0.065, seed=6)
+    tie = lashing("ligature", center_x, radius_at, HEAD_Z - 0.068, HEAD_Z + 0.068, extra=0.018)
+    band = cloth_band("bande", center_x, radius_at, HEAD_Z - 0.17, HEAD_Z - 0.073, seed=6)
     hand = grip("poignee", center_x, radius_at, 0.03, 0.19, seed=2)
     return parts + [head] + tie + band + hand

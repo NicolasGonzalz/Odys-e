@@ -11,7 +11,7 @@
 
 namespace odyssee::server {
 
-/// Placement des ressources récoltables (T044), en attendant les marqueurs posés dans Unreal
+/// Placement des ressources récoltables (T044), en attendant les marqueurs posés à la main
 /// (T038) : tirage **déterministe** (graine fixe, entiers seulement) dans un anneau autour du
 /// point d'apparition. Même terrain, même graine, mêmes types : mêmes ressources, partout.
 ///

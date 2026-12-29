@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exécute la génération de la carte HORS d'Unreal, pour la vérifier sous Linux.
+"""Exécute la génération de la carte du décor, pour la vérifier.
 
 Calcule exactement le même plan que build_map.py (mêmes fichiers, même graine), puis :
   - affiche le nombre d'éléments par type ;
@@ -14,7 +14,6 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "unreal"))
 
 from odyssee_world.catalog import load_catalog, load_rules  # noqa: E402
 from odyssee_world.layout import Layout  # noqa: E402
@@ -27,9 +26,10 @@ SCALE = 4  # 1 pixel de l'aperçu = 4 m
 def build():
     layout = Layout.load(HERE / "world_layout.json")
     terrain = Terrain(HERE / "output")
-    catalog = load_catalog(HERE / "unreal" / "elements.json")
-    rules = load_rules(HERE / "unreal" / "scatter_rules.json")
-    return layout, terrain, catalog, build_plan(layout, terrain, catalog, rules)
+    catalog = load_catalog(HERE / "elements.json")
+    rules = load_rules(HERE / "scatter_rules.json")
+    roadside = load_rules(HERE / "roadside_rules.json")
+    return layout, terrain, catalog, build_plan(layout, terrain, catalog, rules, roadside)
 
 
 def report(plan):
@@ -46,9 +46,10 @@ def check(plan, layout, terrain):
     problems = []
     for element, items in plan.instances.items():
         for p in items:
-            if element != "roseaux" and element != "ronce" and terrain.height(p.x, p.y) < 0.3:
+            if element != "roseaux" and element != "muraille_racines" and terrain.height(p.x, p.y) < 0.3:
                 problems.append(f"{element} dans l'eau en ({p.x:.0f}, {p.y:.0f})")
-            if element not in ("ronce",) and layout.distance_to_paths(p.x, p.y) < 1.0:
+            on_road_allowed = ("muraille_racines", "voiture_rouillee")  # posés sur le tracé
+            if element not in on_road_allowed and layout.near_path(p.x, p.y, 0.5):
                 problems.append(f"{element} sur un chemin en ({p.x:.0f}, {p.y:.0f})")
             if layout.zone_at(p.x, p.y) is None:
                 problems.append(f"{element} hors du monde en ({p.x:.0f}, {p.y:.0f})")

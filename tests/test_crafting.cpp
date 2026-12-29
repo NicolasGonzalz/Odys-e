@@ -64,6 +64,12 @@ data::Catalog catalog() {
     return std::move(*result.catalog);
 }
 
+/// Aucun poste à côté.
+const auto noQuest = [](quest::Milestone) { return false; };
+bool byHand(data::Station station) {
+    return station == data::Station::Hand;
+}
+
 const data::ItemId kStick{0}, kStone{1}, kAxe{2}, kBerries{3};
 
 Inventory withMaterials(const data::Catalog& items) {
@@ -80,15 +86,18 @@ TEST_CASE("Artisanat : les ingrédients sont pris au début, le résultat arrive
     Inventory inventory = withMaterials(items);
     Crafting crafting;
 
-    CHECK(server::startCraft(crafting, inventory, 0, items) == CraftOutcome::Started);
+    CHECK(server::startCraft(crafting, inventory, 0, items, byHand, noQuest) == CraftOutcome::Started);
     CHECK(server::countItem(inventory, kStick) == 2);
     CHECK(server::countItem(inventory, kStone) == 3);
-    CHECK(server::startCraft(crafting, inventory, 0, items) == CraftOutcome::Busy);
+    CHECK(server::startCraft(crafting, inventory, 0, items, byHand, noQuest) == CraftOutcome::Busy);
 
     for (int tick = 1; tick < 10; ++tick) {
         CHECK_FALSE(server::stepCraft(crafting, inventory, items));
     }
-    CHECK(server::stepCraft(crafting, inventory, items) == std::uint16_t{0}); // 10e tick : finie
+    const auto done = server::stepCraft(crafting, inventory, items); // 10e tick : finie
+    REQUIRE(done);
+    CHECK(done->recipe == 0);
+    CHECK(done->spare.count == 0);
     CHECK(server::countItem(inventory, kAxe) == 1);
     CHECK_FALSE(server::stepCraft(crafting, inventory, items)); // plus rien en cours
 }
@@ -97,11 +106,11 @@ TEST_CASE("Artisanat : refus sans ingrédients, sans poste, ou recette inconnue 
     const auto items = catalog();
     Crafting crafting;
     Inventory empty;
-    CHECK(server::startCraft(crafting, empty, 0, items) == CraftOutcome::MissingIngredients);
+    CHECK(server::startCraft(crafting, empty, 0, items, byHand, noQuest) == CraftOutcome::MissingIngredients);
 
     Inventory inventory = withMaterials(items);
-    CHECK(server::startCraft(crafting, inventory, 1, items) == CraftOutcome::NeedStation);
-    CHECK(server::startCraft(crafting, inventory, 9, items) == CraftOutcome::UnknownRecipe);
+    CHECK(server::startCraft(crafting, inventory, 1, items, byHand, noQuest) == CraftOutcome::NeedStation);
+    CHECK(server::startCraft(crafting, inventory, 9, items, byHand, noQuest) == CraftOutcome::UnknownRecipe);
     CHECK(server::countItem(inventory, kStick) == 3);
     CHECK(crafting.ticksLeft == 0);
 }
@@ -158,10 +167,31 @@ TEST_CASE("GameWorld : fabriquer à la main, et manger avec E (une fois par appu
         world.receiveInputs(0, net::InputBatch{tick, {eat}});
         world.step();
     }
-    events = world.takeEvents(0);
-    REQUIRE(events.size() == 1);
-    CHECK(std::get<net::CraftStatus>(events[0]).outcome == CraftOutcome::Done);
+    events = world.takeEvents(0); // le carnet : baie mangée ; la hache ; le carnet : hache faite
+    REQUIRE(events.size() == 3);
+    CHECK(std::get<net::SurvivalNote>(events[0]) ==
+          net::SurvivalNote{net::NoteKind::Consumed, kBerries.value, true});
+    CHECK(std::get<net::CraftStatus>(events[1]).outcome == CraftOutcome::Done);
+    CHECK(std::get<net::SurvivalNote>(events[2]) ==
+          net::SurvivalNote{net::NoteKind::Crafted, 0, true});
     const Inventory& inventory = *world.inventoryOf(0);
     CHECK(server::countItem(inventory, kAxe) == 1);
     CHECK(server::countItem(inventory, kBerries) == 2);
+}
+
+TEST_CASE("Objets : un bandage rend de la vie, et rien d'autre") {
+    const data::CatalogResult loaded =
+        data::Catalog::fromDirectory(std::string(ODYSSEE_SOURCE_DIR) + "/data");
+    REQUIRE(loaded.catalog.has_value());
+    const auto bandage = loaded.catalog->findItem("bandage");
+    REQUIRE(bandage.has_value());
+    Inventory inventory;
+    (void)server::addItem(inventory, *bandage, 1, *loaded.catalog);
+    Vitals vitals{20'000, 50'000, 50'000};
+
+    CHECK(server::useItem(inventory, 0, vitals, *loaded.catalog));
+    CHECK(vitals.health == 50'000);
+    CHECK(vitals.hunger == 50'000);
+    CHECK(vitals.thirst == 50'000);
+    CHECK(inventory.slots[0].count == 0);
 }

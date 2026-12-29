@@ -14,6 +14,10 @@ static_assert(kFirstResourceEntity == kMaxPlayers,
 
 namespace {
 
+/// Drapeaux des besoins vitaux, sur un octet.
+constexpr std::uint8_t kMaskedBit = 0x01;
+constexpr std::uint8_t kShelteredBit = 0x02;
+
 // --- Écriture ---------------------------------------------------------------------------------
 
 void writeCommand(ByteWriter& w, const InputCommand& c) {
@@ -46,6 +50,16 @@ void writeEntity(ByteWriter& w, const EntityState& e) {
     w.writeU8(e.flags);
 }
 
+void writeVitals(ByteWriter& w, const OwnVitals& vitals) {
+    for (const std::uint8_t share : {vitals.health, vitals.hunger, vitals.thirst, vitals.warmth,
+                                     vitals.toxin, vitals.filter, vitals.gas}) {
+        w.writeU8(share);
+    }
+    w.writeI8(vitals.temperature);
+    w.writeU8(static_cast<std::uint8_t>((vitals.masked ? kMaskedBit : 0U) |
+                                        (vitals.sheltered ? kShelteredBit : 0U)));
+}
+
 /// Au-delà de kMaxSnapshotEntities, les entités en trop ne partent pas (la zone d'intérêt doit
 /// choisir avant : voir docs/NETWORK.md).
 void writeBody(ByteWriter& w, const Snapshot& snapshot) {
@@ -56,9 +70,7 @@ void writeBody(ByteWriter& w, const Snapshot& snapshot) {
         w.writeI16(component);
     }
     w.writeU16(snapshot.self.stamina);
-    w.writeU8(snapshot.vitals.health);
-    w.writeU8(snapshot.vitals.hunger);
-    w.writeU8(snapshot.vitals.thirst);
+    writeVitals(w, snapshot.vitals);
     w.writeU8(static_cast<std::uint8_t>(count));
     for (std::size_t i = 0; i < count; ++i) {
         writeEntity(w, snapshot.entities[i]);
@@ -119,7 +131,7 @@ std::optional<EntityState> readEntity(ByteReader& r) {
     const auto yaw = r.readU16();
     const auto flags = r.readU8();
     const bool knownKind = kind && *kind >= static_cast<std::uint8_t>(EntityKind::Player) &&
-                           *kind <= static_cast<std::uint8_t>(EntityKind::Station);
+                           *kind <= static_cast<std::uint8_t>(EntityKind::Animal);
     if (!id || !knownKind || !x || !y || !z || !yaw || !flags) {
         return std::nullopt;
     }
@@ -142,16 +154,26 @@ std::optional<OwnMotion> readOwnMotion(ByteReader& r) {
     return OwnMotion{{*vx, *vy, *vz}, *stamina};
 }
 
-/// Chaque besoin entre 0 et kMaxVital : au-delà, le paquet est invalide.
+/// Chaque part entre 0 et kMaxVital, et aucun drapeau inconnu : sinon, le paquet est invalide.
 std::optional<OwnVitals> readOwnVitals(ByteReader& r) {
-    const auto health = r.readU8();
-    const auto hunger = r.readU8();
-    const auto thirst = r.readU8();
-    if (!health || !hunger || !thirst || *health > kMaxVital || *hunger > kMaxVital ||
-        *thirst > kMaxVital) {
+    OwnVitals vitals;
+    for (std::uint8_t* share : {&vitals.health, &vitals.hunger, &vitals.thirst, &vitals.warmth,
+                                &vitals.toxin, &vitals.filter, &vitals.gas}) {
+        const auto value = r.readU8();
+        if (!value || *value > kMaxVital) {
+            return std::nullopt;
+        }
+        *share = *value;
+    }
+    const auto temperature = r.readI8();
+    const auto flags = r.readU8();
+    if (!temperature || !flags || (*flags & ~(kMaskedBit | kShelteredBit)) != 0) {
         return std::nullopt;
     }
-    return OwnVitals{*health, *hunger, *thirst};
+    vitals.temperature = *temperature;
+    vitals.masked = (*flags & kMaskedBit) != 0;
+    vitals.sheltered = (*flags & kShelteredBit) != 0;
+    return vitals;
 }
 
 std::optional<GameMessage> readSnapshot(ByteReader& r) {

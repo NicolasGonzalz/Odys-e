@@ -1,0 +1,132 @@
+{
+ "endormie": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "reveil": {
+  "seconds": 5.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "craque": 0.9,
+   "rugit": 2.7
+  }
+ },
+ "repos": {
+  "seconds": 8.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "tourne": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "rampe": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "ouvre_debut": {
+  "seconds": 1.6,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "gemit": 0.1,
+   "ouvre": 0.8
+  }
+ },
+ "ouverte": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "bat": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "ouvre_fin": {
+  "seconds": 1.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "ferme": 0.35
+  }
+ },
+ "touchee": {
+  "seconds": 1.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "gemit": 0.05
+  }
+ },
+ "mort": {
+  "seconds": 8.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "rugit": 0.3,
+   "craque": [
+    2.8,
+    3.8
+   ],
+   "s_effondre": 4.6,
+   "s_eteint": 5.4
+  }
+ },
+ "fauche": {
+  "seconds": 3.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "leve": 0.2,
+   "fauche": 1.2,
+   "racle": 1.4
+  }
+ },
+ "ecrase": {
+  "seconds": 4.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "leve": 0.2,
+   "impact": 1.45,
+   "racines": 1.6
+  }
+ },
+ "souffle": {
+  "seconds": 5.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "inspire": 0.15,
+   "souffle_debut": 1.4,
+   "souffle_fin": 4.2
+  }
+ },
+ "poches": {
+  "seconds": 4.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "enfle": 0.3,
+   "creve": 2.2
+  }
+ },
+ "cri": {
+  "seconds": 5.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "inspire": 0.5,
+   "cri": 1.55
+  }
+ }
+}

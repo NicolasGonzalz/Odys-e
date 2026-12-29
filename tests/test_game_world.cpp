@@ -392,3 +392,24 @@ TEST_CASE("GameWorld : la vraie carte, les joueurs tiennent debout dans la salle
         CHECK(motion.position == start[id].position); // ni chute, ni poussé dans un mur
     }
 }
+
+TEST_CASE("GameWorld : sur une pente de la vraie carte, chacun apparaît sur le sol") {
+    auto world = server::loadGameWorld(ODYSSEE_SOURCE_DIR "/tools/worldgen/output/odyssee.world");
+    if (!world) {
+        MESSAGE("carte réelle absente (git lfs pull) : test sauté");
+        return;
+    }
+    world->startTrialAt(624, 212); // devant la mine du Foreur, en pleine pente
+    const std::vector<ConnectedPlayer> four{{0, 1}, {1, 1}, {2, 1}, {3, 1}};
+    world->syncPlayers(four);
+
+    for (int tick = 0; tick < 40; ++tick) {
+        world->step();
+    }
+    for (net::PlayerId id = 0; id < 4; ++id) {
+        CAPTURE(id);
+        const auto motion = world->motionOf(id).value();
+        CHECK(motion.has(sim::kGrounded));
+        CHECK(motion.position[2] > 100 * 256); // tombé sous la carte sinon
+    }
+}

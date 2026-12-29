@@ -1,0 +1,144 @@
+{
+ "endormi": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {}
+ },
+ "reveil": {
+  "seconds": 3.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "souffle": 0.3,
+   "rugit": 2.0
+  }
+ },
+ "repos": {
+  "seconds": 6.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "souffle": [
+    0.6,
+    3.6
+   ]
+  }
+ },
+ "marche": {
+  "seconds": 1.6,
+  "loop": true,
+  "speed": 1.5,
+  "events": {
+   "pas": [
+    0.0,
+    0.8
+   ]
+  }
+ },
+ "ouvre_debut": {
+  "seconds": 1.2,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "tousse": 0.1,
+   "genou": 0.85
+  }
+ },
+ "ouvert": {
+  "seconds": 2.0,
+  "loop": true,
+  "speed": 0.0,
+  "events": {
+   "tousse": [
+    0.1,
+    1.1
+   ]
+  }
+ },
+ "ouvre_fin": {
+  "seconds": 1.2,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "souffle": 0.3
+  }
+ },
+ "touche": {
+  "seconds": 0.8,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "grogne": 0.04
+  }
+ },
+ "mort": {
+  "seconds": 5.0,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "grogne": 0.1,
+   "genou": 1.7,
+   "s_effondre": 3.0,
+   "fuit": 3.2
+  }
+ },
+ "jet": {
+  "seconds": 4.6,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "pompe": 0.3,
+   "jet_debut": 1.2,
+   "jet_fin": 3.4
+  }
+ },
+ "griffes": {
+  "seconds": 2.4,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "leve": 0.2,
+   "griffe": [
+    0.74,
+    1.28
+   ]
+  }
+ },
+ "ruee_elan": {
+  "seconds": 1.1,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "grogne": 0.15
+  }
+ },
+ "ruee": {
+  "seconds": 0.8,
+  "loop": true,
+  "speed": 6.5,
+  "events": {
+   "pas": [
+    0.0,
+    0.4
+   ]
+  }
+ },
+ "ruee_chute": {
+  "seconds": 1.5,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "choc": 0.1
+  }
+ },
+ "nuage": {
+  "seconds": 3.6,
+  "loop": false,
+  "speed": 0.0,
+  "events": {
+   "valve": 0.8,
+   "nuage": 1.4
+  }
+ }
+}

@@ -22,7 +22,7 @@ struct Record {
     std::string_view message;
 };
 
-/// Destination des logs. Par défaut : stderr. Le plugin Unreal la remplacera par UE_LOG,
+/// Destination des logs. Par défaut : stderr. L'extension Godot peut la remplacer (print de Godot),
 /// les tests par une capture en mémoire.
 using Sink = std::function<void(const Record&)>;
 

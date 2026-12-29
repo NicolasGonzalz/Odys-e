@@ -1,4 +1,4 @@
-# Client de debug (raylib) : teste le réseau et la prédiction sous Linux, sans Unreal.
+# Client de debug (raylib) : teste le réseau et la prédiction sous Linux, sans le client Godot.
 add_executable(odyssee_client
     src/main.cpp
     src/Options.cpp

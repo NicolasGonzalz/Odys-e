@@ -51,3 +51,15 @@ def blotches(obj, material, count, radius, seed=0, keep=()):
         if any((polygon.center - c).length < reach for c in centers):
             polygon.material_index = index
     return obj
+
+
+def cover_top(obj, material, threshold=0.55, seed=0, patchy=0.0):
+    """Ce qui se dépose sur le dessus (mousse, neige) : les faces tournées vers le ciel prennent
+    `material`. `patchy` (0 à 1) en laisse une partie au hasard, pour un dépôt irrégulier."""
+    obj.data.materials.append(material)
+    index = len(obj.data.materials) - 1
+    rng = random.Random(seed)
+    for polygon in obj.data.polygons:
+        if polygon.normal.z > threshold and rng.random() >= patchy:
+            polygon.material_index = index
+    return obj

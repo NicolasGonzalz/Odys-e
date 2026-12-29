@@ -1,13 +1,14 @@
 # Recettes d'artisanat (format : docs/DATA_FORMAT.md, règles : docs/GAMEPLAY.md §2).
 #
 # Un bloc par recette : [recipe identifiant], puis :
-#   station : où la fabriquer : hand (partout), workbench (établi) ou forge
+#   station : où la fabriquer : hand (partout), workbench (établi), forge ou campfire (feu)
 #   input   : un ingrédient « identifiant quantité » ; une ligne par ingrédient
 #   output  : le résultat « identifiant quantité » (une seule ligne)
 #   ticks   : durée de fabrication, 20 ticks = 1 seconde
+#   milestone : étape de la trame franchie pour tout le groupe (facultatif) ; rien ne va dans le sac
 #
 # Les identifiants d'objets viennent de items.txt. Pas fabricables (trouvés dans le monde) :
-# lampe, jumelles, GPS, armes à feu, munitions, carte, journal, gourde, piles, terminal.
+# lampe, jumelles, GPS, armes à feu, munitions, carte, journal, piles, terminal.
 # Quantités et durées provisoires, à équilibrer en jeu.
 
 # --- À la main : survivre la première nuit -----------------------------------
@@ -137,6 +138,15 @@ input = plank 6
 output = forge 1
 ticks = 400
 
+# Le moule de la Grande Clé : ses trois morceaux y seront refondus à la forge (docs/ZONES.md).
+[recipe key_mold]
+station = workbench
+input = stone 12
+input = plank 4
+input = cloth 2
+output = key_mold 1
+ticks = 300
+
 [recipe backpack]
 station = workbench
 input = cloth 8
@@ -203,3 +213,71 @@ station = forge
 input = ingot 2
 output = gun_part 1
 ticks = 300
+
+# La gourde de départ se perd rarement (on la garde en mourant) : celle-ci sert à en avoir plusieurs.
+[recipe canteen]
+station = forge
+input = ingot 2
+input = cloth 1
+output = canteen 1
+ticks = 240
+
+# --- Feu de camp : purifier l'eau, cuire la viande ----------------------------
+
+[recipe canteen_clean]
+station = campfire
+input = canteen_dirty 1
+output = canteen_clean 1
+ticks = 200
+
+[recipe cooked_bird]
+station = campfire
+input = bird_meat 1
+output = cooked_bird 1
+ticks = 120
+
+[recipe cooked_venison]
+station = campfire
+input = venison 1
+output = cooked_venison 1
+ticks = 200
+
+# --- Froid et gaz toxique (docs/GAMEPLAY.md § 8) ------------------------------
+
+[recipe charcoal]
+station = campfire
+input = wood_log 1
+output = charcoal 2
+ticks = 160
+
+[recipe mask_filter]
+station = workbench
+input = charcoal 3
+input = cloth 1
+output = mask_filter 1
+ticks = 120
+
+[recipe gas_mask]
+station = workbench
+input = cloth 3
+input = ingot 1
+input = rope 1
+output = gas_mask 1
+ticks = 300
+
+[recipe warm_coat]
+station = workbench
+input = hide 4
+input = rope 2
+output = warm_coat 1
+ticks = 300
+
+# La Grande Clé : les trois morceaux laissés par les boss, fondus dans le moule.
+[recipe gate_key]
+station = forge
+input = key_mold 1
+input = ingot 6
+input = charcoal 4
+output = gate_key 1
+ticks = 600
+milestone = gate_key

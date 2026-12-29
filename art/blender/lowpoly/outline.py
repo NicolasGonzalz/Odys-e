@@ -2,7 +2,7 @@
 
 Une copie du modèle, légèrement gonflée, aux faces retournées et d'une couleur sombre : vue de face,
 elle est invisible (ses faces regardent vers l'intérieur et sont écartées) ; sur les bords, elle
-dépasse et dessine un trait. Ça marche tel quel dans Unreal (faces arrière non dessinées par défaut)
+dépasse et dessine un trait. Ça marche tel quel dans Godot (faces arrière non dessinées par défaut)
 et ne demande aucun effet de post-traitement.
 """
 import bmesh

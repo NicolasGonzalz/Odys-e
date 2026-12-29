@@ -23,7 +23,7 @@ net::JournalEntry toEntry(const JournalRecord& record) {
 
 std::size_t GameWorld::useStory(data::StoryCatalog story) {
     _story = std::move(story);
-    return _clues.place(_registry, *_story, *_terrain, _spawn.position);
+    return _clues.place(_registry, *_story, *_terrain, _places, _spawn.position);
 }
 
 std::optional<data::SurvivorId> GameWorld::survivorOf(net::PlayerId player) const {

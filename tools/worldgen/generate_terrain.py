@@ -2,14 +2,14 @@
 """Génère le relief d'Odyssée à partir de world_layout.json.
 
 Sorties (dans tools/worldgen/output/) :
-  heightmap.png      16 bits, 4033 x 3025 : à importer dans Unreal (Landscape > Import from file)
-  heights_4m.bin     hauteurs tous les 4 m (uint16 little-endian) : lues par le script Unreal
+  heightmap.png      16 bits, 4033 x 3025 : source du relief du fichier monde
+  heights_4m.bin     hauteurs tous les 4 m (uint16 little-endian) : lues par odyssee_world/terrain.py
   terrain_meta.json  dimensions, échelle et encodage des hauteurs
-  preview.png        aperçu en couleur (zones, eau, relief, lieux) pour vérifier sans Unreal
-  colormap.png       couleurs du sol (1 m par pixel) pour le matériau du Landscape
+  preview.png        aperçu en couleur (zones, eau, relief, lieux) pour vérifier d'un coup d'œil
+  colormap.png       couleurs du sol (1 m par pixel) pour le terrain du client
 
 Encodage des hauteurs (identique pour les deux fichiers) : valeur = 32768 + hauteur_m * 64.
-Dans Unreal : Landscape à l'origine, échelle (100, 100, 200) => 1 m par point, ±512 m.
+1 m par point, hauteurs de −512 à +512 m.
 
 Usage : python3 tools/worldgen/generate_terrain.py   (dépendances : numpy, Pillow)
 """
@@ -26,8 +26,7 @@ OUTPUT = HERE / "output"
 SEED = 2026
 
 # Les modules « purs » de odyssee_world (géométrie du plan) servent aussi ici.
-sys.path.insert(0, str(HERE / "unreal"))
-HEIGHT_SCALE = 64  # unités de heightmap par mètre (échelle Z Unreal = 200)
+HEIGHT_SCALE = 64  # unités de heightmap par mètre (pas de 1/64 m)
 WORK_SCALE = 4     # les masques sont calculés à 1/4 de résolution, puis agrandis
 
 # Profils de terrain : hauteur de base (m) et amplitude du bruit (m).
@@ -286,10 +285,11 @@ def carve_water(layout, shape, height, noise):
     height = lerp(height, -river["depth_m"], channel)
 
     for lake in layout["water"]["lakes"]:
-        shore = disk_mask(shape, lake["center"], lake["radius_m"] * 1.8, 80)
+        falloff = lake.get("shore_falloff_m", 80)  # les étangs ont des berges courtes
+        shore = disk_mask(shape, lake["center"], lake["radius_m"] * 1.8, falloff)
         height = lerp(height, 2.0 + noise, shore)
-        bed = disk_mask(shape, lake["center"], lake["radius_m"], 15)
-        height = lerp(height, -4.0, bed)
+        bed = disk_mask(shape, lake["center"], lake["radius_m"], min(15, falloff / 2))
+        height = lerp(height, -lake.get("depth_m", 4.0), bed)
     return height
 
 
@@ -314,9 +314,12 @@ def carve_mountain_pass(layout, shape, height):
     return lerp(height, target, corridor)
 
 
+AS_FOUND = ("barrage", "station")  # posés sur le relief tel quel : le barrage est en travers de la rivière
+
+
 def flatten_places(layout, shape, height):
     """Aplanit le sol des lieux (bâtiments, villages) à leur hauteur locale ou imposée."""
-    for place in layout["places"]:
+    for place in (p for p in layout["places"] if p["kind"] not in AS_FOUND):
         mask = disk_mask(shape, place["pos"], place["radius_m"], place["radius_m"] * 0.6)
         if "height_m" in place:
             level = float(place["height_m"])
@@ -335,6 +338,35 @@ def smooth_paths(layout, shape, height):
             continue
         mask = polyline_mask(shape, path["points"], path["width_m"] * 2, path["width_m"])
         height = lerp(height, np.maximum(smoothed, 1.5), mask * 0.85)
+    return height
+
+
+BRIDGE_REACH_M = 70  # portée du remblai de la route de part et d'autre d'un pont
+
+
+def carve_bridges(layout, height):
+    """Sous un pont, la rivière repasse (la route et le lieu l'avaient comblée) ; de chaque côté, un
+    remblai amène la route à la hauteur du tablier (`deck_m`). Le devant du remblai est caché dans
+    les culées du modèle (art/blender/modeles/ruines/pont_effondre.py : de 17,5 à 21 m du centre)."""
+    river = layout["water"]["river"]
+    height = height.copy()
+    for bridge in (p for p in layout["places"] if p["kind"] == "pont"):
+        window, a, b = _cave_frame(height, bridge, BRIDGE_REACH_M)
+        a, b, relief = np.abs(a), np.abs(b), height[window]
+        ys, xs = np.mgrid[window].astype(np.float32)
+        to_river = np.full(relief.shape, np.inf, dtype=np.float32)
+        for (ax, ay), (bx, by) in zip(river["path"], river["path"][1:]):
+            dx, dy = bx - ax, by - ay
+            t = np.clip(((xs - ax) * dx + (ys - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+            to_river = np.minimum(to_river, np.hypot(xs - ax - t * dx, ys - ay - t * dy))
+        bed = np.clip((river["width_m"] / 2 + 6 - to_river) / 8, 0, 1)
+        near = np.hypot(a, b) < BRIDGE_REACH_M - 10
+        relief = np.where(near & (bed > 0), np.minimum(relief, lerp(1.4, -river["depth_m"], bed)), relief)
+
+        away = np.clip((a - 23) / 40, 0, 1)
+        road = lerp(np.float32(bridge["deck_m"]), relief, away * away * (3 - 2 * away))
+        bank = road - np.maximum(b - 5.5, 0) * 0.5 - np.clip(19.5 - a, 0, None) * 2.0
+        height[window] = np.where(a > 17.6, np.maximum(relief, bank), relief)
     return height
 
 
@@ -363,8 +395,8 @@ def carve_caves(layout, height):
     """Grottes : un replat devant l'entrée, à la hauteur du sol de la grotte.
 
     Le tunnel et la salle ne sont PAS creusés ici : une heightmap n'a pas de plafond (creuser
-    enlèverait aussi la montagne au-dessus). Ils sont construits en roche sous le relief dans
-    Unreal, et le Landscape est percé (couche de visibilité) là où le tunnel sort de la pente.
+    enlèverait aussi la montagne au-dessus). Ils sont construits en roche sous le relief (blockout),
+    et le relief est percé (cases percées du fichier monde) là où le tunnel sort de la pente.
     Renvoie aussi la hauteur du sol de chaque grotte ({id: m}).
     """
     shapes = layout["cave_shapes"]
@@ -407,7 +439,7 @@ def raise_butte_caves(layout, height):
 def raise_cave_cliffs(layout, height, floors):
     """Au-dessus de l'entrée de chaque grotte, une masse de roche à flanc vertical :
     l'entrée s'ouvre dans une petite falaise, et le tunnel passe aussitôt sous le relief (le trou
-    à percer dans le Landscape se réduit à la face de la falaise)."""
+    à percer dans le relief se réduit à la face de la falaise)."""
     shapes = layout["cave_shapes"]
     rng = np.random.default_rng(SEED + 6)
     rock = lambda r: np.clip((1.0 - r) / 0.35, 0, 1)
@@ -426,7 +458,7 @@ def raise_cave_cliffs(layout, height, floors):
 
 
 def raise_stasis_hill(layout, height):
-    """Butte au-dessus du centre de stase (salle et couloir, voir unreal/odyssee_world/blockout.py) :
+    """Butte au-dessus du centre de stase (salle et couloir, voir odyssee_world/blockout.py) :
     le bunker est enterré, seule sa sortie se voit, au fond d'une entaille qui s'évase vers le monde.
     Renvoie aussi le sol du lieu (mesuré avant la butte : c'est celui du bunker)."""
     place = next(p for p in layout["places"] if p.get("spawn"))
@@ -486,8 +518,21 @@ def add_hills(layout, shape, height):
     """Collines douces : surtout dans la plaine de départ, qui sinon paraît plate."""
     hills = layout["relief"]["hills"]
     rng = np.random.default_rng(SEED + 1)
-    noise = fractal_noise(shape, rng, base_cell_m=hills["cell_m"], octaves=3)
+    noise = rolling_noise(shape, rng, hills["cell_m"], octaves=4)
     return height + _terrain_amplitude_map(layout, shape, hills["amplitude_m"]) * noise
+
+
+def rolling_noise(shape, rng, cell_m, octaves, warp_m=70.0):
+    """Bruit de Perlin sur un domaine tordu, calculé à 4 m par point : des ondulations rondes qui
+    ne s'alignent jamais sur une grille (le bruit de valeurs laisse des plis droits)."""
+    small = (shape[0] // WORK_SCALE + 1, shape[1] // WORK_SCALE + 1)
+    rows, cols = np.indices(small, dtype=np.float32)
+    rows += 30  # coordonnées positives, même tordues
+    cols += 30
+    warp = warp_m / WORK_SCALE
+    xs = cols + perlin_fbm(cols, rows, rng, 2 * cell_m / WORK_SCALE, 2) * warp
+    ys = rows + perlin_fbm(cols, rows, rng, 2 * cell_m / WORK_SCALE, 2) * warp
+    return resize(perlin_fbm(xs, ys, rng, cell_m / WORK_SCALE, octaves), shape)
 
 
 def carve_ravines(layout, shape, height):
@@ -509,6 +554,10 @@ def _outline(rng, sides):
                                    for k, (w, p) in enumerate(zip(weights, phases)))
 
 
+def _smoothstep(t):
+    return t * t * (3 - 2 * t)
+
+
 def _raise_shape(height, center, radius, rise, profile, outline):
     """Ajoute `rise` × profile(distance relative) dans une fenêtre autour de `center`."""
     x0, y0 = center
@@ -524,8 +573,8 @@ def _raise_shape(height, center, radius, rise, profile, outline):
 def raise_buttes(layout, height):
     """Buttes à deux étages : un socle large et un sommet plus petit, flancs raides."""
     rng = np.random.default_rng(SEED + 2)
-    tiers = lambda r: (0.55 * np.clip((1.0 - r) / 0.15, 0, 1)
-                       + 0.45 * np.clip((0.72 - r) / 0.12, 0, 1))
+    tiers = lambda r: (0.55 * _smoothstep(np.clip((1.0 - r) / 0.22, 0, 1))
+                       + 0.45 * _smoothstep(np.clip((0.72 - r) / 0.18, 0, 1)))
     for butte in layout["relief"]["buttes"]:
         _raise_shape(height, butte["pos"], butte["radius_m"], butte["height_m"], tiers,
                      _outline(rng, 6))
@@ -534,7 +583,7 @@ def raise_buttes(layout, height):
 
 def _outcrop_spots(layout, rules, rng):
     """Emplacements des rochers : tirés zone par zone, loin de tout ce qui doit rester dégagé."""
-    from odyssee_world.layout import Layout, bounds, point_in_polygon  # module pur, sans Unreal
+    from odyssee_world.layout import Layout, bounds, point_in_polygon  
 
     geo = Layout(layout)
     spawn = next(p["pos"] for p in layout["places"] if p.get("spawn"))
@@ -559,10 +608,11 @@ def _outcrop_spots(layout, rules, rng):
 
 
 def scatter_outcrops(layout, height):
-    """Rochers affleurants : flancs raides et sommet plat, pour accrocher la lumière en facettes."""
+    """Mamelons : petites bosses arrondies (dôme en cosinus, contour irrégulier), sans arête ni
+    plateau. Les rochers eux-mêmes sont des modèles du décor, pas du relief."""
     rules = layout["relief"]["outcrops"]
     rng = np.random.default_rng(rules["seed"])
-    rock = lambda r: np.clip((1.0 - r) / 0.3, 0, 1)
+    rock = lambda r: 0.5 + 0.5 * np.cos(np.pi * np.clip(r, 0, 1))
     count = 0
     for x, y in list(_outcrop_spots(layout, rules, rng)):
         radius = rng.uniform(*rules["radius_m"])
@@ -606,15 +656,16 @@ def facet(layout, height, step, jitter_m):
     fy, fx = gy - i, gx - j
     h00, h10 = coarse[i, j], coarse[i, j + 1]
     h01, h11 = coarse[i + 1, j], coarse[i + 1, j + 1]
-    # Diagonale de (0, 0) à (1, 1), comme les carrés de 1 m du Landscape d'Unreal : sinon les
+    # Diagonale de (0, 0) à (1, 1), comme les carrés de 1 m du fichier monde : sinon les
     # arêtes des grandes facettes coupent les petits carrés en travers (dents de scie).
     below = fx >= fy
     faceted = np.where(below, h00 + fx * (h10 - h00) + fy * (h11 - h10),
                        h00 + fy * (h01 - h00) + fx * (h11 - h01))
 
     keep = np.zeros(height.shape, dtype=np.float32)
-    spawn = [p for p in layout["places"] if p.get("spawn")]  # la face nette de l'entaille
-    for cave in layout.get("caves", []) + spawn:
+    sharp = [p for p in layout["places"]  # la face nette de l'entaille, les culées du pont
+             if p.get("spawn") or p["kind"] == "pont"]
+    for cave in layout.get("caves", []) + sharp:
         x, y = cave["pos"]
         keep = np.maximum(keep, np.clip(1.0 - (np.hypot(cols - x, rows - y) - 30) / 15, 0, 1))
     return lerp(faceted.astype(np.float32), height, keep)
@@ -637,6 +688,7 @@ def build_height(layout):
     height = carve_mountain_pass(layout, shape, height)
     height = smooth_paths(layout, shape, height)
     height = flatten_places(layout, shape, height)
+    height = carve_bridges(layout, height)
     height = raise_world_border(shape, height)
     height, stasis_floor = raise_stasis_hill(layout, height)
     height = raise_butte_caves(layout, height)
@@ -666,7 +718,6 @@ def write_coarse_heights(height, cave_floors, stasis_floor, step_m=4):
         "coarse": {"file": "heights_4m.bin", "width": coarse.shape[1], "height": coarse.shape[0],
                    "step_m": step_m, "dtype": "uint16-le", "row_major": True},
         "encoding": "hauteur_m = (valeur - 32768) / 64",
-        "unreal_landscape": {"location_cm": [0, 0, 0], "scale": [100, 100, 200]},
         "seed": SEED,
         # Sol des grottes creusées : trop étroites pour la grille à 4 m, on le donne exactement.
         "cave_floors_m": cave_floors,
@@ -687,7 +738,7 @@ def main():
     from preview import write_preview  # aperçu dans son propre fichier (une notion par fichier)
     write_preview(layout, height, OUTPUT / "preview.png")
 
-    from colormap import write_colormap  # couleurs du sol pour le matériau Unreal
+    from colormap import write_colormap  # couleurs du sol du client Godot
     write_colormap(layout, height, OUTPUT / "colormap.png")
 
     print(f"Relief : {height.shape[1]} x {height.shape[0]} points, "

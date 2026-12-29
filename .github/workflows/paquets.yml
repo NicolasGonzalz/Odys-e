@@ -1,8 +1,8 @@
 name: Paquets
 
-# Exécutables à télécharger (onglet Actions, « Artifacts ») : le client de debug Windows pour les
-# tests à plusieurs, et le serveur Linux pour le homelab. Pas à chaque PR : chaque paquet embarque
-# la carte (Git LFS, ~26 Mo), et la bande passante LFS de GitHub est limitée.
+# Ce qu'on télécharge (onglet Actions, « Artifacts ») : le jeu (client Godot + serveur du solo)
+# pour Linux et pour Windows, et le serveur Linux seul pour le homelab. Pas à chaque PR : chaque
+# paquet embarque la carte et les modèles (Git LFS), et la bande passante LFS de GitHub est limitée.
 on:
   push:
     branches: [main]
@@ -11,14 +11,48 @@ on:
   pull_request:
     paths:
       - .github/workflows/paquets.yml
-      - .github/actions/carte-lfs/**
+      - .github/actions/**
       - packaging/**
+      - scripts/package_client.py
+      - scripts/godot_templates.py
+      - godot/export_presets.cfg
       - data/**
 
 jobs:
-  windows-client:
-    name: Client Windows (Release)
+  # L'extension et le serveur Windows se compilent avec MSVC ; l'export du jeu se fait ensuite
+  # depuis Linux (Godot exporte pour Windows sans Windows).
+  windows-binaires:
+    name: Extension et serveur Windows (Release)
     runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      # Deux dossiers de build : godot-cpp impose sa bibliothèque C d'exécution, que SQLite n'attend
+      # pas (symboles __imp_* introuvables à l'édition de liens du serveur). Le serveur, à part, est
+      # lié à la bibliothèque C statique : il tourne sans redistribuable Visual C++.
+      - name: Extension Godot
+        run: |
+          cmake -S . -B build -DODYSSEE_BUILD_GODOT=ON -DGODOTCPP_TARGET=template_release -DODYSSEE_BUILD_SERVER=OFF -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF -DODYSSEE_WARNINGS_AS_ERRORS=ON
+          cmake --build build --config Release -j 4 --target odyssee_godot
+
+      - name: Serveur
+        run: |
+          cmake -S . -B build-server -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF -DODYSSEE_WARNINGS_AS_ERRORS=ON
+          cmake --build build-server --config Release -j 4 --target odyssee_server
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-binaires
+          path: |
+            godot/bin/libodyssee.windows.template_release.x86_64.dll
+            build-server/server/Release/odyssee_server.exe
+          retention-days: 1
+
+  jeu:
+    name: Jeu Linux et Windows (export Godot)
+    needs: windows-binaires
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -26,22 +60,52 @@ jobs:
       - name: Carte (Git LFS, mise en cache)
         uses: ./.github/actions/carte-lfs
 
-      - name: Configuration
-        run: >
-          cmake -S . -B build -DODYSSEE_BUILD_TESTS=OFF -DODYSSEE_WARNINGS_AS_ERRORS=ON
+      - name: Modèles et couleurs (Git LFS, mise en cache)
+        uses: ./.github/actions/art-lfs
 
-      - name: Compilation
-        run: cmake --build build --config Release -j
-
-      - name: Assemblage
-        shell: pwsh
+      - name: Godot 4.8
         run: |
-          New-Item -ItemType Directory -Force odyssee-windows | Out-Null
-          Copy-Item build/client/Release/odyssee_client.exe odyssee-windows/
-          Copy-Item build/server/Release/odyssee_server.exe odyssee-windows/
-          Copy-Item tools/worldgen/output/odyssee.world odyssee-windows/
-          Copy-Item -Recurse data odyssee-windows/data
-          Copy-Item packaging/windows/LISEZMOI.txt odyssee-windows/
+          curl -sL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip && rm godot.zip
+          sudo mv Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+
+      # Seulement les modèles Linux et Windows (~170 Mo), lus dans l'archive officielle (1,3 Go).
+      - name: Modèles d'export (mis en cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-modeles-4.8
+
+      - name: Modèles d'export manquants
+        run: scripts/godot_templates.py
+
+      - name: Compilation (extension et serveur Linux)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DODYSSEE_BUILD_GODOT=ON \
+            -DGODOTCPP_TARGET=template_release -DODYSSEE_BUILD_CLIENT=OFF -DODYSSEE_BUILD_TESTS=OFF \
+            -DODYSSEE_STATIC_SERVER=ON -DODYSSEE_WARNINGS_AS_ERRORS=ON
+          cmake --build build -j 4 --target odyssee_godot odyssee_server
+          strip build/server/odyssee_server
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-binaires
+          path: windows-binaires
+
+      - name: Export Linux
+        run: scripts/package_client.py linux --server build/server/odyssee_server --out odyssee-linux
+
+      - name: Export Windows
+        run: |
+          cp windows-binaires/godot/bin/*.dll godot/bin/
+          scripts/package_client.py windows --server windows-binaires/build-server/server/Release/odyssee_server.exe \
+            --out odyssee-windows
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: odyssee-linux
+          path: odyssee-linux/
+          retention-days: 30
 
       - uses: actions/upload-artifact@v4
         with:

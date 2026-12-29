@@ -18,9 +18,9 @@ constexpr std::array<std::string_view, 5> kSurvivorKeys{"name", "capsule", "memo
 constexpr std::array<std::string_view, 1> kSurvivorRepeatable{"memory"};
 constexpr std::array<std::string_view, 3> kSurvivorRequired{"name", "capsule", "memory"};
 constexpr std::array<std::string_view, 2> kStepKeys{"number", "text"};
-constexpr std::array<std::string_view, 11> kClueKeys{"zone",  "step",    "reveals", "owner",
+constexpr std::array<std::string_view, 12> kClueKeys{"zone",  "step",    "reveals", "owner",
                                                      "title", "text",    "memory",  "generic",
-                                                     "at",    "support", "date"};
+                                                     "at",    "support", "date",    "place"};
 constexpr std::array<std::string_view, 3> kClueRepeatable{"text", "memory", "generic"};
 constexpr std::array<std::string_view, 7> kClueRequired{"zone", "step",    "title", "text",
                                                         "at",   "support", "date"};
@@ -204,21 +204,32 @@ class StoryBlockReader {
             }
             clue.reveals = reveals->value == "yes";
         }
+        if (const DataField* place = findField(block, "place")) {
+            clue.place = std::string(place->value);
+        }
         return readOffset(*findField(block, "at"), clue);
     }
 
+    /// « est sud » ou « est sud haut ».
     std::optional<DataError> readOffset(const DataField& field, ClueDef& clue) const {
-        const std::size_t space = field.value.find(' ');
-        const auto east = parseSigned(field.value.substr(0, space));
-        const auto south = space == std::string_view::npos
-                               ? std::nullopt
-                               : parseSigned(field.value.substr(space + 1));
-        if (!east || !south) {
-            return fail(field.line, "position " + quoted(field.value) +
-                                        " invalide : « est sud » en mètres entiers attendu");
+        std::string_view rest = field.value;
+        std::size_t axis = 0;
+        for (bool more = true; more; ++axis) {
+            const std::size_t space = rest.find(' ');
+            const auto meters = parseSigned(rest.substr(0, space));
+            if (!meters || axis == clue.offset.size()) {
+                return badOffset(field);
+            }
+            clue.offset[axis] = *meters;
+            more = space != std::string_view::npos;
+            rest = more ? rest.substr(space + 1) : rest;
         }
-        clue.offset = {*east, *south};
-        return std::nullopt;
+        return axis < 2 ? badOffset(field) : std::nullopt;
+    }
+
+    std::optional<DataError> badOffset(const DataField& field) const {
+        return fail(field.line, "position " + quoted(field.value) +
+                                    " invalide : « est sud » ou « est sud haut » en mètres entiers attendu");
     }
 
     std::optional<DataError> readClueTexts(const DataBlock& block, ClueDef& clue) const {

@@ -174,13 +174,14 @@ std::optional<CollisionBox> readBox(net::ByteReader& in) {
     }
     box.yaw = *in.readU16();
     const std::uint8_t shape = *in.readU8();
-    const std::uint8_t reserved = *in.readU8();
+    const std::uint8_t decor = *in.readU8();
     const bool empty =
         std::find(box.halfExtents.begin(), box.halfExtents.end(), 0U) != box.halfExtents.end();
-    if (shape > static_cast<std::uint8_t>(BoxShape::Cylinder) || reserved != 0 || empty) {
+    if (shape > static_cast<std::uint8_t>(BoxShape::Cylinder) || decor > 1 || empty) {
         return std::nullopt;
     }
     box.shape = static_cast<BoxShape>(shape);
+    box.decor = decor == 1;
     return box;
 }
 
@@ -209,7 +210,7 @@ std::optional<Marker> readMarker(net::ByteReader& in) {
     const auto yaw = in.readU16();
     auto id = in.readString(detail::kMaxMarkerIdLength);
     if (!kind || !position[0] || !position[1] || !position[2] || !yaw || !id ||
-        *kind > static_cast<std::uint8_t>(MarkerKind::Cave)) {
+        *kind > static_cast<std::uint8_t>(MarkerKind::Barrier)) {
         return std::nullopt;
     }
     marker.kind = static_cast<MarkerKind>(*kind);
@@ -234,6 +235,33 @@ std::optional<std::vector<Marker>> readMarkers(std::span<const std::byte> bytes)
         markers.push_back(std::move(*marker));
     }
     return in.remaining() == 0 ? std::optional(std::move(markers)) : std::nullopt;
+}
+
+std::optional<Climate> readClimate(std::span<const std::byte> bytes) {
+    constexpr std::uint32_t kMost = detail::kMaxClimatePointsPerSide;
+    net::ByteReader in(bytes);
+    const auto columns = in.readU32();
+    const auto rows = in.readU32();
+    const auto cell = in.readU32();
+    if (!columns || !rows || !cell || *cell == 0 || *columns > kMost || *rows > kMost) {
+        return std::nullopt;
+    }
+    Climate climate{*columns, *rows, *cell, {}, {}};
+    if (in.remaining() != climate.points() * 2) {
+        return std::nullopt;
+    }
+    climate.temperatures.resize(climate.points());
+    climate.gas.resize(climate.points());
+    for (std::int8_t& degrees : climate.temperatures) {
+        degrees = *in.readI8(); // taille vérifiée juste au-dessus
+    }
+    for (std::uint8_t& share : climate.gas) {
+        share = *in.readU8();
+        if (share > 100) {
+            return std::nullopt;
+        }
+    }
+    return climate;
 }
 
 /// Sections facultatives : absentes, elles sont vides.
@@ -286,6 +314,10 @@ WorldFileError readSections(const std::vector<Section>& sections, WorldFile& wor
         error = readOptional(sections, detail::kMarkersTag, WorldFileError::BadMarkers,
                              world.markers, readMarkers);
     }
+    if (error == WorldFileError::None) {
+        error = readOptional(sections, detail::kClimateTag, WorldFileError::BadClimate,
+                             world.climate, readClimate);
+    }
     return error;
 }
 
@@ -327,6 +359,8 @@ const char* describe(WorldFileError error) {
         return "section des trous (HOLE) invalide";
     case WorldFileError::BadBoxes:
         return "section des collisions (BOXS) invalide";
+    case WorldFileError::BadClimate:
+        return "climat invalide";
     case WorldFileError::BadMarkers:
         return "section des marqueurs (MARK) invalide";
     }

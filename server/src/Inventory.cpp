@@ -74,11 +74,18 @@ std::uint32_t countItem(const Inventory& inventory, data::ItemId item) {
 bool moveItem(Inventory& inventory, std::size_t from, std::size_t to,
               const data::Catalog& catalog) {
     if (from >= inventory.slots.size() || to >= inventory.slots.size() || from == to ||
-        inventory.slots[from].count == 0) {
+        !moveSlot(inventory.slots[from], inventory.slots[to], catalog)) {
         return false;
     }
-    net::InventorySlot& source = inventory.slots[from];
-    net::InventorySlot& target = inventory.slots[to];
+    inventory.changed = true;
+    return true;
+}
+
+bool moveSlot(net::InventorySlot& source, net::InventorySlot& target,
+              const data::Catalog& catalog) {
+    if (source.count == 0) {
+        return false;
+    }
     if (target.count > 0 && target.item == source.item) {
         const data::ItemId item{source.item};
         source.count = fill(target, item, source.count, stackOf(item, catalog));
@@ -86,7 +93,6 @@ bool moveItem(Inventory& inventory, std::size_t from, std::size_t to,
     } else {
         std::swap(source, target);
     }
-    inventory.changed = true;
     return true;
 }
 

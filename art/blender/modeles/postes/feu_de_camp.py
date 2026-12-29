@@ -5,7 +5,7 @@ Référence : art/concepts/objets/objets-interactifs.jpg (découpe : references/
 Cercle de neuf grosses pierres claires, six bûches en tipi et du petit bois, lit de braises,
 flammes orange et jaunes et étincelles, cendres au sol ; broche de cuisson et marmite suspendue
 (ajout au concept, pour l'ambiance survie). Flammes et braises émettent de la lumière ; l'animation des flammes viendra plus
-tard (dans Unreal). Environ 1 m de diamètre.
+tard (dans Godot). Environ 1 m de diamètre.
 """
 import math
 import random
@@ -33,8 +33,8 @@ ASH = (0.56, 0.53, 0.49)
 BARK = (0.55, 0.38, 0.25)
 BARK_DARK = (0.40, 0.27, 0.18)
 # Langues de flamme : (couleur, rayon, hauteur, décalage x, décalage y, inclinaison en degrés).
-FLAMES = [((1.0, 0.45, 0.10), 0.11, 0.62, 0.0, 0.0, 0.0),
-          ((1.0, 0.45, 0.10), 0.07, 0.42, -0.06, 0.05, -20.0),
+FLAMES = [((1.0, 0.45, 0.10), 0.11, 0.43, 0.0, 0.0, 0.0),
+          ((1.0, 0.45, 0.10), 0.075, 0.34, -0.07, 0.05, -14.0),
           ((1.0, 0.55, 0.14), 0.06, 0.3, 0.06, 0.03, 14.0),
           ((1.0, 0.55, 0.14), 0.06, 0.26, -0.05, -0.04, -16.0),
           ((1.0, 0.80, 0.30), 0.045, 0.22, 0.02, -0.07, 10.0),

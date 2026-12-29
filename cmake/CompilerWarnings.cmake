@@ -11,9 +11,12 @@ function(odyssee_set_options target)
             target_compile_options(${target} PRIVATE /WX)
         endif()
     else()
+        # -Wnull-dereference seulement hors optimisation : une fois les fonctions fusionnées, GCC signale des
+        # pointeurs déjà vérifiés plus haut, jusque dans la bibliothèque standard.
         target_compile_options(${target} PRIVATE
             -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion
-            -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wnull-dereference)
+            -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual
+            $<$<CONFIG:Debug>:-Wnull-dereference>)
         if(ODYSSEE_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
         endif()

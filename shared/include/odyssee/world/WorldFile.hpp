@@ -1,5 +1,7 @@
 #pragma once
 
+#include "odyssee/world/Climate.hpp"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -11,7 +13,7 @@
 namespace odyssee::world {
 
 /// Fichier monde (docs/WORLD_FORMAT.md) : tout ce que la simulation doit savoir de la carte,
-/// sans Unreal. Écrit par tools/worldgen/export_world.py, lu par le serveur et par le client
+/// sans moteur. Écrit par tools/worldgen/export_world.py, lu par le serveur et par le client
 /// (prédiction : les deux doivent voir exactement le même sol et les mêmes murs).
 ///
 /// Unités de la simulation : positions en 1/256 m (net::quantizePosition), x vers l'est, y vers le
@@ -67,13 +69,16 @@ enum class BoxShape : std::uint8_t {
     Cylinder = 1, ///< cylindre vertical (section elliptique de demi-axes halfExtents x et y)
 };
 
-/// Volume de collision : un bloc du blockout (murs, sols, plafonds, bouchons…), tourné autour
-/// de son centre.
+/// Volume de collision : un bloc du blockout (murs, sols, plafonds, bouchons…) ou d'un élément du
+/// décor (arbres, rochers, maisons…), tourné autour de son centre.
 struct CollisionBox {
     std::array<std::int32_t, 3> center{};
     std::array<std::uint32_t, 3> halfExtents{};
     std::uint16_t yaw = 0;
     BoxShape shape = BoxShape::Box;
+    /// Volume d'un élément du décor (tronc, rocher, mur de maison) : le client montre le modèle,
+    /// pas le bloc. Sans effet sur la simulation.
+    bool decor = false;
 
     friend bool operator==(const CollisionBox&, const CollisionBox&) = default;
 };
@@ -82,9 +87,15 @@ enum class MarkerKind : std::uint8_t {
     PlayerSpawn = 0, ///< apparition des joueurs
     Place = 1,       ///< lieu nommé (village, ferme…)
     Cave = 2,        ///< entrée de grotte
+    Loot = 3, ///< loot posé par le serveur : « grotte_03/caisse », « grotte_03/filon_1 »…
+    Boss = 4, ///< là où dort un boss (« sentinelle_portes »…), tourné comme lui
+    Herd = 5, ///< territoire d'un troupeau ; son nom est l'animal (data/creatures.txt),
+              ///< précédé de « libere/ » s'il attend la chute de la muraille
+    Mechanism = 6, ///< ce qu'on actionne pour avancer dans la trame (quest/Mechanism.hpp)
+    Barrier = 7,   ///< un bout de porte ou de muraille : ceux de même nom se suivent (quest/Barriers.hpp)
 };
 
-/// Point d'intérêt pour le gameplay. Les marqueurs Unreal (T038) s'y ajouteront.
+/// Point d'intérêt pour le gameplay. Les marqueurs posés à la main (T038) s'y ajouteront.
 struct Marker {
     MarkerKind kind = MarkerKind::Place;
     std::array<std::int32_t, 3> position{};
@@ -101,6 +112,7 @@ struct WorldFile {
     std::vector<QuadCoord> holes;
     std::vector<CollisionBox> boxes;
     std::vector<Marker> markers;
+    Climate climate;
     /// Empreinte du fichier lu (fingerprintOf ; rempli par decodeWorldFile, pas écrit dans le
     /// fichier). Le serveur l'annonce, le client vérifie qu'il a la même carte.
     std::uint64_t fingerprint = 0;
@@ -120,6 +132,7 @@ enum class WorldFileError : std::uint8_t {
     BadHoles,
     BadBoxes,
     BadMarkers,
+    BadClimate,
 };
 
 [[nodiscard]] const char* describe(WorldFileError error);

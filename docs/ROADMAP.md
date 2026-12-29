@@ -15,11 +15,12 @@ Chaque jalon se termine par quelque chose de **jouable ou démontrable**, et fai
 
 **Démo :** le serveur tourne à 20 ticks/s, le client affiche une scène 3D.
 
-## M0.5 — Spike Unreal (validation de l'ADR 0003)
-- [ ] Projet Unreal versionné avec Git LFS, modifié à deux
-- [ ] Plugin `OdysseeNet` qui embarque `odyssee_shared`
-- [ ] Pion 1re personne piloté par la simulation maison
-- [ ] Premier survivant Blender animé dans Unreal
+## M0.5 — Passage à Godot (ADR 0005)
+- [x] Projet Godot 4 et GDExtension qui embarque `odyssee_shared` (Linux et Windows)
+- [x] Joueur 1re personne connecté au serveur, piloté par la simulation maison, sur le terrain du fichier monde
+- [x] Monde synchronisé, interface et histoire repris de l'ancien client
+- [x] Exports Linux et Windows par la CI
+- [x] Retrait de l'ancien client Unreal
 
 ## M1 — Premier contact réseau
 - [ ] Couche UDP (sockets non bloquantes, abstraction POSIX/Win32)
@@ -41,7 +42,7 @@ Chaque jalon se termine par quelque chose de **jouable ou démontrable**, et fai
 **Démo :** déplacement fluide même avec 150 ms de latence simulée et 5 % de perte.
 
 ## M3 — Un monde à explorer
-- [ ] Zone de départ construite à la main dans Unreal (terrain + premiers décors Blender)
+- [ ] Zone de départ (terrain du fichier monde + premiers décors Blender)
 - [ ] Marqueurs de gameplay + outil d'export de la carte pour le serveur
 - [ ] Chargement de la carte par chunks côté serveur
 - [ ] Collisions avec le terrain, caméra 3ᵉ personne

@@ -26,10 +26,12 @@ enum class InputButton : std::uint16_t {
     Use = 1U << 3,       ///< interagir, récolter
     Primary = 1U << 4,   ///< action principale (frapper, utiliser l'outil)
     Secondary = 1U << 5, ///< action secondaire (viser, parer)
+    Reload = 1U << 6,    ///< recharger l'arme tenue
+    Mask = 1U << 7,      ///< mettre ou enlever le masque à gaz
 };
 
 /// Tous les bits connus : un input avec un autre bit est refusé.
-inline constexpr std::uint16_t kKnownInputButtons = 0x003F;
+inline constexpr std::uint16_t kKnownInputButtons = 0x00FF;
 
 /// Ce que le joueur demande pendant un tick, déjà quantifié (voir Quantize.hpp) : le client
 /// simule avec exactement ces valeurs, comme le serveur.
@@ -68,8 +70,15 @@ enum class EntityKind : std::uint8_t {
     Resource = 2, ///< ressource récoltable (T044) : fixe, ne s'interpole pas
     Bag = 3, ///< sac laissé à la mort d'un joueur (T052) : fixe, se ramasse en passant dessus
     Clue = 4, ///< indice à lire (T049) : fixe, se lit en le visant (clic gauche)
-    Station = 5, ///< poste fixe du monde (T074 : table de cartographie de l'abri)
+    Station = 5, ///< poste posé (établi, coffre…) : fixe ; sa sorte dans les drapeaux
+    Boss = 6,    ///< boss (docs/BOSS.md) : se déplace, s'interpole
+    Animal = 7,  ///< animal (docs/FAUNE.md) : se déplace, s'interpole
 };
+
+/// Une entité qui se déplace s'affiche interpolée ; les autres, telles que reçues.
+[[nodiscard]] constexpr bool isMoving(EntityKind kind) {
+    return kind == EntityKind::Player || kind == EntityKind::Boss || kind == EntityKind::Animal;
+}
 
 /// Numéros d'entité : 0 à kMaxPlayers - 1 pour les joueurs (numéro d'entité = numéro de joueur),
 /// les ressources à partir de kFirstResourceEntity (attribués à leur entrée dans le monde).
@@ -78,10 +87,22 @@ inline constexpr EntityId kFirstResourceEntity = 4; ///< = kMaxPlayers (static_a
 inline constexpr EntityId kFirstBagEntity = 8192;
 /// Les indices (T049) à partir de kFirstClueEntity, après tous les sacs possibles.
 inline constexpr EntityId kFirstClueEntity = 9216;
-/// Les postes fixes (T074) à partir de kFirstStationEntity, après tous les indices possibles.
+/// Les postes à partir de kFirstStationEntity, après tous les indices possibles.
 inline constexpr EntityId kFirstStationEntity = 10240;
-/// Drapeaux d'une entité `Station` : sa sorte.
-inline constexpr std::uint8_t kStationCartographyTable = 1;
+/// Les boss à partir de kFirstBossEntity, après tous les postes possibles.
+inline constexpr EntityId kFirstBossEntity = 10752;
+/// Drapeaux d'une entité `Boss` : son mouvement en cours, rang dans art/exports/boss/<boss>.json
+/// (5 bits), et son espèce (3 bits).
+inline constexpr std::uint8_t kBossMoveMask = 0x1F;
+inline constexpr std::uint8_t kBossSpeciesShift = 5;
+/// Les animaux à partir de kFirstAnimalEntity ; leurs numéros tournent sur kAnimalEntities valeurs, pour
+/// qu'un nouveau venu ne soit pas pris pour celui qui vient de partir.
+inline constexpr EntityId kFirstAnimalEntity = 11264;
+inline constexpr EntityId kAnimalEntities = 8192;
+/// Drapeaux d'une entité `Animal` : son mouvement (net::AnimalMove, 4 bits) et son espèce, rang dans
+/// data/creatures.txt (4 bits).
+inline constexpr std::uint8_t kAnimalMoveMask = 0x0F;
+inline constexpr std::uint8_t kAnimalSpeciesShift = 4;
 /// Drapeau d'une entité `Clue` : déjà dans le journal du joueur destinataire.
 inline constexpr std::uint8_t kClueRead = 0x01;
 
@@ -97,7 +118,7 @@ struct EntityState {
     std::uint16_t yaw = 0;                  ///< quantizeYaw
     /// Joueur : animation (au sol, accroupi…). Ressource : type et état (kResourceTypeMask,
     /// kResourceDepleted). Sac : numéro du joueur à qui il appartenait. Indice : kClueRead.
-    /// Poste : sa sorte (kStationCartographyTable).
+    /// Poste : sa sorte (data::StationKind). Boss : mouvement et espèce (kBossMoveMask).
     std::uint8_t flags = 0;
 
     friend bool operator==(const EntityState&, const EntityState&) = default;
@@ -120,6 +141,13 @@ struct OwnVitals {
     std::uint8_t health = kMaxVital;
     std::uint8_t hunger = kMaxVital; ///< 100 = rassasié, 0 = affamé
     std::uint8_t thirst = kMaxVital; ///< 100 = désaltéré, 0 = assoiffé
+    std::uint8_t warmth = kMaxVital; ///< 100 = bien au chaud, 0 = gelé
+    std::uint8_t toxin = 0;          ///< 0 = sain, 100 = empoisonné
+    std::uint8_t filter = kMaxVital; ///< ce qu'il reste au filtre du masque
+    std::uint8_t gas = 0;            ///< gaz dans l'air respiré ici (masque compris : 0 s'il filtre)
+    std::int8_t temperature = 18;    ///< ressentie, en °C
+    bool masked = false;             ///< masque à gaz sur le visage
+    bool sheltered = false;          ///< sous un toit ou sous terre
 
     friend bool operator==(const OwnVitals&, const OwnVitals&) = default;
 };

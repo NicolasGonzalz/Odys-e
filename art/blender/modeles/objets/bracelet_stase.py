@@ -16,6 +16,8 @@ from lowpoly.materials import flat_material
 from lowpoly.shading import blotches, two_tone
 from lowpoly.shapes import bevel, blob, box, cylinder
 
+SOFT_DEG = 58  # objet rond : pans adoucis, arêtes vives gardées
+
 ICON = True
 VIEW = (0.55, -1.0, 0.65)
 OUTLINE_THICKNESS = 0.0012  # petit objet : trait fin

@@ -56,6 +56,11 @@ TEST_CASE("Ligne de commande : dossier des données") {
     CHECK_FALSE(parse({"--data", ""}).has_value());
 }
 
+TEST_CASE("Ligne de commande : arrêt à la fermeture de l'entrée standard (solo)") {
+    CHECK_FALSE(parse({}).value().stopOnStdinClose);
+    CHECK(parse({"--stop-on-stdin-close", "27016"}).value().stopOnStdinClose);
+}
+
 TEST_CASE("Ligne de commande : code d'invitation") {
     CHECK(parse({}).value().inviteCode.empty());
     CHECK(parse({"--invite", "ody-7kq2"}).value().inviteCode == "ODY7KQ2"); // normalisé
@@ -89,4 +94,20 @@ TEST_CASE("Ligne de commande : valeurs de simulation réseau invalides refusées
                              std::vector<std::string_view>{"--jitter", "--verbose"}}) {
         CHECK_FALSE(parse(args).has_value());
     }
+}
+
+TEST_CASE("Ligne de commande : partie d'essai") {
+    const auto options = parse({"--save", "partie.sqlite", "--trial", "588,650"});
+    REQUIRE(options.has_value());
+    REQUIRE(options->trial.has_value());
+    CHECK((*options->trial)[0] == 588.0);
+    CHECK((*options->trial)[1] == 650.0);
+    CHECK(options->savePath.empty()); // jamais dans une vraie partie
+    CHECK_FALSE(options->trialHour.has_value());
+    CHECK(parse({"--trial", "588,650,22"})->trialHour == 22U);
+    CHECK(parse({"--trial", "588,650", "--quest", "city_shard,sentinelle_portes"})->trialQuest.size() == 2);
+    CHECK_FALSE(parse({"--trial", "588,650", "--quest", "city_shard,inconnu"}).has_value());
+    CHECK_FALSE(parse({"--trial", "588,650,24"}).has_value());
+    CHECK_FALSE(parse({"--trial", "588"}).has_value());
+    CHECK_FALSE(parse({"--trial", "a,b"}).has_value());
 }

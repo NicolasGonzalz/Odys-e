@@ -1,6 +1,8 @@
 // Point d'entrée du serveur : lit les options, prépare le serveur, puis le lance.
 #include "CatalogLoading.hpp"
 #include "CommandLine.hpp"
+#include "CreatureLoading.hpp"
+#include "HostOrders.hpp"
 #include "ResourceLoading.hpp"
 #include "Server.hpp"
 #include "StoryLoading.hpp"
@@ -53,6 +55,7 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
     world->useCatalog(std::move(*catalog));
+    world->setStartingItems({"canteen"}); // on sort de sa capsule avec sa gourde
 
     // Sans carte, une douzaine de ressources sur le sol plat, autour du point d'apparition.
     const auto& scatter =
@@ -61,9 +64,23 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
 
+    if (!server::populateAnimals(*world, dataDir)) {
+        return EXIT_FAILURE;
+    }
+
     if (!server::tellStory(*world, dataDir)) { // T049 : survivants et indices
         return EXIT_FAILURE;
     }
+    if (options->trial) {
+        world->startTrialAt((*options->trial)[0], (*options->trial)[1]);
+        world->startTrialQuest(options->trialQuest);
+        if (options->trialHour) {
+            auto sky = world->sky();
+            sky.clock.tick = *options->trialHour * odyssee::sim::kTicksPerHour;
+            world->setSky(sky);
+        }
+    }
+
     // T053 : la sauvegarde du monde, reprise avant d'accueillir les joueurs.
     std::optional<server::SaveStore> store;
     if (!options->savePath.empty()) {
@@ -80,5 +97,8 @@ int main(int argc, char** argv) {
         gameServer.saveTo(std::move(*store));
     }
     server::stopOnShutdownSignals(gameServer);
+    if (options->stopOnStdinClose) {
+        server::obeyHostOnStdin(gameServer);
+    }
     return gameServer.run() ? EXIT_SUCCESS : EXIT_FAILURE;
 }

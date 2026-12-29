@@ -14,7 +14,7 @@ PALETTE = {
     "feuillage": (0.30, 0.50, 0.17),
     "feuillage_sombre": (0.13, 0.33, 0.16),
     "pierre": (0.55, 0.55, 0.53),
-    "mousse": (0.38, 0.55, 0.18),
+    "mousse": (0.31, 0.39, 0.19),
 }
 
 _cache = {}

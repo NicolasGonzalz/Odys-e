@@ -5,9 +5,14 @@ add_library(odyssee_shared STATIC
     src/client/InputHistory.cpp
     src/client/Interpolation.cpp
     src/client/Prediction.cpp
+    src/client/SnapshotObstacles.cpp
     src/client/ServerLink.cpp
     src/client/TrafficMeter.cpp
+    src/data/AttackDef.cpp
+    src/data/AttackReader.cpp
     src/data/Catalog.cpp
+    src/data/CreatureCatalog.cpp
+    src/data/CreatureReader.cpp
     src/data/DataText.cpp
     src/data/DataValues.cpp
     src/data/ItemDef.cpp
@@ -16,7 +21,10 @@ add_library(odyssee_shared STATIC
     src/data/RecipeReader.cpp
     src/data/ResourceCatalog.cpp
     src/data/ResourceDef.cpp
+    src/data/ResourceObstacle.cpp
     src/data/ResourceReader.cpp
+    src/data/StationKind.cpp
+    src/data/StationPlacement.cpp
     src/data/StoryCatalog.cpp
     src/data/StoryReader.cpp
     src/data/TextFile.cpp
@@ -38,11 +46,19 @@ add_library(odyssee_shared STATIC
     src/net/ReliableReceiver.cpp
     src/net/ReliableSender.cpp
     src/net/Session.cpp
+    src/quest/Barriers.cpp
+    src/quest/Mechanism.cpp
+    src/quest/Milestone.cpp
+    src/sim/Barrier.cpp
+    src/sim/Enclosure.cpp
     src/sim/FixedMath.cpp
     src/sim/Movement.cpp
+    src/sim/ObstacleTerrain.cpp
     src/sim/ProvisionalGround.cpp
     src/sim/Replication.cpp
+    src/sim/Water.cpp
     src/world/BoxGrid.cpp
+    src/world/Climate.cpp
     src/world/CollisionShape.cpp
     src/world/HeightField.cpp
     src/world/WorldFileReader.cpp
@@ -69,7 +85,12 @@ target_compile_definitions(odyssee_shared PUBLIC
     ODYSSEE_VERSION_STRING="${PROJECT_VERSION}")
 odyssee_set_options(odyssee_shared)
 
-# shared/ se compile aussi dans le plugin Unreal, sans RTTI (ADR 0003) : on le vérifie ici.
+# L'extension Godot est une bibliothèque dynamique : shared/ y est lié, il doit être relogeable.
+if(ODYSSEE_BUILD_GODOT)
+    set_target_properties(odyssee_shared PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()
+
+# shared/ reste compilable sans exceptions ni RTTI (ancienne contrainte Unreal, ADR 0003) : on le vérifie ici.
 if(MSVC)
     target_compile_options(odyssee_shared PRIVATE /GR-)
 endif()

@@ -1,5 +1,5 @@
 // Client de debug d'Odyssée (raylib) : se connecte au serveur et prédit le joueur local (T031).
-// Le vrai client est Unreal (plugin OdysseeNet) ; celui-ci sert à tester le réseau sous Linux.
+// Le vrai client est Godot (godot/) ; celui-ci sert à tester le réseau sous Linux.
 #include "ConnectScreen.hpp"
 #include "ConnectSettings.hpp"
 #include "DebugClient.hpp"

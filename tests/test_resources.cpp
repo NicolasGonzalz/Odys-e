@@ -1,6 +1,7 @@
 // Ressources récoltables côté serveur (T044) : règles de récolte, visée, placement déterministe,
 // repousse et snapshots.
 #include "GameWorld.hpp"
+#include "resources/CaveLoot.hpp"
 #include "resources/HarvestReach.hpp"
 #include "resources/Harvesting.hpp"
 #include "resources/ResourceScatter.hpp"
@@ -45,15 +46,15 @@ stack = 1
 category = tool
 )";
 
-/// Arbre : 3 coups, 10 ticks avec la hache (20 à la main), repousse en 100 ticks. Rocher : sans
-/// outil, 2 coups de 5 ticks. Filon : seulement avec la hache.
+/// Arbre : 3 coups ; 1 bûche et 20 ticks à la main, 5 bûches en tout et 10 ticks avec la hache ;
+/// repousse en 100 ticks. Rocher : sans outil, 2 coups de 5 ticks. Filon : seulement avec la hache.
 constexpr std::string_view kResources = R"([resource tree]
 name = Arbre
 shape = tree
 item = wood_log 1
 hits = 3
-hit_ticks = 10
-tool = stone_axe
+hit_ticks = 20
+tool = stone_axe 5 10
 regrow = 100
 abundance = 3
 
@@ -72,7 +73,7 @@ shape = vein
 item = stone 1
 hits = 1
 hit_ticks = 5
-tool = stone_axe
+tool = stone_axe 1 5
 hand = no
 regrow = 40
 abundance = 0
@@ -197,7 +198,7 @@ TEST_CASE("Récolte : cadence selon l'outil, à la main plus lent ou impossible"
     const auto& vein = typeNamed(types, "vein");
 
     CHECK(hitInterval(tree, axe()) == 10u);
-    CHECK(hitInterval(tree, kBareHands) == 10u * data::kBareHandSlowdown);
+    CHECK(hitInterval(tree, kBareHands) == 20u);
     CHECK(hitInterval(tree, *items().findItem("stone")) == 20u); // pas le bon outil : la main
     CHECK(hitInterval(rock, kBareHands) == 5u); // aucun outil demandé : la main suffit
     CHECK(hitInterval(rock, axe()) == 5u);
@@ -229,6 +230,16 @@ TEST_CASE("Récolte : chaque coup rapporte, le dernier épuise, la repousse remp
     ResourceNode vein = freshNode(typeNamed(types, "vein"));
     CHECK_FALSE(tryHarvest(vein, typeNamed(types, "vein"), kBareHands).has_value());
     CHECK(vein.hitsLeft == 1); // coup refusé : rien n'est retiré
+}
+
+TEST_CASE("Récolte : un total qui ne tombe pas juste se répartit, le reste aux derniers coups") {
+    const data::ResourceCatalog types = resourceTypes();
+    const auto& tree = typeNamed(types, "tree");
+    ResourceNode node = freshNode(tree);
+    CHECK(tryHarvest(node, tree, axe())->count == 1); // 5 bûches en 3 coups : 1, 2, 2
+    CHECK(tryHarvest(node, tree, axe())->count == 2);
+    CHECK(tryHarvest(node, tree, axe())->count == 2);
+    CHECK(node.depleted());
 }
 
 TEST_CASE("Visée : à portée et devant soi seulement") {
@@ -439,4 +450,60 @@ TEST_CASE("Monde : la hache tenue (case active) récolte deux fois plus vite (T0
     CHECK(hitsLeftOf(world, tree) == 2);
     tickHolding(world, 11); // avec l'outil : un coup tous les 10 ticks (20 à mains nues)
     CHECK(hitsLeftOf(world, tree) == 1);
+}
+
+TEST_CASE(
+    "Loot des grottes, bunkers et boutiques : caisses, filons, meubles, rien d'autre") {
+    const data::CatalogResult items =
+        data::Catalog::fromDirectory(std::string(ODYSSEE_SOURCE_DIR) + "/data");
+    REQUIRE(items.catalog.has_value());
+    const data::ResourceCatalogResult types = data::ResourceCatalog::fromDirectory(
+        std::string(ODYSSEE_SOURCE_DIR) + "/data", *items.catalog);
+    REQUIRE(types.catalog.has_value());
+
+    using world::Marker;
+    using world::MarkerKind;
+    const std::vector<Marker> markers{
+        {MarkerKind::Loot, {1, 2, 3}, 0, "grotte_01/caisse_vivres"},
+        {MarkerKind::Loot, {4, 5, 6}, 0, "grotte_01/filon_1"},
+        {MarkerKind::Cave, {0, 0, 0}, 0, "grotte_01"},
+        {MarkerKind::Loot, {7, 8, 9}, 0, "grotte_02/caisse_tech_1"},
+        {MarkerKind::Loot, {0, 0, 0}, 0, "grotte_02/inconnu"},
+        {MarkerKind::Loot, {9, 9, 9}, 0, "pharmacie_01/armoire_pharmacie_1"},
+        {MarkerKind::Loot, {9, 9, 9}, 0, "commissariat_02/casier_armes_3"},
+    };
+    const auto placed = caveLoot(markers, *types.catalog);
+
+    REQUIRE(placed.size() == 5);
+    CHECK(placed[3].type == types.catalog->find("pharmacy_cabinet")->id);
+    CHECK(placed[4].type == types.catalog->find("gun_locker")->id);
+    CHECK(placed[0].type == types.catalog->find("supply_crate")->id);
+    CHECK(placed[0].position == std::array<std::int32_t, 3>{1, 2, 3});
+    CHECK(placed[1].type == types.catalog->find("ore_vein")->id);
+    CHECK(placed[2].type == types.catalog->find("tech_crate")->id);
+}
+
+TEST_CASE("Ressources : un arbre debout arrête le joueur, abattu il le laisse passer") {
+    GameWorld world = worldWithTreeAhead(); // arbre 1,5 m au nord
+    const std::int32_t tree = playerZeroFeet(world)[1] - 3 * kMeter / 2;
+    net::InputCommand north;
+    north.yaw = net::quantizeYaw(270.0f);
+    north.moveForward = net::quantizeAxis(1.0f);
+    net::Tick tick = 1;
+    const auto walk = [&](int ticks) {
+        for (int i = 0; i < ticks; ++i) {
+            world.receiveInputs(0, net::InputBatch{tick++, {north}});
+            world.step();
+        }
+    };
+
+    walk(40); // 2 s : 7 m sans obstacle
+    CHECK(playerZeroFeet(world)[1] > tree + world::WorldTerrain::kPlayerRadius);
+
+    while (!world.resourceNode(net::kFirstResourceEntity).value().depleted()) {
+        tickHolding(world, tick++);
+        REQUIRE(tick < 400);
+    }
+    walk(40);
+    CHECK(playerZeroFeet(world)[1] < tree - kMeter);
 }

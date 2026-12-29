@@ -1,4 +1,4 @@
-"""Aperçu en couleur du relief et du plan du monde, pour vérifier sans ouvrir Unreal."""
+"""Aperçu en couleur du relief et du plan du monde, pour vérifier d'un coup d'œil."""
 from pathlib import Path
 
 import numpy as np

@@ -18,7 +18,7 @@ struct CatalogResult;
 
 /// Tous les objets et toutes les recettes du jeu (data/items.txt et data/recipes.txt), chargés et
 /// vérifiés : identifiants uniques, références connues, quantités dans les bornes. Le serveur et
-/// le client Unreal lisent les mêmes fichiers avec ce même code.
+/// le client Godot lisent les mêmes fichiers avec ce même code.
 class Catalog {
   public:
     /// Charge depuis du texte en mémoire (noms « items.txt » et « recipes.txt » dans les erreurs).

@@ -32,6 +32,15 @@ class Server {
     [[nodiscard]] bool run();
     void stop() { _running = false; }
 
+    /// Suspend le monde (vraie pause du solo, docs/GAMEPLAY.md §5) : les joueurs restent
+    /// connectés, mais plus rien n'avance. Sûr depuis un autre fil.
+    void pause(bool paused) { _paused = paused; }
+    [[nodiscard]] bool isPaused() const { return _paused; }
+
+    /// Demande une sauvegarde au prochain tick. Sûr depuis un autre fil.
+    void askSave() { _saveAsked = true; }
+    [[nodiscard]] bool isSaveAsked() const { return _saveAsked; }
+
     /// Sauvegarde le monde dans `store` (T053) toutes les kAutosaveTicks et à l'arrêt.
     void saveTo(SaveStore store) { _store.emplace(std::move(store)); }
 
@@ -49,6 +58,8 @@ class Server {
     GameWorld _world;
     std::string _inviteCode; ///< normalisé ; vide : pas de code exigé
     std::atomic<bool> _running{false};
+    std::atomic<bool> _paused{false};
+    std::atomic<bool> _saveAsked{false};
     std::optional<SaveStore> _store; ///< sans : rien n'est sauvegardé
 };
 

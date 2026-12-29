@@ -20,12 +20,12 @@ const net::EntityState* find(const std::vector<net::EntityState>& entities, net:
     return it == entities.end() ? nullptr : &*it;
 }
 
-/// Les entités qui bougent (joueurs) : les ressources, fixes, s'affichent telles que reçues dans
+/// Les entités qui bougent (joueurs, boss, animaux) : les ressources, fixes, s'affichent telles que reçues dans
 /// le dernier snapshot, sans retard ni interpolation.
 std::vector<net::EntityState> movingEntities(const std::vector<net::EntityState>& entities) {
     std::vector<net::EntityState> moving;
     std::copy_if(entities.begin(), entities.end(), std::back_inserter(moving),
-                 [](const net::EntityState& e) { return e.kind == net::EntityKind::Player; });
+                 [](const net::EntityState& e) { return net::isMoving(e.kind); });
     return moving;
 }
 
@@ -108,7 +108,7 @@ void Interpolation::forgetOldFrames() {
 }
 
 ShownEntity Interpolation::blend(const net::EntityState& a, const net::EntityState* b, double t) {
-    ShownEntity shown{a.id, {}, net::dequantizeYaw(a.yaw)};
+    ShownEntity shown{a.id, a.kind, {}, net::dequantizeYaw(a.yaw), a.flags};
     for (std::size_t i = 0; i < 3; ++i) {
         const double from = a.position[i];
         shown.position[i] = b ? from + (static_cast<double>(b->position[i]) - from) * t : from;

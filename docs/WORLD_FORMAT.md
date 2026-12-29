@@ -1,15 +1,15 @@
 # Fichier monde — format, version 1
 
-Le serveur ne charge pas Unreal ; il lui faut pourtant la carte : le sol, les trous, les murs, les
+Le serveur ne charge aucun moteur de jeu ; il lui faut pourtant la carte : le sol, les trous, les murs, les
 points d'intérêt. C'est le rôle du **fichier monde** `tools/worldgen/output/odyssee.world`.
 
 - **Écrit par** `tools/worldgen/export_world.py`, à lancer après `generate_terrain.py`.
 - **Lu par** `odyssee::world::decodeWorldFile` (`shared/include/odyssee/world/WorldFile.hpp`) : le
   serveur pour faire autorité, et le client pour prédire. Les deux doivent voir exactement le même
   monde, sinon la prédiction diverge.
-- **Une seule source** : les blocs et les trous viennent du même plan que ceux posés dans Unreal
-  (`tools/worldgen/unreal/odyssee_world/blockout_plan.py`), et le relief est le même
-  `heightmap.png` que celui importé dans le Landscape.
+- **Une seule source** : les blocs, les trous et le relief viennent du plan de `tools/worldgen`
+  (`tools/worldgen/odyssee_world/blockout_plan.py`, `heightmap.png`). Le client Godot
+  construit son terrain à partir du même fichier monde (ADR 0005).
 - Versionné avec Git LFS, comme les autres fichiers générés (environ 26 Mo).
 
 ## Conventions
@@ -56,7 +56,7 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 - **Hauteur** d'un point : `z (1/256 m) = (brut − 32768) × 4`, soit des pas de 1/64 m entre
   −512 m et +512 m. C'est le codage de `heightmap.png`.
 - **Surface** : chaque case est coupée en deux triangles par sa diagonale du point (col, row) au
-  point (col + 1, row + 1), comme le Landscape d'Unreal. La hauteur entre les points s'interpole
+  point (col + 1, row + 1). La hauteur entre les points s'interpole
   sur ces triangles (T041).
 
 ### `HOLE` — les cases percées
@@ -65,7 +65,7 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 
 - Une case percée n'a **ni sol ni collision** : ce sont les entrées des grottes et du centre de
   stase, où le joueur passe sous le relief. Le sol y est donné par les blocs (`BOXS`).
-- Une case est percée dès qu'un de ses 4 points est dans un des rectangles du plan : le Landscape
+- Une case est percée dès qu'un de ses 4 points est dans un des rectangles du plan : le relief
   retire tous les triangles qui touchent un point masqué.
 - Triées ligne par ligne puis colonne, sans doublon (recherche par dichotomie).
 
@@ -79,11 +79,14 @@ sections         leur contenu, aux positions annoncées (depuis le début du fic
 | demi-tailles x, y, z | `u32` × 3, non nulles (axes du bloc, avant rotation) |
 | cap | `u16` (rotation autour de z, autour du centre) |
 | forme | `u8` : 0 = pavé, 1 = cylindre vertical (section elliptique, demi-axes x et y) |
-| réservé | `u8` = 0 |
+| décor | `u8` : 0 = bloc du blockout, 1 = volume d'un élément du décor (0 ou 1, rien d'autre) |
 
-Ce sont les blocs **solides** du blockout : sols, murs, plafonds et bouchons des grottes, centre de
-stase. Les blocs sans collision dans Unreal (balises, lampes) n'y sont pas. Quand les modèles
-Blender remplaceront le blockout, leurs collisions simplifiées prendront la même forme.
+Ce sont les blocs **solides** du blockout (sols, murs, plafonds et bouchons des grottes, centre de
+stase) et les collisions simplifiées des éléments du décor qui arrêtent le
+joueur : troncs, rochers, murs des maisons (porte ouverte), voitures, clôtures… (champ `colliders`
+de tools/worldgen/elements.json, posés comme dans decor.bin). Le client dessine les blocs du
+blockout, mais pas ceux du décor : il montre leurs modèles. Les blocs sans collision (balises,
+lampes) et les éléments traversables (herbe, buissons, fleurs) n'y sont pas.
 
 ### `MARK` — les points d'intérêt
 
@@ -91,13 +94,18 @@ Blender remplaceront le blockout, leurs collisions simplifiées prendront la mê
 
 | Champ | Type |
 |---|---|
-| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte |
+| type | `u8` : 0 = apparition des joueurs, 1 = lieu, 2 = entrée de grotte, 3 = loot, 4 = boss, 5 = territoire d'un troupeau (nommé d'après l'animal, précédé de `libere/` s'il attend la chute de la muraille ; `tools/worldgen/fauna.json`), 6 = mécanisme de la trame (`shared/src/quest/Mechanism.cpp`), 7 = bout de porte ou de muraille (ceux de même nom se suivent ; `shared/src/quest/Barriers.cpp`) |
 | position x, y, z | `i32` × 3 (au sol) |
 | cap | `u16` |
 | identifiant | chaîne (64 octets au plus), celui de `world_layout.json` |
 
-Les marqueurs de gameplay posés dans Unreal (T038 : ressources, indices, boss, portes de zone)
-s'y ajouteront comme nouveaux types, ce qui changera la version.
+Un indice (`data/story.txt`) est posé à quelques mètres d'un de ces marqueurs, d'après son identifiant : il n'est pas dans la carte.
+
+### `CLIM` — le climat (T115)
+
+`colonnes u32`, `lignes u32`, `côté d'une case u32` (1/256 m ; 16 m aujourd'hui), puis `colonnes × lignes` températures
+(`i8`, °C, ligne par ligne depuis le nord-ouest), puis autant de parts de gaz (`u8`, 0 à 100). Écrit par
+`tools/worldgen/odyssee_world/climate.py`. Absent : 18 °C partout, air pur.
 
 ## Pas encore dans le fichier
 
