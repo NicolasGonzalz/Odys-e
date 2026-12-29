@@ -11,6 +11,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <ostream> // doctest affiche des string_view : MSVC exige la définition du flux
 #include <string>
 
 using namespace odyssee;

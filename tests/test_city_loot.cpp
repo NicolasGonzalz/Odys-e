@@ -7,6 +7,7 @@
 
 #include <doctest/doctest.h>
 
+#include <ostream> // doctest affiche des string_view : MSVC exige la définition du flux
 #include <string>
 #include <string_view>
 #include <utility>
